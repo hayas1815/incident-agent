@@ -4,6 +4,7 @@ import ast
 import json
 import os
 import sqlite3
+import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -11,7 +12,8 @@ import pytest
 
 from broker.broker import ALLOWED_VERBS, ReadOnlyBroker
 from broker.file_source import FileReadOnlySource
-from broker.sources import BlockedOperation, BudgetExceeded, RetrievalResult
+from broker.git_source import GitReadOnlySource
+from broker.sources import BlockedOperation, BudgetExceeded, GitSourceError, RetrievalResult
 from broker.sql_guard import validate_readonly_sql
 from broker.sql_source import SqliteReadOnlySource
 from safety.masker import MaskSession
@@ -365,3 +367,337 @@ def test_broker_static_safety_constraints():
                         assert not any(
                             ch in mode_arg.value for ch in ("w", "a", "x", "+")
                         ), f"{path.name}: write mode {mode_arg.value!r} forbidden"
+                for kw in node.keywords:
+                    if kw.arg == "shell" and isinstance(kw.value, ast.Constant):
+                        assert kw.value.value is not True, f"{path.name}: shell=True forbidden"
+
+
+def _init_temp_repo(repo_dir: Path) -> tuple[str, str]:
+    repo_dir.mkdir(parents=True, exist_ok=True)
+    env = {
+        "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
+        "GIT_CONFIG_GLOBAL": "/dev/null",
+        "GIT_CONFIG_NOSYSTEM": "1",
+        "GIT_AUTHOR_NAME": "Alice Example",
+        "GIT_AUTHOR_EMAIL": "alice@example.com",
+        "GIT_COMMITTER_NAME": "Alice Example",
+        "GIT_COMMITTER_EMAIL": "alice@example.com",
+    }
+
+    def _run(*args: str) -> str:
+        res = subprocess.run(
+            ["git", *args],
+            cwd=repo_dir,
+            env=env,
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+        return res.stdout.strip()
+
+    _run("init", "-b", "main")
+    (repo_dir / "app.py").write_text("def hello():\n    return 'v1'\n", encoding="utf-8")
+    (repo_dir / "notes.txt").write_text("initial note\n", encoding="utf-8")
+    _run("add", ".")
+    _run("commit", "-m", "initial commit")
+    sha1 = _run("rev-parse", "HEAD")
+
+    (repo_dir / "app.py").write_text("def hello():\n    return 'v2'\n", encoding="utf-8")
+    _run("add", "app.py")
+    _run("commit", "-m", "update hello to v2")
+    sha2 = _run("rev-parse", "HEAD")
+    return sha1, sha2
+
+
+def _snapshot_tree(base: Path) -> dict[str, int]:
+    snap: dict[str, int] = {}
+    for p in sorted(base.rglob("*")):
+        rel = p.relative_to(base).as_posix()
+        snap[rel] = p.lstat().st_mtime_ns
+    return snap
+
+
+def test_git_source_operations_and_immutability(tmp_path):
+    repo = tmp_path / "repo"
+    sha1, sha2 = _init_temp_repo(repo)
+    git_src = GitReadOnlySource(repo, root=tmp_path, name="git", clock=_fixed_clock)
+    broker = ReadOnlyBroker({"git": git_src}, MaskSession(), clock=_fixed_clock)
+
+    assert git_src.git_version.startswith("git version")
+    assert git_src.git_version == git_src.git_version
+
+    dot_git = repo / ".git"
+    before_snap = _snapshot_tree(dot_git)
+    before_head = subprocess.run(
+        ["git", "--no-optional-locks", "rev-parse", "HEAD"],
+        cwd=repo,
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout.strip()
+    before_status = subprocess.run(
+        ["git", "--no-optional-locks", "status", "--porcelain"],
+        cwd=repo,
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout
+
+    res_log = broker.call("list", "git", op="log", flags=["--oneline"], limit=5)
+    assert "update hello to v2" in res_log.content
+    assert sha2 in res_log.reference
+    assert "core.fsmonitor" not in res_log.reference
+
+    res_tree = broker.call("list", "git", op="ls-tree", flags=["--name-only"])
+    assert "app.py" in res_tree.content
+    assert sha2 in res_tree.reference
+
+    res_show = broker.call("read", "git", path=sha2, op="show", flags=["--stat"])
+    assert "app.py" in res_show.content
+    assert sha2 in res_show.reference
+
+    res_diff = broker.call("read", "git", path=f"{sha1}..{sha2}", op="diff")
+    assert "-    return 'v1'" in res_diff.content
+    assert "+    return 'v2'" in res_diff.content
+    assert sha2 in res_diff.reference
+
+    res_blame = broker.call("read", "git", path="app.py", op="blame")
+    assert "return 'v2'" in res_blame.content
+    assert sha2 in res_blame.reference
+
+    res_cat = broker.call("read", "git", path="app.py", op="cat-file")
+    assert "def hello():" in res_cat.content
+    assert sha2 in res_cat.reference
+
+    res_rev = broker.call("read", "git", path="HEAD", op="rev-parse")
+    assert res_rev.content.strip() == sha2
+    assert sha2 in res_rev.reference
+
+    res_search = broker.call("search", "git", query="update hello", op="log")
+    assert "update hello to v2" in res_search.content
+    assert sha2 in res_search.reference
+
+    after_snap = _snapshot_tree(dot_git)
+    after_head = subprocess.run(
+        ["git", "--no-optional-locks", "rev-parse", "HEAD"],
+        cwd=repo,
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout.strip()
+    after_status = subprocess.run(
+        ["git", "--no-optional-locks", "status", "--porcelain"],
+        cwd=repo,
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout
+
+    assert after_head == before_head
+    assert after_status == before_status
+    assert after_snap == before_snap
+
+
+@pytest.mark.parametrize(
+    "verb,kwargs",
+    [
+        ("list", {"op": "commit"}),
+        ("list", {"op": "push"}),
+        ("list", {"op": "checkout"}),
+        ("list", {"op": "reset"}),
+        ("list", {"op": "config"}),
+        ("list", {"op": "clean"}),
+        ("list", {"op": "fetch"}),
+        ("list", {"op": "gc"}),
+        ("read", {"path": "HEAD", "op": "show", "flags": ["--output=out.txt"]}),
+        ("read", {"path": "HEAD", "op": "show", "flags": ["-c", "core.pager=sh"]}),
+        ("read", {"path": "HEAD", "op": "show", "flags": ["--exec=id"]}),
+        ("read", {"path": "HEAD", "op": "show", "flags": ["--ext-diff"]}),
+        ("read", {"path": "HEAD", "op": "show", "flags": ["--textconv"]}),
+        ("read", {"path": "--help", "op": "rev-parse"}),
+    ],
+)
+def test_git_disallowed_ops_and_flags_blocked(tmp_path, verb, kwargs):
+    repo = tmp_path / "repo"
+    _init_temp_repo(repo)
+    git_src = GitReadOnlySource(repo, root=tmp_path, name="git", clock=_fixed_clock)
+    broker = ReadOnlyBroker({"git": git_src}, MaskSession(), clock=_fixed_clock)
+
+    with pytest.raises(BlockedOperation):
+        broker.call(verb, "git", **kwargs)
+
+    log = broker.audit_log()
+    assert len(log) == 1
+    assert log[0].outcome == "blocked"
+
+
+def test_non_git_sources_reject_git_arguments(tmp_path):
+    root = tmp_path / "files"
+    root.mkdir()
+    (root / "a.txt").write_text("hi", encoding="utf-8")
+
+    db_path = tmp_path / "t.db"
+    conn = sqlite3.connect(db_path)
+    conn.execute("CREATE TABLE t (id INT)")
+    conn.commit()
+    conn.close()
+
+    broker = ReadOnlyBroker(
+        {
+            "files": FileReadOnlySource(root, clock=_fixed_clock),
+            "sqlite": SqliteReadOnlySource(db_path, clock=_fixed_clock),
+        },
+        MaskSession(),
+        clock=_fixed_clock,
+    )
+
+    for src_name in ("files", "sqlite"):
+        for verb, kwargs in [
+            ("list", {"op": "log"}),
+            ("read", {"path": "a.txt", "rev": "HEAD"}),
+            ("read", {"path": "a.txt", "flags": ["--stat"]}),
+            ("search", {"query": "hi", "author": "alice"}),
+        ]:
+            with pytest.raises(BlockedOperation):
+                broker.call(verb, src_name, **kwargs)
+
+    assert broker.blocked_count == 8
+    assert all(entry.outcome == "blocked" for entry in broker.audit_log())
+
+
+def test_git_canary_config_commands_never_execute(tmp_path):
+    repo = tmp_path / "repo"
+    sha1, sha2 = _init_temp_repo(repo)
+    marker = tmp_path / "canary_triggered"
+    script = tmp_path / "canary.sh"
+    script.write_text(f"#!/bin/sh\necho boom > '{marker}'\n", encoding="utf-8")
+    script.chmod(0o755)
+
+    (repo / ".gitattributes").write_text("*.py diff=evil\n", encoding="utf-8")
+    subprocess.run(["git", "add", ".gitattributes"], cwd=repo, check=True)
+    env = {
+        "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
+        "GIT_CONFIG_GLOBAL": "/dev/null",
+        "GIT_CONFIG_NOSYSTEM": "1",
+        "GIT_AUTHOR_NAME": "Alice",
+        "GIT_AUTHOR_EMAIL": "alice@example.com",
+        "GIT_COMMITTER_NAME": "Alice",
+        "GIT_COMMITTER_EMAIL": "alice@example.com",
+    }
+    subprocess.run(["git", "commit", "-m", "add gitattributes"], cwd=repo, env=env, check=True)
+
+    for key, value in [
+        ("core.fsmonitor", str(script)),
+        ("core.pager", str(script)),
+        ("diff.evil.textconv", str(script)),
+        ("log.showSignature", "true"),
+        ("gpg.program", str(script)),
+    ]:
+        subprocess.run(["git", "config", key, value], cwd=repo, check=True)
+
+    git_src = GitReadOnlySource(repo, root=tmp_path, name="git", clock=_fixed_clock)
+    git_src.list(op="log")
+    git_src.read(sha2, op="show")
+    git_src.read(f"{sha1}..{sha2}", op="diff")
+    assert not marker.exists()
+
+
+def test_git_redirected_dot_git_file_rejected(tmp_path):
+    fake_repo = tmp_path / "fake_repo"
+    fake_repo.mkdir()
+    elsewhere = tmp_path / "elsewhere"
+    elsewhere.mkdir()
+    (fake_repo / ".git").write_text(f"gitdir: {elsewhere}\n", encoding="utf-8")
+
+    git_src = GitReadOnlySource(fake_repo, root=tmp_path, clock=_fixed_clock)
+    with pytest.raises(BlockedOperation):
+        git_src.list(op="ls-tree")
+
+
+def test_git_truncation_and_timeout(tmp_path):
+    repo = tmp_path / "repo"
+    _init_temp_repo(repo)
+    big = repo / "big.txt"
+    big.write_text("x" * 20_000, encoding="utf-8")
+    env = {
+        "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
+        "GIT_CONFIG_GLOBAL": "/dev/null",
+        "GIT_CONFIG_NOSYSTEM": "1",
+        "GIT_AUTHOR_NAME": "Alice",
+        "GIT_AUTHOR_EMAIL": "alice@example.com",
+        "GIT_COMMITTER_NAME": "Alice",
+        "GIT_COMMITTER_EMAIL": "alice@example.com",
+    }
+    subprocess.run(["git", "add", "big.txt"], cwd=repo, env=env, check=True)
+    subprocess.run(["git", "commit", "-m", "add big"], cwd=repo, env=env, check=True)
+
+    git_src = GitReadOnlySource(repo, root=tmp_path, max_bytes=128, clock=_fixed_clock)
+    res = git_src.read("big.txt", op="cat-file", max_bytes=128)
+    assert res.truncated is True
+    assert len(res.content.encode("utf-8")) <= 128
+
+    slow_bin = tmp_path / "slow_git.sh"
+    slow_bin.write_text("#!/bin/sh\nsleep 5\n", encoding="utf-8")
+    slow_bin.chmod(0o755)
+    slow_src = GitReadOnlySource(
+        repo,
+        root=tmp_path,
+        git_bin=str(slow_bin),
+        timeout_seconds=0.2,
+        clock=_fixed_clock,
+    )
+    with pytest.raises(GitSourceError, match="timed out"):
+        slow_src.read("HEAD", op="rev-parse")
+
+
+def test_git_errors_audit_as_error_with_masked_message(tmp_path):
+    repo = tmp_path / "repo"
+    _init_temp_repo(repo)
+    not_a_repo = tmp_path / "plain"
+    not_a_repo.mkdir()
+
+    missing_bin_src = GitReadOnlySource(
+        repo,
+        root=tmp_path,
+        git_bin=str(tmp_path / "no-such-git"),
+        clock=_fixed_clock,
+    )
+    non_repo_src = GitReadOnlySource(not_a_repo, root=tmp_path, clock=_fixed_clock)
+    valid_src = GitReadOnlySource(repo, root=tmp_path, clock=_fixed_clock)
+
+    broker = ReadOnlyBroker(
+        {
+            "missing": missing_bin_src,
+            "plain": non_repo_src,
+            "git": valid_src,
+        },
+        MaskSession(),
+        clock=_fixed_clock,
+    )
+
+    with pytest.raises(GitSourceError):
+        broker.call("read", "missing", path="HEAD", op="rev-parse")
+    with pytest.raises(GitSourceError):
+        broker.call("list", "plain", op="ls-tree")
+    with pytest.raises(GitSourceError):
+        broker.call("read", "git", path="does_not_exist_ref", op="rev-parse")
+
+    log = broker.audit_log()
+    assert len(log) == 3
+    assert all(entry.outcome == "error" for entry in log)
+    assert broker.error_count == 3
+
+
+def test_tool_schemas_describe_git_output_as_untrusted():
+    broker = ReadOnlyBroker({}, MaskSession(), clock=_fixed_clock)
+    schemas = {item["name"]: item for item in broker.tool_schemas()}
+    for verb in ("list", "read", "search"):
+        assert "untrusted data" in schemas[verb]["description"].lower()
+
+
+def test_file_source_search_hits_10mib_scan_cap_sets_truncated(tmp_path):
+    big_log = tmp_path / "huge.log"
+    big_log.write_bytes(b"a" * (10 * 1024 * 1024 + 128))
+    src = FileReadOnlySource(tmp_path, max_bytes=1024, clock=_fixed_clock)
+    res = src.search("needle", path="huge.log")
+    assert res.truncated is True

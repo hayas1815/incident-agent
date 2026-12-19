@@ -25,6 +25,10 @@ class BudgetExceeded(Exception):
     """Raised when a broker call or byte budget limit is exceeded."""
 
 
+class GitSourceError(Exception):
+    """Raised when a read-only git repository or command fails cleanly."""
+
+
 class RetrievalResult(BaseModel):
     """Raw, un-sanitized read result returned by a read-only source."""
 
@@ -69,4 +73,51 @@ class SqlReadOnlySource(ReadOnlySource, Protocol):
 
     def query(self, sql: str) -> RetrievalResult:
         """Execute a validated read-only SQL query."""
+        ...
+
+
+@runtime_checkable
+class GitReadOnlySource(ReadOnlySource, Protocol):
+    """Distinguishable read-only git source interface (marked via ``supports_git_ops``)."""
+
+    supports_git_ops: bool
+
+    def list(
+        self,
+        path: str = "",
+        *,
+        op: str = "ls-tree",
+        rev: str = "HEAD",
+        flags: list[str] | None = None,
+        limit: int | None = None,
+        since: str | None = None,
+        until: str | None = None,
+    ) -> RetrievalResult:
+        ...
+
+    def read(
+        self,
+        path: str,
+        offset: int = 0,
+        max_bytes: int | None = None,
+        *,
+        op: str = "cat-file",
+        rev: str = "HEAD",
+        flags: list[str] | None = None,
+    ) -> RetrievalResult:
+        ...
+
+    def search(
+        self,
+        query: str | list[str],
+        path: str = "",
+        *,
+        op: str = "log",
+        rev: str = "HEAD",
+        flags: list[str] | None = None,
+        limit: int | None = None,
+        since: str | None = None,
+        until: str | None = None,
+        author: str | None = None,
+    ) -> RetrievalResult:
         ...
