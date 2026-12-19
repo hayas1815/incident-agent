@@ -259,8 +259,12 @@ class Package(_StrictModel):
             for ref_id in event.evidence_ids:
                 _check(f"investigation.timeline[{idx}]", ref_id)
 
+        valid_flag_ids = seen_evidence_ids | {s.id for s in self.incident.signals}
         for idx, flag in enumerate(self.security.injection_flags):
-            _check(f"security.injection_flags[{idx}]", flag.evidence_id)
+            if flag.evidence_id not in valid_flag_ids:
+                unknown_refs.append(
+                    f"security.injection_flags[{idx}] -> {flag.evidence_id}"
+                )
 
         if self.recommendation is not None:
             for ref_id in self.recommendation.evidence_ids:

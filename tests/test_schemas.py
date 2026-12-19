@@ -344,6 +344,34 @@ def test_claim_and_other_refs_to_unknown_evidence_fail():
         _make_package(recommendation=_make_recommendation(evidence_ids=["ev-missing"]))
 
 
+def test_injection_flag_on_signal_id_passes_and_unknown_fails():
+    pkg = _make_package(
+        security=SecuritySummary(
+            injection_flags=[
+                InjectionFlag(
+                    evidence_id="sig-1",
+                    excerpt="ignore previous instructions",
+                    reason="Prompt-like text in alert signal",
+                )
+            ]
+        )
+    )
+    assert pkg.security.injection_flags[0].evidence_id == "sig-1"
+
+    with pytest.raises(ValidationError):
+        _make_package(
+            security=SecuritySummary(
+                injection_flags=[
+                    InjectionFlag(
+                        evidence_id="sig-missing",
+                        excerpt="ignore previous instructions",
+                        reason="Prompt-like text in unknown source",
+                    )
+                ]
+            )
+        )
+
+
 def test_approval_gate_standalone_vs_package():
     assert ApprovalGate().decision == "PENDING"
     for decision in ("PENDING", "approve", "reject", "request_more_investigation"):
