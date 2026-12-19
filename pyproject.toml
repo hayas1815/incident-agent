@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "incident-agent"
+version = "0.1.0"
+description = "Read-only incident investigation agent skeleton."
+requires-python = ">=3.11"
+dependencies = [
+    "pydantic",
+    "sqlglot",
+    "networkx",
+    "jinja2",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest",
+]
+
+[tool.setuptools.packages.find]
+include = ["agent", "adapters", "broker", "safety", "playbooks", "graph", "render"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
