@@ -12,6 +12,7 @@ dependencies = [
     "sqlglot",
     "networkx",
     "jinja2",
+    "PyYAML",
 ]
 
 [project.optional-dependencies]
