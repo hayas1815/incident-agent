@@ -58,6 +58,37 @@ def test_context_enveloped_budget_digest_cap_and_determinism():
     assert "Signals lack timestamps" in c1.prompt_body
 
 
+def test_context_hard_token_budget_under_20x_stress(tmp_path):
+    import pytest
+
+    from agent.intake import run_intake
+    from tests.incident_factory.cli import generate_scenario
+    from tests.incident_factory.scenarios import SCENARIOS
+    from tests.tools.check_context import _add_deterministic_noise
+
+    for sid in sorted(SCENARIOS):
+        bundle = generate_scenario(sid, output_dir=tmp_path / sid)
+        _add_deterministic_noise(bundle, seed=42)
+        ledger, report = run_intake(bundle, MaskSession(), clock=_fixed_clock)
+        graph = build_graph(ledger.all())
+        timeline, _ = build_timeline(ledger.all())
+
+        for budget in (2000, 3000, 6000):
+            c1 = build_triage_context(
+                report.signals, ledger, graph, timeline, report, token_budget=budget
+            )
+            c2 = build_triage_context(
+                report.signals, ledger, graph, timeline, report, token_budget=budget
+            )
+            assert c1.estimated_tokens <= budget, (
+                f"{sid} budget={budget}: got {c1.estimated_tokens}"
+            )
+            assert c1.prompt_body == c2.prompt_body
+            assert c1.prompt_body.startswith(UNTRUSTED_DATA_NOTICE)
+            if c1.omitted_digest_ids:
+                assert f"{len(c1.omitted_digest_ids)} more items omitted:" in c1.prompt_body
+
+
 def test_context_has_no_network_imports():
     forbidden = {"socket", "urllib", "http", "requests", "ssl", "httpx"}
     path = _REPO_ROOT / "agent" / "context.py"

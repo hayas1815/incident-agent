@@ -16,6 +16,7 @@ from agent.context import DEFAULT_TOKEN_BUDGET, build_triage_context
 from agent.intake import run_intake
 from graph.dependency import build_graph
 from graph.timeline import build_timeline
+from llm.types import estimate_tokens
 from safety.masker import MaskSession
 from tests.incident_factory.cli import generate_scenario
 from tests.incident_factory.scenarios import SCENARIOS
@@ -72,6 +73,25 @@ def _add_deterministic_noise(bundle: Path, seed: int = 42) -> None:
         added += len(content.encode("utf-8"))
 
 
+def _section_tokens(prompt_body: str) -> dict[str, int]:
+    markers = ("## SIGNALS", "## FACTS", "## EVIDENCE DIGEST", "## FULL EVIDENCE")
+    positions: list[tuple[str, int]] = []
+    for m in markers:
+        idx = prompt_body.find(m)
+        if idx != -1:
+            positions.append((m, idx))
+    positions.sort(key=lambda kv: kv[1])
+
+    out: dict[str, int] = {}
+    if positions:
+        out["notice"] = estimate_tokens(prompt_body[: positions[0][1]])
+    for i, (m, pos) in enumerate(positions):
+        end = positions[i + 1][1] if i + 1 < len(positions) else len(prompt_body)
+        key = m.replace("## ", "").lower().replace(" ", "_")
+        out[key] = estimate_tokens(prompt_body[pos:end])
+    return out
+
+
 def _check_split(
     label: str,
     scenario_ids: list[str],
@@ -113,9 +133,13 @@ def _check_split(
             )
             full_set = set(ctx.full_text_evidence_ids)
             digest_set = set(ctx.digest_evidence_ids)
+            sec = _section_tokens(ctx.prompt_body)
             print(
                 f"\n  {sid}: ingested={len(ledger.all())} deferred={len(report.deferred)} "
-                f"digest_lines={len(ctx.digest_evidence_ids)} tokens={ctx.estimated_tokens}"
+                f"digest_lines={len(ctx.digest_evidence_ids)} tokens={ctx.estimated_tokens} "
+                f"(notice={sec.get('notice',0)} sig={sec.get('signals',0)} "
+                f"facts={sec.get('facts',0)} digest={sec.get('evidence_digest',0)} "
+                f"full={sec.get('full_evidence',0)})"
             )
             for req in exp.required_evidence:
                 total_quotes += 1
@@ -156,7 +180,7 @@ def main(argv: list[str] | None = None) -> int:
     dev_ids = [sid for sid in all_ids if SCENARIOS[sid].split == "dev"]
     held_ids = [sid for sid in all_ids if SCENARIOS[sid].split != "dev"]
 
-    budgets = (3000, 6000) if args.stress else (args.token_budget,)
+    budgets = (2000, 3000, 6000) if args.stress else (args.token_budget,)
     for budget in budgets:
         _check_split("dev", dev_ids, token_budget=budget, stress=args.stress)
         _check_split("held-out", held_ids, token_budget=budget, stress=args.stress)

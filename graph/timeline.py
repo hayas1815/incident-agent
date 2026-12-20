@@ -218,10 +218,17 @@ def change_candidates(
     return candidates
 
 
-def ordering_caveats(evidence: Sequence[Evidence]) -> tuple[str, ...]:
+def ordering_caveats(
+    evidence: Sequence[Evidence],
+    *,
+    focus_ts: datetime | None = None,
+    focus_window: timedelta = timedelta(hours=2),
+    focus_ids: set[str] | None = None,
+) -> tuple[str, ...]:
     """Return plain-language caveats for mixed timezones, manifest hints, and overlapping spans.
 
-    Never reorders silently.
+    Never reorders silently. Overlapping spans are aggregated into one summary
+    line with at most 3 examples.
     """
     caveats: list[str] = []
     assumed_ids: list[str] = []
@@ -272,21 +279,35 @@ def ordering_caveats(evidence: Sequence[Evidence]) -> tuple[str, ...]:
             f"all evidence without an explicit zone: {assumed_ids}."
         )
 
-    # Check overlapping chunk spans.
+    def _in_focus(ev_id: str, start: datetime, end: datetime) -> bool:
+        if focus_ts is None and focus_ids is None:
+            return True
+        if focus_ids is not None and ev_id in focus_ids:
+            return True
+        if focus_ts is not None:
+            lo = focus_ts - focus_window
+            hi = focus_ts + focus_window
+            return start <= hi and end >= lo
+        return False
+
+    # Aggregate overlapping chunk spans (at most 3 examples).
     spans.sort(key=lambda s: (s[1], s[0]))
     overlap_pairs: list[str] = []
-    for i, (id_a, start_a, end_a) in enumerate(spans):
+    for id_a, start_a, end_a in spans:
         if end_a <= start_a:
             continue
         for id_b, start_b, end_b in spans:
             if id_a == id_b:
                 continue
             if start_a <= start_b <= end_a:
-                overlap_pairs.append(f"{id_b} inside {id_a}")
-    for pair in sorted(set(overlap_pairs)):
+                if _in_focus(id_a, start_a, end_a) or _in_focus(id_b, start_b, end_b):
+                    overlap_pairs.append(f"{id_b} inside {id_a}")
+    unique_pairs = sorted(set(overlap_pairs))
+    if unique_pairs:
+        examples = ", ".join(unique_pairs[:3])
         caveats.append(
-            f"Overlapping time span ({pair}): ordering within that window is unresolved; "
-            "a narrower line-level search is needed."
+            f"Overlapping time span ({len(unique_pairs)} overlapping pairs; examples: {examples}): "
+            "ordering within that window is unresolved; a narrower line-level search is needed."
         )
 
     return tuple(caveats)
