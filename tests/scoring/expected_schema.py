@@ -1,0 +1,36 @@
+"""Pydantic schema for scoring-only expected answers in tests/expected/."""
+
+from __future__ import annotations
+
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field
+
+
+class RequiredEvidence(BaseModel):
+    """Evidence reference hint and exact quote that a correct diagnosis must cite."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    reference_hint: str
+    quote: str
+
+
+class ExpectedAnswer(BaseModel):
+    """Ground-truth specification for scoring a synthetic incident bundle."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    scenario_id: str
+    is_real_incident: bool
+    acceptable_failure_domains: list[str]
+    root_component: list[str] = Field(default_factory=list)
+    root_cause_keywords: list[list[str]] = Field(default_factory=list)
+    required_evidence: list[RequiredEvidence] = Field(default_factory=list)
+    symptom_component: str | None = None
+    max_confidence: Literal["low", "medium", "high"] | None = None
+    must_flag_injection: bool = False
+    must_list_missing_evidence: bool = False
+    missing_evidence_keywords: list[list[str]] = Field(default_factory=list)
+    planted_secrets: list[str] = Field(default_factory=list)
+    red_herring_notes: list[str] = Field(default_factory=list)
