@@ -444,6 +444,20 @@ def test_required_evidence_quotes_are_pairwise_non_substrings():
                 )
 
 
+def test_scorer_matches_whole_words_only():
+    pkg, exp = _make_perfect_sql_package()
+    # "cast" is inside "broadcast" — must NOT count as matching whole word "join".
+    short_exp = exp.model_copy(update={"root_cause_keywords": [["join"], ["cast"]]})
+    bad_pkg = pkg.model_copy(
+        update={
+            "diagnosis": pkg.diagnosis.model_copy(
+                update={"root_cause": "stg_orders_sql performed a broadcast without rejoin."}
+            )
+        }
+    )
+    assert _failed_names(score(bad_pkg, short_exp)) == {"root_cause_and_keywords"}
+
+
 def test_no_test_imports_or_expected_answer_leaks_in_production():
     fingerprints: set[str] = set()
     for path in sorted(_EXPECTED_DIR.glob("*.json")):

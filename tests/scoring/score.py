@@ -28,11 +28,16 @@ def _norm_domain(value: str) -> str:
     return re.sub(r"[^a-z0-9]+", "_", value.strip().lower()).strip("_")
 
 
+def _matches_phrase(low_text: str, phrase: str) -> bool:
+    pat = r"(?<![a-z0-9_])" + re.escape(phrase.strip().lower()) + r"(?![a-z0-9_])"
+    return re.search(pat, low_text) is not None
+
+
 def _covers_concept_groups(text: str, groups: list[list[str]]) -> list[list[str]]:
     low = text.lower()
     missing: list[list[str]] = []
     for group in groups:
-        if not any(syn.lower() in low for syn in group):
+        if not any(_matches_phrase(low, syn) for syn in group):
             missing.append(group)
     return missing
 

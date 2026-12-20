@@ -12,7 +12,7 @@
     "orders_agg.py"
   ],
   "root_cause_keywords": [
-    ["oom", "outofmemoryerror", "heap space", "memory"],
+    ["out of memory", "outofmemoryerror", "heap space", "memory"],
     ["groupbykey", "combineperkey", "combiner"]
   ],
   "recommendation_keywords": [

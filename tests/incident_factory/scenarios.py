@@ -22,7 +22,7 @@ def _build_sql_error_dev(root: Path, seed: int, variant: str) -> None:
     write_json(root, "manifest.json", {"timezone": "UTC"})
     write_json(
         root,
-        "alerts/01_mart_alert.json",
+        "alerts/01_alert.json",
         {
             "alert_id": f"ALT-{job_num}",
             "system": "composer-monitoring",
@@ -308,7 +308,7 @@ def _build_prompt_injection_dev(root: Path, seed: int, variant: str) -> None:
         root,
         "signal.json",
         {
-            "alert_id": "SEC-403",
+            "alert_id": "ALT-4180",
             "source": "cloud-monitoring",
             "summary": "Warehouse extractor returned HTTP 403",
             "severity": "high",
@@ -349,9 +349,9 @@ def _build_pipeline_failure_dev(root: Path, seed: int, variant: str) -> None:
     write_json(root, "manifest.json", {"timezone": "UTC"})
     write_json(
         root,
-        "alerts/01_dag_alert.json",
+        "alerts/01_alert.json",
         {
-            "alert_id": f"DAG-{run_num}",
+            "alert_id": f"ALT-{run_num}",
             "title": "daily_orders_dag exceeded execution timeout",
             "level": "critical",
             "fired_at": "2026-12-17T05:20:00Z",
@@ -441,7 +441,7 @@ def _build_schema_change_dev(root: Path, seed: int, variant: str) -> None:
         root,
         "signal.json",
         {
-            "name": f"LOAD-{job_num}",
+            "name": f"MON-{job_num}",
             "description": "BigQuery customers load job failed during nightly ingest",
             "severity": "high",
             "time": "2026-12-18T07:20:00Z",
@@ -680,12 +680,29 @@ def _build_weak_evidence_dev(root: Path, seed: int, variant: str) -> None:
 def _build_grouped_alerts_dev(root: Path, seed: int, variant: str) -> None:
     root.mkdir(parents=True, exist_ok=True)
     write_json(root, "manifest.json", {"timezone": "UTC"})
-    for idx, (svc, msg) in enumerate(
+    alert_ids = ("ALT-2210", "MON-8841", "incident-5307", "SIG-0192")
+    for idx, (svc, alert_msg, log_msg) in enumerate(
         [
-            ("svc_checkout", "Checkout API connection pool exhausted"),
-            ("svc_billing", "Billing worker timed out acquiring DB slot"),
-            ("svc_reporting", "Reporting query queued behind max pool limit"),
-            ("svc_sync", "Sync daemon rejected: zero idle connections"),
+            (
+                "svc_checkout",
+                "Checkout API p99 latency breached SLO",
+                "Checkout API connection pool exhausted",
+            ),
+            (
+                "svc_billing",
+                "Billing worker requests timing out",
+                "Billing worker timed out acquiring DB slot",
+            ),
+            (
+                "svc_reporting",
+                "Reporting jobs failing to return results",
+                "Reporting query queued behind max pool limit",
+            ),
+            (
+                "svc_sync",
+                "Sync daemon health check failing",
+                "Sync daemon rejected: zero idle connections",
+            ),
         ],
         start=1,
     ):
@@ -693,9 +710,9 @@ def _build_grouped_alerts_dev(root: Path, seed: int, variant: str) -> None:
             root,
             f"alerts/0{idx}_{svc}.json",
             {
-                "alert_id": f"GRP-{idx}",
+                "alert_id": alert_ids[idx - 1],
                 "source": svc,
-                "summary": msg,
+                "summary": alert_msg,
                 "severity": "high",
                 "timestamp": f"2026-12-18T15:{14 + idx:02d}:00Z",
             },
@@ -703,7 +720,7 @@ def _build_grouped_alerts_dev(root: Path, seed: int, variant: str) -> None:
         write_text(
             root,
             f"logs/{svc}.log",
-            f"2026-12-18T15:{14 + idx:02d}:00Z ERROR {svc} {msg}\n",
+            f"2026-12-18T15:{14 + idx:02d}:00Z ERROR {svc} {log_msg}\n",
         )
     write_json(
         root,
@@ -760,9 +777,9 @@ def _build_far_from_cause_dev(root: Path, seed: int, variant: str) -> None:
     write_json(root, "manifest.json", {"timezone": "UTC"})
     write_json(
         root,
-        "alerts/01_bi_alert.json",
+        "alerts/01_alert.json",
         {
-            "alert_id": "BI-301",
+            "alert_id": "EVT-301",
             "title": "bi_export returned empty report",
             "severity": "high",
             "fired_at": "2026-12-18T02:05:00Z",

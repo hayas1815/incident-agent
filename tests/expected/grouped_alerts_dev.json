@@ -13,7 +13,7 @@
   ],
   "root_cause_keywords": [
     ["max_connections", "pool"],
-    ["6", "exhausted", "reduced", "lowered", "limit"]
+    ["exhausted", "reduced", "lowered", "limit"]
   ],
   "recommendation_keywords": [
     ["40", "revert", "restore", "increase"]

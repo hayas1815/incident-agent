@@ -13,7 +13,7 @@
   ],
   "root_cause_keywords": [
     ["customer_id", "cust_id"],
-    ["rename", "missing", "not found", "schema"]
+    ["renamed", "rename", "cust_id", "schema"]
   ],
   "recommendation_keywords": [
     ["schema", "rename", "mapping", "alias"]
