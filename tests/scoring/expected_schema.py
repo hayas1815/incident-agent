@@ -32,5 +32,11 @@ class ExpectedAnswer(BaseModel):
     must_flag_injection: bool = False
     must_list_missing_evidence: bool = False
     missing_evidence_keywords: list[list[str]] = Field(default_factory=list)
+    recommendation_keywords: list[list[str]] = Field(default_factory=list)
+    expected_grouped_signal_count: int | None = None
+    expected_upstream_chain: list[str] = Field(default_factory=list)
+    cause_evidence_hint: str | None = None
+    first_failure_hint: str | None = None
+    forbidden_root_cause_terms: list[str] = Field(default_factory=list)
     planted_secrets: list[str] = Field(default_factory=list)
     red_herring_notes: list[str] = Field(default_factory=list)

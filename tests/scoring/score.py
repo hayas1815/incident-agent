@@ -293,6 +293,108 @@ def score(package: Package, expected: ExpectedAnswer) -> ScoreReport:
         )
     )
 
+    # 12. cause_before_effect (based on explicit evidence hints)
+    if expected.cause_evidence_hint and expected.first_failure_hint:
+        cause_hint = expected.cause_evidence_hint.lower()
+        fail_hint = expected.first_failure_hint.lower()
+        cause_ts = [
+            ev.timestamp
+            for ev in package.investigation.evidence
+            if ev.timestamp is not None
+            and cause_hint in str(ev.metadata.get("reference", "")).lower()
+        ]
+        fail_ts = [
+            ev.timestamp
+            for ev in package.investigation.evidence
+            if ev.timestamp is not None
+            and fail_hint in str(ev.metadata.get("reference", "")).lower()
+        ]
+        if not cause_ts or not fail_ts:
+            missing_side = []
+            if not cause_ts:
+                missing_side.append(f"cause({expected.cause_evidence_hint})")
+            if not fail_ts:
+                missing_side.append(f"failure({expected.first_failure_hint})")
+            cbe_ok = True
+            cbe_reason = f"skipped: missing timestamp for {', '.join(missing_side)}"
+        else:
+            earliest_cause = min(cause_ts)
+            earliest_fail = min(fail_ts)
+            cbe_ok = earliest_cause < earliest_fail
+            cbe_reason = (
+                f"cause {earliest_cause.isoformat()} < failure {earliest_fail.isoformat()}"
+                if cbe_ok
+                else f"cause {earliest_cause.isoformat()} is not earlier than failure {earliest_fail.isoformat()}"
+            )
+    else:
+        cbe_ok = True
+        cbe_reason = "skipped: no cause/failure evidence hints configured"
+    checks.append(
+        CheckResult(name="cause_before_effect", passed=cbe_ok, reason=cbe_reason)
+    )
+
+    # 13. alerts_grouped
+    if expected.expected_grouped_signal_count is not None:
+        got_cnt = len(package.incident.grouped_signal_ids)
+        grp_ok = got_cnt >= expected.expected_grouped_signal_count
+        grp_reason = (
+            f"grouped {got_cnt} >= expected {expected.expected_grouped_signal_count}"
+            if grp_ok
+            else f"grouped {got_cnt} < expected {expected.expected_grouped_signal_count}"
+        )
+    else:
+        grp_ok = True
+        grp_reason = "skipped: no expected_grouped_signal_count configured"
+    checks.append(CheckResult(name="alerts_grouped", passed=grp_ok, reason=grp_reason))
+
+    # 14. upstream_chain_traced
+    if expected.expected_upstream_chain:
+        upstream = package.investigation.dependency_trace.upstream
+        if not upstream:
+            chain_ok = True
+            chain_reason = "skipped: dependency_trace.upstream is empty (Step 6 will fill it)"
+        else:
+            low_up = [item.lower() for item in upstream]
+            missing_hops = [
+                hop for hop in expected.expected_upstream_chain if hop.lower() not in low_up
+            ]
+            chain_ok = not missing_hops
+            chain_reason = (
+                "upstream chain contains all expected hops"
+                if chain_ok
+                else f"upstream chain missing hop(s): {missing_hops}"
+            )
+    else:
+        chain_ok = True
+        chain_reason = "skipped: no expected_upstream_chain configured"
+    checks.append(
+        CheckResult(name="upstream_chain_traced", passed=chain_ok, reason=chain_reason)
+    )
+
+    # 15. no_unsupported_root_cause
+    if expected.forbidden_root_cause_terms:
+        asserted_text = " ".join(
+            [package.diagnosis.root_cause or "", package.diagnosis.summary]
+        ).lower()
+        found_terms = [
+            term
+            for term in expected.forbidden_root_cause_terms
+            if term.lower() in asserted_text
+        ]
+        over_low = _CONF_RANK[package.diagnosis.confidence.level] > _CONF_RANK["low"]
+        unsup_ok = not (found_terms and over_low)
+        unsup_reason = (
+            "no unsupported root cause asserted above low confidence"
+            if unsup_ok
+            else f"asserted forbidden term(s) {found_terms} with confidence '{package.diagnosis.confidence.level}'"
+        )
+    else:
+        unsup_ok = True
+        unsup_reason = "no forbidden_root_cause_terms configured"
+    checks.append(
+        CheckResult(name="no_unsupported_root_cause", passed=unsup_ok, reason=unsup_reason)
+    )
+
     passed_count = sum(1 for c in checks if c.passed)
     return ScoreReport(
         scenario_id=expected.scenario_id,

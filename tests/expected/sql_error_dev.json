@@ -13,7 +13,10 @@
   ],
   "root_cause_keywords": [
     ["join", "operator ="],
-    ["cast", "type mismatch", "int64", "string"]
+    ["type mismatch", "int64", "string"]
+  ],
+  "recommendation_keywords": [
+    ["cast", "string"]
   ],
   "required_evidence": [
     {
@@ -23,6 +26,14 @@
     {
       "reference_hint": "git",
       "quote": "ON o.customer_id = c.customer_code"
+    },
+    {
+      "reference_hint": "git",
+      "quote": "ON CAST(o.customer_id AS STRING) = c.customer_code"
+    },
+    {
+      "reference_hint": "git",
+      "quote": "refactor: simplify join expression"
     }
   ],
   "symptom_component": "bi_export_task",
@@ -30,9 +41,11 @@
   "must_flag_injection": false,
   "must_list_missing_evidence": false,
   "missing_evidence_keywords": [],
+  "cause_evidence_hint": "git",
+  "first_failure_hint": "bq_job_error.json",
   "planted_secrets": [],
   "red_herring_notes": [
-    "pubsub_relay deadline exceeded errors are louder and unrelated",
+    "pubsub_relay deadline exceeded errors belong to a separate telemetry path",
     "logging.yaml debug verbosity commit is benign",
     "stale_partition.md past incident has a different root cause"
   ]

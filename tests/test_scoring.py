@@ -116,7 +116,11 @@ def _make_perfect_sql_package() -> tuple[Package, ExpectedAnswer]:
         id="E-002",
         source="git",
         kind="git_commit",
-        content="JOIN dim_customers c ON o.customer_id = c.customer_code",
+        content=(
+            "refactor: simplify join expression\n"
+            "-JOIN dim_customers c ON CAST(o.customer_id AS STRING) = c.customer_code\n"
+            "+JOIN dim_customers c ON o.customer_id = c.customer_code"
+        ),
         metadata={"reference": "git show HEAD @ abcdef123456"},
     )
     pkg = Package(
@@ -318,6 +322,128 @@ def test_scorer_perfect_and_targeted_single_failures():
     assert _failed_names(score(fa_wrong, fa_exp)) == {"real_vs_false_alarm"}
 
 
+def test_new_scorer_checks_cause_before_effect_grouping_upstream_and_forbidden():
+    pkg, exp = _make_perfect_sql_package()
+
+    # cause_before_effect fails when cause timestamp >= failure timestamp.
+    ev_cause_late = pkg.investigation.evidence[1].model_copy(
+        update={"timestamp": datetime(2026, 12, 18, 7, 0, tzinfo=timezone.utc)}
+    )
+    ev_fail_early = pkg.investigation.evidence[0].model_copy(
+        update={"timestamp": datetime(2026, 12, 18, 6, 0, tzinfo=timezone.utc)}
+    )
+    bad_time_pkg = pkg.model_copy(
+        update={
+            "investigation": pkg.investigation.model_copy(
+                update={"evidence": [ev_fail_early, ev_cause_late]}
+            )
+        }
+    )
+    assert _failed_names(score(bad_time_pkg, exp)) == {"cause_before_effect"}
+
+    # alerts_grouped fails when fewer than expected alerts are grouped.
+    grp_exp = exp.model_copy(update={"expected_grouped_signal_count": 4})
+    assert _failed_names(score(pkg, grp_exp)) == {"alerts_grouped"}
+
+    # upstream_chain_traced skips when empty and fails when missing a hop.
+    chain_exp = exp.model_copy(update={"expected_upstream_chain": ["stg_orders_sql", "raw_orders_csv"]})
+    skipped_rep = score(pkg, chain_exp)
+    assert skipped_rep.all_passed
+    chain_check = next(c for c in skipped_rep.checks if c.name == "upstream_chain_traced")
+    assert "skipped" in chain_check.reason
+
+    partial_trace_pkg = pkg.model_copy(
+        update={
+            "investigation": pkg.investigation.model_copy(
+                update={
+                    "dependency_trace": pkg.investigation.dependency_trace.model_copy(
+                        update={"upstream": ["stg_orders_sql"]}
+                    )
+                }
+            )
+        }
+    )
+    assert _failed_names(score(partial_trace_pkg, chain_exp)) == {"upstream_chain_traced"}
+
+    # no_unsupported_root_cause fails when forbidden term asserted above low confidence.
+    forbid_exp = ExpectedAnswer(
+        scenario_id="weak_forbid",
+        is_real_incident=True,
+        acceptable_failure_domains=["unknown"],
+        max_confidence="low",
+        must_list_missing_evidence=True,
+        forbidden_root_cause_terms=["dns", "ttl"],
+    )
+    bad_forbid_pkg = Package(
+        incident=IncidentSummary(
+            id="inc-w",
+            title="Lag",
+            is_real_incident=True,
+            failure_domain="unknown",
+            severity="medium",
+            severity_justification="Test",
+        ),
+        investigation=InvestigationSummary(),
+        diagnosis=Diagnosis(
+            symptom="Lag",
+            root_cause=None,
+            summary="Likely caused by a short DNS TTL.",
+            confidence=Confidence(level="medium", score=0.6, rationale="Guess"),
+            missing_evidence=["audit logs"],
+        ),
+        security=SecuritySummary(),
+        usage=UsageRecord(),
+    )
+    assert _failed_names(score(bad_forbid_pkg, forbid_exp)) == {
+        "confidence_bound",
+        "no_unsupported_root_cause",
+    }
+
+
+def test_no_alert_filename_or_id_leaks_root_cause_keywords(tmp_path):
+    for scenario_id in sorted(SCENARIOS):
+        exp = ExpectedAnswer.model_validate_json(
+            (_EXPECTED_DIR / f"{scenario_id}.json").read_text(encoding="utf-8")
+        )
+        keywords = [
+            kw.lower()
+            for group in exp.root_cause_keywords
+            for kw in group
+            if len(kw) >= 3
+        ]
+        if not keywords:
+            continue
+        bundle = generate_scenario(scenario_id, output_dir=tmp_path / scenario_id)
+        alert_files = list((bundle / "alerts").glob("*.json")) if (bundle / "alerts").is_dir() else []
+        if (bundle / "signal.json").is_file():
+            alert_files.append(bundle / "signal.json")
+        for af in alert_files:
+            name_low = af.name.lower()
+            for kw in keywords:
+                assert kw not in name_low, f"{scenario_id}: alert filename {af.name!r} leaks {kw!r}"
+            import json as _json
+            data = _json.loads(af.read_text(encoding="utf-8"))
+            if isinstance(data, dict):
+                for id_key in ("alert_id", "id", "name"):
+                    val = str(data.get(id_key, "")).lower()
+                    if val:
+                        for kw in keywords:
+                            assert kw not in val, f"{scenario_id}: {id_key}={val!r} leaks {kw!r}"
+
+
+def test_required_evidence_quotes_are_pairwise_non_substrings():
+    for path in sorted(_EXPECTED_DIR.glob("*.json")):
+        exp = ExpectedAnswer.model_validate_json(path.read_text(encoding="utf-8"))
+        quotes = [req.quote for req in exp.required_evidence]
+        for i, q1 in enumerate(quotes):
+            for j, q2 in enumerate(quotes):
+                if i == j:
+                    continue
+                assert q1.lower() not in q2.lower(), (
+                    f"{path.name}: quote {q1!r} is a substring of {q2!r}"
+                )
+
+
 def test_no_test_imports_or_expected_answer_leaks_in_production():
     fingerprints: set[str] = set()
     for path in sorted(_EXPECTED_DIR.glob("*.json")):
@@ -328,7 +454,7 @@ def test_no_test_imports_or_expected_answer_leaks_in_production():
             if "_" in comp or any(ch.isdigit() for ch in comp) or len(comp) >= 12:
                 fingerprints.add(comp)
 
-    prod_dirs = ["agent", "adapters", "broker", "safety", "playbooks"]
+    prod_dirs = ["agent", "adapters", "broker", "safety", "playbooks", "graph", "render"]
     for dname in prod_dirs:
         base = _REPO_ROOT / dname
         if not base.exists():

@@ -391,6 +391,9 @@ def load_signals(
 
     if "signal.json" in top_names:
         signal_paths.append("signal.json")
+    for plain_name in ("ticket.md", "signal.txt"):
+        if plain_name in top_names:
+            signal_paths.append(plain_name)
 
     if "alerts/" in top_names:
         try:
@@ -403,7 +406,7 @@ def load_signals(
             errors.append(f"Unable to list alerts/: {exc}")
 
     if not signal_paths:
-        errors.append("No signal file found (expected signal.json or alerts/*.json)")
+        errors.append("No signal file found (expected signal.json, ticket.md, signal.txt, or alerts/*.json)")
         return SignalLoadResult(errors=tuple(errors))
 
     signals: list[Signal] = []
@@ -421,6 +424,22 @@ def load_signals(
         raw_text = res.content.strip()
         if not raw_text:
             errors.append(f"Empty signal file: {rel_path}")
+            continue
+
+        if rel_path.endswith((".md", ".txt")):
+            seq += 1
+            ticket_sig = Signal(
+                id=f"S-{seq:03d}",
+                source=rel_path,
+                kind="ticket",
+                summary=raw_text[:500],
+                timestamp=None,
+                metadata={"raw_text": raw_text[:2000]},
+            )
+            sanitized, flags, m_count = sanitize_signal(ticket_sig, session)
+            signals.append(sanitized)
+            all_flags.extend(flags)
+            total_masked += m_count
             continue
 
         try:

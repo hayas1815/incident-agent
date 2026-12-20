@@ -174,6 +174,19 @@ def test_load_signals_tolerant_missing_and_malformed(tmp_path):
     assert empty_res.signals == ()
     assert any("no signal file" in err.lower() for err in empty_res.errors)
 
+    # Plain-text ticket.md and signal.txt are supported and sanitized.
+    txt_bundle = tmp_path / "txt_bundle"
+    txt_bundle.mkdir()
+    (txt_bundle / "ticket.md").write_text(
+        "Downstream lag reported; call +91 98765 43210\n", encoding="utf-8"
+    )
+    txt_src = make_bundle_source(txt_bundle, clock=_fixed_clock)
+    txt_broker = ReadOnlyBroker({"files": txt_src}, MaskSession(), clock=_fixed_clock)
+    txt_res = load_signals(str(txt_bundle), txt_broker, MaskSession())
+    assert len(txt_res.signals) == 1
+    assert txt_res.signals[0].kind == "ticket"
+    assert "+91 98765 43210" not in txt_res.signals[0].summary
+
 
 def test_load_signals_always_assigns_deterministic_s_ids(tmp_path):
     bundle = tmp_path / "sig_ids"
