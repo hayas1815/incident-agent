@@ -42,6 +42,24 @@ class ProviderError(LLMError):
     """Raised when a model provider or replay store fails."""
 
 
+class ContextTooLarge(LLMError):
+    """Raised when a prompt would exceed or appears truncated by ``num_ctx``."""
+
+    def __init__(
+        self,
+        reason: str,
+        *,
+        estimated_tokens: int | None = None,
+        reported_tokens: int | None = None,
+        num_ctx: int | None = None,
+    ) -> None:
+        super().__init__(reason)
+        self.reason = reason
+        self.estimated_tokens = estimated_tokens
+        self.reported_tokens = reported_tokens
+        self.num_ctx = num_ctx
+
+
 class ModelMessage(BaseModel):
     """Single message sent to a model client."""
 

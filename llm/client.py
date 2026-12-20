@@ -33,6 +33,7 @@ _CODE_FENCE_RE = re.compile(
     r"^\s*```(?:json)?\s*\r?\n(.*?)\r?\n```\s*$",
     re.DOTALL | re.IGNORECASE,
 )
+_THINK_BLOCK_RE = re.compile(r"<think>.*?</think>", re.DOTALL | re.IGNORECASE)
 
 
 def compute_prompt_hash(request: ModelRequest) -> str:
@@ -51,7 +52,8 @@ def compute_prompt_hash(request: ModelRequest) -> str:
     return hash_text(json.dumps(payload, sort_keys=True, ensure_ascii=False))
 
 
-def _validate_endpoint_host(host: str | None) -> str | None:
+def validate_endpoint_host(host: str | None) -> str | None:
+    """Validate and lowercase a bare hostname/IP (no scheme, path, whitespace, or ``@``)."""
     if host is None:
         return None
     if not host or any(ch.isspace() for ch in host):
@@ -61,11 +63,15 @@ def _validate_endpoint_host(host: str | None) -> str | None:
     return host.lower()
 
 
+_validate_endpoint_host = validate_endpoint_host
+
+
 def _extract_json_text(text: str) -> str:
-    match = _CODE_FENCE_RE.match(text)
+    cleaned = _THINK_BLOCK_RE.sub("", text).strip()
+    match = _CODE_FENCE_RE.match(cleaned)
     if match:
         return match.group(1).strip()
-    return text.strip()
+    return cleaned
 
 
 def _format_retry_message(exc: Exception) -> str:
@@ -368,7 +374,7 @@ class GovernedClient:
         """Return a deterministic manifest with no timestamps, no API keys, and no incident text."""
         from llm import VERSION
 
-        return {
+        manifest: dict[str, Any] = {
             "model_id": self._client.model_id,
             "model_version": self._client.model_version,
             "temperature": self._config.temperature,
@@ -385,6 +391,13 @@ class GovernedClient:
             },
             "llm_version": VERSION,
         }
+        think_val = getattr(self._client, "effective_think", None)
+        if think_val is not None:
+            manifest["think"] = think_val
+        ratio_val = getattr(self._client, "last_token_ratio", None)
+        if ratio_val is not None:
+            manifest["token_calibration_ratio"] = round(float(ratio_val), 4)
+        return manifest
 
     def to_usage_record(self, *, tool_calls: int = 0) -> UsageRecord:
         """Build an ``agent.schemas.UsageRecord`` from the meter and manifest."""
