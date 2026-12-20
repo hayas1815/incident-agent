@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import ast
 import pickle
+import re
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -73,6 +74,10 @@ def test_secret_formats_removed(text, secret):
     assert count >= 1
     assert secret not in masked
     assert "[MASKED:" in masked
+    # Masking twice must be strictly idempotent for every secret format.
+    masked_twice, count_twice = mask_text(masked, session)
+    assert masked_twice == masked
+    assert count_twice == 0
 
 
 def test_mask_value_metadata_and_json_string():
@@ -414,6 +419,72 @@ def test_injection_fixture_file():
     flags = scan_text("ev-fixture", masked)
     assert flags
     assert all(FAKE_EMAIL not in f.excerpt and FAKE_AWS_KEY not in f.excerpt for f in flags)
+
+
+_WELL_FORMED_PLACEHOLDER_RE = re.compile(r"\[MASKED:[A-Z_]+#\d+\]")
+
+
+def _assert_placeholders_well_formed(raw: str, masked: str, session: MaskSession) -> None:
+    stripped = _WELL_FORMED_PLACEHOLDER_RE.sub("", masked)
+    assert "[MASKED" not in stripped, f"malformed placeholder in: {masked!r}"
+    assert stripped.count("]") <= raw.count("]"), f"stray ']' introduced in: {masked!r}"
+    for match in _WELL_FORMED_PLACEHOLDER_RE.finditer(masked):
+        inner = match.group(0)[1:-1]
+        assert "[MASKED" not in inner
+    masked_twice, count_twice = mask_text(masked, session)
+    assert masked_twice == masked, f"not idempotent: {masked!r} -> {masked_twice!r}"
+    assert count_twice == 0, f"second pass changed count ({count_twice}): {masked!r}"
+
+
+def test_placeholder_well_formedness_single_pairs_and_bundles(tmp_path):
+    from tests.incident_factory.cli import generate_scenario
+    from tests.incident_factory.scenarios import SCENARIOS
+
+    samples = [
+        FAKE_PRIVATE_KEY,
+        f"jwt={FAKE_JWT}",
+        f"header {FAKE_BEARER}",
+        f"api_key: {FAKE_AWS_KEY}",
+        f"token={FAKE_GH_TOKEN}",
+        "password=FakePassWord42",
+        f'{{"api_key": "{FAKE_AWS_KEY}", "token": "{FAKE_GH_TOKEN}"}}',
+        f'{{"authorization": "{FAKE_BEARER}"}}',
+        f'{{"secret": "fake-secret-val"}}',
+        FAKE_CONN,
+        f"user:{FAKE_EMAIL}",
+        f"call {FAKE_PHONE_INTL}",
+        f"call {FAKE_PHONE_LOCAL}",
+        f"card {FAKE_CARD}",
+        f"id {FAKE_NATIONAL_ID}",
+        f"authorization: {FAKE_BEARER}",
+        f"token: {FAKE_JWT}",
+        f"url={FAKE_CONN}",
+    ]
+
+    # Single samples.
+    for sample in samples:
+        session = MaskSession()
+        masked, _ = mask_text(sample, session)
+        _assert_placeholders_well_formed(sample, masked, session)
+
+    # Every ordered pair combined on one line.
+    for a in samples:
+        for b in samples:
+            combined = f"{a.replace(chr(10), ' ')} | {b.replace(chr(10), ' ')}"
+            session = MaskSession()
+            masked, _ = mask_text(combined, session)
+            _assert_placeholders_well_formed(combined, masked, session)
+
+    # Raw text of every generated incident bundle.
+    for sid in sorted(SCENARIOS):
+        bundle = generate_scenario(sid, output_dir=tmp_path / sid)
+        for path in sorted(bundle.rglob("*")):
+            if not path.is_file() or ".git" in path.parts:
+                continue
+            raw = path.read_text(encoding="utf-8", errors="replace")
+            session = MaskSession()
+            masked, _ = mask_text(raw, session)
+            _assert_placeholders_well_formed(raw, masked, session)
 
 
 def test_safety_modules_have_no_io_imports_or_dangerous_calls():

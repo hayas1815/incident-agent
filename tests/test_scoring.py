@@ -468,7 +468,7 @@ def test_no_test_imports_or_expected_answer_leaks_in_production():
             if "_" in comp or any(ch.isdigit() for ch in comp) or len(comp) >= 12:
                 fingerprints.add(comp)
 
-    prod_dirs = ["agent", "adapters", "broker", "safety", "playbooks", "graph", "render"]
+    prod_dirs = ["agent", "adapters", "broker", "safety", "playbooks", "graph", "render", "llm"]
     for dname in prod_dirs:
         base = _REPO_ROOT / dname
         if not base.exists():

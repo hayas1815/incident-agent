@@ -22,7 +22,7 @@ dev = [
 ]
 
 [tool.setuptools.packages.find]
-include = ["agent", "adapters", "broker", "safety", "playbooks", "graph", "render"]
+include = ["agent", "adapters", "broker", "safety", "playbooks", "graph", "render", "llm"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

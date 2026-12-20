@@ -109,7 +109,7 @@ _UNQUOTED_KEY_QUOTED_VAL_RE = re.compile(
 )
 _UNQUOTED_PAIR_RE = re.compile(
     r"(?P<prefix>\b(?P<key>[A-Za-z0-9_-]+)\s*[:=]\s*)"
-    r"(?!Bearer\s+\[MASKED:)"
+    r"(?!Bearer\s+\[MASKED:)(?!\[MASKED:[A-Z_]+#\d+\])"
     r"(?P<val>[^\s,;}\]>\"']+)"
 )
 
