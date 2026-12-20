@@ -28,6 +28,7 @@ class FileReadOnlySource:
         max_bytes: int = 65_536,
         max_list_entries: int = 200,
         max_search_hits: int = 100,
+        mark_escaping_symlinks: bool = False,
         clock: Clock | None = None,
     ) -> None:
         self._root = Path(root).resolve(strict=True)
@@ -37,6 +38,7 @@ class FileReadOnlySource:
         self._max_bytes = max_bytes
         self._max_list_entries = max_list_entries
         self._max_search_hits = max_search_hits
+        self._mark_escaping_symlinks = mark_escaping_symlinks
         self._clock: Clock = clock or default_utc_clock
 
     def _resolve_safe(self, rel_path: str, *, allow_root: bool) -> Path:
@@ -78,8 +80,12 @@ class FileReadOnlySource:
             try:
                 resolved = child.resolve(strict=True)
             except OSError:
+                if self._mark_escaping_symlinks and child.is_symlink():
+                    entries.append(f"{child.name} [escaping symlink: not followed]")
                 continue
             if not resolved.is_relative_to(self._root):
+                if self._mark_escaping_symlinks and child.is_symlink():
+                    entries.append(f"{child.name} [escaping symlink: not followed]")
                 continue
             try:
                 st = os.stat(resolved)
