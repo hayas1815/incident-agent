@@ -12,7 +12,7 @@ from adapters.base import (
     split_search_blocks,
 )
 from adapters.text_adapter import chunk_lines
-from adapters.timestamps import parse_timestamp_in_line
+from adapters.timestamps import parse_timestamp_in_line_detailed
 from broker.sources import RetrievalResult
 
 _LEVEL_RE = re.compile(r"\b(CRITICAL|FATAL|ERROR|WARN|WARNING|INFO|DEBUG|TRACE)\b")
@@ -23,8 +23,14 @@ class LogAdapter:
 
     name = "log"
 
-    def __init__(self, *, default_year: int = 2026) -> None:
+    def __init__(
+        self,
+        *,
+        default_year: int = 2026,
+        default_timezone: str | None = None,
+    ) -> None:
         self._default_year = default_year
+        self._default_timezone = default_timezone
 
     def score(self, reference: str, text: str) -> float:
         if not text or is_binary_text(text):
@@ -35,7 +41,12 @@ class LogAdapter:
         ts_hits = sum(
             1
             for line in lines
-            if parse_timestamp_in_line(line, default_year=self._default_year) is not None
+            if parse_timestamp_in_line_detailed(
+                line,
+                default_year=self._default_year,
+                default_timezone=self._default_timezone,
+            )
+            is not None
         )
         level_hits = sum(1 for line in lines if _LEVEL_RE.search(line))
         score = 0.0
@@ -56,19 +67,28 @@ class LogAdapter:
     ) -> EvidenceDraft:
         first_ts = None
         last_ts = None
-        tz_assumed = False
+        tz_assumed: str | None = None
+        tz_note: str | None = None
+        tz_error: str | None = None
         levels: list[str] = []
         seen_levels: set[str] = set()
 
         for line in body.splitlines():
-            parsed = parse_timestamp_in_line(line, default_year=self._default_year)
+            parsed = parse_timestamp_in_line_detailed(
+                line,
+                default_year=self._default_year,
+                default_timezone=self._default_timezone,
+            )
             if parsed is not None:
-                dt, assumed = parsed
                 if first_ts is None:
-                    first_ts = dt
-                last_ts = dt
-                if assumed:
-                    tz_assumed = True
+                    first_ts = parsed.dt
+                last_ts = parsed.dt
+                if parsed.timezone_assumed is not None:
+                    tz_assumed = parsed.timezone_assumed
+                if parsed.timezone_note is not None:
+                    tz_note = parsed.timezone_note
+                if parsed.timezone_error is not None:
+                    tz_error = parsed.timezone_error
             for lvl in _LEVEL_RE.findall(line):
                 norm = "WARN" if lvl == "WARNING" else lvl
                 if norm not in seen_levels:
@@ -80,8 +100,12 @@ class LogAdapter:
             metadata["first_timestamp"] = first_ts.isoformat()
         if last_ts is not None:
             metadata["last_timestamp"] = last_ts.isoformat()
-        if tz_assumed:
-            metadata["timezone_assumed"] = "UTC"
+        if tz_assumed is not None:
+            metadata["timezone_assumed"] = tz_assumed
+        if tz_note is not None:
+            metadata["timezone_note"] = tz_note
+        if tz_error is not None:
+            metadata["timezone_error"] = tz_error
         if levels:
             metadata["levels"] = levels
 

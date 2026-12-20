@@ -9,15 +9,19 @@ from adapters.log_adapter import LogAdapter
 from adapters.text_adapter import TextAdapter
 
 
-def default_registry(*, default_year: int = 2026) -> AdapterRegistry:
+def default_registry(
+    *,
+    default_year: int = 2026,
+    default_timezone: str | None = None,
+) -> AdapterRegistry:
     """Return the default deterministic ``AdapterRegistry``."""
     return AdapterRegistry(
         [
             GitAdapter(),
-            JsonAdapter(default_year=default_year),
+            JsonAdapter(default_year=default_year, default_timezone=default_timezone),
             ConfigAdapter(),
             CsvAdapter(),
-            LogAdapter(default_year=default_year),
+            LogAdapter(default_year=default_year, default_timezone=default_timezone),
             TextAdapter(),
         ]
     )

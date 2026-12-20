@@ -7,7 +7,7 @@ from collections import deque
 from typing import Any
 
 from adapters.base import EvidenceDraft, extract_byte_offset, is_binary_text
-from adapters.timestamps import parse_timestamp_value
+from adapters.timestamps import parse_timestamp_value_detailed
 from broker.sources import RetrievalResult
 
 MAX_JSON_RECORDS = 50
@@ -24,13 +24,20 @@ _ACTOR_KEYS = frozenset({"principalemail", "user", "actor", "caller", "author", 
 _ACTION_KEYS = frozenset({"methodname", "action", "event", "event_name", "operation"})
 
 
-def _extract_nested_metadata(record: Any, *, default_year: int) -> tuple[Any, dict[str, Any]]:
+def _extract_nested_metadata(
+    record: Any,
+    *,
+    default_year: int,
+    default_timezone: str | None = None,
+) -> tuple[Any, dict[str, Any]]:
     """Breadth-first walk up to nesting depth 3 for generic observability keys."""
     if not isinstance(record, dict):
         return None, {}
 
     found_ts = None
-    tz_assumed = False
+    tz_assumed: str | None = None
+    tz_note: str | None = None
+    tz_error: str | None = None
     meta: dict[str, Any] = {}
 
     queue: deque[tuple[dict[str, Any], int]] = deque([(record, 0)])
@@ -39,11 +46,16 @@ def _extract_nested_metadata(record: Any, *, default_year: int) -> tuple[Any, di
         for key, value in node.items():
             low = str(key).lower()
             if found_ts is None and low in _TIMESTAMP_KEYS:
-                parsed = parse_timestamp_value(value, default_year=default_year)
+                parsed = parse_timestamp_value_detailed(
+                    value,
+                    default_year=default_year,
+                    default_timezone=default_timezone,
+                )
                 if parsed is not None:
-                    found_ts, assumed = parsed
-                    if assumed:
-                        tz_assumed = True
+                    found_ts = parsed.dt
+                    tz_assumed = parsed.timezone_assumed
+                    tz_note = parsed.timezone_note
+                    tz_error = parsed.timezone_error
             if "component" not in meta and low in _COMPONENT_KEYS and isinstance(value, str):
                 meta["component"] = value
             if "severity" not in meta and low in _SEVERITY_KEYS and isinstance(value, str):
@@ -55,8 +67,12 @@ def _extract_nested_metadata(record: Any, *, default_year: int) -> tuple[Any, di
             if depth + 1 <= _MAX_METADATA_DEPTH and isinstance(value, dict):
                 queue.append((value, depth + 1))
 
-    if tz_assumed:
-        meta["timezone_assumed"] = "UTC"
+    if tz_assumed is not None:
+        meta["timezone_assumed"] = tz_assumed
+    if tz_note is not None:
+        meta["timezone_note"] = tz_note
+    if tz_error is not None:
+        meta["timezone_error"] = tz_error
     return found_ts, meta
 
 
@@ -70,9 +86,11 @@ class JsonAdapter:
         *,
         max_records: int = MAX_JSON_RECORDS,
         default_year: int = 2026,
+        default_timezone: str | None = None,
     ) -> None:
         self._max_records = max_records
         self._default_year = default_year
+        self._default_timezone = default_timezone
 
     def score(self, reference: str, text: str) -> float:
         stripped = text.strip()
@@ -111,7 +129,11 @@ class JsonAdapter:
         record: Any,
         extra_meta: dict[str, Any] | None = None,
     ) -> EvidenceDraft:
-        ts, meta = _extract_nested_metadata(record, default_year=self._default_year)
+        ts, meta = _extract_nested_metadata(
+            record,
+            default_year=self._default_year,
+            default_timezone=self._default_timezone,
+        )
         if extra_meta:
             meta.update(extra_meta)
         try:

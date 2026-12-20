@@ -1,0 +1,260 @@
+"""Pure, deterministic timeline builder and ordering caveat detector.
+
+Built solely from ledger ``Evidence`` objects. Performs no file, network,
+or subprocess I/O. Every ``TimelineEvent`` cites ledger evidence IDs.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from dataclasses import dataclass
+from datetime import datetime, timedelta, timezone
+from typing import Sequence
+
+from agent.schemas import Evidence, TimelineEvent
+
+MAX_DESCRIPTION_LEN = 160
+
+_MUTATING_VERBS = (
+    "set",
+    "update",
+    "create",
+    "delete",
+    "remove",
+    "disable",
+    "enable",
+    "grant",
+    "revoke",
+    "patch",
+    "deploy",
+    "rename",
+    "alter",
+    "insert",
+    "restart",
+    "rotate",
+)
+_MUTATING_VERB_RE = re.compile(
+    rf"(?i)^(?:{'|'.join(_MUTATING_VERBS)})(?=[A-Z_ -]|$)"
+)
+_ACTION_META_KEYS = ("action", "method", "methodname", "event")
+_DIFF_MARKER_RE = re.compile(r"(?m)^(?:diff --git |@@ |\+\+\+ )")
+
+
+@dataclass(frozen=True)
+class ChangeCandidate:
+    """Candidate change event within a lookback window before a target timestamp."""
+
+    event: TimelineEvent
+    reason: str
+
+
+def _parse_iso_utc(raw: object) -> datetime | None:
+    if not isinstance(raw, str) or not raw.strip():
+        return None
+    norm = raw.strip()
+    if norm.endswith("Z"):
+        norm = norm[:-1] + "+00:00"
+    try:
+        dt = datetime.fromisoformat(norm)
+    except ValueError:
+        return None
+    if dt.tzinfo is None or dt.utcoffset() is None:
+        return dt.replace(tzinfo=timezone.utc)
+    return dt.astimezone(timezone.utc)
+
+
+def _evidence_span(ev: Evidence) -> tuple[datetime, datetime] | None:
+    start = _parse_iso_utc(ev.metadata.get("first_timestamp")) or ev.timestamp
+    end = _parse_iso_utc(ev.metadata.get("last_timestamp")) or start
+    if start is None:
+        return None
+    if end is None or end < start:
+        end = start
+    return start, end
+
+
+def _build_description(ev: Evidence, start: datetime, end: datetime) -> str:
+    parts: list[str] = [ev.kind]
+    meta = ev.metadata
+    for key in ("component", "severity", "level", "actor", "action"):
+        val = meta.get(key)
+        if isinstance(val, str) and val.strip():
+            parts.append(f"{key}={val.strip()}")
+
+    span_seconds = int((end - start).total_seconds())
+    if span_seconds > 0:
+        parts.append(f"span={span_seconds}s")
+
+    first_line = next(
+        (ln.strip() for ln in ev.content.splitlines() if ln.strip()),
+        "",
+    )
+    prefix = " | ".join(parts)
+    desc = f"{prefix}: {first_line}" if first_line else prefix
+    if len(desc) > MAX_DESCRIPTION_LEN:
+        return desc[: MAX_DESCRIPTION_LEN - 3] + "..."
+    return desc
+
+
+def build_timeline(
+    evidence: Sequence[Evidence],
+) -> tuple[list[TimelineEvent], list[str]]:
+    """Build deterministic ``TimelineEvent`` entries sorted by ``(start_ts, id)``.
+
+    Returns ``(events, untimed_ids)``. Evidence without a timestamp is reported
+    in ``untimed_ids``, never dropped silently.
+    """
+    timed: list[tuple[datetime, str, TimelineEvent]] = []
+    untimed: list[str] = []
+
+    for ev in evidence:
+        span = _evidence_span(ev)
+        if span is None:
+            untimed.append(ev.id)
+            continue
+        start, end = span
+        event = TimelineEvent(
+            timestamp=start,
+            description=_build_description(ev, start, end),
+            evidence_ids=[ev.id],
+        )
+        timed.append((start, ev.id, event))
+
+    timed.sort(key=lambda item: (item[0], item[1]))
+    untimed.sort()
+    return [item[2] for item in timed], untimed
+
+
+def events_between(
+    timeline: Sequence[TimelineEvent],
+    start: datetime,
+    end: datetime,
+) -> list[TimelineEvent]:
+    """Return events with ``start <= event.timestamp <= end``."""
+    return [ev for ev in timeline if start <= ev.timestamp <= end]
+
+
+def events_before(
+    timeline: Sequence[TimelineEvent],
+    ts: datetime,
+    window: timedelta,
+) -> list[TimelineEvent]:
+    """Return events in ``[ts - window, ts]``."""
+    lower = ts - window
+    return [ev for ev in timeline if lower <= ev.timestamp <= ts]
+
+
+def _change_reason(ev: Evidence) -> str | None:
+    if ev.kind == "git_commit":
+        return "git_commit"
+    if ev.kind == "config" or _DIFF_MARKER_RE.search(ev.content):
+        return "config_or_diff"
+    for key, val in ev.metadata.items():
+        if key.lower() in _ACTION_META_KEYS and isinstance(val, str):
+            match = _MUTATING_VERB_RE.match(val.strip())
+            if match:
+                return f"mutating_action:{match.group(0).lower()}"
+    return None
+
+
+def change_candidates(
+    timeline: Sequence[TimelineEvent],
+    evidence: Sequence[Evidence],
+    before_ts: datetime,
+    window: timedelta,
+) -> list[ChangeCandidate]:
+    """Return change-type events within ``[before_ts - window, before_ts]``.
+
+    Sorted nearest to ``before_ts`` first. Uses generic criteria only.
+    """
+    ev_by_id = {ev.id: ev for ev in evidence}
+    candidates: list[ChangeCandidate] = []
+    for event in events_before(timeline, before_ts, window):
+        reason: str | None = None
+        for ev_id in event.evidence_ids:
+            ev = ev_by_id.get(ev_id)
+            if ev is not None:
+                reason = _change_reason(ev)
+                if reason is not None:
+                    break
+        if reason is not None:
+            candidates.append(ChangeCandidate(event=event, reason=reason))
+
+    candidates.sort(
+        key=lambda c: (before_ts - c.event.timestamp, c.event.evidence_ids[0])
+    )
+    return candidates
+
+
+def ordering_caveats(evidence: Sequence[Evidence]) -> tuple[str, ...]:
+    """Return plain-language caveats for mixed timezones, manifest hints, and overlapping spans.
+
+    Never reorders silently.
+    """
+    caveats: list[str] = []
+    assumed_ids: list[str] = []
+    explicit_ids: list[str] = []
+    hint_zones: set[str] = set()
+    spans: list[tuple[str, datetime, datetime]] = []
+
+    for ev in evidence:
+        span = _evidence_span(ev)
+        if span is None:
+            continue
+        start, end = span
+        spans.append((ev.id, start, end))
+        tz_assumed = ev.metadata.get("timezone_assumed")
+        if isinstance(tz_assumed, str) and tz_assumed.strip():
+            assumed_ids.append(ev.id)
+            if "(manifest hint)" in tz_assumed:
+                hint_zones.add(tz_assumed)
+        else:
+            explicit_ids.append(ev.id)
+
+    assumed_ids.sort()
+    explicit_ids.sort()
+
+    if assumed_ids and explicit_ids:
+        caveats.append(
+            f"Mixed timezone basis: assumed-zone evidence {assumed_ids} coexists with "
+            f"explicit-zone evidence {explicit_ids}; ordering between the groups is uncertain."
+        )
+
+    if hint_zones:
+        zones_str = ", ".join(sorted(hint_zones))
+        caveats.append(
+            f"A single declared zone ({zones_str}) was applied to all evidence without "
+            f"an explicit zone: {assumed_ids}."
+        )
+
+    # Check overlapping chunk spans.
+    spans.sort(key=lambda s: (s[1], s[0]))
+    overlap_pairs: list[str] = []
+    for i, (id_a, start_a, end_a) in enumerate(spans):
+        if end_a <= start_a:
+            continue
+        for id_b, start_b, end_b in spans:
+            if id_a == id_b:
+                continue
+            if start_a <= start_b <= end_a:
+                overlap_pairs.append(f"{id_b} inside {id_a}")
+    for pair in sorted(set(overlap_pairs)):
+        caveats.append(
+            f"Overlapping time span ({pair}): ordering within that window is unresolved; "
+            "a narrower line-level search is needed."
+        )
+
+    return tuple(caveats)
+
+
+def timeline_to_json(
+    timeline: Sequence[TimelineEvent],
+    untimed_ids: Sequence[str],
+) -> str:
+    """Return canonical deterministic JSON for ``(timeline, untimed_ids)``."""
+    payload = {
+        "events": [ev.model_dump(mode="json") for ev in timeline],
+        "untimed_ids": list(untimed_ids),
+    }
+    return json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=False)

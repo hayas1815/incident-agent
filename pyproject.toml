@@ -13,6 +13,7 @@ dependencies = [
     "networkx",
     "jinja2",
     "PyYAML",
+    "tzdata",
 ]
 
 [project.optional-dependencies]

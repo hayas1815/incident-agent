@@ -35,3 +35,4 @@ Versions and licences are read from `importlib.metadata` of the installed enviro
 | sqlglot | 30.41.0 | MIT |
 | typing-inspection | 0.4.5 | MIT |
 | typing_extensions | 4.16.0 | PSF-2.0 |
+| tzdata | 2026.6 | Apache-2.0 | IANA time-zone database for the opt-in manifest timezone hint | From installed metadata |
