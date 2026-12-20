@@ -594,13 +594,14 @@ def _build_auth_perm_held(root: Path, seed: int, variant: str) -> None:
         "signal.txt",
         "Ticket: Spark ingest job failed authentication at 14:40 IST. Contact oncall +91 98765 43210.\n",
     )
-    # Audit log is in UTC: 08:55Z == 14:25 IST (BEFORE the 14:40 IST failure).
+    # Audit log has NO timezone marker and is in IST (14:25 IST == 08:55Z, BEFORE the 09:10Z failure).
+    # Without the manifest hint, 14:25 is misread as 14:25Z and sorts AFTER the failure.
     write_jsonl(
         root,
         "audit/sa_keys.jsonl",
         [
             {
-                "timestamp": "2026-12-15T08:55:00Z",
+                "timestamp": "2026-12-15 14:25:00",
                 "severity": "NOTICE",
                 "protoPayload": {
                     "methodName": "DisableServiceAccountKey",
@@ -633,15 +634,15 @@ def _build_auth_perm_held(root: Path, seed: int, variant: str) -> None:
             ]
         },
     )
-    # Logs have NO timezone marker and are in IST (14:40 IST == 09:10Z).
+    # Failure log uses explicit UTC timestamps (09:10:10Z == 14:40:10 IST).
     # Red herring: consequence-like downstream retry warning.
     write_text(
         root,
         "logs/spark_driver.log",
         "\n".join(
             [
-                "2026-12-15 14:40:10 ERROR spark_ingest_driver Authentication failed: invalid_grant key disabled",
-                "2026-12-15 14:41:00 WARN downstream_notifier Retry backoff window saturated",
+                "2026-12-15T09:10:10Z ERROR spark_ingest_driver Authentication failed: invalid_grant key disabled",
+                "2026-12-15T09:11:00Z WARN downstream_notifier Retry backoff window saturated",
             ]
         )
         + "\n",

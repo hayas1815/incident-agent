@@ -74,6 +74,34 @@ def _evidence_span(ev: Evidence) -> tuple[datetime, datetime] | None:
     return start, end
 
 
+def _git_commit_summary(ev: Evidence) -> str | None:
+    raw_sha = ev.metadata.get("sha")
+    short_sha = str(raw_sha)[:10] if isinstance(raw_sha, str) and raw_sha.strip() else ""
+    lines = ev.content.splitlines()
+    if not short_sha and lines:
+        first = lines[0].strip()
+        if first.startswith("commit "):
+            short_sha = first.split(None, 1)[1][:10]
+
+    # Commit subject is the first non-empty line after the header block's blank line.
+    subject = ""
+    saw_blank = False
+    for line in lines:
+        if not saw_blank:
+            if not line.strip():
+                saw_blank = True
+            continue
+        if line.strip():
+            subject = line.strip()
+            break
+    if not subject and lines:
+        subject = lines[0].strip()
+
+    if short_sha and subject:
+        return f"{short_sha} {subject}"
+    return subject or short_sha or None
+
+
 def _build_description(ev: Evidence, start: datetime, end: datetime) -> str:
     parts: list[str] = [ev.kind]
     meta = ev.metadata
@@ -86,12 +114,15 @@ def _build_description(ev: Evidence, start: datetime, end: datetime) -> str:
     if span_seconds > 0:
         parts.append(f"span={span_seconds}s")
 
-    first_line = next(
-        (ln.strip() for ln in ev.content.splitlines() if ln.strip()),
-        "",
-    )
+    if ev.kind == "git_commit":
+        summary = _git_commit_summary(ev) or ""
+    else:
+        summary = next(
+            (ln.strip() for ln in ev.content.splitlines() if ln.strip()),
+            "",
+        )
     prefix = " | ".join(parts)
-    desc = f"{prefix}: {first_line}" if first_line else prefix
+    desc = f"{prefix}: {summary}" if summary else prefix
     if len(desc) > MAX_DESCRIPTION_LEN:
         return desc[: MAX_DESCRIPTION_LEN - 3] + "..."
     return desc
@@ -216,16 +247,29 @@ def ordering_caveats(evidence: Sequence[Evidence]) -> tuple[str, ...]:
     explicit_ids.sort()
 
     if assumed_ids and explicit_ids:
-        caveats.append(
-            f"Mixed timezone basis: assumed-zone evidence {assumed_ids} coexists with "
-            f"explicit-zone evidence {explicit_ids}; ordering between the groups is uncertain."
+        if hint_zones:
+            clean_zones = sorted(
+                z.removesuffix(" (manifest hint)").strip() for z in hint_zones
+            )
+            zones_str = ", ".join(clean_zones)
+            caveats.append(
+                f"Mixed timezone basis (uncertainty reduced by manifest hint {zones_str}): "
+                f"a single declared zone was applied to un-zoned evidence {assumed_ids}; "
+                f"explicit-zone evidence: {explicit_ids}."
+            )
+        else:
+            caveats.append(
+                f"Mixed timezone basis: assumed-zone evidence {assumed_ids} coexists with "
+                f"explicit-zone evidence {explicit_ids}; ordering between the groups is uncertain."
+            )
+    elif hint_zones:
+        clean_zones = sorted(
+            z.removesuffix(" (manifest hint)").strip() for z in hint_zones
         )
-
-    if hint_zones:
-        zones_str = ", ".join(sorted(hint_zones))
+        zones_str = ", ".join(clean_zones)
         caveats.append(
-            f"A single declared zone ({zones_str}) was applied to all evidence without "
-            f"an explicit zone: {assumed_ids}."
+            f"A single declared zone ({zones_str}) from the manifest hint was applied to "
+            f"all evidence without an explicit zone: {assumed_ids}."
         )
 
     # Check overlapping chunk spans.

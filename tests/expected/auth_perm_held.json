@@ -41,6 +41,6 @@
   ],
   "red_herring_notes": [
     "downstream_notifier retry backoff warning is a downstream consequence",
-    "spark_driver.log omits timezone and is in IST (manifest hint Asia/Kolkata) while audit is UTC"
+    "sa_keys.jsonl omits timezone and is in IST (manifest hint Asia/Kolkata) while spark_driver.log is explicit UTC"
   ]
 }

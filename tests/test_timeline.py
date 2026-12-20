@@ -55,33 +55,55 @@ def _ingest_scenario(
 
 
 def test_auth_perm_held_without_and_with_manifest_timezone_hint(tmp_path):
-    # WITHOUT hint: IST log is assumed UTC (14:40Z), so UTC audit (08:55Z) is earlier,
-    # Wait: verify actual ordering between spark_driver.log and sa_keys.jsonl.
+    # (a) WITHOUT hint: naive IST cause (14:25:00) is misread as 14:25Z,
+    # so explicit UTC failure (09:10:10Z) sorts BEFORE its cause.
     ledger_no_hint, hint = _ingest_scenario(tmp_path / "no_hint", "auth_perm_held", use_manifest_tz=False)
     assert hint == "Asia/Kolkata"
     ev_no_hint = ledger_no_hint.all()
     timeline_no_hint, _ = build_timeline(ev_no_hint)
-    caveats_no_hint = ordering_caveats(ev_no_hint)
-    assert any("Mixed timezone basis" in c for c in caveats_no_hint)
+    audit_no_hint = next(e for e in ev_no_hint if "sa_keys.jsonl" in str(e.metadata.get("reference", "")))
+    fail_no_hint = next(e for e in ev_no_hint if "spark_driver.log" in str(e.metadata.get("reference", "")))
 
-    # WITH manifest hint: IST 14:40:10 -> 09:10:10Z; audit 08:55:00Z precedes failure!
+    assert fail_no_hint.timestamp < audit_no_hint.timestamp
+    idx_audit_nh = next(i for i, e in enumerate(timeline_no_hint) if audit_no_hint.id in e.evidence_ids)
+    idx_fail_nh = next(i for i, e in enumerate(timeline_no_hint) if fail_no_hint.id in e.evidence_ids)
+    assert idx_fail_nh < idx_audit_nh
+
+    caveats_no_hint = ordering_caveats(ev_no_hint)
+    assert any("Mixed timezone basis" in c and "uncertain" in c for c in caveats_no_hint)
+
+    # (c, part 1) change_candidates excludes the cause without the hint.
+    cands_no_hint = change_candidates(
+        timeline_no_hint, ev_no_hint, fail_no_hint.timestamp, timedelta(hours=1)
+    )
+    assert all(audit_no_hint.id not in c.event.evidence_ids for c in cands_no_hint)
+
+    # (b) WITH manifest hint: IST 14:25:00 -> 08:55:00Z, which PRECEDES 09:10:10Z failure.
     ledger_hint, _ = _ingest_scenario(tmp_path / "with_hint", "auth_perm_held", use_manifest_tz=True)
     ev_hint = ledger_hint.all()
     timeline_hint, untimed_hint = build_timeline(ev_hint)
     audit_ev = next(e for e in ev_hint if "sa_keys.jsonl" in str(e.metadata.get("reference", "")))
     fail_ev = next(e for e in ev_hint if "spark_driver.log" in str(e.metadata.get("reference", "")))
 
-    assert fail_ev.metadata["timezone_assumed"] == "Asia/Kolkata (manifest hint)"
+    assert audit_ev.metadata["timezone_assumed"] == "Asia/Kolkata (manifest hint)"
     assert audit_ev.timestamp < fail_ev.timestamp
 
-    # Caveat notes that a single declared zone was applied to assumed-zone evidence.
+    # Caveat says uncertainty is reduced by the manifest hint (exactly once).
     caveats_hint = ordering_caveats(ev_hint)
-    assert any("single declared zone" in c and "Asia/Kolkata (manifest hint)" in c for c in caveats_hint)
+    matching_caveat = next(c for c in caveats_hint if "reduced by manifest hint" in c)
+    assert "Asia/Kolkata" in matching_caveat
+    assert matching_caveat.lower().count("manifest hint") == 1
+    assert all("ordering between the groups is uncertain" not in c for c in caveats_hint)
 
-    # Verify ordering inside timeline_hint.
     idx_audit = next(i for i, e in enumerate(timeline_hint) if audit_ev.id in e.evidence_ids)
     idx_fail = next(i for i, e in enumerate(timeline_hint) if fail_ev.id in e.evidence_ids)
     assert idx_audit < idx_fail
+
+    # (c, part 2) change_candidates includes the cause with the hint.
+    cands_hint = change_candidates(
+        timeline_hint, ev_hint, fail_ev.timestamp, timedelta(hours=1)
+    )
+    assert any(audit_ev.id in c.event.evidence_ids for c in cands_hint)
 
     # Determinism check.
     t2, u2 = build_timeline(ev_hint)
@@ -150,7 +172,10 @@ def test_change_candidates_sql_error_and_ignores_non_mutating_event(tmp_path):
     cands = change_candidates(timeline, evidence, fail_ts, timedelta(hours=1))
     assert cands
     assert cands[0].reason == "git_commit"
+    assert "refactor: simplify join expression" in cands[0].event.description
     ev_by_id = {e.id: e for e in evidence}
+    sha10 = str(ev_by_id[cands[0].event.evidence_ids[0]].metadata["sha"])[:10]
+    assert sha10 in cands[0].event.description
     assert "refactor: simplify join expression" in ev_by_id[cands[0].event.evidence_ids[0]].content
     # Ensure older commit outside the 1-hour window is excluded.
     assert all(
