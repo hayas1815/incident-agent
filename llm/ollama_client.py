@@ -71,6 +71,11 @@ class OllamaClient:
         self.endpoint_host = host
         self.is_offline = host in _LOOPBACK_HOSTS
         self.last_token_ratio: float | None = None
+        self.last_estimated_tokens: int = 0
+        self.last_reported_tokens: int = 0
+        self.last_load_duration_s: float = 0.0
+        self.last_prompt_eval_duration_s: float = 0.0
+        self.last_eval_duration_s: float = 0.0
         self.digest_note: str | None = None
         self._digest_fetched = False
 
@@ -202,6 +207,15 @@ class OllamaClient:
         eval_tokens_raw = data.get("eval_count")
         prompt_tokens = int(prompt_tokens_raw) if isinstance(prompt_tokens_raw, int) else 0
         eval_tokens = int(eval_tokens_raw) if isinstance(eval_tokens_raw, int) else 0
+
+        load_ns = data.get("load_duration")
+        p_eval_ns = data.get("prompt_eval_duration")
+        eval_ns = data.get("eval_duration")
+        self.last_load_duration_s = (int(load_ns) / 1e9) if isinstance(load_ns, int) else 0.0
+        self.last_prompt_eval_duration_s = (int(p_eval_ns) / 1e9) if isinstance(p_eval_ns, int) else 0.0
+        self.last_eval_duration_s = (int(eval_ns) / 1e9) if isinstance(eval_ns, int) else 0.0
+        self.last_estimated_tokens = est_in
+        self.last_reported_tokens = prompt_tokens
 
         if prompt_tokens > 0:
             if est_in > 0:
