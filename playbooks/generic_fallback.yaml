@@ -1,0 +1,29 @@
+class_id: generic_fallback
+version: "1.0"
+description: Fallback investigation guide for unseen or ambiguous failure classes.
+typical_symptoms:
+  - Unclassified error or SLO breach
+  - Unexpected job delay, failure, or missing output
+hypothesis_templates:
+  - "A recent change before the first anomaly affected {component}"
+  - "An upstream dependency of {component} degraded or stopped producing expected output"
+evidence_checklist:
+  - source: logs
+    purpose: Find the earliest anomaly timestamp and affected component
+  - source: run_history
+    purpose: Compare the failing run against the last healthy run
+  - source: git
+    purpose: Identify code or config changes committed before the first anomaly
+  - source: lineage
+    purpose: Trace upstream dependencies of the alerting component
+  - source: config
+    purpose: Check runtime parameters and resource limits near the failure window
+  - source: audit
+    purpose: Check administrative or access changes before the anomaly
+confirm_if:
+  - A specific change or fault precedes the first anomaly and links to the symptom via lineage or logs
+reject_if:
+  - No causal link or healthy-vs-failing difference supports the hypothesis
+recommendation_options:
+  - Gather the missing evidence and re-run investigation before proposing changes
+  - Escalate to the component owner with the timeline and open questions

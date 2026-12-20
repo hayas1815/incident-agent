@@ -1,0 +1,28 @@
+class_id: data_quality_or_unexpected_source_data
+version: "1.0"
+description: Validly structured source data contains unexpected nulls, duplicates, ranges, or encodings.
+typical_symptoms:
+  - Data validation assertions or anomaly checks fail on incoming batches
+  - Downstream metrics drift sharply without pipeline crashes
+hypothesis_templates:
+  - "Source records delivered to {component} introduced unexpected values or duplicates"
+  - "An upstream business rule change shifted value distributions entering {component}"
+evidence_checklist:
+  - source: data
+    purpose: Inspect sample source records for nulls, duplicates, or out-of-range values
+  - source: logs
+    purpose: Capture exact validation rule failures and affected row counts
+  - source: run_history
+    purpose: Identify the first batch that failed quality checks
+  - source: lineage
+    purpose: Trace the source feed back to its origin system
+confirm_if:
+  - Sample records contain invalid values matching the failed quality assertions
+reject_if:
+  - Source records satisfy all value constraints and failures stem from code or schema
+recommendation_options:
+  - Quarantine affected batches and confirm source remediation with data owners
+  - Add defensive data-quality gates upstream before publishing
+commonly_confused_with:
+  - class_id: schema_or_data_contract_change
+    how_to_tell_apart: Data-quality issues preserve expected columns and types while violating value invariants

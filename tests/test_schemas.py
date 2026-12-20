@@ -513,3 +513,10 @@ def test_package_json_round_trip():
     raw = pkg.model_dump_json()
     restored = Package.model_validate_json(raw)
     assert restored == pkg
+
+
+def test_incident_summary_accepts_unknown_severity():
+    base = _make_package()
+    unknown_sev = base.incident.model_copy(update={"severity": "unknown"})
+    pkg = _make_package(incident=unknown_sev)
+    assert pkg.incident.severity == "unknown"

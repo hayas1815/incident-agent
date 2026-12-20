@@ -1,0 +1,28 @@
+class_id: schema_or_data_contract_change
+version: "1.0"
+description: Producer changed field names, types, nullability, or payload structure expected downstream.
+typical_symptoms:
+  - Ingestion or load step rejects records for missing or incompatible fields
+  - Serialization or parsing fails after upstream update
+hypothesis_templates:
+  - "An upstream producer renamed, dropped, or retyped a field consumed by {component}"
+  - "The target schema of {component} drifted from incoming source files"
+evidence_checklist:
+  - source: data
+    purpose: Inspect incoming file headers or sample records for structure changes
+  - source: logs
+    purpose: Check load or validator output for column mismatch details
+  - source: git
+    purpose: Compare expected schema definitions before and after the failure
+  - source: lineage
+    purpose: Identify the upstream producer feeding the failing loader
+confirm_if:
+  - Incoming source structure disagrees with the declared schema of the failing step
+reject_if:
+  - Sample headers and types match the declared target schema exactly
+recommendation_options:
+  - Align producer contract or loader schema mapping after review
+  - Add contract compatibility checks before ingestion
+commonly_confused_with:
+  - class_id: data_quality_or_unexpected_source_data
+    how_to_tell_apart: Data-quality bugs keep valid schema structure but contain unexpected values

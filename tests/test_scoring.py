@@ -461,6 +461,7 @@ def test_scorer_matches_whole_words_only():
 def test_no_test_imports_or_expected_answer_leaks_in_production():
     fingerprints: set[str] = set()
     for path in sorted(_EXPECTED_DIR.glob("*.json")):
+        fingerprints.add(path.stem)
         exp = ExpectedAnswer.model_validate_json(path.read_text(encoding="utf-8"))
         for req in exp.required_evidence:
             fingerprints.add(req.quote)

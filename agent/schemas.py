@@ -136,7 +136,7 @@ class IncidentSummary(_StrictModel):
     is_real_incident: bool
     failure_domain: str
     runner_up_domain: str | None = None
-    severity: Literal["critical", "high", "medium", "low", "none"]
+    severity: Literal["critical", "high", "medium", "low", "none", "unknown"]
     severity_justification: str
     first_affected_component: str | None = None
     grouped_signal_ids: list[str] = Field(default_factory=list)

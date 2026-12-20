@@ -73,6 +73,7 @@ class EvidenceLedger:
         result: RetrievalResult,
         *,
         default_timezone: str | None = None,
+        extra_metadata: dict[str, object] | None = None,
     ) -> list[Evidence]:
         """Mask the whole result first, then adapt, sanitize metadata, and store."""
         effective_tz = (
@@ -107,6 +108,8 @@ class EvidenceLedger:
 
             ev_id = self._next_id()
             meta = dict(draft.metadata)
+            if extra_metadata:
+                meta.update(extra_metadata)
             meta["reference"] = draft.reference
             provisional = Evidence(
                 id=ev_id,

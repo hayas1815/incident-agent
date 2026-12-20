@@ -1,0 +1,28 @@
+class_id: authentication_permissions_or_connectivity
+version: "1.0"
+description: Access denied, expired or disabled credentials, IAM policy changes, or network reachability loss.
+typical_symptoms:
+  - Jobs or clients fail with authorization or authentication denials
+  - Connections fail to establish across trust or network boundaries
+hypothesis_templates:
+  - "A policy or role change removed required access for {component}"
+  - "A credential or key used by {component} was disabled, rotated, or expired"
+evidence_checklist:
+  - source: audit
+    purpose: Check identity, policy, and key-lifecycle events preceding the failure
+  - source: config
+    purpose: Map the failing workload to its configured runtime identity
+  - source: logs
+    purpose: Confirm authorization denial or authentication failure timestamps
+  - source: run_history
+    purpose: Verify access succeeded before the identity or policy event
+confirm_if:
+  - Identity mapping links the failing workload to a preceding policy or credential change
+reject_if:
+  - Audit records show no identity or network changes and authorization succeeds on retry
+recommendation_options:
+  - Restore the minimum required role or issue a fresh credential under change control
+  - Verify network egress/firewall policy with the security owner
+commonly_confused_with:
+  - class_id: api_failure_or_dependency_issue
+    how_to_tell_apart: Third-party rate limits or upstream 5xx differ from explicit access denials or credential failures
