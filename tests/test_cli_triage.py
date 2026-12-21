@@ -33,7 +33,6 @@ def test_cli_triage_scripted_record_replay_and_masks_output(tmp_path):
             "first_affected_component": "billing_raw",
             "grouped_signal_ids": ["S-001"],
             "grouping_reason": "Single signal.",
-            "playbook_ids": ["authentication_permissions_or_connectivity"],
             "evidence_ids": ["E-001"],
             "severity_evidence_ids": ["E-001"],
             "missing_information": [],

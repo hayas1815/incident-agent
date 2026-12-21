@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 import re
-from datetime import timedelta
-from typing import Any, Literal, Sequence
+from datetime import datetime, timedelta, timezone
+from typing import Literal, Sequence
 
 from pydantic import BaseModel, ConfigDict, Field, create_model
 
@@ -28,18 +28,37 @@ from safety.envelope import wrap_untrusted
 from safety.masker import MaskSession, mask_text
 
 MAX_FREE_TEXT_LEN = 300
+MAX_EVIDENCE_IDS = 8
 _CONTROL_CHARS_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 _SEVERITY_VALUES = ("critical", "high", "medium", "low", "none", "unknown")
+_ERROR_LEVEL_RE = re.compile(r"\b(ERROR|FATAL|CRITICAL)\b")
+_EV_ID_RE = re.compile(r"\bE-\d+\b")
+_SLA_TERM_RE = re.compile(r"(?i)\b(?:sla|slo|service[- ]level)\b")
+_COMP_TOKEN_RE = re.compile(r"[A-Za-z0-9_.:/-]{3,}")
 
 
-def _clean_model_text(text: str | None, session: MaskSession, max_len: int = MAX_FREE_TEXT_LEN) -> str:
+def _truncate_word_boundary(text: str, max_len: int) -> str:
+    if len(text) <= max_len:
+        return text
+    cutoff = max(0, max_len - 3)
+    window = text[:cutoff]
+    if cutoff < len(text) and not text[cutoff].isspace():
+        last_space = window.rfind(" ")
+        if last_space > 0:
+            window = window[:last_space]
+    return window.rstrip() + "..."
+
+
+def _clean_model_text(
+    text: str | None,
+    session: MaskSession,
+    max_len: int = MAX_FREE_TEXT_LEN,
+) -> str:
     if not text:
         return ""
     stripped = _CONTROL_CHARS_RE.sub("", text).strip()
     masked, _ = mask_text(stripped, session)
-    if len(masked) > max_len:
-        return masked[: max_len - 3] + "..."
-    return masked
+    return _truncate_word_boundary(masked, max_len)
 
 
 class GroupingCandidate(BaseModel):
@@ -50,6 +69,16 @@ class GroupingCandidate(BaseModel):
     signal_ids: tuple[str, ...]
     shared_upstream_nodes: tuple[str, ...]
     evidence_ids: tuple[str, ...]
+
+
+class FirstFailureCandidate(BaseModel):
+    """Code-computed earliest error component connected to a signal."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    component: str
+    earliest_error_ts: datetime | None = None
+    evidence_ids: tuple[str, ...] = ()
 
 
 class TriageResult(BaseModel):
@@ -76,7 +105,7 @@ class TriageResult(BaseModel):
 
 
 def build_triage_output_model(playbook_ids: Sequence[str]) -> type[BaseModel]:
-    """Build a strict Pydantic ``TriageOutput`` schema with a dynamic ``failure_domain`` enum."""
+    """Build a strict Pydantic ``TriageOutput`` schema (``playbook_ids`` derived by code)."""
     domain_values = tuple(sorted(set(playbook_ids))) + ("none", "other")
     domain_literal = Literal[domain_values]  # type: ignore[valid-type]
     sev_literal = Literal[_SEVERITY_VALUES]  # type: ignore[valid-type]
@@ -94,11 +123,32 @@ def build_triage_output_model(playbook_ids: Sequence[str]) -> type[BaseModel]:
         first_affected_component=(str | None, None),
         grouped_signal_ids=(list[str], Field(default_factory=list)),
         grouping_reason=(str, ""),
-        playbook_ids=(list[str], Field(default_factory=list, max_length=2)),
         evidence_ids=(list[str], Field(default_factory=list)),
         severity_evidence_ids=(list[str], Field(default_factory=list)),
         missing_information=(list[str], Field(default_factory=list)),
     )
+
+
+def _derive_playbook_ids(
+    failure_domain: str,
+    runner_up_domain: str | None,
+    playbooks: dict[str, Playbook],
+) -> tuple[str, ...]:
+    if failure_domain in ("none", "other") or failure_domain.startswith("other:"):
+        return ("generic_fallback",)
+    chosen: list[str] = []
+    if failure_domain in playbooks:
+        chosen.append(failure_domain)
+    if (
+        runner_up_domain
+        and runner_up_domain in playbooks
+        and runner_up_domain not in chosen
+        and len(chosen) < 2
+    ):
+        chosen.append(runner_up_domain)
+    if not chosen:
+        return ("generic_fallback",)
+    return tuple(chosen)
 
 
 def _format_playbook_catalog(playbooks: dict[str, Playbook]) -> str:
@@ -128,7 +178,7 @@ def compute_grouping_candidates(
 
     resolved_by_sig: dict[str, str] = {}
     for sig in signals:
-        for token in re.findall(r"[A-Za-z0-9_.:/-]{3,}", f"{sig.source} {sig.summary}"):
+        for token in _COMP_TOKEN_RE.findall(f"{sig.source} {sig.summary}"):
             cands = graph.resolve(token)
             if len(cands) == 1 and cands[0].reason in ("exact", "last_segment"):
                 resolved_by_sig[sig.id] = cands[0].node
@@ -137,7 +187,6 @@ def compute_grouping_candidates(
     if len(resolved_by_sig) < 2:
         return ()
 
-    # Group signals whose timestamps are all within ``window`` of the earliest.
     timed = [s for s in signals if s.id in resolved_by_sig and s.timestamp is not None]
     if len(timed) < 2:
         candidates_sigs = [s for s in signals if s.id in resolved_by_sig]
@@ -167,15 +216,97 @@ def compute_grouping_candidates(
     )
 
 
+def compute_first_failure_candidates(
+    signals: Sequence[Signal],
+    ledger: EvidenceLedger,
+    graph: DependencyGraph | None,
+    *,
+    limit: int = 3,
+) -> tuple[FirstFailureCandidate, ...]:
+    """Find top ERROR/FATAL/CRITICAL components connected to the signal(s), earliest first."""
+    allowed_nodes: set[str] = set()
+    sig_text_tokens: set[str] = set()
+
+    for sig in signals:
+        for token in _COMP_TOKEN_RE.findall(f"{sig.source} {sig.summary}"):
+            sig_text_tokens.add(token.lower())
+            if graph is not None:
+                cands = graph.resolve(token)
+                if len(cands) == 1 and cands[0].reason in ("exact", "last_segment"):
+                    node = cands[0].node
+                    allowed_nodes.add(node)
+                    allowed_nodes.update(graph.upstream(node))
+                    allowed_nodes.update(graph.downstream(node))
+
+    by_comp: dict[str, tuple[datetime | None, set[str]]] = {}
+    for ev in ledger.all():
+        if not _ERROR_LEVEL_RE.search(ev.content):
+            sev = str(ev.metadata.get("severity", "")).upper()
+            if sev not in ("ERROR", "FATAL", "CRITICAL"):
+                continue
+        comp = ev.metadata.get("component")
+        if not isinstance(comp, str) or not comp.strip():
+            continue
+        comp_clean = comp.strip()
+        comp_low = comp_clean.lower()
+
+        connected = False
+        if allowed_nodes:
+            if comp_low in allowed_nodes:
+                connected = True
+            elif graph is not None:
+                cands = graph.resolve(comp_clean)
+                if any(c.node in allowed_nodes for c in cands if c.reason in ("exact", "last_segment")):
+                    connected = True
+        else:
+            if comp_low in sig_text_tokens:
+                connected = True
+
+        if not connected:
+            continue
+
+        prev_ts, prev_ids = by_comp.get(comp_low, (None, set()))
+        new_ts = prev_ts
+        if ev.timestamp is not None:
+            new_ts = ev.timestamp if prev_ts is None else min(prev_ts, ev.timestamp)
+        prev_ids.add(ev.id)
+        by_comp[comp_low] = (new_ts, prev_ids)
+
+    far_future = datetime(9999, 12, 31, tzinfo=timezone.utc)
+    ranked = sorted(
+        by_comp.items(),
+        key=lambda kv: (kv[1][0] or far_future, kv[0]),
+    )[:limit]
+    return tuple(
+        FirstFailureCandidate(
+            component=comp,
+            earliest_error_ts=ts,
+            evidence_ids=tuple(sorted(eids)),
+        )
+        for comp, (ts, eids) in ranked
+    )
+
+
 def _verify_component(
     component: str | None,
     signals: Sequence[Signal],
     ledger: EvidenceLedger,
     graph: DependencyGraph | None,
+    candidates: tuple[FirstFailureCandidate, ...],
 ) -> tuple[bool, str | None]:
-    if not component:
+    if not component or component.lower() == "unknown":
         return False, None
     comp_low = component.lower()
+
+    if candidates:
+        cand_names = {c.component.lower() for c in candidates}
+        if comp_low in cand_names:
+            return True, None
+        return (
+            False,
+            f"first_affected_component {component!r} is not among computed first-failure candidates {sorted(cand_names)}",
+        )
+
     if graph is not None:
         cands = graph.resolve(component)
         if any(c.reason in ("exact", "last_segment") for c in cands):
@@ -192,7 +323,7 @@ def _verify_component(
 def _undetermined_fallback(reason: str) -> TriageResult:
     return TriageResult(
         is_real_incident=True,
-        real_vs_false_reason=reason[:MAX_FREE_TEXT_LEN],
+        real_vs_false_reason=_truncate_word_boundary(reason, MAX_FREE_TEXT_LEN),
         failure_domain="other:undetermined",
         runner_up_domain=None,
         severity="unknown",
@@ -214,7 +345,6 @@ def _semantic_errors(
     parsed: BaseModel,
     valid_ev_ids: set[str],
     valid_sig_ids: set[str],
-    valid_playbooks: set[str],
 ) -> list[str]:
     errs: list[str] = []
     if parsed.failure_domain == "other":  # type: ignore[attr-defined]
@@ -233,11 +363,23 @@ def _semantic_errors(
         if sid not in valid_sig_ids:
             errs.append("grouped_signal_ids: unknown_signal_id")
             break
-    for pid in parsed.playbook_ids:  # type: ignore[attr-defined]
-        if pid not in valid_playbooks:
-            errs.append("playbook_ids: unknown_playbook_id")
-            break
     return errs
+
+
+def _cap_evidence_ids(
+    raw_ids: Sequence[str],
+    priority_ids: Sequence[str],
+    limit: int = MAX_EVIDENCE_IDS,
+) -> tuple[str, ...]:
+    ordered: list[str] = []
+    seen: set[str] = set()
+    for eid in [*priority_ids, *raw_ids]:
+        if eid not in seen:
+            seen.add(eid)
+            ordered.append(eid)
+            if len(ordered) >= limit:
+                break
+    return tuple(ordered)
 
 
 def _finalize_result(
@@ -247,35 +389,58 @@ def _finalize_result(
     ledger: EvidenceLedger,
     mask_session: MaskSession,
     graph: DependencyGraph | None,
+    playbooks: dict[str, Playbook],
+    grouping_cands: tuple[GroupingCandidate, ...],
+    ff_cands: tuple[FirstFailureCandidate, ...],
 ) -> TriageResult:
     flagged_ids = {f.evidence_id for f in ledger.injection_flags()}
+    ev_by_id = {ev.id: ev for ev in ledger.all()}
     notes: list[str] = []
 
     raw_domain: str = parsed.failure_domain  # type: ignore[attr-defined]
     other_label = _clean_model_text(parsed.other_label, mask_session)  # type: ignore[attr-defined]
     final_domain = f"other:{other_label}" if raw_domain == "other" and other_label else raw_domain
+    runner_up = _clean_model_text(parsed.runner_up_domain, mask_session) or None  # type: ignore[attr-defined]
+
+    # playbook_ids derived strictly by CODE from failure_domain / runner_up_domain.
+    derived_playbooks = _derive_playbook_ids(final_domain, runner_up, playbooks)
 
     is_real: bool = parsed.is_real_incident  # type: ignore[attr-defined]
-    ev_ids = tuple(parsed.evidence_ids)  # type: ignore[attr-defined]
-    sev_ev_ids = tuple(parsed.severity_evidence_ids)  # type: ignore[attr-defined]
+    raw_ev_ids = list(parsed.evidence_ids)  # type: ignore[attr-defined]
+    raw_sev_ids = list(parsed.severity_evidence_ids)  # type: ignore[attr-defined]
     severity: str = parsed.severity  # type: ignore[attr-defined]
     sev_just = _clean_model_text(parsed.severity_justification, mask_session)  # type: ignore[attr-defined]
     real_reason = _clean_model_text(parsed.real_vs_false_reason, mask_session)  # type: ignore[attr-defined]
     group_reason = _clean_model_text(parsed.grouping_reason, mask_session)  # type: ignore[attr-defined]
     raw_comp = _clean_model_text(parsed.first_affected_component, mask_session) or None  # type: ignore[attr-defined]
+    missing_info = [
+        _clean_model_text(m, mask_session) for m in parsed.missing_information  # type: ignore[attr-defined]
+    ]
+
+    # Merge any valid ledger E-### IDs written inside severity_justification.
+    sev_id_set = list(dict.fromkeys(raw_sev_ids))
+    for found_id in _EV_ID_RE.findall(sev_just):
+        if found_id in ev_by_id and found_id not in sev_id_set:
+            sev_id_set.append(found_id)
+
+    # Cap evidence_ids at MAX_EVIDENCE_IDS (prioritizing severity + grouping IDs).
+    grouping_ev_ids = [eid for g in grouping_cands for eid in g.evidence_ids]
+    capped_ev_ids = _cap_evidence_ids(raw_ev_ids, [*sev_id_set, *grouping_ev_ids])
 
     # False-alarm verdict MUST cite at least one unflagged evidence ID.
     if not is_real:
-        unflagged_cited = [eid for eid in ev_ids if eid not in flagged_ids]
+        unflagged_cited = [eid for eid in capped_ev_ids if eid not in flagged_ids]
         if not unflagged_cited:
             is_real = True
             notes.append(
                 "overridden: false-alarm verdict cited no unflagged evidence; kept as real incident"
             )
 
-    # Severity justification relying ONLY on flagged evidence -> unknown.
-    sev_check_ids = sev_ev_ids if sev_ev_ids else ev_ids
-    if sev_check_ids and all(eid in flagged_ids for eid in sev_check_ids):
+    # Severity checks: empty evidence OR relying only on flagged evidence -> unknown.
+    if severity not in ("unknown", "none") and not sev_id_set:
+        severity = "unknown"
+        notes.append("overridden: severity had no supporting evidence IDs; replaced with unknown")
+    elif sev_id_set and all(eid in flagged_ids for eid in sev_id_set):
         if severity != "unknown":
             notes.append(
                 "overridden: severity relied only on flagged evidence; replaced with unknown"
@@ -283,30 +448,38 @@ def _finalize_result(
         severity = "unknown"
         sev_just = "not available in evidence (cited evidence was flagged for injection)"
 
-    comp_verified, comp_note = _verify_component(raw_comp, signals, ledger, graph)
+    # SLA/SLO grounding check.
+    if _SLA_TERM_RE.search(sev_just):
+        source_blob = " ".join(
+            [
+                *(ev_by_id[eid].content for eid in [*capped_ev_ids, *sev_id_set] if eid in ev_by_id),
+                *(sig.summary for sig in signals),
+            ]
+        )
+        if not _SLA_TERM_RE.search(source_blob):
+            notes.append("SLA/SLO statement not supported by cited evidence")
+            if not any("sla" in m.lower() for m in missing_info):
+                missing_info.append("SLA target")
+
+    comp_verified, comp_note = _verify_component(raw_comp, signals, ledger, graph, ff_cands)
     if comp_note:
         notes.append(comp_note)
-
-    playbooks_chosen = tuple(parsed.playbook_ids) or ("generic_fallback",)  # type: ignore[attr-defined]
-    missing_info = tuple(
-        _clean_model_text(m, mask_session) for m in parsed.missing_information  # type: ignore[attr-defined]
-    )
 
     return TriageResult(
         is_real_incident=is_real,
         real_vs_false_reason=real_reason,
         failure_domain=final_domain,
-        runner_up_domain=_clean_model_text(parsed.runner_up_domain, mask_session) or None,  # type: ignore[attr-defined]
+        runner_up_domain=runner_up,
         severity=severity,  # type: ignore[arg-type]
         severity_justification=sev_just or "not available in evidence",
         first_affected_component=raw_comp,
         component_verified=comp_verified,
         grouped_signal_ids=tuple(parsed.grouped_signal_ids),  # type: ignore[attr-defined]
         grouping_reason=group_reason,
-        playbook_ids=playbooks_chosen,
-        evidence_ids=ev_ids,
-        severity_evidence_ids=sev_ev_ids,
-        missing_information=missing_info,
+        playbook_ids=derived_playbooks,
+        evidence_ids=capped_ev_ids,
+        severity_evidence_ids=tuple(sev_id_set),
+        missing_information=tuple(missing_info),
         notes=tuple(notes),
     )
 
@@ -327,21 +500,33 @@ def triage(
     output_model = build_triage_output_model(list(playbooks.keys()))
     valid_ev_ids = {ev.id for ev in ledger.all()}
     valid_sig_ids = {sig.id for sig in signals}
-    valid_playbooks = set(playbooks.keys())
 
     grouping_cands = compute_grouping_candidates(signals, graph, window=grouping_window)
+    ff_cands = compute_first_failure_candidates(signals, ledger, graph)
     catalog_text = _format_playbook_catalog(playbooks)
-    group_text = ""
+
+    extra_blocks: list[str] = []
     if grouping_cands:
         lines = [
             f"- Candidate group signals={list(g.signal_ids)} shared_upstream={list(g.shared_upstream_nodes)} evidence={list(g.evidence_ids)}"
             for g in grouping_cands
         ]
-        group_text = "\n\n## GROUPING CANDIDATES\n" + wrap_untrusted(
-            "GROUPING", "graph.shared_upstream", "\n".join(lines)
+        extra_blocks.append(
+            "## GROUPING CANDIDATES\n"
+            + wrap_untrusted("GROUPING", "graph.shared_upstream", "\n".join(lines))
+        )
+    if ff_cands:
+        lines = [
+            f"- {c.component} (earliest_error={c.earliest_error_ts.isoformat() if c.earliest_error_ts else 'untimed'}, evidence={list(c.evidence_ids)})"
+            for c in ff_cands
+        ]
+        extra_blocks.append(
+            "## FIRST-FAILURE CANDIDATES\n"
+            + wrap_untrusted("FIRST_FAILURE", "agent.triage", "\n".join(lines))
         )
 
-    user_content = f"## PLAYBOOKS\n{catalog_text}{group_text}\n\n{context.prompt_body}"
+    facts_suffix = ("\n\n" + "\n\n".join(extra_blocks)) if extra_blocks else ""
+    user_content = f"## PLAYBOOKS\n{catalog_text}{facts_suffix}\n\n{context.prompt_body}"
     base_messages = [ModelMessage(role="user", content=user_content)]
 
     def _ask(messages: list[ModelMessage]) -> BaseModel:
@@ -359,7 +544,7 @@ def triage(
 
     try:
         parsed = _ask(base_messages)
-        errs = _semantic_errors(parsed, valid_ev_ids, valid_sig_ids, valid_playbooks)
+        errs = _semantic_errors(parsed, valid_ev_ids, valid_sig_ids)
         if errs:
             retry_msg = (
                 "Your previous response had validation errors (location: type): "
@@ -367,7 +552,7 @@ def triage(
                 + ". Return only valid JSON citing real IDs from the ledger."
             )
             parsed = _ask([*base_messages, ModelMessage(role="user", content=retry_msg)])
-            errs2 = _semantic_errors(parsed, valid_ev_ids, valid_sig_ids, valid_playbooks)
+            errs2 = _semantic_errors(parsed, valid_ev_ids, valid_sig_ids)
             if errs2:
                 return _undetermined_fallback(f"semantic validation failed after retry: {'; '.join(errs2)}")
     except (BudgetExceeded, ContextTooLarge, EgressBlocked, InvalidModelOutput, ProviderError) as exc:
@@ -379,6 +564,9 @@ def triage(
         ledger=ledger,
         mask_session=mask_session,
         graph=graph,
+        playbooks=playbooks,
+        grouping_cands=grouping_cands,
+        ff_cands=ff_cands,
     )
 
 

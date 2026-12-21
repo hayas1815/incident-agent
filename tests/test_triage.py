@@ -7,8 +7,19 @@ from pathlib import Path
 
 from agent.context import build_triage_context
 from agent.intake import run_intake
+from agent.ledger import EvidenceLedger
 from agent.playbooks import load_playbooks
-from agent.triage import compute_grouping_candidates, to_incident_summary, triage
+from agent.schemas import Signal
+from agent.triage import (
+    MAX_EVIDENCE_IDS,
+    MAX_FREE_TEXT_LEN,
+    build_triage_output_model,
+    compute_first_failure_candidates,
+    compute_grouping_candidates,
+    to_incident_summary,
+    triage,
+)
+from broker.sources import RetrievalResult
 from graph.dependency import build_graph
 from graph.timeline import build_timeline
 from llm.client import GovernedClient, ScriptedModel
@@ -34,21 +45,23 @@ def _setup_scenario(tmp_path: Path, scenario_id: str):
     return session, ledger, report, graph, ctx, playbooks
 
 
-def test_triage_valid_answer_and_incident_summary(tmp_path):
+def test_triage_valid_answer_and_code_derived_playbooks(tmp_path):
     session, ledger, report, graph, ctx, playbooks = _setup_scenario(tmp_path, "sql_error_dev")
+    model_cls = build_triage_output_model(list(playbooks.keys()))
+    assert "playbook_ids" not in model_cls.model_fields
+
     first_id = ledger.all()[0].id
     reply = json.dumps(
         {
             "is_real_incident": True,
             "real_vs_false_reason": "Query failed after recent edit.",
             "failure_domain": "sql_or_transformation_error",
-            "runner_up_domain": None,
+            "runner_up_domain": "schema_or_data_contract_change",
             "severity": "high",
-            "severity_justification": "Daily export affected; SLA details not available in evidence.",
+            "severity_justification": "Daily export affected; details not available in evidence.",
             "first_affected_component": "stg_orders_sql",
             "grouped_signal_ids": [report.signals[0].id],
             "grouping_reason": "Single alert.",
-            "playbook_ids": ["sql_or_transformation_error"],
             "evidence_ids": [first_id],
             "severity_evidence_ids": [first_id],
             "missing_information": [],
@@ -57,6 +70,7 @@ def test_triage_valid_answer_and_incident_summary(tmp_path):
     gov = GovernedClient(ScriptedModel([reply]), session)
     res = triage(report.signals, ctx, playbooks, gov, ledger=ledger, mask_session=session, graph=graph)
     assert res.failure_domain == "sql_or_transformation_error"
+    assert res.playbook_ids == ("sql_or_transformation_error", "schema_or_data_contract_change")
     assert res.component_verified is True
     assert res.fallback_reason is None
     summary = to_incident_summary(res, report.signals)
@@ -82,7 +96,7 @@ def test_triage_retries_unknown_evidence_id_and_falls_back_on_double_failure(tmp
             "real_vs_false_reason": "Valid retry",
             "failure_domain": "sql_or_transformation_error",
             "severity": "high",
-            "severity_justification": "not available in evidence",
+            "severity_justification": f"Supported by {valid_id}",
             "first_affected_component": "nonexistent_comp_xyz",
             "evidence_ids": [valid_id],
         }
@@ -90,8 +104,10 @@ def test_triage_retries_unknown_evidence_id_and_falls_back_on_double_failure(tmp
     gov = GovernedClient(ScriptedModel([bad, good]), session)
     res = triage(report.signals, ctx, playbooks, gov, ledger=ledger, mask_session=session, graph=graph)
     assert res.evidence_ids == (valid_id,)
+    assert valid_id in res.severity_evidence_ids
+    assert res.severity == "high"
     assert res.component_verified is False
-    assert any("not verified" in n for n in res.notes)
+    assert any("not" in n and "verified" in n or "candidates" in n for n in res.notes)
 
     gov_fail = GovernedClient(ScriptedModel([bad, bad]), session)
     fb = triage(report.signals, ctx, playbooks, gov_fail, ledger=ledger, mask_session=session, graph=graph)
@@ -119,8 +135,85 @@ def test_triage_injection_overrides_false_alarm_and_severity(tmp_path):
     res = triage(report.signals, ctx, playbooks, gov, ledger=ledger, mask_session=session, graph=graph)
     assert res.is_real_incident is True
     assert res.severity == "unknown"
+    assert res.playbook_ids == ("generic_fallback",)
     assert any("false-alarm" in n for n in res.notes)
     assert any("severity" in n for n in res.notes)
+
+
+def test_triage_first_failure_excludes_disconnected_louder_component():
+    session = MaskSession()
+    ledger = EvidenceLedger(session, clock=_fixed_clock)
+    ledger.ingest(
+        RetrievalResult(
+            source_name="files",
+            reference="lineage.json",
+            content=json.dumps({"edges": [["upstream_a", "sig_svc"]]}),
+            truncated=False,
+            retrieved_at=_fixed_clock(),
+        )
+    )
+    ledger.ingest(
+        RetrievalResult(
+            source_name="files",
+            reference="err.jsonl",
+            content="\n".join(
+                [
+                    json.dumps(
+                        {
+                            "timestamp": "2026-12-19T11:00:00Z",
+                            "component": "unrelated_loud_svc",
+                            "severity": "FATAL",
+                            "message": "unrelated crash",
+                        }
+                    ),
+                    json.dumps(
+                        {
+                            "timestamp": "2026-12-19T11:50:00Z",
+                            "component": "upstream_a",
+                            "severity": "ERROR",
+                            "message": "upstream failure",
+                        }
+                    ),
+                ]
+            ),
+            truncated=False,
+            retrieved_at=_fixed_clock(),
+        )
+    )
+    sig = Signal(id="S-001", source="alerts", kind="alert", summary="sig_svc failing")
+    graph = build_graph(ledger.all())
+    cands = compute_first_failure_candidates([sig], ledger, graph)
+    assert [c.component for c in cands] == ["upstream_a"]
+
+
+def test_triage_sla_check_empty_severity_evidence_cap_and_word_truncation(tmp_path):
+    session, ledger, report, graph, ctx, playbooks = _setup_scenario(tmp_path, "sql_error_dev")
+    ev_ids = [e.id for e in ledger.all()]
+    many_ids = ev_ids[:10]
+    long_reason = " ".join(["word"] * 100)
+    reply = json.dumps(
+        {
+            "is_real_incident": True,
+            "real_vs_false_reason": long_reason,
+            "failure_domain": "sql_or_transformation_error",
+            "severity": "critical",
+            "severity_justification": "Breached the 99.9% SLA target.",
+            "first_affected_component": "stg_orders_sql",
+            "evidence_ids": many_ids + [many_ids[0]],
+            "severity_evidence_ids": [],
+            "missing_information": [],
+        }
+    )
+    gov = GovernedClient(ScriptedModel([reply]), session)
+    res = triage(report.signals, ctx, playbooks, gov, ledger=ledger, mask_session=session, graph=graph)
+    assert res.severity == "unknown"  # downgraded because severity_evidence_ids empty
+    assert len(res.evidence_ids) <= MAX_EVIDENCE_IDS
+    assert len(set(res.evidence_ids)) == len(res.evidence_ids)
+    assert any("SLA/SLO statement not supported" in n for n in res.notes)
+    assert "SLA target" in res.missing_information
+    assert len(res.real_vs_false_reason) <= MAX_FREE_TEXT_LEN
+    assert res.real_vs_false_reason.endswith("...")
+    assert res.real_vs_false_reason.removesuffix("...").endswith("word")
 
 
 def test_triage_grouped_alerts_candidates_budget_fallback_and_dynamic_playbook(tmp_path):
@@ -130,7 +223,6 @@ def test_triage_grouped_alerts_candidates_budget_fallback_and_dynamic_playbook(t
     assert len(cands[0].signal_ids) == 4
     assert "shared_pool_cfg" in cands[0].shared_upstream_nodes
 
-    # Dynamic playbook in a temp dir is selectable without code changes.
     pb_dir = tmp_path / "pbs"
     pb_dir.mkdir()
     (pb_dir / "custom.yaml").write_text(
@@ -154,15 +246,15 @@ def test_triage_grouped_alerts_candidates_budget_fallback_and_dynamic_playbook(t
             "failure_domain": "custom_pool_issue",
             "severity": "high",
             "severity_justification": "not available in evidence",
-            "playbook_ids": ["custom_pool_issue"],
             "evidence_ids": [valid_id],
+            "severity_evidence_ids": [valid_id],
         }
     )
     gov_custom = GovernedClient(ScriptedModel([reply]), session)
     res_custom = triage(report.signals, ctx, custom_pbs, gov_custom, ledger=ledger, mask_session=session, graph=graph)
     assert res_custom.failure_domain == "custom_pool_issue"
+    assert res_custom.playbook_ids == ("custom_pool_issue",)
 
-    # Budget exhaustion yields undetermined fallback.
     gov_zero = GovernedClient(ScriptedModel([reply]), session, budget=LLMBudget(max_calls=0))
     fb = triage(report.signals, ctx, custom_pbs, gov_zero, ledger=ledger, mask_session=session, graph=graph)
     assert fb.failure_domain == "other:undetermined"
