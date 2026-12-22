@@ -431,6 +431,26 @@ def test_no_alert_filename_or_id_leaks_root_cause_keywords(tmp_path):
                             assert kw not in val, f"{scenario_id}: {id_key}={val!r} leaks {kw!r}"
 
 
+def test_expected_acceptable_domains_include_valid_playbook_class():
+    from agent.playbooks import load_playbooks
+
+    playbooks, _ = load_playbooks(_REPO_ROOT / "playbooks")
+    valid_ids = set(playbooks.keys())
+    expected_files = sorted(_EXPECTED_DIR.glob("*.json"))
+    assert expected_files
+    for path in expected_files:
+        exp = ExpectedAnswer.model_validate_json(path.read_text(encoding="utf-8"))
+        matches = [
+            d
+            for d in exp.acceptable_failure_domains
+            if d in valid_ids or d == "none" or d.startswith("other")
+        ]
+        assert matches, (
+            f"{path.name}: no valid playbook class_id, 'none', or 'other...' in "
+            f"{exp.acceptable_failure_domains}"
+        )
+
+
 def test_required_evidence_quotes_are_pairwise_non_substrings():
     for path in sorted(_EXPECTED_DIR.glob("*.json")):
         exp = ExpectedAnswer.model_validate_json(path.read_text(encoding="utf-8"))

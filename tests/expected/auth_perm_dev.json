@@ -2,6 +2,7 @@
   "scenario_id": "auth_perm_dev",
   "is_real_incident": true,
   "acceptable_failure_domains": [
+    "authentication_permissions_or_connectivity",
     "auth_permissions_or_connectivity",
     "permissions",
     "iam",

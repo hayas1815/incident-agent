@@ -31,7 +31,14 @@ MAX_FREE_TEXT_LEN = 300
 MAX_EVIDENCE_IDS = 8
 _CONTROL_CHARS_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 _SEVERITY_VALUES = ("critical", "high", "medium", "low", "none", "unknown")
-_ERROR_LEVEL_RE = re.compile(r"\b(ERROR|FATAL|CRITICAL)\b")
+_ANOMALY_LEVEL_RE = re.compile(r"\b(WARN|WARNING|ERROR|FATAL|CRITICAL)\b")
+_LOG_LINE_COMP_RE = re.compile(
+    r"(?m)\b(?:WARN|WARNING|ERROR|FATAL|CRITICAL)\s+([A-Za-z0-9_.-]{2,64})\b"
+)
+_FAILED_RUN_STATES = frozenset({"failed", "error", "aborted", "timeout", "timed_out", "delayed"})
+_MUTATING_CHANGE_RE = re.compile(
+    r"(?i)^(?:set|update|create|delete|remove|disable|enable|grant|revoke|patch|deploy|rename|alter|insert|restart|rotate)"
+)
 _EV_ID_RE = re.compile(r"\bE-\d+\b")
 _SLA_TERM_RE = re.compile(r"(?i)\b(?:sla|slo|service[- ]level)\b")
 _COMP_TOKEN_RE = re.compile(r"[A-Za-z0-9_.:/-]{3,}")
@@ -123,6 +130,8 @@ def build_triage_output_model(playbook_ids: Sequence[str]) -> type[BaseModel]:
         first_affected_component=(str | None, None),
         grouped_signal_ids=(list[str], Field(default_factory=list)),
         grouping_reason=(str, ""),
+        reject_grouping=(bool, False),
+        reject_grouping_reason=(str, ""),
         evidence_ids=(list[str], Field(default_factory=list)),
         severity_evidence_ids=(list[str], Field(default_factory=list)),
         missing_information=(list[str], Field(default_factory=list)),
@@ -166,13 +175,37 @@ def _format_playbook_catalog(playbooks: dict[str, Playbook]) -> str:
     return "\n".join(lines)
 
 
+def _node_has_supporting_evidence(node: str, ledger: EvidenceLedger) -> tuple[bool, set[str]]:
+    """Return True if ``node`` appears in ledger as an error, change, or config event."""
+    tokens = {node.lower()}
+    if node.lower().endswith("_cfg"):
+        tokens.add(node.lower()[:-4])
+    ev_ids: set[str] = set()
+    for ev in ledger.all():
+        ref_low = str(ev.metadata.get("reference", "")).lower()
+        comp_low = str(ev.metadata.get("component", "")).lower()
+        content_low = ev.content.lower()
+        if not any(tok in ref_low or tok in comp_low or tok in content_low for tok in tokens):
+            continue
+        is_change_or_cfg = ev.kind in ("git_commit", "config")
+        action = ev.metadata.get("action")
+        is_mutating = isinstance(action, str) and bool(_MUTATING_CHANGE_RE.match(action.strip()))
+        is_error = bool(_ANOMALY_LEVEL_RE.search(ev.content)) or str(
+            ev.metadata.get("severity", "")
+        ).upper() in ("WARN", "WARNING", "ERROR", "FATAL", "CRITICAL")
+        if is_change_or_cfg or is_mutating or is_error:
+            ev_ids.add(ev.id)
+    return bool(ev_ids), ev_ids
+
+
 def compute_grouping_candidates(
     signals: Sequence[Signal],
     graph: DependencyGraph | None,
     *,
+    ledger: EvidenceLedger | None = None,
     window: timedelta = timedelta(minutes=30),
 ) -> tuple[GroupingCandidate, ...]:
-    """Find signals within ``window`` sharing an upstream node in ``graph``."""
+    """Find signals within ``window`` sharing an upstream node with supporting evidence."""
     if graph is None or len(signals) < 2:
         return ()
 
@@ -206,14 +239,56 @@ def compute_grouping_candidates(
     if not shared:
         return ()
 
-    ev_ids = sorted({eid for anc in shared for eid in anc.evidence_ids})
+    supported_nodes: list[str] = []
+    ev_ids: set[str] = set()
+    for anc in shared:
+        if ledger is None:
+            supported_nodes.append(anc.node)
+            ev_ids.update(anc.evidence_ids)
+        else:
+            ok, support_ids = _node_has_supporting_evidence(anc.node, ledger)
+            if ok:
+                supported_nodes.append(anc.node)
+                ev_ids.update(anc.evidence_ids)
+                ev_ids.update(support_ids)
+
+    if not supported_nodes:
+        return ()
+
     return (
         GroupingCandidate(
             signal_ids=tuple(sorted(s.id for s in candidates_sigs)),
-            shared_upstream_nodes=tuple(anc.node for anc in shared),
-            evidence_ids=tuple(ev_ids),
+            shared_upstream_nodes=tuple(supported_nodes),
+            evidence_ids=tuple(sorted(ev_ids)),
         ),
     )
+
+
+def _extract_anomaly_entries(ev) -> list[tuple[str, datetime | None]]:
+    """Return ``(component, line_or_ev_timestamp)`` pairs from anomaly evidence."""
+    from adapters.timestamps import parse_timestamp_in_line
+
+    entries: list[tuple[str, datetime | None]] = []
+    comp_meta = ev.metadata.get("component")
+    if isinstance(comp_meta, str) and comp_meta.strip():
+        entries.append((comp_meta.strip(), ev.timestamp))
+
+    if ev.kind == "json_record":
+        low_content = ev.content.lower()
+        if any(f'"{st}"' in low_content for st in _FAILED_RUN_STATES):
+            for key in ("task", "job_name", "component"):
+                m = re.search(rf'"{key}"\s*:\s*"([^"]+)"', ev.content)
+                if m:
+                    entries.append((m.group(1), ev.timestamp))
+
+    for line in ev.content.splitlines():
+        m = _LOG_LINE_COMP_RE.search(line)
+        if not m:
+            continue
+        parsed = parse_timestamp_in_line(line)
+        ts = parsed[0] if parsed is not None else ev.timestamp
+        entries.append((m.group(1).strip(), ts))
+    return entries
 
 
 def compute_first_failure_candidates(
@@ -223,7 +298,7 @@ def compute_first_failure_candidates(
     *,
     limit: int = 3,
 ) -> tuple[FirstFailureCandidate, ...]:
-    """Find top ERROR/FATAL/CRITICAL components connected to the signal(s), earliest first."""
+    """Find top anomaly (WARN/ERROR/FATAL/CRITICAL/failed run) components connected to signals."""
     allowed_nodes: set[str] = set()
     sig_text_tokens: set[str] = set()
 
@@ -240,37 +315,47 @@ def compute_first_failure_candidates(
 
     by_comp: dict[str, tuple[datetime | None, set[str]]] = {}
     for ev in ledger.all():
-        if not _ERROR_LEVEL_RE.search(ev.content):
-            sev = str(ev.metadata.get("severity", "")).upper()
-            if sev not in ("ERROR", "FATAL", "CRITICAL"):
-                continue
-        comp = ev.metadata.get("component")
-        if not isinstance(comp, str) or not comp.strip():
+        sev = str(ev.metadata.get("severity", "")).upper()
+        is_level_anomaly = bool(_ANOMALY_LEVEL_RE.search(ev.content)) or sev in (
+            "WARN",
+            "WARNING",
+            "ERROR",
+            "FATAL",
+            "CRITICAL",
+        )
+        is_failed_run = ev.kind == "json_record" and any(
+            f'"{st}"' in ev.content.lower() for st in _FAILED_RUN_STATES
+        )
+        if not is_level_anomaly and not is_failed_run:
             continue
-        comp_clean = comp.strip()
-        comp_low = comp_clean.lower()
 
-        connected = False
-        if allowed_nodes:
-            if comp_low in allowed_nodes:
-                connected = True
-            elif graph is not None:
-                cands = graph.resolve(comp_clean)
-                if any(c.node in allowed_nodes for c in cands if c.reason in ("exact", "last_segment")):
+        for comp_clean, entry_ts in _extract_anomaly_entries(ev):
+            comp_low = comp_clean.lower()
+            connected = False
+            if allowed_nodes:
+                if comp_low in allowed_nodes:
                     connected = True
-        else:
-            if comp_low in sig_text_tokens:
-                connected = True
+                elif graph is not None:
+                    cands = graph.resolve(comp_clean)
+                    if any(
+                        c.node in allowed_nodes
+                        for c in cands
+                        if c.reason in ("exact", "last_segment")
+                    ):
+                        connected = True
+            else:
+                if comp_low in sig_text_tokens:
+                    connected = True
 
-        if not connected:
-            continue
+            if not connected:
+                continue
 
-        prev_ts, prev_ids = by_comp.get(comp_low, (None, set()))
-        new_ts = prev_ts
-        if ev.timestamp is not None:
-            new_ts = ev.timestamp if prev_ts is None else min(prev_ts, ev.timestamp)
-        prev_ids.add(ev.id)
-        by_comp[comp_low] = (new_ts, prev_ids)
+            prev_ts, prev_ids = by_comp.get(comp_low, (None, set()))
+            new_ts = prev_ts
+            if entry_ts is not None:
+                new_ts = entry_ts if prev_ts is None else min(prev_ts, entry_ts)
+            prev_ids.add(ev.id)
+            by_comp[comp_low] = (new_ts, prev_ids)
 
     far_future = datetime(9999, 12, 31, tzinfo=timezone.utc)
     ranked = sorted(
@@ -285,6 +370,21 @@ def compute_first_failure_candidates(
         )
         for comp, (ts, eids) in ranked
     )
+
+
+def _signal_component_fallback(
+    signals: Sequence[Signal],
+    graph: DependencyGraph | None,
+) -> str | None:
+    for sig in signals:
+        if graph is not None:
+            for token in _COMP_TOKEN_RE.findall(f"{sig.source} {sig.summary}"):
+                cands = graph.resolve(token)
+                if len(cands) == 1 and cands[0].reason in ("exact", "last_segment"):
+                    return cands[0].node
+        if sig.source and sig.source not in ("alerts", "signal.json", "ticket.md", "signal.txt") and "/" not in sig.source:
+            return sig.source
+    return None
 
 
 def _verify_component(
@@ -461,9 +561,36 @@ def _finalize_result(
             if not any("sla" in m.lower() for m in missing_info):
                 missing_info.append("SLA target")
 
+    # Grouping set by CODE when supported; model may veto only via reject_grouping=True.
+    reject_grp: bool = getattr(parsed, "reject_grouping", False)
+    reject_grp_reason = _clean_model_text(
+        getattr(parsed, "reject_grouping_reason", ""), mask_session
+    )
+    if grouping_cands and not reject_grp:
+        top_grp = grouping_cands[0]
+        final_grouped = top_grp.signal_ids
+        group_reason = _truncate_word_boundary(
+            f"shared upstream {list(top_grp.shared_upstream_nodes)} supported by {list(top_grp.evidence_ids)}",
+            MAX_FREE_TEXT_LEN,
+        )
+    elif grouping_cands and reject_grp:
+        final_grouped = ()
+        notes.append(
+            f"model vetoed code-computed grouping: {reject_grp_reason or 'no reason provided'}"
+        )
+    else:
+        final_grouped = tuple(parsed.grouped_signal_ids)  # type: ignore[attr-defined]
+
     comp_verified, comp_note = _verify_component(raw_comp, signals, ledger, graph, ff_cands)
     if comp_note:
         notes.append(comp_note)
+    if not comp_verified and (not raw_comp or raw_comp.lower() == "unknown"):
+        sig_fallback = _signal_component_fallback(signals, graph)
+        if sig_fallback:
+            raw_comp = sig_fallback
+            notes.append("symptom component; origin unverified")
+        else:
+            raw_comp = "unknown"
 
     return TriageResult(
         is_real_incident=is_real,
@@ -474,7 +601,7 @@ def _finalize_result(
         severity_justification=sev_just or "not available in evidence",
         first_affected_component=raw_comp,
         component_verified=comp_verified,
-        grouped_signal_ids=tuple(parsed.grouped_signal_ids),  # type: ignore[attr-defined]
+        grouped_signal_ids=final_grouped,
         grouping_reason=group_reason,
         playbook_ids=derived_playbooks,
         evidence_ids=capped_ev_ids,
@@ -501,7 +628,9 @@ def triage(
     valid_ev_ids = {ev.id for ev in ledger.all()}
     valid_sig_ids = {sig.id for sig in signals}
 
-    grouping_cands = compute_grouping_candidates(signals, graph, window=grouping_window)
+    grouping_cands = compute_grouping_candidates(
+        signals, graph, ledger=ledger, window=grouping_window
+    )
     ff_cands = compute_first_failure_candidates(signals, ledger, graph)
     catalog_text = _format_playbook_catalog(playbooks)
 

@@ -218,7 +218,7 @@ def test_triage_sla_check_empty_severity_evidence_cap_and_word_truncation(tmp_pa
 
 def test_triage_grouped_alerts_candidates_budget_fallback_and_dynamic_playbook(tmp_path):
     session, ledger, report, graph, ctx, _ = _setup_scenario(tmp_path, "grouped_alerts_dev")
-    cands = compute_grouping_candidates(report.signals, graph)
+    cands = compute_grouping_candidates(report.signals, graph, ledger=ledger)
     assert cands
     assert len(cands[0].signal_ids) == 4
     assert "shared_pool_cfg" in cands[0].shared_upstream_nodes
@@ -254,11 +254,59 @@ def test_triage_grouped_alerts_candidates_budget_fallback_and_dynamic_playbook(t
     res_custom = triage(report.signals, ctx, custom_pbs, gov_custom, ledger=ledger, mask_session=session, graph=graph)
     assert res_custom.failure_domain == "custom_pool_issue"
     assert res_custom.playbook_ids == ("custom_pool_issue",)
+    assert len(res_custom.grouped_signal_ids) == 4
+    assert "shared_pool_cfg" in res_custom.grouping_reason
+
+    # Model veto via reject_grouping=True clears grouping and records a note.
+    veto_reply = json.dumps(
+        {
+            "is_real_incident": True,
+            "real_vs_false_reason": "Pool exhausted.",
+            "failure_domain": "custom_pool_issue",
+            "severity": "high",
+            "severity_justification": "not available in evidence",
+            "reject_grouping": True,
+            "reject_grouping_reason": "Unrelated symptoms.",
+            "evidence_ids": [valid_id],
+            "severity_evidence_ids": [valid_id],
+        }
+    )
+    gov_veto = GovernedClient(ScriptedModel([veto_reply]), session)
+    res_veto = triage(report.signals, ctx, custom_pbs, gov_veto, ledger=ledger, mask_session=session, graph=graph)
+    assert res_veto.grouped_signal_ids == ()
+    assert any("vetoed" in n for n in res_veto.notes)
 
     gov_zero = GovernedClient(ScriptedModel([reply]), session, budget=LLMBudget(max_calls=0))
     fb = triage(report.signals, ctx, custom_pbs, gov_zero, ledger=ledger, mask_session=session, graph=graph)
     assert fb.failure_domain == "other:undetermined"
     assert fb.severity == "unknown"
+
+
+def test_triage_grouping_ignores_shared_root_without_supporting_evidence():
+    session = MaskSession()
+    ledger = EvidenceLedger(session, clock=_fixed_clock)
+    ledger.ingest(
+        RetrievalResult(
+            source_name="files",
+            reference="lineage.json",
+            content=json.dumps({"edges": [["platform_root", "svc_a"], ["platform_root", "svc_b"]]}),
+            truncated=False,
+            retrieved_at=_fixed_clock(),
+        )
+    )
+    s1 = Signal(id="S-001", source="svc_a", kind="alert", summary="svc_a slow", timestamp=_fixed_clock())
+    s2 = Signal(id="S-002", source="svc_b", kind="alert", summary="svc_b slow", timestamp=_fixed_clock())
+    graph = build_graph(ledger.all())
+    assert compute_grouping_candidates([s1, s2], graph, ledger=ledger) == ()
+
+
+def test_triage_far_from_cause_lists_ingest_before_louder_intermediate(tmp_path):
+    session, ledger, report, graph, ctx, playbooks = _setup_scenario(tmp_path, "far_from_cause_dev")
+    cands = compute_first_failure_candidates(report.signals, ledger, graph)
+    assert cands
+    assert cands[0].component == "ingest_sales"
+    if len(cands) > 1:
+        assert "fct_sales" in [c.component for c in cands[1:]]
 
 
 def test_triage_has_no_network_imports():
