@@ -14,10 +14,7 @@ import re
 import selectors
 import signal
 import subprocess
-<<<<<<< HEAD
-=======
 import threading
->>>>>>> step9
 import time
 from pathlib import Path
 
@@ -178,8 +175,6 @@ class GitReadOnlySource:
         return author
 
     def _build_env(self) -> dict[str, str]:
-<<<<<<< HEAD
-=======
         if os.name == "nt":
             return {
                 "PATH": os.environ.get(
@@ -194,7 +189,6 @@ class GitReadOnlySource:
                 "GIT_TERMINAL_PROMPT": "0",
                 "GIT_NO_REPLACE_OBJECTS": "1",
             }
->>>>>>> step9
         return {
             "PATH": _HARDENED_PATH,
             "HOME": "/nonexistent-incident-agent-home",
@@ -206,11 +200,6 @@ class GitReadOnlySource:
         }
 
     def _kill_process_group(self, proc: subprocess.Popen[bytes]) -> None:
-<<<<<<< HEAD
-        try:
-            os.killpg(proc.pid, signal.SIGKILL)
-        except OSError:
-=======
         if hasattr(os, "killpg"):
             try:
                 os.killpg(proc.pid, signal.SIGKILL)
@@ -220,7 +209,6 @@ class GitReadOnlySource:
                 except OSError:
                     pass
         else:
->>>>>>> step9
             try:
                 proc.kill()
             except OSError:
@@ -230,8 +218,6 @@ class GitReadOnlySource:
         except Exception:
             pass
 
-<<<<<<< HEAD
-=======
     def _spawn_and_collect_windows(
         self,
         proc: subprocess.Popen[bytes],
@@ -330,7 +316,6 @@ class GitReadOnlySource:
             if proc.poll() is None:
                 self._kill_process_group(proc)
 
->>>>>>> step9
     def _spawn_and_collect(
         self,
         cmd: list[str],
@@ -353,12 +338,9 @@ class GitReadOnlySource:
                 f"Unable to execute git binary '{self._git_bin}': {exc}"
             ) from exc
 
-<<<<<<< HEAD
-=======
         if os.name == "nt":
             return self._spawn_and_collect_windows(proc, max_bytes=max_bytes)
 
->>>>>>> step9
         assert proc.stdout is not None and proc.stderr is not None
         os.set_blocking(proc.stdout.fileno(), False)
         os.set_blocking(proc.stderr.fileno(), False)
