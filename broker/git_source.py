@@ -14,6 +14,10 @@ import re
 import selectors
 import signal
 import subprocess
+<<<<<<< HEAD
+=======
+import threading
+>>>>>>> step9
 import time
 from pathlib import Path
 
@@ -174,6 +178,23 @@ class GitReadOnlySource:
         return author
 
     def _build_env(self) -> dict[str, str]:
+<<<<<<< HEAD
+=======
+        if os.name == "nt":
+            return {
+                "PATH": os.environ.get(
+                    "PATH",
+                    r"C:\Program Files\Git\cmd;C:\Program Files\Git\bin;C:\Windows\System32",
+                ),
+                "SYSTEMROOT": os.environ.get("SYSTEMROOT", r"C:\Windows"),
+                "COMSPEC": os.environ.get("COMSPEC", r"C:\Windows\System32\cmd.exe"),
+                "GIT_CONFIG_GLOBAL": os.devnull,
+                "GIT_CONFIG_NOSYSTEM": "1",
+                "GIT_OPTIONAL_LOCKS": "0",
+                "GIT_TERMINAL_PROMPT": "0",
+                "GIT_NO_REPLACE_OBJECTS": "1",
+            }
+>>>>>>> step9
         return {
             "PATH": _HARDENED_PATH,
             "HOME": "/nonexistent-incident-agent-home",
@@ -185,9 +206,21 @@ class GitReadOnlySource:
         }
 
     def _kill_process_group(self, proc: subprocess.Popen[bytes]) -> None:
+<<<<<<< HEAD
         try:
             os.killpg(proc.pid, signal.SIGKILL)
         except OSError:
+=======
+        if hasattr(os, "killpg"):
+            try:
+                os.killpg(proc.pid, signal.SIGKILL)
+            except OSError:
+                try:
+                    proc.kill()
+                except OSError:
+                    pass
+        else:
+>>>>>>> step9
             try:
                 proc.kill()
             except OSError:
@@ -197,6 +230,107 @@ class GitReadOnlySource:
         except Exception:
             pass
 
+<<<<<<< HEAD
+=======
+    def _spawn_and_collect_windows(
+        self,
+        proc: subprocess.Popen[bytes],
+        *,
+        max_bytes: int,
+    ) -> tuple[bytes, bytes, int, bool]:
+        assert proc.stdout is not None and proc.stderr is not None
+        out_chunks: list[bytes] = []
+        err_chunks: list[bytes] = []
+        out_len = 0
+        err_len = 0
+        truncated = False
+        lock = threading.Lock()
+        deadline = time.monotonic() + self._timeout_seconds
+
+        def _read_out() -> None:
+            nonlocal out_len, truncated
+            assert proc.stdout is not None
+            try:
+                while True:
+                    chunk = proc.stdout.read(8192)
+                    if not chunk:
+                        break
+                    with lock:
+                        if out_len + len(chunk) > max_bytes:
+                            keep = max(0, max_bytes - out_len)
+                            if keep:
+                                out_chunks.append(chunk[:keep])
+                                out_len += keep
+                            truncated = True
+                            break
+                        out_chunks.append(chunk)
+                        out_len += len(chunk)
+            except (ValueError, OSError):
+                pass
+
+        def _read_err() -> None:
+            nonlocal err_len
+            assert proc.stderr is not None
+            try:
+                while True:
+                    chunk = proc.stderr.read(8192)
+                    if not chunk:
+                        break
+                    with lock:
+                        if err_len < self._max_stderr_bytes:
+                            keep_err = min(len(chunk), self._max_stderr_bytes - err_len)
+                            err_chunks.append(chunk[:keep_err])
+                            err_len += keep_err
+            except (ValueError, OSError):
+                pass
+
+        t_out = threading.Thread(target=_read_out, daemon=True)
+        t_err = threading.Thread(target=_read_err, daemon=True)
+        t_out.start()
+        t_err.start()
+
+        try:
+            while t_out.is_alive() or t_err.is_alive():
+                if truncated:
+                    self._kill_process_group(proc)
+                    with lock:
+                        return b"".join(out_chunks), b"".join(err_chunks), 0, True
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    self._kill_process_group(proc)
+                    raise GitSourceError(
+                        f"Git command timed out after {self._timeout_seconds}s"
+                    )
+                t_out.join(timeout=min(max(remaining, 0.01), 0.1))
+                if truncated:
+                    self._kill_process_group(proc)
+                    with lock:
+                        return b"".join(out_chunks), b"".join(err_chunks), 0, True
+                t_err.join(timeout=0.01)
+
+            if truncated:
+                self._kill_process_group(proc)
+                with lock:
+                    return b"".join(out_chunks), b"".join(err_chunks), 0, True
+
+            remaining = max(0.1, deadline - time.monotonic())
+            rc = proc.wait(timeout=remaining)
+            return b"".join(out_chunks), b"".join(err_chunks), rc, truncated
+        except subprocess.TimeoutExpired as exc:
+            self._kill_process_group(proc)
+            raise GitSourceError(
+                f"Git command timed out after {self._timeout_seconds}s"
+            ) from exc
+        finally:
+            for stream in (proc.stdout, proc.stderr):
+                try:
+                    stream.close()
+                except OSError:
+                    pass
+            if proc.poll() is None:
+                self._kill_process_group(proc)
+
+>>>>>>> step9
     def _spawn_and_collect(
         self,
         cmd: list[str],
@@ -219,6 +353,12 @@ class GitReadOnlySource:
                 f"Unable to execute git binary '{self._git_bin}': {exc}"
             ) from exc
 
+<<<<<<< HEAD
+=======
+        if os.name == "nt":
+            return self._spawn_and_collect_windows(proc, max_bytes=max_bytes)
+
+>>>>>>> step9
         assert proc.stdout is not None and proc.stderr is not None
         os.set_blocking(proc.stdout.fileno(), False)
         os.set_blocking(proc.stderr.fileno(), False)

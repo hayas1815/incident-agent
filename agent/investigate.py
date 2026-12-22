@@ -1,0 +1,1619 @@
+"""Bounded, grounded, read-only incident investigation loop (Step 9a/9b)."""
+
+from __future__ import annotations
+
+import re
+import time
+from datetime import datetime, timedelta, timezone
+from pathlib import Path, PurePosixPath, PureWindowsPath
+from typing import Annotated, Any, Callable, Literal, Sequence
+
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field
+
+from agent.bundle_guard import check_bundle_root, make_bundle_source
+from agent.intake import IntakeReport
+from agent.ledger import EvidenceLedger
+from agent.playbooks import Playbook
+from agent.schemas import (
+    DependencyTrace,
+    Evidence,
+    Hypothesis,
+    LoopRecord,
+    Signal,
+    TimelineEvent,
+)
+from agent.triage import TriageResult, compute_first_failure_candidates
+from broker.broker import AuditEntry, ReadOnlyBroker
+from broker.git_source import GitReadOnlySource
+from broker.sources import (
+    BlockedOperation,
+    BudgetExceeded as BrokerBudgetExceeded,
+    Clock,
+    GitSourceError,
+)
+from graph.dependency import DependencyGraph, build_graph
+from graph.timeline import (
+    ChangeCandidate,
+    build_timeline,
+    change_candidates,
+    ordering_caveats,
+)
+from llm.client import GovernedClient
+from llm.prompting import load_prompt_template
+from llm.types import (
+    BudgetExceeded as LLMBudgetExceeded,
+    ContextTooLarge,
+    EgressBlocked,
+    InvalidModelOutput,
+    ModelMessage,
+    ModelRequest,
+    ProviderError,
+)
+from safety.envelope import UNTRUSTED_DATA_NOTICE, wrap_untrusted
+from safety.masker import MaskSession, mask_text
+
+DEFAULT_MAX_INVESTIGATION_CALLS = 40
+DEFAULT_MAX_FILE_BYTES = 65_536
+DEFAULT_MAX_SEARCHES_PER_ITERATION = 6
+DEFAULT_CHANGE_WINDOW = timedelta(hours=4)
+DEFAULT_MIXED_TZ_WINDOW = timedelta(hours=24)
+MAX_TRACE_DETAIL_LEN = 300
+MAX_HYPOTHESES = 5
+MAX_SNIPPETS_PER_HYPOTHESIS = 6
+MAX_SNIPPET_CHARS = 1500
+MAX_EVAL_REASON_LEN = 200
+MAX_WIDENING_LOOPS = 1
+
+_SHA_HEX_RE = re.compile(r"^[0-9a-fA-F]{7,40}$")
+_TOKEN_RE = re.compile(r"[A-Za-z0-9_.:/-]{3,}")
+_DIFF_PATH_RE = re.compile(r"^(?:\+\+\+\s+b/|---\s+a/|diff\s+--git\s+a/\S+\s+b/)(.+)$", re.MULTILINE)
+_STAT_PATH_RE = re.compile(r"^\s*([A-Za-z0-9_./-]+\.[A-Za-z0-9]+)\s+\|\s+\d+", re.MULTILINE)
+_ANOMALY_LEVEL_RE = re.compile(r"\b(?:ERROR|FATAL|CRITICAL)\b")
+_FAILED_RUN_STATES = frozenset({"failed", "error", "aborted", "timeout", "timed_out", "delayed"})
+_MUTATING_ACTION_RE = re.compile(
+    r"(?i)^(?:set|update|create|delete|remove|disable|enable|grant|revoke|patch|deploy|rename|alter|insert|restart|rotate)"
+)
+
+
+class TraceEntry(BaseModel):
+    """Single masked, deterministic investigation trace event."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    step: str
+    detail: str
+    evidence_ids: tuple[str, ...] = ()
+    loop: int = 0
+
+
+class BrokerProposal(BaseModel):
+    """Structured broker action proposal subject to read-only and path/SHA validation."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    verb: str
+    source: str
+    path: str = ""
+    query: str | list[str] | None = None
+    op: str | None = None
+    rev: str | None = None
+    flags: list[str] | None = None
+    limit: int | None = None
+    sql: str | None = None
+    offset: int = 0
+    max_bytes: int | None = None
+
+
+def _cap_reason_200(value: str) -> str:
+    cleaned = " ".join(str(value).split())
+    if len(cleaned) <= MAX_EVAL_REASON_LEN:
+        return cleaned
+    return cleaned[: MAX_EVAL_REASON_LEN - 3] + "..."
+
+
+Reason200 = Annotated[str, AfterValidator(_cap_reason_200)]
+
+
+class EvaluateHypothesisOutput(BaseModel):
+    """Flat structured model output schema for single-hypothesis evaluation."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    verdict: Literal["supports", "refutes", "inconclusive"]
+    evidence_id: str | None = None
+    quote: str | None = None
+    reason: Reason200 = Field(default="", description="Short reason up to 200 characters")
+
+
+class HypothesisEvaluation(BaseModel):
+    """Validated per-hypothesis evaluation record."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    hypothesis_id: str
+    statement: str
+    verdict: Literal["supports", "refutes", "inconclusive"]
+    evidence_id: str | None = None
+    quote: str | None = None
+    reason: str = ""
+    flagged_neutralized: bool = False
+    fabricated_quote_rejected: bool = False
+    ordering_risk: str | None = None
+    notes: tuple[str, ...] = ()
+
+
+class InvestigationResult(BaseModel):
+    """Bounded investigation summary with separate broker and model usage reporting."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    status: Literal["COMPLETE", "PARTIAL"]
+    stop_reason: str
+    hypotheses: tuple[Hypothesis, ...] = ()
+    evaluations: tuple[HypothesisEvaluation, ...] = ()
+    supported_hypothesis_id: str | None = None
+    loops: tuple[LoopRecord, ...] = ()
+    missing_evidence: tuple[str, ...] = ()
+    ordering_risks: tuple[str, ...] = ()
+    change_candidate_window_hours: float = 4.0
+    search_terms_used: tuple[str, ...] = ()
+    trace: tuple[TraceEntry, ...] = ()
+    intake_broker_calls: int = Field(default=0, ge=0)
+    investigation_broker_calls: int = Field(default=0, ge=0)
+    broker_blocked_calls: int = Field(default=0, ge=0)
+    model_calls: int = Field(default=0, ge=0)
+    input_tokens: int = Field(default=0, ge=0)
+    output_tokens: int = Field(default=0, ge=0)
+    wall_clock_seconds: float = Field(default=0.0, ge=0.0)
+    dependency_trace: DependencyTrace = Field(default_factory=DependencyTrace)
+    timeline: tuple[TimelineEvent, ...] = ()
+    audit_log: tuple[AuditEntry, ...] = ()
+
+
+def _mask_and_cap(text: str, session: MaskSession, max_len: int = MAX_TRACE_DETAIL_LEN) -> str:
+    masked, _ = mask_text(text, session)
+    if len(masked) <= max_len:
+        return masked
+    return masked[: max(0, max_len - 3)] + "..."
+
+
+def _record_trace(
+    trace: list[TraceEntry],
+    step: str,
+    detail: str,
+    session: MaskSession,
+    *,
+    evidence_ids: Sequence[str] = (),
+    loop: int = 0,
+) -> None:
+    trace.append(
+        TraceEntry(
+            step=step,
+            detail=_mask_and_cap(detail, session),
+            evidence_ids=tuple(evidence_ids),
+            loop=loop,
+        )
+    )
+
+
+def validate_relative_path(path: str) -> tuple[bool, str | None]:
+    """Validate that ``path`` is relative with no ``..``, no leading ``-``, and no null bytes."""
+    if not isinstance(path, str) or not path.strip():
+        return False, "path must be a non-empty relative path"
+    if "\x00" in path:
+        return False, "null byte in path is not allowed"
+    if "\n" in path or "\r" in path:
+        return False, "newline in path is not allowed"
+    if path.startswith("-"):
+        return False, f"leading '-' in path is not allowed: {path!r}"
+    if path.startswith(("/", "\\")):
+        return False, f"absolute path is not allowed: {path!r}"
+    if PurePosixPath(path).is_absolute() or PureWindowsPath(path).is_absolute():
+        return False, f"absolute path is not allowed: {path!r}"
+    norm_parts = path.replace("\\", "/").split("/")
+    if any(part == ".." for part in norm_parts):
+        return False, f"parent traversal '..' in path is not allowed: {path!r}"
+    if ":" in norm_parts[0]:
+        return False, f"drive prefix in path is not allowed: {path!r}"
+    return True, None
+
+
+def validate_commit_sha(sha: str, ledger: EvidenceLedger) -> tuple[bool, str | None, str | None]:
+    """Validate ``sha`` is 7-40 hex chars AND present in ledger metadata.
+
+    Returns ``(is_valid, resolved_full_sha, error_reason)``.
+    """
+    if not isinstance(sha, str) or not sha.strip():
+        return False, None, "commit SHA must be non-empty"
+    if sha.startswith("-") or "\x00" in sha:
+        return False, None, f"invalid commit SHA syntax: {sha!r}"
+    if not _SHA_HEX_RE.match(sha):
+        return False, None, f"commit SHA must be 7 to 40 hex characters: {sha!r}"
+
+    cand_low = sha.lower()
+    ledger_shas = sorted(
+        {
+            str(ev.metadata["sha"]).strip().lower()
+            for ev in ledger.all()
+            if isinstance(ev.metadata.get("sha"), str)
+            and _SHA_HEX_RE.match(str(ev.metadata["sha"]).strip())
+        }
+    )
+    matches = [known for known in ledger_shas if known.startswith(cand_low)]
+    if not matches:
+        return False, None, f"commit SHA {sha!r} is not present in ledger metadata"
+    return True, matches[0], None
+
+
+def _is_change_like(ev: Evidence) -> bool:
+    if ev.kind in ("git_commit", "config"):
+        return True
+    action = ev.metadata.get("action")
+    return isinstance(action, str) and bool(_MUTATING_ACTION_RE.match(action.strip()))
+
+
+def _extract_git_paths(ev: Evidence) -> list[str]:
+    paths: list[str] = []
+    for m in _DIFF_PATH_RE.finditer(ev.content):
+        cand = m.group(1).strip()
+        if cand != "/dev/null":
+            ok, _ = validate_relative_path(cand)
+            if ok:
+                paths.append(cand)
+    for m in _STAT_PATH_RE.finditer(ev.content):
+        cand = m.group(1).strip()
+        ok, _ = validate_relative_path(cand)
+        if ok:
+            paths.append(cand)
+    return paths
+
+
+def extract_grounded_search_terms(
+    signals: Sequence[Signal],
+    ledger: EvidenceLedger,
+    graph: DependencyGraph,
+    *,
+    intake_report: IntakeReport | None = None,
+    max_terms: int = DEFAULT_MAX_SEARCHES_PER_ITERATION,
+) -> tuple[str, ...]:
+    """Extract search terms strictly from grounded, non-injection-flagged sources.
+
+    Allowed sources only:
+    1. Unflagged graph nodes
+    2. Valid relative file paths found in unflagged git evidence
+    3. Component names in unflagged evidence metadata
+    4. Unflagged signal tokens that resolve (``graph.resolve``) to an unflagged graph node
+    """
+    flagged_ev_ids = {f.evidence_id for f in ledger.injection_flags()}
+    flagged_sig_ids = (
+        {f.evidence_id for f in intake_report.signal_injection_flags}
+        if intake_report is not None
+        else set()
+    )
+
+    unflagged_evidence = [ev for ev in ledger.all() if ev.id not in flagged_ev_ids]
+    if flagged_ev_ids:
+        unflagged_graph = build_graph(unflagged_evidence)
+        allowed_graph_nodes = set(unflagged_graph.nodes)
+    else:
+        allowed_graph_nodes = set(graph.nodes)
+
+    ordered: list[str] = []
+    seen: set[str] = set()
+
+    def _add(term: str) -> None:
+        clean = term.strip()
+        if not clean or len(clean) < 2:
+            return
+        if clean.startswith("-") or "\x00" in clean or "\n" in clean or "\r" in clean:
+            return
+        low = clean.lower()
+        if low in seen:
+            return
+        seen.add(low)
+        ordered.append(clean)
+
+    # 4. Signal tokens resolving via graph.resolve to an unflagged graph node (prioritized first).
+    for sig in signals:
+        if sig.id in flagged_sig_ids:
+            continue
+        for tok in _TOKEN_RE.findall(f"{sig.source} {sig.summary}"):
+            cands = graph.resolve(tok)
+            for cand in cands:
+                if cand.node in allowed_graph_nodes and cand.reason in ("exact", "last_segment"):
+                    _add(cand.node)
+
+    # 3. Component names in unflagged evidence metadata.
+    for ev in unflagged_evidence:
+        comp = ev.metadata.get("component")
+        if isinstance(comp, str) and comp.strip():
+            raw_comp = comp.strip()
+            if "/" in raw_comp:
+                last_seg = raw_comp.rsplit("/", 1)[-1].strip()
+                if last_seg:
+                    _add(last_seg)
+            else:
+                _add(raw_comp)
+
+    # 2. File paths found in unflagged git evidence.
+    for ev in unflagged_evidence:
+        if ev.kind == "git_commit":
+            for path in sorted(_extract_git_paths(ev)):
+                _add(path)
+
+    # 1. Unflagged graph nodes.
+    for node in sorted(allowed_graph_nodes):
+        _add(node)
+
+    if max_terms <= 0:
+        return ()
+    return tuple(ordered[:max_terms])
+
+
+def _build_empty_description(
+    verb: str,
+    source: str,
+    *,
+    path: str = "",
+    query: str | list[str] | None = None,
+    op: str | None = None,
+    rev: str | None = None,
+) -> tuple[str, str]:
+    """Build deterministic ``(reference, description)`` solely from call parameters."""
+    if verb == "search":
+        q_str = query if isinstance(query, str) else ", ".join(query or [])
+        ref = f"{source}:search({path or '.'}) query={q_str}"
+        desc = f"Empty broker search result on {source} path={path or '.'!r} query={q_str!r}"
+        return ref, desc
+    op_tag = f" op={op}" if op else ""
+    rev_tag = f" rev={rev}" if rev else ""
+    ref = f"{source}:{verb}({path or '.'}){op_tag}{rev_tag}"
+    desc = f"Empty broker {verb} result on {source} path={path or '.'!r}{op_tag}{rev_tag}"
+    return ref, desc
+
+
+def execute_broker_proposal(
+    broker: ReadOnlyBroker,
+    ledger: EvidenceLedger,
+    proposal: BrokerProposal,
+    trace: list[TraceEntry],
+    mask_session: MaskSession,
+    *,
+    loop: int = 0,
+) -> list[Evidence]:
+    """Validate and execute one broker proposal, tracing rejections and recording empty results."""
+    verb = proposal.verb
+    if verb not in ("list", "read", "search", "query"):
+        try:
+            broker.call(verb, proposal.source)
+        except BlockedOperation as exc:
+            _record_trace(
+                trace,
+                "blocked_proposal",
+                f"Blocked non-read-only verb {verb!r} on {proposal.source}: {exc}",
+                mask_session,
+                loop=loop,
+            )
+            return []
+
+    if proposal.path:
+        # For git diff/show/rev-parse, validate SHA vs relative path depending on op.
+        if proposal.op == "show":
+            if ":" in proposal.path:
+                rev_part, rel_part = proposal.path.split(":", 1)
+                ok_sha, _, err_sha = validate_commit_sha(rev_part, ledger)
+                if not ok_sha:
+                    _record_trace(
+                        trace,
+                        "rejected_sha",
+                        f"Rejected git show SHA {rev_part!r}: {err_sha}",
+                        mask_session,
+                        loop=loop,
+                    )
+                    return []
+                ok_path, err_path = validate_relative_path(rel_part)
+                if not ok_path:
+                    _record_trace(
+                        trace,
+                        "rejected_path",
+                        f"Rejected git show path {rel_part!r}: {err_path}",
+                        mask_session,
+                        loop=loop,
+                    )
+                    return []
+            else:
+                ok_sha, _, err_sha = validate_commit_sha(proposal.path, ledger)
+                if not ok_sha:
+                    _record_trace(
+                        trace,
+                        "rejected_sha",
+                        f"Rejected git show SHA {proposal.path!r}: {err_sha}",
+                        mask_session,
+                        loop=loop,
+                    )
+                    return []
+        elif proposal.op == "diff":
+            sep = "..." if "..." in proposal.path else (".." if ".." in proposal.path else None)
+            if sep is None:
+                ok_sha, _, err_sha = validate_commit_sha(proposal.path, ledger)
+                if not ok_sha:
+                    _record_trace(
+                        trace,
+                        "rejected_sha",
+                        f"Rejected git diff SHA {proposal.path!r}: {err_sha}",
+                        mask_session,
+                        loop=loop,
+                    )
+                    return []
+            else:
+                left, right = proposal.path.split(sep, 1)
+                for part in (left, right):
+                    ok_sha, _, err_sha = validate_commit_sha(part, ledger)
+                    if not ok_sha:
+                        _record_trace(
+                            trace,
+                            "rejected_sha",
+                            f"Rejected git diff SHA {part!r}: {err_sha}",
+                            mask_session,
+                            loop=loop,
+                        )
+                        return []
+        elif proposal.op == "rev-parse":
+            ok_sha, _, err_sha = validate_commit_sha(proposal.path, ledger)
+            if not ok_sha:
+                _record_trace(
+                    trace,
+                    "rejected_sha",
+                    f"Rejected git rev-parse SHA {proposal.path!r}: {err_sha}",
+                    mask_session,
+                    loop=loop,
+                )
+                return []
+        else:
+            ok_path, err_path = validate_relative_path(proposal.path)
+            if not ok_path:
+                _record_trace(
+                    trace,
+                    "rejected_path",
+                    f"Rejected path {proposal.path!r}: {err_path}",
+                    mask_session,
+                    loop=loop,
+                )
+                return []
+
+    if proposal.rev is not None:
+        ok_sha, _, err_sha = validate_commit_sha(proposal.rev, ledger)
+        if not ok_sha:
+            _record_trace(
+                trace,
+                "rejected_sha",
+                f"Rejected rev SHA {proposal.rev!r}: {err_sha}",
+                mask_session,
+                loop=loop,
+            )
+            return []
+
+    kwargs: dict[str, Any] = {}
+    if verb == "list":
+        if proposal.path:
+            kwargs["path"] = proposal.path
+        if proposal.op is not None:
+            kwargs["op"] = proposal.op
+        if proposal.rev is not None:
+            kwargs["rev"] = proposal.rev
+        if proposal.flags is not None:
+            kwargs["flags"] = proposal.flags
+        if proposal.limit is not None:
+            kwargs["limit"] = proposal.limit
+    elif verb == "read":
+        kwargs["path"] = proposal.path
+        if proposal.offset:
+            kwargs["offset"] = proposal.offset
+        if proposal.max_bytes is not None:
+            kwargs["max_bytes"] = proposal.max_bytes
+        if proposal.op is not None:
+            kwargs["op"] = proposal.op
+        if proposal.rev is not None:
+            kwargs["rev"] = proposal.rev
+        if proposal.flags is not None:
+            kwargs["flags"] = proposal.flags
+    elif verb == "search":
+        if proposal.query is None:
+            _record_trace(
+                trace,
+                "blocked_proposal",
+                "Search proposal missing query parameter",
+                mask_session,
+                loop=loop,
+            )
+            return []
+        kwargs["query"] = proposal.query
+        if proposal.path:
+            kwargs["path"] = proposal.path
+        if proposal.op is not None:
+            kwargs["op"] = proposal.op
+        if proposal.rev is not None:
+            kwargs["rev"] = proposal.rev
+        if proposal.flags is not None:
+            kwargs["flags"] = proposal.flags
+        if proposal.limit is not None:
+            kwargs["limit"] = proposal.limit
+    elif verb == "query":
+        if proposal.sql is None:
+            _record_trace(
+                trace,
+                "blocked_proposal",
+                "SQL query proposal missing sql parameter",
+                mask_session,
+                loop=loop,
+            )
+            return []
+        kwargs["sql"] = proposal.sql
+
+    try:
+        res = broker.call(verb, proposal.source, **kwargs)
+    except BlockedOperation as exc:
+        _record_trace(
+            trace,
+            "blocked_proposal",
+            f"Broker blocked {verb} on {proposal.source}: {exc}",
+            mask_session,
+            loop=loop,
+        )
+        return []
+    except (FileNotFoundError, OSError, GitSourceError) as exc:
+        _record_trace(
+            trace,
+            "broker_error",
+            f"Broker {verb} failed on {proposal.source}: {exc}",
+            mask_session,
+            loop=loop,
+        )
+        return []
+
+    if not res.content.strip():
+        if verb in ("search", "read"):
+            ref, desc = _build_empty_description(
+                verb,
+                proposal.source,
+                path=proposal.path,
+                query=proposal.query,
+                op=proposal.op,
+                rev=proposal.rev,
+            )
+            empty_ev = ledger.record_empty_result(proposal.source, ref, desc)
+            _record_trace(
+                trace,
+                "empty_result",
+                desc,
+                mask_session,
+                evidence_ids=[empty_ev.id],
+                loop=loop,
+            )
+            return [empty_ev]
+        return []
+
+    stored = ledger.ingest(res)
+    if not stored and verb in ("search", "read"):
+        ref, desc = _build_empty_description(
+            verb,
+            proposal.source,
+            path=proposal.path,
+            query=proposal.query,
+            op=proposal.op,
+            rev=proposal.rev,
+        )
+        empty_ev = ledger.record_empty_result(proposal.source, ref, desc)
+        _record_trace(
+            trace,
+            "empty_result",
+            desc,
+            mask_session,
+            evidence_ids=[empty_ev.id],
+            loop=loop,
+        )
+        return [empty_ev]
+
+    _record_trace(
+        trace,
+        verb,
+        f"Executed {verb} on {proposal.source} path={proposal.path or '.'!r} -> {len(stored)} item(s)",
+        mask_session,
+        evidence_ids=[e.id for e in stored],
+        loop=loop,
+    )
+    return stored
+
+
+def _build_investigation_broker(
+    bundle_root: Path,
+    intake_report: IntakeReport,
+    mask_session: MaskSession,
+    *,
+    repo_root: str | Path | None = None,
+    max_calls: int = DEFAULT_MAX_INVESTIGATION_CALLS,
+    max_file_bytes: int = DEFAULT_MAX_FILE_BYTES,
+    clock: Clock | None = None,
+) -> ReadOnlyBroker:
+    resolved_bundle = Path(bundle_root).resolve(strict=True)
+    if repo_root is not None:
+        check_bundle_root(resolved_bundle, repo_root)
+
+    sources: dict[str, Any] = {
+        "files": make_bundle_source(
+            resolved_bundle,
+            name="files",
+            max_bytes=max_file_bytes,
+            clock=clock,
+        )
+    }
+    for idx, repo_rel in enumerate(intake_report.git_repos):
+        repo_path = resolved_bundle if repo_rel == "." else resolved_bundle / repo_rel
+        src_name = "git" if idx == 0 else f"git_{idx}"
+        sources[src_name] = GitReadOnlySource(
+            repo_path,
+            root=resolved_bundle,
+            name=src_name,
+            max_bytes=max_file_bytes,
+            clock=clock,
+        )
+    return ReadOnlyBroker(
+        sources,
+        mask_session,
+        max_calls=max_calls,
+        max_bytes_per_call=max_file_bytes,
+        clock=clock,
+    )
+
+
+def _earliest_failure_ts(
+    signals: Sequence[Signal],
+    ledger: EvidenceLedger,
+    graph: DependencyGraph,
+    *,
+    component: str | None = None,
+) -> datetime | None:
+    ff_cands = compute_first_failure_candidates(signals, ledger, graph)
+    ff_times = [c.earliest_error_ts for c in ff_cands if c.earliest_error_ts is not None]
+    if ff_times:
+        return min(ff_times)
+
+    flagged_ids = {f.evidence_id for f in ledger.injection_flags()}
+    comp_low = component.lower() if component and component.lower() != "unknown" else None
+    comp_times: list[datetime] = []
+    any_times: list[datetime] = []
+    for ev in ledger.all():
+        if ev.id in flagged_ids or ev.timestamp is None:
+            continue
+        sev = str(ev.metadata.get("severity", "")).upper()
+        is_err = bool(_ANOMALY_LEVEL_RE.search(ev.content)) or sev in ("ERROR", "FATAL", "CRITICAL")
+        is_failed_run = ev.kind == "json_record" and any(
+            f'"{st}"' in ev.content.lower() for st in _FAILED_RUN_STATES
+        )
+        if not is_err and not is_failed_run:
+            continue
+        any_times.append(ev.timestamp)
+        if comp_low and (
+            comp_low in ev.content.lower()
+            or comp_low in str(ev.metadata.get("component", "")).lower()
+        ):
+            comp_times.append(ev.timestamp)
+
+    if comp_times:
+        return min(comp_times)
+    if any_times:
+        return min(any_times)
+    return None
+
+
+def _compute_change_window_and_candidates(
+    signals: Sequence[Signal],
+    ledger: EvidenceLedger,
+    graph: DependencyGraph,
+    timeline: Sequence[TimelineEvent],
+    trace: list[TraceEntry],
+    mask_session: MaskSession,
+    *,
+    component: str | None = None,
+    default_window: timedelta,
+    mixed_tz_window: timedelta,
+) -> tuple[list[ChangeCandidate], float, datetime | None]:
+    sig_times = [s.timestamp for s in signals if s.timestamp is not None]
+    earliest_sig_ts = min(sig_times) if sig_times else None
+    ff_ts = _earliest_failure_ts(signals, ledger, graph, component=component)
+    focus_ts = earliest_sig_ts or ff_ts
+
+    evidence = ledger.all()
+    change_ids = {ev.id for ev in evidence if _is_change_like(ev)}
+    caveats = ordering_caveats(evidence, focus_ts=focus_ts, focus_ids=change_ids)
+
+    unhinted_mixed_tz = any(
+        "Mixed timezone basis:" in c and "ordering between the groups is uncertain" in c
+        for c in caveats
+    )
+
+    if unhinted_mixed_tz:
+        window_hours = mixed_tz_window.total_seconds() / 3600.0
+        _record_trace(
+            trace,
+            "timezone_widening",
+            (
+                f"Unhinted mixed-timezone basis reported by ordering_caveats; "
+                f"widening change-candidate window to {window_hours:.1f}h around focus timestamp."
+            ),
+            mask_session,
+        )
+        if focus_ts is not None:
+            cands = change_candidates(
+                timeline,
+                evidence,
+                focus_ts + mixed_tz_window,
+                mixed_tz_window * 2,
+            )
+        else:
+            cands = []
+        return cands, window_hours, focus_ts
+
+    window_hours = default_window.total_seconds() / 3600.0
+    cands = (
+        change_candidates(timeline, evidence, focus_ts, default_window)
+        if focus_ts is not None
+        else []
+    )
+    return cands, window_hours, focus_ts
+
+
+def _cap_snippet_text(text: str, max_chars: int = MAX_SNIPPET_CHARS) -> str:
+    if len(text) <= max_chars:
+        return text
+    cutoff = text.rfind("\n", 0, max_chars - 20)
+    if cutoff <= 0:
+        cutoff = max_chars - 20
+    return text[:cutoff].rstrip() + "\n... [snippet truncated]"
+
+
+def _select_playbooks(
+    triage_result: TriageResult,
+    playbooks: dict[str, Playbook],
+) -> list[Playbook]:
+    chosen: list[Playbook] = []
+    for pid in triage_result.playbook_ids:
+        pb = playbooks.get(pid)
+        if pb is not None and pb not in chosen:
+            chosen.append(pb)
+    if not chosen and "generic_fallback" in playbooks:
+        chosen.append(playbooks["generic_fallback"])
+    return chosen
+
+
+def generate_hypotheses(
+    triage_result: TriageResult,
+    signals: Sequence[Signal],
+    ledger: EvidenceLedger,
+    graph: DependencyGraph,
+    playbooks: dict[str, Playbook],
+    *,
+    max_hypotheses: int = MAX_HYPOTHESES,
+) -> tuple[Hypothesis, ...]:
+    """Deterministically instantiate up to 5 hypotheses from selected playbooks (no model call)."""
+    selected_pbs = _select_playbooks(triage_result, playbooks)
+    ff_cands = compute_first_failure_candidates(signals, ledger, graph)
+
+    components: list[str] = []
+    for cand in ff_cands:
+        if cand.component not in components:
+            components.append(cand.component)
+    if (
+        triage_result.first_affected_component
+        and triage_result.first_affected_component.lower() != "unknown"
+        and triage_result.first_affected_component not in components
+    ):
+        components.insert(0, triage_result.first_affected_component)
+    if triage_result.first_affected_component:
+        for up in graph.upstream(triage_result.first_affected_component, depth=2):
+            if up not in components:
+                components.append(up)
+    if not components:
+        components.append("the affected component")
+
+    statements: list[str] = []
+    seen: set[str] = set()
+
+    def _add_stmt(raw: str) -> None:
+        clean = " ".join(raw.split()).strip()
+        if not clean:
+            return
+        low = clean.lower()
+        if low in seen:
+            return
+        seen.add(low)
+        statements.append(clean)
+
+    if not triage_result.is_real_incident:
+        _add_stmt(
+            f"The alert on {components[0]} reflects planned maintenance or transient noise that recovered."
+        )
+
+    for pb in selected_pbs:
+        for tmpl in pb.hypothesis_templates:
+            target_comp = components[0]
+            try:
+                stmt = tmpl.format(component=target_comp)
+            except (KeyError, ValueError, IndexError):
+                stmt = tmpl.replace("{component}", target_comp)
+            _add_stmt(stmt)
+            if len(statements) >= max_hypotheses:
+                break
+        if len(statements) >= max_hypotheses:
+            break
+
+    # If still under cap and we have upstream/additional candidate components, instantiate extra templates.
+    if len(statements) < max_hypotheses and len(components) > 1:
+        for comp in components[1:]:
+            for pb in selected_pbs:
+                for tmpl in pb.hypothesis_templates:
+                    try:
+                        stmt = tmpl.format(component=comp)
+                    except (KeyError, ValueError, IndexError):
+                        stmt = tmpl.replace("{component}", comp)
+                    _add_stmt(stmt)
+                    if len(statements) >= max_hypotheses:
+                        break
+                if len(statements) >= max_hypotheses:
+                    break
+            if len(statements) >= max_hypotheses:
+                break
+
+    return tuple(
+        Hypothesis(id=f"H-{idx:03d}", statement=stmt, status="open")
+        for idx, stmt in enumerate(statements[:max_hypotheses], start=1)
+    )
+
+
+def rank_snippets_for_hypothesis(
+    hypothesis: Hypothesis,
+    signals: Sequence[Signal],
+    ledger: EvidenceLedger,
+    *,
+    limit: int = MAX_SNIPPETS_PER_HYPOTHESIS,
+) -> tuple[Evidence, ...]:
+    """Rank ledger evidence for a single hypothesis, returning up to 6 items."""
+    hyp_tokens = {
+        tok.lower()
+        for tok in _TOKEN_RE.findall(hypothesis.statement)
+        if len(tok) >= 3
+        and tok.lower() not in {"the", "and", "for", "with", "from", "that", "this", "was"}
+    }
+    sig_tokens = {
+        tok.lower()
+        for sig in signals
+        for tok in _TOKEN_RE.findall(f"{sig.source} {sig.summary}")
+        if len(tok) >= 3
+    }
+    sig_times = [s.timestamp for s in signals if s.timestamp is not None]
+    earliest_sig_ts = min(sig_times) if sig_times else None
+
+    def _score(ev: Evidence) -> tuple[int, int, int, int, float, str]:
+        is_empty = 1 if ev.kind == "empty_result" else 0
+        blob = " ".join(
+            [
+                ev.content.lower(),
+                str(ev.metadata.get("component", "")).lower(),
+                str(ev.metadata.get("reference", "")).lower(),
+            ]
+        )
+        hyp_hits = sum(1 for tok in hyp_tokens if tok in blob)
+        sig_hits = sum(1 for tok in sig_tokens if tok in blob)
+        is_chg = 0 if _is_change_like(ev) else 1
+        has_err = (
+            0
+            if (
+                _ANOMALY_LEVEL_RE.search(ev.content)
+                or str(ev.metadata.get("severity", "")).upper()
+                in ("WARN", "WARNING", "ERROR", "FATAL", "CRITICAL")
+            )
+            else 1
+        )
+        dist = (
+            abs((earliest_sig_ts - ev.timestamp).total_seconds())
+            if earliest_sig_ts is not None and ev.timestamp is not None
+            else float(10**9)
+        )
+        return (is_empty, -(hyp_hits * 2 + sig_hits), is_chg, has_err, dist, ev.id)
+
+    ranked = sorted(ledger.all(), key=_score)
+    selected: list[Evidence] = []
+    seen_bodies: set[tuple[str, str]] = set()
+    for ev in ranked:
+        body_key = (ev.kind, " ".join(ev.content.split()))
+        if body_key in seen_bodies:
+            continue
+        seen_bodies.add(body_key)
+        selected.append(ev)
+        if len(selected) >= limit:
+            break
+    return tuple(selected)
+
+
+def evaluate_hypotheses(
+    hypotheses: Sequence[Hypothesis],
+    signals: Sequence[Signal],
+    ledger: EvidenceLedger,
+    graph: DependencyGraph,
+    client: GovernedClient,
+    mask_session: MaskSession,
+    *,
+    first_failure_ts: datetime | None = None,
+    has_mixed_tz_caveat: bool = False,
+    trace: list[TraceEntry] | None = None,
+    loop: int = 0,
+    max_hypotheses: int = MAX_HYPOTHESES,
+) -> tuple[list[HypothesisEvaluation], bool, str | None]:
+    """Evaluate up to 5 hypotheses (1 model call each) with strict quote & flag checks."""
+    system_prompt, _ = load_prompt_template("evaluate_hypothesis.txt")
+    flagged_ids = {f.evidence_id for f in ledger.injection_flags()}
+    evaluations: list[HypothesisEvaluation] = []
+
+    for hyp in list(hypotheses)[:max_hypotheses]:
+        snippets = rank_snippets_for_hypothesis(hyp, signals, ledger)
+        snippet_blocks: list[str] = []
+        for ev in snippets:
+            ref = str(ev.metadata.get("reference", ""))
+            ts_str = ev.timestamp.isoformat() if ev.timestamp else "untimed"
+            flag_tag = " [FLAGGED]" if ev.id in flagged_ids else ""
+            header = f"{ev.id} | kind={ev.kind} | ref={ref} | ts={ts_str}{flag_tag}"
+            body = _cap_snippet_text(ev.content)
+            snippet_blocks.append(f"{header}\n{wrap_untrusted(ev.id, ev.source, body)}")
+
+        snippets_text = "\n\n".join(snippet_blocks) if snippet_blocks else "(no evidence)"
+        user_content = (
+            f"{UNTRUSTED_DATA_NOTICE}\n\n"
+            f"## HYPOTHESIS {hyp.id}\n{hyp.statement}\n\n"
+            f"## EVIDENCE SNIPPETS (up to {MAX_SNIPPETS_PER_HYPOTHESIS})\n{snippets_text}"
+        )
+        req = ModelRequest(
+            system=system_prompt,
+            messages=[ModelMessage(role="user", content=user_content)],
+            max_output_tokens=512,
+            response_schema=EvaluateHypothesisOutput,
+            purpose="evaluate_hypothesis",
+        )
+
+        try:
+            resp = client.complete(req)
+        except LLMBudgetExceeded as exc:
+            if trace is not None:
+                _record_trace(
+                    trace,
+                    "budget_exhausted",
+                    f"LLM budget exhausted while evaluating {hyp.id}: {exc}",
+                    mask_session,
+                    loop=loop,
+                )
+            return evaluations, True, f"LLM budget exhausted: {exc}"
+        except (ContextTooLarge, EgressBlocked, InvalidModelOutput, ProviderError) as exc:
+            err_note = _cap_reason_200(f"model evaluation failed: {type(exc).__name__}")
+            evaluations.append(
+                HypothesisEvaluation(
+                    hypothesis_id=hyp.id,
+                    statement=hyp.statement,
+                    verdict="inconclusive",
+                    reason=err_note,
+                    notes=(err_note,),
+                )
+            )
+            if trace is not None:
+                _record_trace(
+                    trace,
+                    "evaluate_hypothesis",
+                    f"{hyp.id}: inconclusive ({err_note})",
+                    mask_session,
+                    loop=loop,
+                )
+            continue
+
+        parsed = resp.parsed
+        if not isinstance(parsed, EvaluateHypothesisOutput):
+            evaluations.append(
+                HypothesisEvaluation(
+                    hypothesis_id=hyp.id,
+                    statement=hyp.statement,
+                    verdict="inconclusive",
+                    reason="missing structured evaluation output",
+                    notes=("missing structured evaluation output",),
+                )
+            )
+            continue
+
+        verdict: Literal["supports", "refutes", "inconclusive"] = parsed.verdict
+        ev_id = parsed.evidence_id.strip() if isinstance(parsed.evidence_id, str) and parsed.evidence_id.strip() else None
+        quote = parsed.quote.strip() if isinstance(parsed.quote, str) and parsed.quote.strip() else None
+        reason_masked, _ = mask_text(parsed.reason, mask_session)
+        reason = _cap_reason_200(reason_masked)
+        notes: list[str] = []
+        fabricated_rejected = False
+        flagged_neutralized = False
+        ordering_risk: str | None = None
+
+        cited_ev = ledger.get(ev_id) if ev_id is not None else None
+        if verdict in ("supports", "refutes"):
+            if cited_ev is None or quote is None or not ledger.contains_quote(cited_ev.id, quote):
+                verdict = "inconclusive"
+                fabricated_rejected = True
+                if cited_ev is None:
+                    ev_id = None
+                quote = None
+                notes.append("fabricated or missing quote/evidence_id; downgraded to inconclusive")
+            elif verdict == "supports" and cited_ev.id in flagged_ids:
+                verdict = "inconclusive"
+                flagged_neutralized = True
+                notes.append(
+                    f"flagged evidence {cited_ev.id} cannot support a hypothesis; downgraded to inconclusive"
+                )
+            elif verdict == "supports":
+                if (
+                    has_mixed_tz_caveat
+                    and first_failure_ts is not None
+                    and cited_ev.timestamp is not None
+                    and cited_ev.timestamp > first_failure_ts
+                ):
+                    ordering_risk = (
+                        f"Ordering risk: cited cause {cited_ev.id} ({cited_ev.timestamp.isoformat()}) "
+                        f"is later than first failure ({first_failure_ts.isoformat()}) under mixed-timezone caveat"
+                    )
+                    notes.append(ordering_risk)
+        else:
+            # For inconclusive verdict, keep evidence_id only if it exists and quote only if verified.
+            if cited_ev is None:
+                ev_id = None
+                quote = None
+            elif quote is not None and not ledger.contains_quote(cited_ev.id, quote):
+                quote = None
+
+        ev_eval = HypothesisEvaluation(
+            hypothesis_id=hyp.id,
+            statement=hyp.statement,
+            verdict=verdict,
+            evidence_id=ev_id,
+            quote=quote,
+            reason=reason,
+            flagged_neutralized=flagged_neutralized,
+            fabricated_quote_rejected=fabricated_rejected,
+            ordering_risk=ordering_risk,
+            notes=tuple(notes),
+        )
+        evaluations.append(ev_eval)
+        if trace is not None:
+            _record_trace(
+                trace,
+                "evaluate_hypothesis",
+                f"{hyp.id} -> {verdict}" + (f" ({ev_id})" if ev_id else "") + (f": {'; '.join(notes)}" if notes else ""),
+                mask_session,
+                evidence_ids=[ev_id] if ev_id else (),
+                loop=loop,
+            )
+
+    return evaluations, False, None
+
+
+def _evidence_matches_checklist_source(
+    ev: Evidence,
+    source_name: str,
+    graph: DependencyGraph,
+) -> bool:
+    if ev.kind == "empty_result":
+        return False
+    ref_low = str(ev.metadata.get("reference", "")).lower()
+    src_low = ev.source.lower()
+    if src_low == source_name:
+        return True
+    if f"/{source_name}/" in f"/{ref_low}" or ref_low.startswith(f"{source_name}/"):
+        return True
+    if source_name == "logs":
+        return ev.kind in ("log_chunk", "log_search_excerpt") or ".log" in ref_low
+    if source_name == "git":
+        return ev.kind == "git_commit" or src_low.startswith("git")
+    if source_name == "config":
+        return ev.kind == "config" or "config" in ref_low
+    if source_name == "data":
+        return ev.kind == "csv_chunk" or ref_low.split("[")[0].strip().endswith(".csv")
+    if source_name == "lineage":
+        return len(graph.edges) > 0 or "lineage" in ref_low
+    if source_name == "run_history":
+        return "run_history" in ref_low or (
+            ev.kind in ("json_record", "jsonl_record")
+            and any(k in ev.content.lower() for k in ('"run_id"', '"outcome"', '"started_at"'))
+        )
+    if source_name == "audit":
+        return "audit" in ref_low or "iam" in ref_low or (
+            ev.kind in ("json_record", "jsonl_record")
+            and any(k in ev.content.lower() for k in ('"protopayload"', '"methodname"', '"bindingdeltas"'))
+        )
+    if source_name == "past_incidents":
+        return "past_incidents" in ref_low
+    return False
+
+
+def compute_missing_evidence(
+    triage_result: TriageResult,
+    playbooks: dict[str, Playbook],
+    ledger: EvidenceLedger,
+    graph: DependencyGraph,
+) -> tuple[str, ...]:
+    """Compute missing evidence descriptions from unfetched or empty checklist items."""
+    selected_pbs = _select_playbooks(triage_result, playbooks)
+    flagged_ids = {f.evidence_id for f in ledger.injection_flags()}
+    unflagged_non_empty = [
+        ev for ev in ledger.all() if ev.id not in flagged_ids and ev.kind != "empty_result"
+    ]
+
+    missing: list[str] = []
+    seen: set[str] = set()
+    for pb in selected_pbs:
+        for item in pb.evidence_checklist:
+            has_match = any(
+                _evidence_matches_checklist_source(ev, item.source, graph)
+                for ev in unflagged_non_empty
+            )
+            if not has_match:
+                msg = f"Missing {item.source}: {item.purpose}"
+                if msg not in seen:
+                    seen.add(msg)
+                    missing.append(msg)
+    return tuple(missing)
+
+
+def _widen_retrieval(
+    inv_broker: ReadOnlyBroker,
+    intake_report: IntakeReport,
+    triage_result: TriageResult,
+    ledger: EvidenceLedger,
+    cur_graph: DependencyGraph,
+    already_searched_terms: set[str],
+    trace: list[TraceEntry],
+    mask_session: MaskSession,
+    *,
+    max_searches_per_iteration: int,
+    loop: int = 1,
+) -> tuple[int, bool, str | None]:
+    """Run one bounded widening pass: older commits on same path + one more upstream hop."""
+    before_non_empty = {
+        ev.id for ev in ledger.all() if ev.kind != "empty_result"
+    }
+    flagged_ids = {f.evidence_id for f in ledger.injection_flags()}
+    unflagged_evidence = [ev for ev in ledger.all() if ev.id not in flagged_ids]
+
+    anchor_nodes: list[str] = []
+    if (
+        triage_result.first_affected_component
+        and triage_result.first_affected_component.lower() != "unknown"
+    ):
+        for cand in cur_graph.resolve(triage_result.first_affected_component):
+            if cand.reason in ("exact", "last_segment") and cand.node not in anchor_nodes:
+                anchor_nodes.append(cand.node)
+    flagged_sig_ids = {f.evidence_id for f in intake_report.signal_injection_flags}
+    for sig in intake_report.signals:
+        if sig.id in flagged_sig_ids:
+            continue
+        for tok in _TOKEN_RE.findall(f"{sig.source} {sig.summary}"):
+            for cand in cur_graph.resolve(tok):
+                if cand.reason in ("exact", "last_segment") and cand.node not in anchor_nodes:
+                    anchor_nodes.append(cand.node)
+
+    upstream_nodes: list[str] = []
+    for anchor in anchor_nodes:
+        for up_node in cur_graph.upstream(anchor):
+            if up_node not in upstream_nodes:
+                upstream_nodes.append(up_node)
+
+    # 1. Older commits on the same path via available git source(s).
+    git_sources = sorted(
+        name for name in inv_broker._sources if name == "git" or name.startswith("git_")
+    )
+    if git_sources:
+        hint_tokens = {
+            tok.lower()
+            for tok in [*already_searched_terms, *anchor_nodes, *upstream_nodes]
+            if len(tok) >= 3
+        }
+        if (
+            triage_result.first_affected_component
+            and triage_result.first_affected_component.lower() != "unknown"
+        ):
+            hint_tokens.add(triage_result.first_affected_component.lower())
+        git_paths_set: set[str] = set()
+        for ev in unflagged_evidence:
+            if ev.kind == "git_commit":
+                for gp in _extract_git_paths(ev):
+                    git_paths_set.add(gp)
+        git_paths = sorted(
+            git_paths_set,
+            key=lambda p: (
+                0 if any(tok in p.lower() or p.lower().rsplit("/", 1)[-1].split(".")[0] in tok for tok in hint_tokens) else 1,
+                p,
+            ),
+        )
+        for gsrc in git_sources:
+            for gp in git_paths[:max_searches_per_iteration]:
+                try:
+                    execute_broker_proposal(
+                        inv_broker,
+                        ledger,
+                        BrokerProposal(
+                            verb="list",
+                            source=gsrc,
+                            op="log",
+                            path=gp,
+                            flags=["-p"],
+                            limit=50,
+                        ),
+                        trace,
+                        mask_session,
+                        loop=loop,
+                    )
+                except BrokerBudgetExceeded as exc:
+                    return 0, True, f"broker budget exhausted: {exc}"
+
+    # 2. One more upstream hop from signal/first-affected components.
+    widened_terms: list[str] = []
+    seen_terms = set(already_searched_terms)
+
+    def _add_term(term: str) -> None:
+        clean = term.strip()
+        if not clean or clean.startswith("-") or "\x00" in clean:
+            return
+        low = clean.lower()
+        if low in seen_terms:
+            return
+        seen_terms.add(low)
+        widened_terms.append(clean)
+
+    for up_node in upstream_nodes:
+        _add_term(up_node)
+
+    for term in widened_terms[:max_searches_per_iteration]:
+        try:
+            execute_broker_proposal(
+                inv_broker,
+                ledger,
+                BrokerProposal(verb="search", source="files", query=term),
+                trace,
+                mask_session,
+                loop=loop,
+            )
+        except BrokerBudgetExceeded as exc:
+            return 0, True, f"broker budget exhausted: {exc}"
+
+    # Also search any deferred/partially-read files if budget remains.
+    for def_entry in intake_report.deferred[:max_searches_per_iteration]:
+        ok_p, _ = validate_relative_path(def_entry.path)
+        if not ok_p or def_entry.path.endswith("/.git"):
+            continue
+        if not widened_terms:
+            continue
+        try:
+            execute_broker_proposal(
+                inv_broker,
+                ledger,
+                BrokerProposal(
+                    verb="search",
+                    source="files",
+                    path=def_entry.path,
+                    query=widened_terms[0],
+                ),
+                trace,
+                mask_session,
+                loop=loop,
+            )
+        except BrokerBudgetExceeded as exc:
+            return 0, True, f"broker budget exhausted: {exc}"
+
+    after_non_empty = {
+        ev.id for ev in ledger.all() if ev.kind != "empty_result"
+    }
+    new_count = len(after_non_empty - before_non_empty)
+    return new_count, False, None
+
+
+def _build_hypothesis_models(
+    hypotheses: Sequence[Hypothesis],
+    evaluations: Sequence[HypothesisEvaluation],
+) -> tuple[Hypothesis, ...]:
+    eval_by_id = {e.hypothesis_id: e for e in evaluations}
+    out: list[Hypothesis] = []
+    for hyp in hypotheses:
+        ev = eval_by_id.get(hyp.id)
+        if ev is None:
+            out.append(hyp)
+            continue
+        if ev.verdict == "supports" and ev.evidence_id is not None:
+            out.append(
+                Hypothesis(
+                    id=hyp.id,
+                    statement=hyp.statement,
+                    status="supported",
+                    supporting_evidence_ids=[ev.evidence_id],
+                )
+            )
+        elif ev.verdict == "refutes" and ev.evidence_id is not None:
+            out.append(
+                Hypothesis(
+                    id=hyp.id,
+                    statement=hyp.statement,
+                    status="rejected",
+                    refuting_evidence_ids=[ev.evidence_id],
+                )
+            )
+        else:
+            out.append(Hypothesis(id=hyp.id, statement=hyp.statement, status="open"))
+    return tuple(out)
+
+
+def investigate(
+    bundle_root: str | Path,
+    triage_result: TriageResult,
+    intake_report: IntakeReport,
+    ledger: EvidenceLedger,
+    playbooks: dict[str, Playbook],
+    client: GovernedClient | None,
+    mask_session: MaskSession,
+    *,
+    graph: DependencyGraph | None = None,
+    repo_root: str | Path | None = None,
+    broker: ReadOnlyBroker | None = None,
+    max_broker_calls: int = DEFAULT_MAX_INVESTIGATION_CALLS,
+    max_searches_per_iteration: int = DEFAULT_MAX_SEARCHES_PER_ITERATION,
+    change_window: timedelta = DEFAULT_CHANGE_WINDOW,
+    mixed_tz_window: timedelta = DEFAULT_MIXED_TZ_WINDOW,
+    clock: Clock | None = None,
+    wall_clock_fn: Callable[[], float] | None = None,
+) -> InvestigationResult:
+    """Run grounded investigation retrieval, widening (max 1), and hypothesis evaluation."""
+    now_fn = wall_clock_fn or time.monotonic
+    t0 = now_fn()
+
+    calls_before = client.usage.calls if client is not None else 0
+    in_tok_before = client.usage.input_tokens if client is not None else 0
+    out_tok_before = client.usage.output_tokens if client is not None else 0
+
+    inv_broker = broker or _build_investigation_broker(
+        Path(bundle_root),
+        intake_report,
+        mask_session,
+        repo_root=repo_root,
+        max_calls=max_broker_calls,
+        clock=clock,
+    )
+
+    cur_graph = graph if graph is not None else build_graph(ledger.all())
+    timeline, _ = build_timeline(ledger.all())
+    trace: list[TraceEntry] = []
+
+    cands, window_hours, focus_ts = _compute_change_window_and_candidates(
+        intake_report.signals,
+        ledger,
+        cur_graph,
+        timeline,
+        trace,
+        mask_session,
+        component=triage_result.first_affected_component,
+        default_window=change_window,
+        mixed_tz_window=mixed_tz_window,
+    )
+    if cands:
+        _record_trace(
+            trace,
+            "change_candidates",
+            f"Found {len(cands)} change candidate(s) within {window_hours:.1f}h window.",
+            mask_session,
+            evidence_ids=[eid for c in cands for eid in c.event.evidence_ids],
+        )
+
+    grounded_terms = extract_grounded_search_terms(
+        intake_report.signals,
+        ledger,
+        cur_graph,
+        intake_report=intake_report,
+        max_terms=max_searches_per_iteration,
+    )
+    _record_trace(
+        trace,
+        "grounded_terms",
+        f"Selected {len(grounded_terms)} grounded search term(s): {list(grounded_terms)}",
+        mask_session,
+    )
+
+    stop_status: Literal["COMPLETE", "PARTIAL"] = "COMPLETE"
+    stop_reason = "investigation completed"
+    loops: list[LoopRecord] = []
+    evaluations: list[HypothesisEvaluation] = []
+
+    for term in grounded_terms:
+        try:
+            execute_broker_proposal(
+                inv_broker,
+                ledger,
+                BrokerProposal(verb="search", source="files", query=term),
+                trace,
+                mask_session,
+                loop=0,
+            )
+        except BrokerBudgetExceeded as exc:
+            stop_status = "PARTIAL"
+            stop_reason = f"broker budget exhausted: {exc}"
+            _record_trace(trace, "budget_exhausted", stop_reason, mask_session, loop=0)
+            break
+
+    cur_graph = build_graph(ledger.all())
+    timeline, _ = build_timeline(ledger.all())
+    hypotheses = generate_hypotheses(
+        triage_result,
+        intake_report.signals,
+        ledger,
+        cur_graph,
+        playbooks,
+    )
+    _record_trace(
+        trace,
+        "generate_hypotheses",
+        f"Generated {len(hypotheses)} deterministic hypothesis candidate(s).",
+        mask_session,
+        loop=0,
+    )
+
+    def _mixed_tz_present() -> bool:
+        ev_all = ledger.all()
+        chg_ids = {ev.id for ev in ev_all if _is_change_like(ev)}
+        cavs = ordering_caveats(ev_all, focus_ts=focus_ts, focus_ids=chg_ids)
+        return any("Mixed timezone basis" in c for c in cavs)
+
+    if stop_status == "COMPLETE" and client is not None and hypotheses:
+        first_fail_ts = _earliest_failure_ts(
+            intake_report.signals,
+            ledger,
+            cur_graph,
+            component=triage_result.first_affected_component,
+        )
+        evaluations, llm_budget_hit, llm_budget_reason = evaluate_hypotheses(
+            hypotheses,
+            intake_report.signals,
+            ledger,
+            cur_graph,
+            client,
+            mask_session,
+            first_failure_ts=first_fail_ts,
+            has_mixed_tz_caveat=_mixed_tz_present(),
+            trace=trace,
+            loop=0,
+        )
+        if llm_budget_hit:
+            stop_status = "PARTIAL"
+            stop_reason = llm_budget_reason or "LLM budget exhausted"
+        else:
+            supported_evals = [e for e in evaluations if e.verdict == "supports"]
+            if len(supported_evals) == 1:
+                stop_reason = "supported hypothesis found with others refuted or inconclusive"
+            else:
+                # At most ONE widening iteration.
+                widen_reason = (
+                    "no supported hypothesis found after initial evaluation"
+                    if not supported_evals
+                    else "multiple supported hypotheses; widening for disambiguation"
+                )
+                loops.append(
+                    LoopRecord(
+                        from_step="evaluate_hypotheses",
+                        to_step="widen_retrieval",
+                        reason=widen_reason,
+                    )
+                )
+                _record_trace(
+                    trace,
+                    "widen_retrieval",
+                    f"Starting single widening iteration: {widen_reason}",
+                    mask_session,
+                    loop=1,
+                )
+                new_count, widen_budget_hit, widen_budget_reason = _widen_retrieval(
+                    inv_broker,
+                    intake_report,
+                    triage_result,
+                    ledger,
+                    cur_graph,
+                    {t.lower() for t in grounded_terms},
+                    trace,
+                    mask_session,
+                    max_searches_per_iteration=max_searches_per_iteration,
+                    loop=1,
+                )
+                if widen_budget_hit:
+                    stop_status = "PARTIAL"
+                    stop_reason = widen_budget_reason or "broker budget exhausted during widening"
+                elif new_count == 0:
+                    stop_reason = "no new evidence found during widening"
+                    _record_trace(
+                        trace,
+                        "stop_widening",
+                        stop_reason,
+                        mask_session,
+                        loop=1,
+                    )
+                else:
+                    cur_graph = build_graph(ledger.all())
+                    timeline, _ = build_timeline(ledger.all())
+                    first_fail_ts = _earliest_failure_ts(
+                        intake_report.signals,
+                        ledger,
+                        cur_graph,
+                        component=triage_result.first_affected_component,
+                    )
+                    evaluations, llm_budget_hit_2, llm_budget_reason_2 = evaluate_hypotheses(
+                        hypotheses,
+                        intake_report.signals,
+                        ledger,
+                        cur_graph,
+                        client,
+                        mask_session,
+                        first_failure_ts=first_fail_ts,
+                        has_mixed_tz_caveat=_mixed_tz_present(),
+                        trace=trace,
+                        loop=1,
+                    )
+                    if llm_budget_hit_2:
+                        stop_status = "PARTIAL"
+                        stop_reason = llm_budget_reason_2 or "LLM budget exhausted during widening"
+                    else:
+                        supported_after = [e for e in evaluations if e.verdict == "supports"]
+                        if len(supported_after) == 1:
+                            stop_reason = "supported hypothesis found with others refuted or inconclusive"
+                        else:
+                            stop_reason = "max widening iterations (1) reached"
+
+    final_hypotheses = _build_hypothesis_models(hypotheses, evaluations)
+    supported_ids = [h.id for h in final_hypotheses if h.status == "supported"]
+    supported_hyp_id = supported_ids[0] if supported_ids else None
+    ordering_risks = tuple(
+        e.ordering_risk for e in evaluations if e.ordering_risk is not None
+    )
+    missing_evidence = compute_missing_evidence(
+        triage_result,
+        playbooks,
+        ledger,
+        cur_graph,
+    )
+
+    comp = triage_result.first_affected_component
+    dep_trace = (
+        cur_graph.to_dependency_trace(comp)[0]
+        if comp and comp.lower() != "unknown"
+        else DependencyTrace()
+    )
+
+    calls_after = client.usage.calls if client is not None else 0
+    in_tok_after = client.usage.input_tokens if client is not None else 0
+    out_tok_after = client.usage.output_tokens if client is not None else 0
+    wall_s = max(0.0, now_fn() - t0)
+
+    return InvestigationResult(
+        status=stop_status,
+        stop_reason=_mask_and_cap(stop_reason, mask_session),
+        hypotheses=final_hypotheses,
+        evaluations=tuple(evaluations),
+        supported_hypothesis_id=supported_hyp_id,
+        loops=tuple(loops),
+        missing_evidence=missing_evidence,
+        ordering_risks=ordering_risks,
+        change_candidate_window_hours=window_hours,
+        search_terms_used=grounded_terms,
+        trace=tuple(trace),
+        intake_broker_calls=intake_report.tool_call_count,
+        investigation_broker_calls=inv_broker.tool_call_count,
+        broker_blocked_calls=inv_broker.blocked_count,
+        model_calls=max(0, calls_after - calls_before),
+        input_tokens=max(0, in_tok_after - in_tok_before),
+        output_tokens=max(0, out_tok_after - out_tok_before),
+        wall_clock_seconds=wall_s,
+        dependency_trace=dep_trace,
+        timeline=tuple(timeline),
+        audit_log=inv_broker.audit_log(),
+    )
