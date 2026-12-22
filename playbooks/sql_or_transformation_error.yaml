@@ -1,0 +1,28 @@
+class_id: sql_or_transformation_error
+version: "1.0"
+description: Query logic, type handling, join keys, or arithmetic expression defect in a data transformation.
+typical_symptoms:
+  - Transformation step aborts with syntax, type, or runtime evaluation errors
+  - Output table unexpectedly produces zero rows or truncated results
+hypothesis_templates:
+  - "A recent edit modified a join, cast, filter, or expression in {component}"
+  - "Edge-case input values triggered an unguarded arithmetic or type error in {component}"
+evidence_checklist:
+  - source: logs
+    purpose: Capture the exact query engine error location and expression
+  - source: git
+    purpose: Compare the transformation query against the prior healthy revision
+  - source: run_history
+    purpose: Confirm the last successful execution preceded the query edit
+  - source: data
+    purpose: Check source columns for edge-case values referenced by the failing expression
+confirm_if:
+  - Engine error matches the altered expression in the transformation history
+reject_if:
+  - Transformation text is unchanged and executes cleanly on the same input slice
+recommendation_options:
+  - Revert the offending query change or restore explicit type/value guards
+  - Validate transformation output on a bounded test slice before rollout
+commonly_confused_with:
+  - class_id: schema_or_data_contract_change
+    how_to_tell_apart: Schema changes break at load/contract boundaries rather than inside transformation expressions

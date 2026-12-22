@@ -1,0 +1,29 @@
+class_id: data_pipeline_failure
+version: "1.0"
+description: Orchestration, batch, or streaming pipeline job crashes, stalls, or exhausts resources.
+typical_symptoms:
+  - Scheduled workflow exceeds timeout or enters retry loop
+  - Worker process terminates unexpectedly under load
+hypothesis_templates:
+  - "A recent change altered batching, parallelism, or memory usage in {component}"
+  - "Volume or key skew overwhelmed worker resources in {component}"
+evidence_checklist:
+  - source: logs
+    purpose: Inspect worker logs for resource exhaustion or task crash markers
+    search_terms: ["memory", "timeout", "killed"]
+  - source: run_history
+    purpose: Compare duration and status against the last healthy execution
+  - source: git
+    purpose: Check recent job code edits affecting aggregation or retries
+  - source: lineage
+    purpose: Verify downstream impact and upstream volume changes
+confirm_if:
+  - Worker logs show resource exhaustion or execution failure linked to a preceding change
+reject_if:
+  - Run history and worker logs show normal completion within baseline bounds
+recommendation_options:
+  - Restore prior aggregation or resource sizing after human approval
+  - Adjust retry or memory limits with staged validation
+commonly_confused_with:
+  - class_id: sql_or_transformation_error
+    how_to_tell_apart: Query compilation or expression errors fail deterministically regardless of resource headroom

@@ -1,0 +1,13 @@
+# Default LLM configuration (no secrets; API keys live only in env vars).
+provider: ollama
+model: "qwen3.5:4b"
+base_url: "http://127.0.0.1:11434"
+num_ctx: 8192
+num_predict: 1024
+triage_context_token_budget: 5000
+seed: 0
+timeout_seconds: 120
+think: false
+api_key_env: null
+egress_enabled: false
+allowed_hosts: []

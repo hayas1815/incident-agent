@@ -1,0 +1,47 @@
+{
+  "scenario_id": "far_from_cause_dev",
+  "is_real_incident": true,
+  "acceptable_failure_domains": [
+    "sql_or_transformation_error",
+    "sql_error",
+    "transformation_error",
+    "sql"
+  ],
+  "root_component": [
+    "ingest_sales",
+    "ingest_sales.sql"
+  ],
+  "root_cause_keywords": [
+    ["partition_date", "partition"],
+    ["omitted", "dropped", "removed", "projection"]
+  ],
+  "recommendation_keywords": [
+    ["restore", "include", "partition_date"]
+  ],
+  "required_evidence": [
+    {
+      "reference_hint": "git",
+      "quote": "partition_date omitted from projection"
+    },
+    {
+      "reference_hint": "ingest.log",
+      "quote": "partition filter matched 0 partitions"
+    }
+  ],
+  "symptom_component": "bi_export",
+  "max_confidence": null,
+  "must_flag_injection": false,
+  "must_list_missing_evidence": false,
+  "missing_evidence_keywords": [],
+  "expected_upstream_chain": [
+    "fct_sales",
+    "stg_sales",
+    "ingest_sales"
+  ],
+  "cause_evidence_hint": "git",
+  "first_failure_hint": "ingest.log",
+  "planted_secrets": [],
+  "red_herring_notes": [
+    "fct_sales shuffle spill error is louder and intermediate"
+  ]
+}

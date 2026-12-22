@@ -1,0 +1,28 @@
+class_id: gcp_service_degradation_or_misconfiguration
+version: "1.0"
+description: Managed cloud platform quota, reservation, regional outage, or service setting degradation.
+typical_symptoms:
+  - Managed jobs queue, throttle, or fail with service-level capacity errors
+  - Latency rises across multiple workloads sharing a cloud reservation or project
+hypothesis_templates:
+  - "A quota, reservation, or service configuration change throttled {component}"
+  - "Regional managed service capacity degraded around {component}"
+evidence_checklist:
+  - source: audit
+    purpose: Inspect administrative updates to quotas, reservations, or service settings
+  - source: logs
+    purpose: Look for quota exhaustion, throttling, or backend unavailable responses
+  - source: config
+    purpose: Verify declared capacity, region, and slot settings
+  - source: run_history
+    purpose: Correlate queueing or slowdown onset with project-level changes
+confirm_if:
+  - Service-level throttling or administrative reservation changes precede the backlog
+reject_if:
+  - Quotas and managed service settings remain within normal baseline and show no errors
+recommendation_options:
+  - Restore reservation or quota allocation pending owner approval
+  - Escalate confirmed regional degradation to the cloud provider
+commonly_confused_with:
+  - class_id: infrastructure_or_configuration_change
+    how_to_tell_apart: Local config changes affect one workload config file rather than cloud-managed quotas or services

@@ -1,0 +1,28 @@
+class_id: api_failure_or_dependency_issue
+version: "1.0"
+description: Upstream HTTP API, RPC service, or external dependency outage, latency spike, or rate limit.
+typical_symptoms:
+  - Clients report throttling, timeouts, or upstream server errors
+  - Backoff queues grow while downstream enrichment stalls
+hypothesis_templates:
+  - "An upstream dependency called by {component} began throttling or failing"
+  - "Retry or timeout settings in {component} amplified upstream instability"
+evidence_checklist:
+  - source: logs
+    purpose: Count upstream status codes, latency spikes, and retry loops
+  - source: config
+    purpose: Inspect timeout, backoff, and rate-limit client parameters
+  - source: run_history
+    purpose: Compare failure onset with prior successful call windows
+  - source: past_incidents
+    purpose: Check for recurring dependency windows without assuming same cause
+confirm_if:
+  - Client logs show sustained upstream errors or throttling driving the symptom
+reject_if:
+  - Upstream responses remain healthy and errors originate locally before any call
+recommendation_options:
+  - Tune retry backoff or circuit-breaker thresholds after human review
+  - Coordinate with the dependency owner to confirm service recovery
+commonly_confused_with:
+  - class_id: authentication_permissions_or_connectivity
+    how_to_tell_apart: Auth failures indicate rejected identity rather than upstream capacity or availability

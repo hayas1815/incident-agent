@@ -1,0 +1,28 @@
+class_id: infrastructure_or_configuration_change
+version: "1.0"
+description: Deployment or runtime configuration change altering limits, pools, flags, or endpoints.
+typical_symptoms:
+  - Services degrade simultaneously after a shared configuration update
+  - Workers crash, restart, or saturate after resource settings change
+hypothesis_templates:
+  - "A shared configuration change lowered a critical limit used by {component}"
+  - "A recent environment flag or endpoint change misrouted {component}"
+evidence_checklist:
+  - source: config
+    purpose: Inspect active configuration values for pools, timeouts, or limits
+  - source: git
+    purpose: Diff configuration files around the start of the anomaly
+  - source: lineage
+    purpose: Map all downstream services sharing the modified configuration
+  - source: logs
+    purpose: Confirm downstream errors align with the changed parameter
+confirm_if:
+  - Diff shows a parameter change preceding symptoms across all dependent components
+reject_if:
+  - Active configuration matches the last known healthy baseline
+recommendation_options:
+  - Propose reverting the changed parameter to the previous baseline
+  - Roll out configuration changes gradually with automated checks
+commonly_confused_with:
+  - class_id: data_pipeline_failure
+    how_to_tell_apart: Shared config regressions hit multiple dependents immediately after a config diff

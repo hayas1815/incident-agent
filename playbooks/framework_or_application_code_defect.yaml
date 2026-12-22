@@ -1,0 +1,28 @@
+class_id: framework_or_application_code_defect
+version: "1.0"
+description: Application logic bug, unhandled exception, null dereference, or library regression in code.
+typical_symptoms:
+  - Process exits with an unhandled runtime exception or stack trace
+  - Output diverges deterministically after a code release
+hypothesis_templates:
+  - "A recent code change introduced a runtime defect in {component}"
+  - "An unhandled edge case in {component} triggers an exception"
+evidence_checklist:
+  - source: logs
+    purpose: Read the exception type, stack frame, and triggering context
+  - source: git
+    purpose: Review recent code diffs affecting the failing module or function
+  - source: run_history
+    purpose: Confirm failures started immediately after the code change
+  - source: config
+    purpose: Verify runtime dependency versions or feature flags
+confirm_if:
+  - Stack trace maps directly to modified code or reproducible defect logic
+reject_if:
+  - Failing code path is unchanged and runtime errors stem from external dependencies
+recommendation_options:
+  - Propose reverting the defective commit or preparing a targeted fix with unit tests
+  - Verify edge-case coverage before redeploying
+commonly_confused_with:
+  - class_id: sql_or_transformation_error
+    how_to_tell_apart: Application defects occur in general-purpose runtime code rather than SQL query engines
