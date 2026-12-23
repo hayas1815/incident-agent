@@ -36,6 +36,7 @@ from graph.dependency import build_graph
 from graph.timeline import build_timeline
 from llm.client import GovernedClient
 from llm.types import LLMBudget, LLMError
+from render.html import render_package_html
 from safety.masker import MaskSession
 
 DEFAULT_WALL_CLOCK_BUDGET_S = 900.0
@@ -239,6 +240,10 @@ def _write_outputs(
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "package.json").write_text(
         pkg.model_dump_json(indent=2),
+        encoding="utf-8",
+    )
+    (out_dir / "package.html").write_text(
+        render_package_html(pkg),
         encoding="utf-8",
     )
     trace_payload = {
