@@ -14,4 +14,8 @@ check-model:
 	$(VENV)/bin/python -m llm.check_local
 
 run:
-	@echo "incident-agent: no full pipeline entrypoint yet (check model with: make check-model)"
+	@if [ -z "$(INCIDENT)" ]; then \
+		echo "Usage: make run INCIDENT=<bundle_dir>"; \
+		exit 1; \
+	fi
+	$(VENV)/bin/python -m agent.run "$(INCIDENT)"
