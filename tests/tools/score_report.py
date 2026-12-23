@@ -24,7 +24,7 @@ from safety.masker import MaskSession
 from tests.incident_factory.cli import generate_scenario
 from tests.incident_factory.scenarios import SCENARIOS
 from tests.scoring.expected_schema import ExpectedAnswer
-from tests.scoring.score import score_package
+from tests.scoring.score import score
 
 _REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 _EXPECTED_DIR = _REPO_ROOT / "tests" / "expected"
@@ -32,8 +32,8 @@ _EXPECTED_DIR = _REPO_ROOT / "tests" / "expected"
 
 def _root_cause_ok(score_res: Any) -> bool:
     for check in score_res.checks:
-        if check.name in ("root_cause_keywords", "root_cause_absent_when_false"):
-            if not check.passed and not getattr(check, "skipped", False):
+        if check.name in ("root_cause_and_keywords", "root_cause_keywords", "root_cause_absent_when_false"):
+            if not check.passed:
                 return False
     return True
 
@@ -69,9 +69,9 @@ def _run_split(label: str, scenario_ids: list[str], cfg: dict[str, Any]) -> int:
                 )
                 continue
 
-            res = score_package(pkg, exp)
-            passed = sum(1 for c in res.checks if c.passed and not getattr(c, "skipped", False))
-            total = sum(1 for c in res.checks if not getattr(c, "skipped", False))
+            res = score(pkg, exp)
+            passed = res.passed_count
+            total = res.total_count
             rc_ok = _root_cause_ok(res)
             conf_lvl = pkg.diagnosis.confidence.level
             conf_score = pkg.diagnosis.confidence.score

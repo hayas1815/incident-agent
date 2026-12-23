@@ -142,6 +142,18 @@ class HypothesisEvaluation(BaseModel):
     notes: tuple[str, ...] = ()
 
 
+class HypothesisScore(BaseModel):
+    """Transparent deterministic ranking score for a hypothesis."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    hypothesis_id: str
+    score: int
+    breakdown: tuple[str, ...] = ()
+    is_primary: bool = False
+    note: str = ""
+
+
 class InvestigationResult(BaseModel):
     """Bounded investigation summary with separate broker and model usage reporting."""
 
@@ -151,6 +163,8 @@ class InvestigationResult(BaseModel):
     stop_reason: str
     hypotheses: tuple[Hypothesis, ...] = ()
     evaluations: tuple[HypothesisEvaluation, ...] = ()
+    hypothesis_scores: tuple[HypothesisScore, ...] = ()
+    hypothesis_notes: tuple[str, ...] = ()
     supported_hypothesis_id: str | None = None
     loops: tuple[LoopRecord, ...] = ()
     missing_evidence: tuple[str, ...] = ()
@@ -1134,13 +1148,384 @@ def _evidence_matches_checklist_source(
     return False
 
 
+def _hypothesis_component(statement: str, known_components: Sequence[str]) -> str | None:
+    """Return the longest known component identifier mentioned in ``statement``."""
+    low = statement.lower()
+    matches = [c for c in known_components if c and c.lower() in low]
+    if not matches:
+        return None
+    matches.sort(key=lambda c: (-len(c), c))
+    return matches[0]
+
+
+def _hypothesis_cause_kind(statement: str, component: str | None) -> str:
+    """Normalize a hypothesis statement into a generic cause-kind key."""
+    norm = statement.lower()
+    if component:
+        norm = norm.replace(component.lower(), "{component}")
+    return " ".join(re.findall(r"[a-z0-9_{}]+", norm))
+
+
+def _evidence_directly_attributes_component(
+    ev: Evidence,
+    component: str,
+    quote: str | None = None,
+) -> bool:
+    """True when ``ev`` (metadata, reference/path, or verified quote) names ``component``."""
+    comp_low = component.strip().lower()
+    if not comp_low or comp_low in ("unknown", "the affected component"):
+        return False
+    # Strip common file/role suffixes so path stems match normalized node names.
+    tokens = {comp_low}
+    for suffix in ("_sql", "_csv", "_task", "_job", "_py", "_yaml", "_json"):
+        if comp_low.endswith(suffix) and len(comp_low) > len(suffix) + 2:
+            tokens.add(comp_low[: -len(suffix)])
+    for key in ("component", "job", "table", "service", "task", "resource"):
+        val = ev.metadata.get(key)
+        if isinstance(val, str) and val.strip():
+            v_low = val.strip().lower()
+            if any(tok in v_low or v_low in tok for tok in tokens if len(tok) >= 3):
+                return True
+    ref_low = str(ev.metadata.get("reference", "")).lower()
+    if any(tok in ref_low for tok in tokens if len(tok) >= 3):
+        return True
+    if ev.kind == "git_commit" or "diff --git " in ev.content:
+        # Match changed file paths only (---/+++/diff --git), not arbitrary SQL body words.
+        for gp in _extract_git_paths(ev):
+            gp_low = gp.lower()
+            if any(tok in gp_low for tok in tokens if len(tok) >= 3):
+                return True
+    if quote:
+        q_low = quote.lower()
+        if any(tok in q_low for tok in tokens if len(tok) >= 3):
+            return True
+    return False
+
+
+def _is_generic_template_statement(statement: str) -> bool:
+    """True for broad template statements with no change/edit/permission/schema anchor."""
+    low = statement.lower()
+    return any(
+        phrase in low
+        for phrase in ("edge-case input values", "transient", "intermittent", "general issue")
+    )
+
+
+def _is_error_evidence(ev: Evidence) -> bool:
+    sev = str(ev.metadata.get("severity", "")).upper()
+    if sev in ("ERROR", "FATAL", "CRITICAL"):
+        return True
+    if _ANOMALY_LEVEL_RE.search(ev.content):
+        return True
+    if ev.kind == "json_record":
+        low = ev.content.lower()
+        if any(f'"{st}"' in low for st in _FAILED_RUN_STATES):
+            return True
+    return False
+
+
+def _deduplicate_hypotheses(
+    hypotheses: Sequence[Hypothesis],
+    known_components: Sequence[str],
+) -> list[Hypothesis]:
+    """De-duplicate hypotheses by ``(cause_kind, component)`` and merge evidence IDs."""
+    merged: dict[tuple[str, str], Hypothesis] = {}
+    order: list[tuple[str, str]] = []
+    for hyp in hypotheses:
+        comp = _hypothesis_component(hyp.statement, known_components) or ""
+        key = (_hypothesis_cause_kind(hyp.statement, comp or None), comp.lower())
+        if key not in merged:
+            merged[key] = hyp
+            order.append(key)
+        else:
+            prev = merged[key]
+            sup = list(dict.fromkeys([*prev.supporting_evidence_ids, *hyp.supporting_evidence_ids]))
+            ref = list(dict.fromkeys([*prev.refuting_evidence_ids, *hyp.refuting_evidence_ids]))
+            status = prev.status
+            if sup and status != "supported":
+                status = "supported"
+            elif ref and status == "open":
+                status = "rejected"
+            merged[key] = Hypothesis(
+                id=prev.id,
+                statement=prev.statement,
+                status=status,
+                supporting_evidence_ids=sup,
+                refuting_evidence_ids=ref,
+            )
+    return [merged[k] for k in order]
+
+
+def discriminate_hypotheses(
+    hypotheses: Sequence[Hypothesis],
+    evaluations: Sequence[HypothesisEvaluation],
+    ledger: EvidenceLedger,
+    graph: DependencyGraph,
+    *,
+    first_affected_component: str | None = None,
+    change_candidate_ids: set[str] | None = None,
+    first_failure_ts: datetime | None = None,
+) -> tuple[
+    tuple[Hypothesis, ...],
+    tuple[HypothesisEvaluation, ...],
+    tuple[HypothesisScore, ...],
+    str | None,
+    tuple[str, ...],
+]:
+    """Deduplicate, attribute-check, rank, pick primary, and refute cleanly by evidence."""
+    by_id = {ev.id: ev for ev in ledger.all()}
+    change_ids = change_candidate_ids or set()
+    known_comps = sorted(
+        {
+            *graph.nodes,
+            *([first_affected_component] if first_affected_component and first_affected_component.lower() != "unknown" else []),
+        }
+    )
+
+    upstream_of_first: set[str] = set()
+    if first_affected_component and first_affected_component.lower() != "unknown":
+        upstream_of_first.add(first_affected_component.lower())
+        for up in graph.upstream(first_affected_component, depth=3):
+            upstream_of_first.add(up.lower())
+
+    deduped = _deduplicate_hypotheses(hypotheses, known_comps)
+    eval_by_id = {e.hypothesis_id: e for e in evaluations}
+    updated_evals: dict[str, HypothesisEvaluation] = dict(eval_by_id)
+    notes: list[str] = []
+
+    # 2b: Attribute check on "supports" verdicts.
+    for hyp in deduped:
+        ev_rec = updated_evals.get(hyp.id)
+        if ev_rec is None or ev_rec.verdict != "supports" or not ev_rec.evidence_id:
+            continue
+        cited_ev = by_id.get(ev_rec.evidence_id)
+        if cited_ev is None:
+            continue
+        comp = _hypothesis_component(hyp.statement, known_comps)
+        is_generic = _is_generic_template_statement(hyp.statement)
+
+        direct_attr = bool(
+            comp and _evidence_directly_attributes_component(cited_ev, comp, ev_rec.quote)
+        )
+        neighbour_attr = False
+        if comp and not direct_attr:
+            neighbours = set(graph.upstream(comp, depth=1)) | set(graph.downstream(comp, depth=1))
+            neighbour_attr = any(
+                _evidence_directly_attributes_component(cited_ev, nb, ev_rec.quote)
+                for nb in neighbours
+            )
+        is_change_match = (cited_ev.id in change_ids) and (
+            direct_attr or not comp or cited_ev.kind != "git_commit"
+        )
+
+        # In auth/audit events where the component is a cloud resource URI rather than the
+        # job node, allow the model's supports verdict when the evidence is a change-like
+        # audit/config record and no graph neighbour contradicts it.
+        is_audit_change = (
+            cited_ev.kind in ("json_record", "jsonl_record")
+            and _is_change_like(cited_ev)
+        )
+        if is_generic and cited_ev.kind in ("log_chunk", "log_search_excerpt") and not direct_attr:
+            updated_evals[hyp.id] = ev_rec.model_copy(
+                update={
+                    "verdict": "inconclusive",
+                    "notes": (
+                        *ev_rec.notes,
+                        "generic template hypothesis cannot be supported by an unattributed log chunk",
+                    ),
+                }
+            )
+            notes.append(f"{hyp.id}: downgraded (generic template + unattributed log chunk)")
+        elif is_generic and not direct_attr:
+            updated_evals[hyp.id] = ev_rec.model_copy(
+                update={
+                    "verdict": "inconclusive",
+                    "notes": (
+                        *ev_rec.notes,
+                        "generic template hypothesis lacks component-specific evidence",
+                    ),
+                }
+            )
+            notes.append(f"{hyp.id}: downgraded (generic template lacks component attribution)")
+        elif comp and not (direct_attr or is_change_match or is_audit_change):
+            # If only neighbour matches (and not change match for this component), downgrade.
+            if neighbour_attr and cited_ev.id in change_ids:
+                updated_evals[hyp.id] = ev_rec.model_copy(
+                    update={
+                        "verdict": "inconclusive",
+                        "notes": (
+                            *ev_rec.notes,
+                            f"change evidence {cited_ev.id} targets a neighbour, not {comp}",
+                        ),
+                    }
+                )
+                notes.append(f"{hyp.id}: downgraded ({cited_ev.id} targets neighbour, not {comp})")
+            elif not neighbour_attr:
+                updated_evals[hyp.id] = ev_rec.model_copy(
+                    update={
+                        "verdict": "inconclusive",
+                        "notes": (
+                            *ev_rec.notes,
+                            f"cited evidence {cited_ev.id} not attributable to {comp}",
+                        ),
+                    }
+                )
+                notes.append(f"{hyp.id}: downgraded ({cited_ev.id} not attributable to {comp})")
+
+    # 2c: Score supported hypotheses transparently.
+    scores_by_id: dict[str, HypothesisScore] = {}
+    supported_ids: list[str] = []
+    for hyp in deduped:
+        ev_rec = updated_evals.get(hyp.id)
+        if ev_rec is None or ev_rec.verdict != "supports" or not ev_rec.evidence_id:
+            continue
+        cited_ev = by_id.get(ev_rec.evidence_id)
+        if cited_ev is None:
+            continue
+        comp = _hypothesis_component(hyp.statement, known_comps)
+        score = 0
+        breakdown: list[str] = []
+        if cited_ev.id in change_ids:
+            score += 3
+            breakdown.append(f"+3 change candidate {cited_ev.id} in window")
+        if _is_error_evidence(cited_ev):
+            err_attr = bool(
+                any(
+                    _evidence_directly_attributes_component(cited_ev, c, ev_rec.quote)
+                    for c in upstream_of_first
+                )
+                or (comp and _evidence_directly_attributes_component(cited_ev, comp, ev_rec.quote))
+            )
+            if err_attr:
+                score += 2
+                breakdown.append(f"+2 error evidence {cited_ev.id} on affected/upstream component")
+        # Independent kinds beyond 1 (if multiple evidence IDs merged).
+        ev_ids_for_hyp = list(dict.fromkeys([ev_rec.evidence_id, *hyp.supporting_evidence_ids]))
+        kinds = {by_id[eid].kind for eid in ev_ids_for_hyp if eid in by_id}
+        if len(kinds) > 1:
+            extra = len(kinds) - 1
+            score += extra
+            breakdown.append(f"+{extra} additional independent evidence kind(s)")
+        is_generic = _is_generic_template_statement(hyp.statement)
+        has_comp_ev = bool(comp and _evidence_directly_attributes_component(cited_ev, comp, ev_rec.quote))
+        if is_generic and not has_comp_ev:
+            score -= 2
+            breakdown.append("-2 generic template without component-specific evidence")
+
+        scores_by_id[hyp.id] = HypothesisScore(
+            hypothesis_id=hyp.id,
+            score=score,
+            breakdown=tuple(breakdown),
+        )
+        supported_ids.append(hyp.id)
+
+    supported_ids.sort(key=lambda hid: (-scores_by_id[hid].score, hid))
+    primary_id = supported_ids[0] if supported_ids else None
+    primary_ev_ids: set[str] = set()
+    primary_score = 0
+    if primary_id is not None:
+        p_ev = updated_evals[primary_id]
+        if p_ev.evidence_id:
+            primary_ev_ids.add(p_ev.evidence_id)
+        primary_score = scores_by_id[primary_id].score
+        scores_by_id[primary_id] = scores_by_id[primary_id].model_copy(
+            update={"is_primary": True, "note": "primary hypothesis"}
+        )
+
+    final_hyps: list[Hypothesis] = []
+    for hyp in deduped:
+        ev_rec = updated_evals.get(hyp.id)
+        if hyp.id == primary_id and ev_rec is not None and ev_rec.evidence_id:
+            final_hyps.append(
+                Hypothesis(
+                    id=hyp.id,
+                    statement=hyp.statement,
+                    status="supported",
+                    supporting_evidence_ids=[ev_rec.evidence_id],
+                )
+            )
+            continue
+
+        if hyp.id in supported_ids and primary_id is not None and ev_rec is not None and ev_rec.evidence_id:
+            s_obj = scores_by_id[hyp.id]
+            disjoint = ev_rec.evidence_id not in primary_ev_ids
+            close = (primary_score - s_obj.score) <= 1
+            if disjoint and close:
+                final_hyps.append(
+                    Hypothesis(
+                        id=hyp.id,
+                        statement=hyp.statement,
+                        status="supported",
+                        supporting_evidence_ids=[ev_rec.evidence_id],
+                    )
+                )
+                scores_by_id[hyp.id] = s_obj.model_copy(
+                    update={"note": f"competing conflict with {primary_id} (disjoint evidence, score {s_obj.score} vs {primary_score})"}
+                )
+            else:
+                outrank_note = f"outranked by {primary_id} (score {s_obj.score} vs {primary_score})"
+                scores_by_id[hyp.id] = s_obj.model_copy(update={"note": outrank_note})
+                notes.append(f"{hyp.id}: {outrank_note}")
+                final_hyps.append(Hypothesis(id=hyp.id, statement=hyp.statement, status="open"))
+            continue
+
+        if ev_rec is not None and ev_rec.verdict == "refutes" and ev_rec.evidence_id:
+            final_hyps.append(
+                Hypothesis(
+                    id=hyp.id,
+                    statement=hyp.statement,
+                    status="rejected",
+                    refuting_evidence_ids=[ev_rec.evidence_id],
+                )
+            )
+            continue
+
+        # 2e: Refutation by evidence (successful run before failure, no anomaly evidence).
+        comp = _hypothesis_component(hyp.statement, known_comps)
+        refuted_ev_id: str | None = None
+        if primary_id is not None and comp:
+            has_anomaly = any(
+                _is_error_evidence(ev) and _evidence_directly_attributes_component(ev, comp)
+                for ev in ledger.all()
+            )
+            if not has_anomaly:
+                for ev in ledger.all():
+                    if ev.kind not in ("json_record", "jsonl_record"):
+                        continue
+                    low = ev.content.lower()
+                    if comp.lower() in low and '"success"' in low and '"state"' in low:
+                        if first_failure_ts is None or ev.timestamp is None or ev.timestamp < first_failure_ts:
+                            refuted_ev_id = ev.id
+                            break
+        if refuted_ev_id is not None:
+            notes.append(f"{hyp.id}: refuted by successful run {refuted_ev_id} with no anomaly evidence")
+            final_hyps.append(
+                Hypothesis(
+                    id=hyp.id,
+                    statement=hyp.statement,
+                    status="rejected",
+                    refuting_evidence_ids=[refuted_ev_id],
+                )
+            )
+        else:
+            final_hyps.append(Hypothesis(id=hyp.id, statement=hyp.statement, status="open"))
+
+    ordered_scores = tuple(
+        scores_by_id[hid] for hid in supported_ids if hid in scores_by_id
+    )
+    ordered_evals = tuple(updated_evals[h.id] for h in deduped if h.id in updated_evals)
+    return tuple(final_hyps), ordered_evals, ordered_scores, primary_id, tuple(notes)
+
+
 def compute_missing_evidence(
     triage_result: TriageResult,
     playbooks: dict[str, Playbook],
     ledger: EvidenceLedger,
     graph: DependencyGraph,
+    *,
+    intake_report: IntakeReport | None = None,
 ) -> tuple[str, ...]:
-    """Compute missing evidence descriptions from unfetched or empty checklist items."""
+    """Compute missing evidence descriptions from empty checklist sources, errors, deferrals, and graph warnings."""
     selected_pbs = _select_playbooks(triage_result, playbooks)
     flagged_ids = {f.evidence_id for f in ledger.injection_flags()}
     unflagged_non_empty = [
@@ -1149,6 +1534,13 @@ def compute_missing_evidence(
 
     missing: list[str] = []
     seen: set[str] = set()
+
+    def _add(msg: str) -> None:
+        clean = msg.strip()
+        if clean and clean not in seen:
+            seen.add(clean)
+            missing.append(clean)
+
     for pb in selected_pbs:
         for item in pb.evidence_checklist:
             has_match = any(
@@ -1156,10 +1548,30 @@ def compute_missing_evidence(
                 for ev in unflagged_non_empty
             )
             if not has_match:
-                msg = f"Missing {item.source}: {item.purpose}"
-                if msg not in seen:
-                    seen.add(msg)
-                    missing.append(msg)
+                _add(f"No {item.source} evidence found: {item.purpose}")
+
+    if intake_report is not None:
+        for err in intake_report.errors:
+            _add(f"Unreachable source: {err}")
+        for def_entry in intake_report.deferred:
+            _add(f"Truncated or deferred file ({def_entry.reason}): {def_entry.path}")
+
+    unparseable_ids: list[str] = []
+    other_warns: list[str] = []
+    for warn in graph.warnings:
+        if "unparseable SQL skipped" in warn:
+            unparseable_ids.append(warn.split(":", 1)[0].strip())
+        else:
+            other_warns.append(warn)
+    if unparseable_ids:
+        examples = ", ".join(unparseable_ids[:3])
+        if len(unparseable_ids) == 1:
+            _add(f"Graph warning: {examples}: unparseable SQL skipped")
+        else:
+            _add(f"Graph warning: {len(unparseable_ids)} unparseable SQL snippet(s) skipped (e.g. {examples})")
+    for warn in other_warns:
+        _add(f"Graph warning: {warn}")
+
     return tuple(missing)
 
 
@@ -1569,17 +1981,39 @@ def investigate(
                         else:
                             stop_reason = "max widening iterations (1) reached"
 
-    final_hypotheses = _build_hypothesis_models(hypotheses, evaluations)
-    supported_ids = [h.id for h in final_hypotheses if h.status == "supported"]
-    supported_hyp_id = supported_ids[0] if supported_ids else None
+    change_cand_ids = {eid for c in cands for eid in c.event.evidence_ids}
+    first_fail_for_rank = _earliest_failure_ts(
+        intake_report.signals,
+        ledger,
+        cur_graph,
+        component=triage_result.first_affected_component,
+    )
+    (
+        final_hypotheses,
+        discriminated_evals,
+        hyp_scores,
+        supported_hyp_id,
+        hyp_notes,
+    ) = discriminate_hypotheses(
+        hypotheses,
+        evaluations,
+        ledger,
+        cur_graph,
+        first_affected_component=triage_result.first_affected_component,
+        change_candidate_ids=change_cand_ids,
+        first_failure_ts=first_fail_for_rank,
+    )
+    for h_note in hyp_notes:
+        _record_trace(trace, "discriminate_hypotheses", h_note, mask_session, loop=len(loops))
     ordering_risks = tuple(
-        e.ordering_risk for e in evaluations if e.ordering_risk is not None
+        e.ordering_risk for e in discriminated_evals if e.ordering_risk is not None
     )
     missing_evidence = compute_missing_evidence(
         triage_result,
         playbooks,
         ledger,
         cur_graph,
+        intake_report=intake_report,
     )
 
     comp = triage_result.first_affected_component
@@ -1598,7 +2032,9 @@ def investigate(
         status=stop_status,
         stop_reason=_mask_and_cap(stop_reason, mask_session),
         hypotheses=final_hypotheses,
-        evaluations=tuple(evaluations),
+        evaluations=discriminated_evals,
+        hypothesis_scores=hyp_scores,
+        hypothesis_notes=hyp_notes,
         supported_hypothesis_id=supported_hyp_id,
         loops=tuple(loops),
         missing_evidence=missing_evidence,

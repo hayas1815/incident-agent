@@ -145,14 +145,15 @@ def score_confidence(
             )
         )
 
-    if report.ordering_risks:
+    active_ordering_risks = report.root_chain_ordering_risks
+    if active_ordering_risks:
         penalty = -0.15
         score += penalty
         factors.append(
             ConfidenceFactor(
                 label="ordering_risk",
                 delta=penalty,
-                reason=f"{len(report.ordering_risks)} ordering or timezone risk(s)",
+                reason=f"{len(active_ordering_risks)} ordering or timezone risk(s) in root-cause chain",
             )
         )
 
@@ -232,11 +233,11 @@ def score_confidence(
             final_score = 0.74
         caps.append("capped at medium: partial investigation")
 
-    if level == "high" and (missing_evidence or report.ordering_risks):
+    if level == "high" and (missing_evidence or active_ordering_risks):
         level = "medium"
         if final_score >= HIGH_THRESHOLD:
             final_score = 0.74
-        caps.append("capped at medium: missing evidence or ordering risk present")
+        caps.append("capped at medium: missing evidence or root-chain ordering risk present")
 
     rationale_parts = [f"Base {BASE_SCORE:.2f}"]
     for f in factors:
