@@ -5,6 +5,12 @@ All git invocations use an explicit argument list (``shell=False``), a
 cleared environment, global config isolation, strict subcommand and flag
 allowlists, session isolation, process-group kill on timeout/cap, and raw
 output (masking happens in Step 4).
+
+Windows notes (``os.name == "nt"`` branches only; POSIX path unchanged):
+- ``GIT_CONFIG_GLOBAL`` maps to ``os.devnull`` (``NUL``) instead of ``/dev/null``.
+- ``core.hooksPath=/dev/null`` is passed unchanged (Git for Windows ignores it).
+- Process termination uses ``proc.kill()`` when ``os.killpg`` is unavailable.
+- Threaded pipe draining is used instead of non-blocking ``selectors``.
 """
 
 from __future__ import annotations

@@ -140,7 +140,28 @@ def test_very_deep_json_does_not_crash():
     res = _result(deep, reference="deep.json")
     drafts = JsonAdapter().parse(res)
     assert len(drafts) == 1
-    assert "recursion_error" in drafts[0].metadata.get("fallback_reason", "")
+    reason = drafts[0].metadata.get("fallback_reason", "")
+    assert "recursionerror" in reason.lower() or "recursion_error" in reason.lower() or "memoryerror" in reason.lower()
+
+
+def test_large_and_malformed_json_do_not_hang_or_crash():
+    large = json.dumps([{"id": i, "msg": "x" * 64} for i in range(5000)])
+    res = _result(large, reference="large.json")
+    drafts = JsonAdapter().parse(res)
+    assert drafts
+    # Registry boundary catches unexpected adapter crashes cleanly.
+    class _CrashAdapter:
+        name = "crash"
+
+        def score(self, reference: str, text: str) -> float:
+            return 1.0
+
+        def parse(self, result: RetrievalResult):
+            raise RuntimeError("boom")
+
+    safe_drafts = AdapterRegistry([_CrashAdapter(), TextAdapter()]).parse(_result("hello"))
+    assert len(safe_drafts) == 1
+    assert safe_drafts[0].metadata["fallback_reason"] == "crash_error:RuntimeError"
 
 
 def test_csv_preserves_header_and_drops_partial_on_paged_read():

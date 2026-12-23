@@ -68,9 +68,25 @@ class AdapterRegistry:
         return best_adapter
 
     def parse(self, result: RetrievalResult) -> list[EvidenceDraft]:
-        """Dispatch ``result`` to the highest-scoring adapter."""
+        """Dispatch ``result`` to the highest-scoring adapter, failing safely to text."""
         adapter = self.select(result.reference, result.content)
-        return adapter.parse(result)
+        try:
+            return adapter.parse(result)
+        except BaseException as exc:
+            if not isinstance(exc, (Exception, RecursionError, MemoryError)):
+                raise
+            return [
+                EvidenceDraft(
+                    source=result.source_name,
+                    kind="text_chunk",
+                    content=result.content,
+                    timestamp=None,
+                    reference=result.reference,
+                    metadata={
+                        "fallback_reason": f"{adapter.name}_error:{type(exc).__name__}"
+                    },
+                )
+            ]
 
 
 def extract_byte_offset(reference: str) -> int:
