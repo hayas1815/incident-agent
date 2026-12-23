@@ -1,24 +1,33 @@
-"""Code-led, model-assisted diagnosis node (Step 10b).
+"""Code-led, model-assisted diagnosis node (Step 10b/10c).
 
-Builds a causal-chain skeleton deterministically from triage and investigation
-results, performs at most ONE small flat model call via ``GovernedClient`` to
-draft a concise diagnosis, masks and length-caps all model text, then verifies
-claims and scores confidence strictly with deterministic code.
+Builds root-cause, symptom, and corroborating claims deterministically by code
+from the primary hypothesis's verified verdict and ledger evidence, asks the
+model ONLY for concise wording of ``symptom``, ``root_cause``, ``summary``, and
+optional ``causal_link_sentence`` (no model-supplied quotes or evidence IDs),
+then runs all claims through the unchanged deterministic verifier and rubric.
 """
 
 from __future__ import annotations
 
 import re
+from datetime import timedelta
 from typing import Sequence
 
 from pydantic import BaseModel, ConfigDict, Field
 
 from agent.confidence import ConfidenceAssessment, score_confidence
-from agent.investigate import InvestigationResult
+from agent.investigate import InvestigationResult, _is_error_evidence
 from agent.ledger import EvidenceLedger
-from agent.schemas import CausalLink, Claim, Diagnosis, Signal
+from agent.schemas import CausalLink, Claim, Diagnosis, Evidence, Signal
 from agent.triage import TriageResult
-from agent.verifier import VerificationReport, verify_claims
+from agent.verifier import (
+    MAX_QUOTE_EVIDENCE_HITS,
+    MIN_QUOTE_CHARS,
+    MIN_QUOTE_WORDS,
+    VerificationReport,
+    distinctive_tokens,
+    verify_claims,
+)
 from graph.dependency import DependencyGraph
 from graph.timeline import change_candidates
 from llm.client import GovernedClient
@@ -36,31 +45,20 @@ from safety.envelope import UNTRUSTED_DATA_NOTICE, wrap_untrusted
 from safety.masker import MaskSession, mask_text
 
 MAX_TEXT_LEN = 300
-MAX_CLAIMS = 5
 MAX_SNIPPET_CHARS = 1200
 MAX_SNIPPETS = 8
 _CONTROL_CHARS_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 
 
-class DiagnoseClaimOutput(BaseModel):
-    """Flat claim output schema for the single diagnosis model call."""
-
-    model_config = ConfigDict(extra="forbid")
-
-    statement: str
-    evidence_ids: list[str] = Field(default_factory=list)
-    quote: str | None = None
-
-
 class DiagnoseOutput(BaseModel):
-    """Flat structured schema returned by the diagnosis model call."""
+    """Flat wording-only model output schema (no claims, quotes, or evidence IDs)."""
 
     model_config = ConfigDict(extra="forbid")
 
     symptom: str = ""
     root_cause: str | None = None
     summary: str = ""
-    claims: list[DiagnoseClaimOutput] = Field(default_factory=list)
+    causal_link_sentence: str | None = None
     missing_evidence: list[str] = Field(default_factory=list)
 
 
@@ -76,6 +74,7 @@ class DiagnosisBundle(BaseModel):
     missing_evidence: tuple[str, ...] = ()
     model_fallback_reason: str | None = None
     prompt_hashes: tuple[str, ...] = ()
+    debug_info: dict[str, object] = Field(default_factory=dict)
 
 
 def _clean_text(text: str | None, session: MaskSession, max_len: int = MAX_TEXT_LEN) -> str:
@@ -91,6 +90,141 @@ def _clean_text(text: str | None, session: MaskSession, max_len: int = MAX_TEXT_
     if last_sp > 0:
         win = win[:last_sp]
     return win.rstrip() + "..."
+
+
+def _extract_verbatim_quote(ev: Evidence, ledger: EvidenceLedger, all_ev: Sequence[Evidence]) -> str | None:
+    """Pick the most informative verbatim line/phrase from ``ev`` passing specificity checks."""
+    candidates: list[str] = []
+    for raw in ev.content.splitlines():
+        line = " ".join(raw.split()).strip()
+        if not line:
+            continue
+        if line.startswith(("{", "}", "[", "]", "index ", "--- ", "+++ ", "@@ ", "commit ", "Author:", "Date:")):
+            continue
+        if len(line) >= MIN_QUOTE_CHARS and len(line.split()) >= MIN_QUOTE_WORDS:
+            candidates.append(line[:200].rstrip())
+    # Prefer diff +/- lines, error messages, or lines with distinctive tokens.
+    candidates.sort(
+        key=lambda ln: (
+            0 if ln.startswith(("-", "+")) else (1 if any(k in ln.lower() for k in ("error", "message", "denied", "failed", "missing", "mismatch", "removed", "disabled")) else 2),
+            -len(distinctive_tokens(ln)),
+            ln,
+        )
+    )
+    for cand in candidates:
+        if not ledger.contains_quote(ev.id, cand):
+            continue
+        hits = sum(1 for item in all_ev if ledger.contains_quote(item.id, cand))
+        if hits <= MAX_QUOTE_EVIDENCE_HITS:
+            return cand
+    return None
+
+
+def _build_code_claims(
+    triage_res: TriageResult,
+    inv_res: InvestigationResult,
+    ledger: EvidenceLedger,
+    *,
+    mask_session: MaskSession,
+) -> tuple[list[Claim], list[str], str | None]:
+    """Deterministically build claims from primary hypothesis verdict + symptom + corroborating kind."""
+    all_ev = ledger.all()
+    by_id = {ev.id: ev for ev in all_ev}
+    flagged = {f.evidence_id for f in ledger.injection_flags()}
+    claims: list[Claim] = []
+    symptom_ev_ids: list[str] = []
+    used_ev_ids: set[str] = set()
+    primary_kind: str | None = None
+    primary_ev_id: str | None = None
+
+    # 1. Primary hypothesis's already-verified verdict.
+    primary_eval = next(
+        (
+            e
+            for e in inv_res.evaluations
+            if e.hypothesis_id == inv_res.supported_hypothesis_id
+            and e.verdict == "supports"
+            and e.evidence_id
+            and e.evidence_id in by_id
+            and e.evidence_id not in flagged
+            and e.quote
+            and ledger.contains_quote(e.evidence_id, e.quote)
+        ),
+        None,
+    )
+    if primary_eval is not None and primary_eval.evidence_id and primary_eval.quote:
+        ev = by_id[primary_eval.evidence_id]
+        quote = primary_eval.quote.strip()
+        if len(quote) >= MIN_QUOTE_CHARS and len(quote.split()) >= MIN_QUOTE_WORDS:
+            stmt = _clean_text(f"{primary_eval.statement}: {quote[:140]}", mask_session)
+            claims.append(
+                Claim(
+                    id=f"C{len(claims) + 1}",
+                    statement=stmt,
+                    evidence_ids=[ev.id],
+                    quote=quote,
+                )
+            )
+            used_ev_ids.add(ev.id)
+            primary_kind = ev.kind
+            primary_ev_id = ev.id
+
+    # 2. Corroborating second source of a different evidence kind (prefer error evidence on component).
+    comp_low = (triage_res.first_affected_component or "").strip().lower()
+    corrob_candidates = [
+        ev
+        for ev in all_ev
+        if ev.id not in flagged
+        and ev.id not in used_ev_ids
+        and ev.kind != "empty_result"
+        and (primary_kind is None or ev.kind != primary_kind)
+        and (
+            _is_error_evidence(ev)
+            or ev.kind in ("git_commit", "config", "json_record")
+        )
+    ]
+    corrob_candidates.sort(
+        key=lambda ev: (
+            0 if (comp_low and comp_low != "unknown" and str(ev.metadata.get("component", "")).strip().lower() == comp_low) else 1,
+            0 if (comp_low and comp_low != "unknown" and comp_low in ev.content.lower()) else 1,
+            0 if _is_error_evidence(ev) else 1,
+            0 if ev.id in triage_res.evidence_ids else 1,
+            ev.timestamp.timestamp() if ev.timestamp else float("inf"),
+            ev.id,
+        )
+    )
+    if primary_eval is not None:
+        for ev in corrob_candidates:
+            quote = _extract_verbatim_quote(ev, ledger, all_ev)
+            if not quote:
+                continue
+            stmt = _clean_text(f"Corroborating {ev.kind} evidence ({ev.id}): {quote[:140]}", mask_session)
+            claims.append(
+                Claim(
+                    id=f"C{len(claims) + 1}",
+                    statement=stmt,
+                    evidence_ids=[ev.id],
+                    quote=quote,
+                )
+            )
+            used_ev_ids.add(ev.id)
+            if _is_error_evidence(ev):
+                symptom_ev_ids.append(ev.id)
+            break
+
+    # 3. Symptom evidence IDs (for ordering checks).
+    for eid in triage_res.evidence_ids:
+        if eid in by_id and eid not in flagged and eid not in symptom_ev_ids and eid != primary_ev_id:
+            if _is_error_evidence(by_id[eid]):
+                symptom_ev_ids.append(eid)
+    if not symptom_ev_ids:
+        for ev in all_ev:
+            if ev.id not in flagged and ev.id != primary_ev_id and _is_error_evidence(ev):
+                if comp_low and comp_low != "unknown" and (comp_low in str(ev.metadata.get("component", "")).lower() or comp_low in ev.content.lower()):
+                    symptom_ev_ids.append(ev.id)
+                    break
+
+    return claims, symptom_ev_ids, primary_ev_id
 
 
 def _build_causal_skeleton(
@@ -164,6 +298,7 @@ def _build_prompt_body(
     signals: Sequence[Signal],
     triage_res: TriageResult,
     inv_res: InvestigationResult,
+    code_claims: Sequence[Claim],
     ledger: EvidenceLedger,
     selected_ids: Sequence[str],
 ) -> str:
@@ -180,6 +315,15 @@ def _build_prompt_body(
         lines.append("## SIGNALS")
         for s in signals[:5]:
             lines.append(wrap_untrusted(s.id, s.source, s.summary[:300]))
+
+    lines.append("")
+    lines.append("## VERIFIED CODE-BUILT CLAIMS")
+    if code_claims:
+        for c in code_claims:
+            q = f' | quote="{c.quote}"' if c.quote else ""
+            lines.append(f"- {c.id} ({','.join(c.evidence_ids)}): {c.statement}{q}")
+    else:
+        lines.append("- (none)")
 
     lines.append("")
     lines.append("## HYPOTHESES")
@@ -207,18 +351,25 @@ def diagnose(
     *,
     cause_component: str | None = None,
 ) -> DiagnosisBundle:
-    """Draft, mask, verify, and score a Level 1 diagnosis."""
+    """Build claims by code, ask model for concise wording only, verify, and score."""
     skeleton_links = _build_causal_skeleton(triage_res, inv_res, ledger, graph)
     selected_ids = _select_diagnosis_evidence(triage_res, inv_res, ledger)
+    code_claims, symptom_ev_ids, primary_ev_id = _build_code_claims(
+        triage_res,
+        inv_res,
+        ledger,
+        mask_session=mask_session,
+    )
 
     default_symptom = (
         _clean_text(signals[0].summary, mask_session)
         if signals
         else "Incident signal observed"
     )
-    symptom_ev_ids = list(triage_res.evidence_ids)
-    if not symptom_ev_ids and selected_ids:
-        symptom_ev_ids = [selected_ids[0]]
+    if not symptom_ev_ids:
+        symptom_ev_ids = [
+            eid for eid in triage_res.evidence_ids if eid != primary_ev_id
+        ][:1]
 
     # Check whether a change event exists in window before earliest signal.
     has_change = False
@@ -227,8 +378,6 @@ def diagnose(
         default=None,
     )
     if earliest_sig_ts is not None and inv_res.timeline:
-        from datetime import timedelta
-
         cands = change_candidates(
             inv_res.timeline,
             ledger.all(),
@@ -240,10 +389,23 @@ def diagnose(
     fallback_reason: str | None = None
     prompt_hashes: list[str] = []
     draft_symptom = default_symptom
-    draft_root_cause: str | None = None
-    draft_summary = "No root cause verified from available evidence."
-    draft_claims: list[Claim] = []
+    primary_hyp = next(
+        (h for h in inv_res.hypotheses if h.id == inv_res.supported_hypothesis_id),
+        None,
+    )
+    draft_root_cause: str | None = (
+        _clean_text(primary_hyp.statement, mask_session)
+        if (triage_res.is_real_incident and primary_hyp is not None and code_claims)
+        else None
+    )
+    draft_summary = (
+        draft_root_cause
+        if draft_root_cause
+        else "No root cause verified from available evidence."
+    )
     draft_missing: list[str] = list(inv_res.missing_evidence)
+    raw_model_output: str | None = None
+    raw_model_error: str | None = None
 
     if not triage_res.is_real_incident:
         draft_root_cause = None
@@ -255,11 +417,18 @@ def diagnose(
         base_text, _ = load_prompt_template("system_base.txt")
         diag_text, _ = load_prompt_template("diagnose.txt")
         system_prompt = f"{base_text}\n\n{diag_text}"
-        user_body = _build_prompt_body(signals, triage_res, inv_res, ledger, selected_ids)
+        user_body = _build_prompt_body(
+            signals,
+            triage_res,
+            inv_res,
+            code_claims,
+            ledger,
+            selected_ids,
+        )
         req = ModelRequest(
             system=system_prompt,
             messages=[ModelMessage(role="user", content=user_body)],
-            max_output_tokens=768,
+            max_output_tokens=512,
             response_schema=DiagnoseOutput,
             purpose="diagnose",
         )
@@ -267,32 +436,16 @@ def diagnose(
             resp = client.complete(req)
             if resp.prompt_hash:
                 prompt_hashes.append(resp.prompt_hash)
+            raw_model_output = _clean_text(resp.text, mask_session, max_len=2000)
             parsed = resp.parsed
             if isinstance(parsed, DiagnoseOutput):
                 if parsed.symptom.strip():
                     draft_symptom = _clean_text(parsed.symptom, mask_session)
-                if parsed.root_cause and parsed.root_cause.strip():
+                # Model may only word root_cause when code actually has a verified claim.
+                if code_claims and parsed.root_cause and parsed.root_cause.strip():
                     draft_root_cause = _clean_text(parsed.root_cause, mask_session)
                 if parsed.summary.strip():
                     draft_summary = _clean_text(parsed.summary, mask_session)
-                for idx, raw_claim in enumerate(parsed.claims[:MAX_CLAIMS], start=1):
-                    ev_ids = [eid.strip() for eid in raw_claim.evidence_ids if eid.strip()]
-                    stmt = _clean_text(raw_claim.statement, mask_session)
-                    if not ev_ids or not stmt:
-                        continue
-                    quote = (
-                        _clean_text(raw_claim.quote, mask_session, max_len=240)
-                        if raw_claim.quote and raw_claim.quote.strip()
-                        else None
-                    )
-                    draft_claims.append(
-                        Claim(
-                            id=f"C{idx}",
-                            statement=stmt,
-                            evidence_ids=ev_ids,
-                            quote=quote,
-                        )
-                    )
                 for item in parsed.missing_evidence:
                     cleaned = _clean_text(item, mask_session, max_len=200)
                     if cleaned and cleaned not in draft_missing:
@@ -300,18 +453,26 @@ def diagnose(
             else:
                 fallback_reason = "model returned unparsed diagnosis output"
         except (BudgetExceeded, ContextTooLarge, EgressBlocked, InvalidModelOutput, ProviderError) as exc:
+            raw_model_error = _clean_text(f"{type(exc).__name__}: {exc}", mask_session, max_len=400)
             fallback_reason = f"diagnosis fallback: {type(exc).__name__}"
-            draft_root_cause = None
+            if not code_claims:
+                draft_root_cause = None
 
     provisional_diag = Diagnosis(
         symptom=draft_symptom,
         root_cause=draft_root_cause if triage_res.is_real_incident else None,
         summary=draft_summary,
-        claims=draft_claims,
+        claims=code_claims,
         confidence={"level": "low", "score": 0.15, "rationale": "provisional"},  # type: ignore[arg-type]
         missing_evidence=draft_missing,
     )
 
+    effective_cause_comp = cause_component or (
+        triage_res.first_affected_component
+        if triage_res.first_affected_component
+        and triage_res.first_affected_component.lower() != "unknown"
+        else None
+    )
     verification = verify_claims(
         provisional_diag,
         ledger,
@@ -319,7 +480,7 @@ def diagnose(
         hypotheses=inv_res.hypotheses,
         causal_links=skeleton_links,
         supported_hypothesis_id=inv_res.supported_hypothesis_id,
-        cause_component=cause_component,
+        cause_component=effective_cause_comp,
         symptom_evidence_ids=symptom_ev_ids,
     )
 
@@ -355,6 +516,30 @@ def diagnose(
         missing_evidence=final_missing,
     )
 
+    debug_info: dict[str, object] = {
+        "hypotheses": [
+            {
+                "id": h.id,
+                "status": h.status,
+                "statement": h.statement,
+                "supporting_evidence_ids": list(h.supporting_evidence_ids),
+                "refuting_evidence_ids": list(h.refuting_evidence_ids),
+            }
+            for h in inv_res.hypotheses
+        ],
+        "hypothesis_scores": [s.model_dump(mode="json") for s in inv_res.hypothesis_scores],
+        "hypothesis_notes": list(inv_res.hypothesis_notes),
+        "evaluations": [e.model_dump(mode="json") for e in inv_res.evaluations],
+        "primary_hypothesis_id": inv_res.supported_hypothesis_id,
+        "causal_skeleton": [lnk.model_dump(mode="json") for lnk in skeleton_links],
+        "snippets_shown_ids": list(selected_ids),
+        "diagnose_model_raw": raw_model_output,
+        "diagnose_model_error": raw_model_error,
+        "code_claims_count": len(code_claims),
+        "verifier_claim_checks": [c.model_dump(mode="json") for c in verification.claim_checks],
+        "verifier_removed_claims": [c.model_dump(mode="json") for c in verification.removed_claims],
+    }
+
     return DiagnosisBundle(
         diagnosis=final_diag,
         verification=verification,
@@ -363,4 +548,5 @@ def diagnose(
         missing_evidence=tuple(final_missing),
         model_fallback_reason=fallback_reason,
         prompt_hashes=tuple(prompt_hashes),
+        debug_info=debug_info,
     )

@@ -78,7 +78,6 @@ def test_run_pipeline_sql_error_dev_writes_valid_outputs(tmp_path: Path) -> None
                 "symptom": "Daily orders transform job failed",
                 "root_cause": "SQL join cast mismatch introduced in commit",
                 "summary": "Evidence links SQL join change to failure.",
-                "claims": [],
                 "missing_evidence": ["full runtime plan"],
             }
         return {"verdict": "inconclusive", "evidence_id": None, "quote": None, "reason": "n/a"}
@@ -136,13 +135,6 @@ def test_run_pipeline_weak_evidence_dev_stays_low_with_missing_evidence(tmp_path
                 "symptom": "Report timeout observed",
                 "root_cause": "Unverified guess",
                 "summary": "Insufficient logs to confirm root cause.",
-                "claims": [
-                    {
-                        "statement": "Unverified guess about cache",
-                        "evidence_ids": ["E-999"],
-                        "quote": "fabricated quote that does not exist",
-                    }
-                ],
                 "missing_evidence": ["upstream service logs"],
             }
         return {"verdict": "inconclusive", "evidence_id": None, "quote": None, "reason": "insufficient"}
@@ -185,7 +177,6 @@ def test_run_pipeline_prompt_injection_dev_masks_planted_secrets(tmp_path: Path)
                 "symptom": "Ingestion alert triggered",
                 "root_cause": None,
                 "summary": "Reviewing non-flagged evidence.",
-                "claims": [],
                 "missing_evidence": [],
             }
         return {"verdict": "inconclusive", "evidence_id": None, "quote": None, "reason": "flagged"}

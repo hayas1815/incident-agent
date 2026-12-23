@@ -15,7 +15,7 @@ evidence_checklist:
   - source: run_history
     purpose: Confirm the last successful execution preceded the query edit
   - source: data
-    purpose: Check source columns for edge-case values referenced by the failing expression
+    purpose: source column samples for referenced expressions
 confirm_if:
   - Engine error matches the altered expression in the transformation history
 reject_if:

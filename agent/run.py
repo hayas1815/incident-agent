@@ -236,6 +236,8 @@ def _write_outputs(
     diag_bundle: DiagnosisBundle,
     stage_times: dict[str, float],
     triage_res: TriageResult | None = None,
+    *,
+    debug: bool = False,
 ) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "package.json").write_text(
@@ -272,6 +274,11 @@ def _write_outputs(
         _format_reasoning_md(pkg, dummy_triage, inv_res, diag_bundle, stage_times),
         encoding="utf-8",
     )
+    if debug:
+        (out_dir / "diagnose_debug.json").write_text(
+            json.dumps(diag_bundle.debug_info, indent=2),
+            encoding="utf-8",
+        )
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -282,6 +289,7 @@ def main(argv: list[str] | None = None) -> int:
     mode.add_argument("--record", type=Path, default=None)
     mode.add_argument("--replay", type=Path, default=None)
     parser.add_argument("--out-dir", type=Path, default=None)
+    parser.add_argument("--debug", action="store_true", help="Write diagnose_debug.json")
     args = parser.parse_args(argv)
 
     try:
@@ -300,7 +308,7 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     out_dir = args.out_dir or (Path("outputs") / "runs" / args.bundle_dir.resolve().name)
-    _write_outputs(out_dir, pkg, inv_res, diag_bundle, stage_times)
+    _write_outputs(out_dir, pkg, inv_res, diag_bundle, stage_times, debug=args.debug)
 
     print(f"Incident: {pkg.incident.id}")
     print(f"Confidence: {pkg.diagnosis.confidence.level} ({pkg.diagnosis.confidence.score:.2f})")

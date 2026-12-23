@@ -127,6 +127,7 @@ class VerificationReport(BaseModel):
     unverified_causal_links: tuple[CausalLink, ...] = ()
     absence_claim_ids: tuple[str, ...] = ()
     ordering_risks: tuple[str, ...] = ()
+    root_chain_ordering_risks: tuple[str, ...] = ()
     cause_before_effect: bool | None = None
     symptom_equals_root_cause: bool = False
     root_cause_verified: bool = False
@@ -281,6 +282,7 @@ def verify_claims(
     absence_claim_ids: list[str] = []
     notes: list[str] = []
     ordering_risks: list[str] = []
+    root_chain_risks: list[str] = []
 
     for caveat in caveats:
         if "mixed" in caveat.lower() or "overlapping" in caveat.lower():
@@ -391,12 +393,20 @@ def verify_claims(
     # Check cause vs symptom time-span ordering (Addendum #5).
     cause_before_effect: bool | None = None
     if verified_claims and symptom_evidence_ids:
+        sym_id_set = set(symptom_evidence_ids)
         cause_ev = [
             by_id[eid]
             for c in verified_claims
             for eid in c.evidence_ids
-            if eid in by_id
+            if eid in by_id and eid not in sym_id_set
         ]
+        if not cause_ev:
+            cause_ev = [
+                by_id[eid]
+                for c in verified_claims
+                for eid in c.evidence_ids
+                if eid in by_id
+            ]
         sym_ev = [by_id[eid] for eid in symptom_evidence_ids if eid in by_id]
         cause_span = _combined_span(cause_ev)
         sym_span = _combined_span(sym_ev)
@@ -408,19 +418,17 @@ def verify_claims(
             elif c_start > s_end:
                 cause_before_effect = False
                 if tz_uncertain:
-                    ordering_risks.append(
-                        "cause evidence appears after symptom evidence under uncertain timezone basis"
-                    )
+                    msg = "cause evidence appears after symptom evidence under uncertain timezone basis"
                 else:
-                    ordering_risks.append(
-                        "cause evidence timestamp is later than symptom evidence timestamp"
-                    )
+                    msg = "cause evidence timestamp is later than symptom evidence timestamp"
+                ordering_risks.append(msg)
+                root_chain_risks.append(msg)
             else:
                 # Overlapping spans are an ordering risk, never proof of order.
                 cause_before_effect = None
-                ordering_risks.append(
-                    "cause and symptom evidence time spans overlap; ordering is unresolved"
-                )
+                msg = "cause and symptom evidence time spans overlap; ordering is unresolved"
+                ordering_risks.append(msg)
+                root_chain_risks.append(msg)
 
     # Verify causal links (graph path direction + evidence validity + ordering).
     link_checks: list[CausalLinkCheck] = []
@@ -462,9 +470,9 @@ def verify_claims(
                 elif sp_src[0] > sp_dst[1]:
                     if tz_uncertain:
                         ordering_status = "risk"
-                        ordering_risks.append(
-                            f"causal link {link.cause}->{link.effect} reversed under uncertain timezone basis"
-                        )
+                        msg = f"causal link {link.cause}->{link.effect} reversed under uncertain timezone basis"
+                        ordering_risks.append(msg)
+                        root_chain_risks.append(msg)
                     else:
                         ordering_status = "reversed"
                         l_reasons.append(
@@ -472,9 +480,9 @@ def verify_claims(
                         )
                 else:
                     ordering_status = "risk"
-                    ordering_risks.append(
-                        f"causal link {link.cause}->{link.effect} has overlapping evidence time spans"
-                    )
+                    msg = f"causal link {link.cause}->{link.effect} has overlapping evidence time spans"
+                    ordering_risks.append(msg)
+                    root_chain_risks.append(msg)
 
         is_ok = len(l_reasons) == 0
         if is_ok:
@@ -494,8 +502,27 @@ def verify_claims(
             )
         )
 
+    # Mark mixed-timezone caveats as root-chain risks only when cited root-chain
+    # evidence itself carries an assumed timezone.
+    cited_root_ids = {
+        eid
+        for c in verified_claims
+        for eid in c.evidence_ids
+        if eid in by_id
+    } | {
+        eid
+        for l in verified_links
+        for eid in l.evidence_ids
+        if eid in by_id
+    }
+    if tz_uncertain and any(by_id[eid].metadata.get("timezone_assumed") for eid in cited_root_ids):
+        for caveat in caveats:
+            if "mixed" in caveat.lower():
+                root_chain_risks.append(caveat)
+
     # Deduplicate ordering risks deterministically while preserving order.
     dedup_risks = tuple(dict.fromkeys(ordering_risks))
+    dedup_root_risks = tuple(dict.fromkeys(root_chain_risks))
 
     has_verified_support = bool(
         [c for c in verified_claims if c.id in rc_claim_id_set]
@@ -520,6 +547,7 @@ def verify_claims(
         unverified_causal_links=tuple(unverified_links),
         absence_claim_ids=tuple(absence_claim_ids),
         ordering_risks=dedup_risks,
+        root_chain_ordering_risks=dedup_root_risks,
         cause_before_effect=cause_before_effect,
         symptom_equals_root_cause=symptom_eq_rc,
         root_cause_verified=rc_verified,
