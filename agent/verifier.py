@@ -1,0 +1,528 @@
+"""Deterministic claim and causal-link grounding verifier (Step 10a).
+
+Checks evidence grounding (ID existence, verbatim quote match, quote
+specificity, lexical token overlap, absence-claim rules, injection flags,
+time-span ordering, and graph dependency path direction). This module checks
+**grounding**, not logical entailment. No model calls and no file/network I/O.
+"""
+
+from __future__ import annotations
+
+import re
+from datetime import datetime, timezone
+from typing import Sequence
+
+from pydantic import BaseModel, ConfigDict, Field
+
+from agent.ledger import EvidenceLedger
+from agent.schemas import CausalLink, Claim, Diagnosis, Evidence, Hypothesis
+from graph.dependency import DependencyGraph
+from graph.timeline import ordering_caveats
+
+MIN_QUOTE_CHARS = 12
+MIN_QUOTE_WORDS = 3
+MAX_QUOTE_EVIDENCE_HITS = 3
+
+_WORD_RE = re.compile(r"[A-Za-z0-9_.:/-]+")
+_IDENT_CHAR_RE = re.compile(r"[_.:/0-9-]")
+
+_STOPWORDS = frozenset(
+    {
+        "about",
+        "above",
+        "after",
+        "again",
+        "against",
+        "alert",
+        "alerts",
+        "because",
+        "before",
+        "being",
+        "below",
+        "between",
+        "caused",
+        "causes",
+        "could",
+        "during",
+        "error",
+        "errors",
+        "event",
+        "events",
+        "evidence",
+        "failed",
+        "failure",
+        "found",
+        "having",
+        "however",
+        "incident",
+        "issue",
+        "likely",
+        "logged",
+        "other",
+        "reported",
+        "service",
+        "should",
+        "since",
+        "state",
+        "status",
+        "still",
+        "system",
+        "their",
+        "there",
+        "these",
+        "thing",
+        "those",
+        "through",
+        "under",
+        "until",
+        "using",
+        "where",
+        "which",
+        "while",
+        "within",
+        "without",
+        "would",
+    }
+)
+
+
+class ClaimCheck(BaseModel):
+    """Per-claim deterministic grounding verification result."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    claim_id: str
+    passed: bool
+    is_absence_claim: bool = False
+    reasons: tuple[str, ...] = ()
+    shared_tokens: tuple[str, ...] = ()
+    quote_hit_count: int = 0
+
+
+class CausalLinkCheck(BaseModel):
+    """Per-causal-link deterministic grounding verification result."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    cause: str
+    effect: str
+    relation: str
+    evidence_ids: tuple[str, ...] = ()
+    verified: bool
+    has_graph_path: bool | None = None
+    ordering_status: str = "unknown"  # ok | risk | reversed | unknown
+    reasons: tuple[str, ...] = ()
+
+
+class VerificationReport(BaseModel):
+    """Aggregate outcome of verifying a diagnosis against ledger and graph."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    verified_claims: tuple[Claim, ...] = ()
+    removed_claims: tuple[Claim, ...] = ()
+    claim_checks: tuple[ClaimCheck, ...] = ()
+    causal_link_checks: tuple[CausalLinkCheck, ...] = ()
+    verified_causal_links: tuple[CausalLink, ...] = ()
+    unverified_causal_links: tuple[CausalLink, ...] = ()
+    absence_claim_ids: tuple[str, ...] = ()
+    ordering_risks: tuple[str, ...] = ()
+    cause_before_effect: bool | None = None
+    symptom_equals_root_cause: bool = False
+    root_cause_verified: bool = False
+    effective_root_cause: str | None = None
+    notes: tuple[str, ...] = ()
+
+
+def _normalize_ws(text: str) -> str:
+    return " ".join(text.split()).lower()
+
+
+def _parse_iso_utc(raw: object) -> datetime | None:
+    if not isinstance(raw, str) or not raw.strip():
+        return None
+    norm = raw.strip()
+    if norm.endswith("Z"):
+        norm = norm[:-1] + "+00:00"
+    try:
+        dt = datetime.fromisoformat(norm)
+    except ValueError:
+        return None
+    if dt.tzinfo is None or dt.utcoffset() is None:
+        return dt.replace(tzinfo=timezone.utc)
+    return dt.astimezone(timezone.utc)
+
+
+def _evidence_span(ev: Evidence) -> tuple[datetime, datetime] | None:
+    start = _parse_iso_utc(ev.metadata.get("first_timestamp")) or ev.timestamp
+    end = _parse_iso_utc(ev.metadata.get("last_timestamp")) or start
+    if start is None:
+        return None
+    if end is None or end < start:
+        end = start
+    return start, end
+
+
+def _combined_span(items: Sequence[Evidence]) -> tuple[datetime, datetime] | None:
+    spans = [sp for ev in items if (sp := _evidence_span(ev)) is not None]
+    if not spans:
+        return None
+    return min(s[0] for s in spans), max(s[1] for s in spans)
+
+
+def distinctive_tokens(text: str) -> set[str]:
+    """Extract identifier-like tokens or >=5-letter non-stopword tokens."""
+    out: set[str] = set()
+    for raw in _WORD_RE.findall(text):
+        tok = raw.strip(".,:;!?()[]{}\"'`").lower()
+        if len(tok) < 3:
+            continue
+        if _IDENT_CHAR_RE.search(tok):
+            out.add(tok)
+        elif tok.isalpha() and len(tok) >= 5 and tok not in _STOPWORDS:
+            out.add(tok)
+    return out
+
+
+def _evidence_matches_component(
+    ev: Evidence,
+    component: str,
+    graph: DependencyGraph,
+) -> bool:
+    comp_low = component.strip().lower()
+    if not comp_low:
+        return False
+    comp_nodes = {c.node for c in graph.resolve(component)}
+    comp_nodes.add(comp_low)
+
+    for key in ("component", "job", "table", "service", "task", "resource"):
+        val = ev.metadata.get(key)
+        if isinstance(val, str) and val.strip():
+            val_low = val.strip().lower()
+            if val_low == comp_low or val_low in comp_nodes:
+                return True
+            if any(c.node in comp_nodes for c in graph.resolve(val)):
+                return True
+
+    ref = str(ev.metadata.get("reference", "")).lower()
+    if ref and comp_low in ref:
+        return True
+    return False
+
+
+def _has_mixed_tz_uncertainty(evidence: Sequence[Evidence]) -> bool:
+    has_assumed = False
+    has_explicit = False
+    for ev in evidence:
+        if ev.metadata.get("timezone_assumed"):
+            has_assumed = True
+        elif ev.timestamp is not None:
+            has_explicit = True
+    return has_assumed and has_explicit
+
+
+def _resolve_single_node(graph: DependencyGraph, name: str) -> str | None:
+    cands = graph.resolve(name)
+    exact = [c.node for c in cands if c.reason == "exact"]
+    if len(exact) == 1:
+        return exact[0]
+    if len(cands) == 1:
+        return cands[0].node
+    return None
+
+
+def verify_claims(
+    diagnosis: Diagnosis,
+    ledger: EvidenceLedger,
+    graph: DependencyGraph,
+    *,
+    hypotheses: Sequence[Hypothesis] = (),
+    causal_links: Sequence[CausalLink] = (),
+    supported_hypothesis_id: str | None = None,
+    cause_component: str | None = None,
+    symptom_evidence_ids: Sequence[str] = (),
+    root_cause_claim_ids: Sequence[str] | None = None,
+) -> VerificationReport:
+    """Verify diagnosis claims and causal links deterministically.
+
+    Failing claims are REMOVED, never repaired. If ``diagnosis.root_cause`` is
+    set and no verified supporting claim remains (or symptom equals root cause),
+    ``effective_root_cause`` becomes ``None``.
+    """
+    all_ev = ledger.all()
+    by_id = {ev.id: ev for ev in all_ev}
+    flagged_ids = {f.evidence_id for f in ledger.injection_flags()}
+    caveats = ordering_caveats(all_ev)
+    tz_uncertain = _has_mixed_tz_uncertainty(all_ev)
+
+    supported_ev_ids: set[str] = set()
+    if supported_hypothesis_id:
+        for hyp in hypotheses:
+            if hyp.id == supported_hypothesis_id:
+                supported_ev_ids.update(hyp.supporting_evidence_ids)
+                break
+    else:
+        for hyp in hypotheses:
+            if hyp.status == "supported":
+                supported_ev_ids.update(hyp.supporting_evidence_ids)
+
+    enforce_rc_scope = bool(
+        diagnosis.root_cause is not None and (supported_ev_ids or cause_component)
+    )
+    rc_claim_id_set = (
+        set(root_cause_claim_ids)
+        if root_cause_claim_ids is not None
+        else {c.id for c in diagnosis.claims}
+    )
+
+    verified_claims: list[Claim] = []
+    removed_claims: list[Claim] = []
+    claim_checks: list[ClaimCheck] = []
+    absence_claim_ids: list[str] = []
+    notes: list[str] = []
+    ordering_risks: list[str] = []
+
+    for caveat in caveats:
+        if "mixed" in caveat.lower() or "overlapping" in caveat.lower():
+            ordering_risks.append(caveat)
+
+    for claim in diagnosis.claims:
+        reasons: list[str] = []
+        missing_ids = [eid for eid in claim.evidence_ids if eid not in by_id]
+        if missing_ids:
+            reasons.append(f"unknown evidence IDs: {', '.join(missing_ids)}")
+
+        cited_ev = [by_id[eid] for eid in claim.evidence_ids if eid in by_id]
+        flagged_cited = [eid for eid in claim.evidence_ids if eid in flagged_ids]
+        if flagged_cited:
+            reasons.append(
+                f"cites injection-flagged evidence: {', '.join(flagged_cited)}"
+            )
+
+        is_absence = bool(cited_ev) and all(ev.kind == "empty_result" for ev in cited_ev)
+        quote_hits = 0
+        shared_toks: list[str] = []
+
+        if is_absence:
+            # Addendum #3: absence claims citing empty_result allowed without a quote.
+            if claim.quote and claim.quote.strip():
+                if not any(ledger.contains_quote(ev.id, claim.quote) for ev in cited_ev):
+                    reasons.append("quote does not match cited empty_result evidence")
+        else:
+            quote = (claim.quote or "").strip()
+            if not quote:
+                reasons.append("non-absence claim requires a verbatim quote")
+            else:
+                if len(quote) < MIN_QUOTE_CHARS:
+                    reasons.append(
+                        f"quote too short ({len(quote)} chars < {MIN_QUOTE_CHARS})"
+                    )
+                word_count = len(quote.split())
+                if word_count < MIN_QUOTE_WORDS:
+                    reasons.append(
+                        f"quote has too few words ({word_count} < {MIN_QUOTE_WORDS})"
+                    )
+
+                matched_cited = [
+                    ev.id for ev in cited_ev if ledger.contains_quote(ev.id, quote)
+                ]
+                if not matched_cited:
+                    reasons.append("verbatim quote not found in any cited evidence")
+                else:
+                    quote_hits = sum(
+                        1 for ev in all_ev if ledger.contains_quote(ev.id, quote)
+                    )
+                    if quote_hits > MAX_QUOTE_EVIDENCE_HITS:
+                        reasons.append(
+                            f"quote not specific enough (appears in {quote_hits} evidence items > {MAX_QUOTE_EVIDENCE_HITS})"
+                        )
+
+                claim_toks = distinctive_tokens(claim.statement)
+                quote_toks = distinctive_tokens(quote)
+                overlap = sorted(claim_toks & quote_toks)
+                shared_toks = overlap
+                if not overlap:
+                    reasons.append(
+                        "claim and quote share no distinctive token (lexical floor)"
+                    )
+
+        # Addendum #4: root-cause claims must cite evidence from supported hypothesis
+        # or cause component.
+        if enforce_rc_scope and claim.id in rc_claim_id_set and not is_absence:
+            in_hyp = any(eid in supported_ev_ids for eid in claim.evidence_ids)
+            in_comp = bool(
+                cause_component
+                and any(
+                    _evidence_matches_component(ev, cause_component, graph)
+                    for ev in cited_ev
+                )
+            )
+            if not (in_hyp or in_comp):
+                reasons.append(
+                    "root-cause claim does not cite evidence from supported hypothesis or cause component"
+                )
+
+        passed = len(reasons) == 0
+        if passed:
+            verified_claims.append(claim)
+            if is_absence:
+                absence_claim_ids.append(claim.id)
+        else:
+            removed_claims.append(claim)
+
+        claim_checks.append(
+            ClaimCheck(
+                claim_id=claim.id,
+                passed=passed,
+                is_absence_claim=is_absence,
+                reasons=tuple(reasons),
+                shared_tokens=tuple(shared_toks),
+                quote_hit_count=quote_hits,
+            )
+        )
+
+    # Check symptom vs root cause wording.
+    symptom_eq_rc = False
+    if diagnosis.root_cause is not None:
+        if _normalize_ws(diagnosis.symptom) == _normalize_ws(diagnosis.root_cause):
+            symptom_eq_rc = True
+            notes.append("symptom statement matches root_cause statement; root_cause cleared")
+
+    # Check cause vs symptom time-span ordering (Addendum #5).
+    cause_before_effect: bool | None = None
+    if verified_claims and symptom_evidence_ids:
+        cause_ev = [
+            by_id[eid]
+            for c in verified_claims
+            for eid in c.evidence_ids
+            if eid in by_id
+        ]
+        sym_ev = [by_id[eid] for eid in symptom_evidence_ids if eid in by_id]
+        cause_span = _combined_span(cause_ev)
+        sym_span = _combined_span(sym_ev)
+        if cause_span is not None and sym_span is not None:
+            c_start, c_end = cause_span
+            s_start, s_end = sym_span
+            if c_end < s_start:
+                cause_before_effect = True
+            elif c_start > s_end:
+                cause_before_effect = False
+                if tz_uncertain:
+                    ordering_risks.append(
+                        "cause evidence appears after symptom evidence under uncertain timezone basis"
+                    )
+                else:
+                    ordering_risks.append(
+                        "cause evidence timestamp is later than symptom evidence timestamp"
+                    )
+            else:
+                # Overlapping spans are an ordering risk, never proof of order.
+                cause_before_effect = None
+                ordering_risks.append(
+                    "cause and symptom evidence time spans overlap; ordering is unresolved"
+                )
+
+    # Verify causal links (graph path direction + evidence validity + ordering).
+    link_checks: list[CausalLinkCheck] = []
+    verified_links: list[CausalLink] = []
+    unverified_links: list[CausalLink] = []
+
+    for link in causal_links:
+        l_reasons: list[str] = []
+        missing_l = [eid for eid in link.evidence_ids if eid not in by_id]
+        if missing_l:
+            l_reasons.append(f"unknown evidence IDs: {', '.join(missing_l)}")
+        flagged_l = [eid for eid in link.evidence_ids if eid in flagged_ids]
+        if flagged_l:
+            l_reasons.append(
+                f"cites injection-flagged evidence: {', '.join(flagged_l)}"
+            )
+
+        has_graph_path: bool | None = None
+        src_node = _resolve_single_node(graph, link.cause)
+        dst_node = _resolve_single_node(graph, link.effect)
+        if src_node is not None and dst_node is not None and src_node != dst_node:
+            p = graph.path(src_node, dst_node)
+            has_graph_path = bool(p)
+            if not has_graph_path:
+                l_reasons.append(
+                    f"no dependency path in evidence from {src_node} to {dst_node}"
+                )
+
+        ordering_status = "unknown"
+        if cause_component and src_node is not None and dst_node is not None:
+            l_ev = [by_id[eid] for eid in link.evidence_ids if eid in by_id]
+            src_ev = [e for e in l_ev if _evidence_matches_component(e, link.cause, graph)]
+            dst_ev = [e for e in l_ev if _evidence_matches_component(e, link.effect, graph)]
+            sp_src = _combined_span(src_ev)
+            sp_dst = _combined_span(dst_ev)
+            if sp_src is not None and sp_dst is not None:
+                if sp_src[1] < sp_dst[0]:
+                    ordering_status = "ok"
+                elif sp_src[0] > sp_dst[1]:
+                    if tz_uncertain:
+                        ordering_status = "risk"
+                        ordering_risks.append(
+                            f"causal link {link.cause}->{link.effect} reversed under uncertain timezone basis"
+                        )
+                    else:
+                        ordering_status = "reversed"
+                        l_reasons.append(
+                            f"cause {link.cause} time span is after effect {link.effect}"
+                        )
+                else:
+                    ordering_status = "risk"
+                    ordering_risks.append(
+                        f"causal link {link.cause}->{link.effect} has overlapping evidence time spans"
+                    )
+
+        is_ok = len(l_reasons) == 0
+        if is_ok:
+            verified_links.append(link)
+        else:
+            unverified_links.append(link)
+        link_checks.append(
+            CausalLinkCheck(
+                cause=link.cause,
+                effect=link.effect,
+                relation=link.relation,
+                evidence_ids=tuple(link.evidence_ids),
+                verified=is_ok,
+                has_graph_path=has_graph_path,
+                ordering_status=ordering_status,
+                reasons=tuple(l_reasons),
+            )
+        )
+
+    # Deduplicate ordering risks deterministically while preserving order.
+    dedup_risks = tuple(dict.fromkeys(ordering_risks))
+
+    has_verified_support = bool(
+        [c for c in verified_claims if c.id in rc_claim_id_set]
+        if enforce_rc_scope
+        else verified_claims
+    )
+    if diagnosis.root_cause is not None and not symptom_eq_rc and has_verified_support:
+        effective_rc = diagnosis.root_cause
+        rc_verified = True
+    else:
+        effective_rc = None
+        rc_verified = False
+        if diagnosis.root_cause is not None and not symptom_eq_rc and not has_verified_support:
+            notes.append("no verified supporting claim for root_cause; root_cause cleared")
+
+    return VerificationReport(
+        verified_claims=tuple(verified_claims),
+        removed_claims=tuple(removed_claims),
+        claim_checks=tuple(claim_checks),
+        causal_link_checks=tuple(link_checks),
+        verified_causal_links=tuple(verified_links),
+        unverified_causal_links=tuple(unverified_links),
+        absence_claim_ids=tuple(absence_claim_ids),
+        ordering_risks=dedup_risks,
+        cause_before_effect=cause_before_effect,
+        symptom_equals_root_cause=symptom_eq_rc,
+        root_cause_verified=rc_verified,
+        effective_root_cause=effective_rc,
+        notes=tuple(notes),
+    )

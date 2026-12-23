@@ -2,6 +2,8 @@
 
 Read-only incident investigation agent skeleton.
 
+**Supported Python versions:** 3.11 and 3.12 (tested on 3.11.18 in this environment).
+
 ## Layout
 
 - `agent/` — Agent orchestration
@@ -20,8 +22,12 @@ Read-only incident investigation agent skeleton.
 make setup
 make test
 make check-model
-make run
+make run INCIDENT=outputs/incidents/sql_error_dev
 ```
+
+## Verification Note
+
+The deterministic claim verifier (`agent/verifier.py`) checks **evidence grounding**, not logical entailment: it verifies that cited evidence IDs exist, quotes appear verbatim with sufficient specificity, claims share at least one distinctive token with their quotes, evidence is not injection-flagged, time spans are checked for ordering risks, and causal links follow dependency-graph direction.
 
 ## LLM Configuration (`config/llm.yaml`)
 

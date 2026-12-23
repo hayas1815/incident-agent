@@ -100,7 +100,7 @@ class JsonAdapter:
             try:
                 json.loads(stripped)
                 return 0.9
-            except (ValueError, RecursionError):
+            except (ValueError, RecursionError, MemoryError):
                 pass
         non_empty = [line.strip() for line in stripped.splitlines() if line.strip()]
         if non_empty:
@@ -110,7 +110,7 @@ class JsonAdapter:
                     try:
                         json.loads(line)
                         parsed_lines += 1
-                    except (ValueError, RecursionError):
+                    except (ValueError, RecursionError, MemoryError):
                         pass
             if parsed_lines == min(len(non_empty), 10):
                 return 0.9
@@ -168,8 +168,8 @@ class JsonAdapter:
 
         try:
             data = json.loads(stripped)
-        except RecursionError:
-            return self._fallback_error(result, "json_recursion_error")
+        except (RecursionError, MemoryError) as exc:
+            return self._fallback_error(result, f"json_{type(exc).__name__.lower()}")
         except ValueError:
             data = None
 
@@ -219,8 +219,8 @@ class JsonAdapter:
         for line_no, line in raw_lines:
             try:
                 records.append((line_no, json.loads(line)))
-            except RecursionError:
-                return self._fallback_error(result, "jsonl_recursion_error")
+            except (RecursionError, MemoryError) as exc:
+                return self._fallback_error(result, f"jsonl_{type(exc).__name__.lower()}")
             except ValueError:
                 continue
 

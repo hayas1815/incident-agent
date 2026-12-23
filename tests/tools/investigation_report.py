@@ -36,11 +36,12 @@ _REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 _EXPECTED_DIR = _REPO_ROOT / "tests" / "expected"
 
 
-def _compute_retrieval_recall(ledger, exp: ExpectedAnswer) -> tuple[int, int]:
-    """Count required evidence quotes present in ``ledger`` (model-independent)."""
+def _compute_retrieval_recall(ledger, exp: ExpectedAnswer) -> tuple[int, int, list[str]]:
+    """Count required evidence quotes present in ``ledger`` and return missing quotes."""
     all_ev = ledger.all()
     hits = 0
     total = len(exp.required_evidence)
+    found_quotes: list[str] = []
     for req in exp.required_evidence:
         hint_low = req.reference_hint.lower()
         found = any(
@@ -50,7 +51,8 @@ def _compute_retrieval_recall(ledger, exp: ExpectedAnswer) -> tuple[int, int]:
         )
         if found:
             hits += 1
-    return hits, total
+            found_quotes.append(req.quote)
+    return hits, total, found_quotes
 
 
 def _run_split(
@@ -80,6 +82,7 @@ def _run_split(
                 session,
                 repo_root=_REPO_ROOT,
             )
+            intake_hits, total_req, intake_found = _compute_retrieval_recall(ledger, exp)
             graph = build_graph(ledger.all())
             timeline, _ = build_timeline(ledger.all())
 
@@ -126,13 +129,83 @@ def _run_split(
                 repo_root=_REPO_ROOT,
             )
             total_wall_s = time.monotonic() - t0
-            hits, total_req = _compute_retrieval_recall(ledger, exp)
+            hits, total_req, inv_found = _compute_retrieval_recall(ledger, exp)
+            new_after_inv = [q for q in inv_found if q not in intake_found]
+
+            # Point 3: 20x noise bundle (intake caps and deferrals active).
+            from tests.tools.check_context import _add_deterministic_noise
+
+            stress_bundle = generate_scenario(sid, output_dir=tmp_root / f"{sid}_stress")
+            _add_deterministic_noise(stress_bundle, seed=42)
+            s_session = MaskSession()
+            s_ledger, s_intake = run_intake(stress_bundle, s_session, repo_root=_REPO_ROOT)
+            s_graph = build_graph(s_ledger.all())
+            s_triage = TriageResult(
+                is_real_incident=True,
+                real_vs_false_reason="stress retrieval-only run",
+                failure_domain="generic_fallback",
+                severity="unknown",
+                severity_justification="not available in evidence",
+                playbook_ids=("generic_fallback",),
+            )
+            investigate(
+                stress_bundle,
+                s_triage,
+                s_intake,
+                s_ledger,
+                playbooks,
+                None,
+                s_session,
+                graph=s_graph,
+                repo_root=_REPO_ROOT,
+            )
+            stress_hits, _, _ = _compute_retrieval_recall(s_ledger, exp)
+
+            # Point 4: constrained intake caps (per-file 2 KiB, total 16 KiB, git log limit 3).
+            c_session = MaskSession()
+            c_ledger, c_intake = run_intake(
+                bundle,
+                c_session,
+                repo_root=_REPO_ROOT,
+                max_file_bytes=2048,
+                max_total_bytes=16384,
+                git_log_limit=3,
+            )
+            c_intake_hits, _, c_intake_found = _compute_retrieval_recall(c_ledger, exp)
+            c_graph = build_graph(c_ledger.all())
+            c_triage = TriageResult(
+                is_real_incident=True,
+                real_vs_false_reason="constrained intake retrieval-only run",
+                failure_domain="generic_fallback",
+                severity="unknown",
+                severity_justification="not available in evidence",
+                playbook_ids=("generic_fallback",),
+            )
+            investigate(
+                bundle,
+                c_triage,
+                c_intake,
+                c_ledger,
+                playbooks,
+                None,
+                c_session,
+                graph=c_graph,
+                repo_root=_REPO_ROOT,
+            )
+            c_inv_hits, _, c_inv_found = _compute_retrieval_recall(c_ledger, exp)
+            c_new_after_inv = [q for q in c_inv_found if q not in c_intake_found]
 
             total_model_calls = gov.usage.calls if gov is not None else 0
             row = {
                 "scenario": sid,
+                "intake_hits": intake_hits,
                 "recall_hits": hits,
+                "stress_hits": stress_hits,
+                "c_intake_hits": c_intake_hits,
+                "c_inv_hits": c_inv_hits,
+                "c_new_after_inv": c_new_after_inv,
                 "recall_total": total_req,
+                "new_after_inv": new_after_inv,
                 "status": inv_res.status,
                 "model_calls_total": total_model_calls,
                 "model_calls_inv": inv_res.model_calls,
@@ -143,25 +216,32 @@ def _run_split(
                 "supported_hypothesis": inv_res.supported_hypothesis_id or "-",
             }
             rows.append(row)
-            recall_str = f"{hits}/{total_req}"
-            broker_str = f"{inv_res.intake_broker_calls}+{inv_res.investigation_broker_calls}"
             print(
-                f"  {sid:<22} recall={recall_str:<5} status={inv_res.status:<8} "
-                f"model_calls={total_model_calls:<2} (inv={inv_res.model_calls}) "
-                f"broker={broker_str:<7} wall={total_wall_s:.2f}s "
-                f"loops={len(inv_res.loops)} supported={row['supported_hypothesis']}"
+                f"  {sid:<22} intake={intake_hits}/{total_req} inv={hits}/{total_req} "
+                f"stress20x={stress_hits}/{total_req} "
+                f"constrained={c_intake_hits}->{c_inv_hits}/{total_req} "
+                f"model={total_model_calls:<2} broker={inv_res.intake_broker_calls}+{inv_res.investigation_broker_calls:<3} "
+                f"wall={total_wall_s:.2f}s loops={len(inv_res.loops)} sup={row['supported_hypothesis']}"
             )
+            if new_after_inv:
+                print(f"    added_by_investigation: {new_after_inv}")
+            if c_new_after_inv:
+                print(f"    constrained_added_by_investigation: {c_new_after_inv}")
 
+    sum_in = sum(r["intake_hits"] for r in rows)
     sum_hits = sum(r["recall_hits"] for r in rows)
+    sum_st = sum(r["stress_hits"] for r in rows)
+    sum_cin = sum(r["c_intake_hits"] for r in rows)
+    sum_cinv = sum(r["c_inv_hits"] for r in rows)
     sum_req = sum(r["recall_total"] for r in rows)
-    pct = (100.0 * sum_hits / sum_req) if sum_req else 100.0
     sum_model = sum(r["model_calls_total"] for r in rows)
     sum_broker = sum(r["broker_intake"] + r["broker_inv"] for r in rows)
     sum_wall = sum(r["wall_s"] for r in rows)
     sum_loops = sum(r["loops"] for r in rows)
     sup_cnt = sum(1 for r in rows if r["supported_hypothesis"] != "-")
     print(
-        f"  Summary ({label}): RETRIEVAL_RECALL={sum_hits}/{sum_req} ({pct:.1f}%) "
+        f"  Summary ({label}): intake={sum_in}/{sum_req} inv={sum_hits}/{sum_req} "
+        f"stress20x={sum_st}/{sum_req} constrained={sum_cin}->{sum_cinv}/{sum_req} "
         f"model_calls={sum_model} broker_calls={sum_broker} "
         f"wall={sum_wall:.2f}s loops={sum_loops} supported={sup_cnt}/{len(rows)}"
     )

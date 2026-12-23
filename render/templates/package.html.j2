@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Incident Package: {{ pkg.incident.id }}</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #111;
+      background: #fff;
+      margin: 20px auto;
+      max-width: 1000px;
+      padding: 0 16px 40px;
+      line-height: 1.45;
+      font-size: 14px;
+    }
+    h1 { font-size: 20px; margin: 0 0 8px; }
+    h2 { font-size: 15px; margin: 14px 0 6px; }
+    .summary-box {
+      border: 2px solid #222;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      background: #fafafa;
+    }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      gap: 4px 12px;
+      margin: 8px 0;
+    }
+    .label { font-weight: 600; color: #333; }
+    .banner {
+      border: 1px solid #666;
+      padding: 8px 10px;
+      margin-top: 10px;
+      background: #f0f0f0;
+      font-weight: 600;
+    }
+    .warn {
+      border-left: 3px solid #993300;
+      padding: 4px 10px;
+      background: #fff8f5;
+      margin: 6px 0;
+    }
+    details {
+      border: 1px solid #bbb;
+      margin: 10px 0;
+      padding: 6px 12px;
+    }
+    summary {
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0;
+      font-size: 13px;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 5px 7px;
+      vertical-align: top;
+      text-align: left;
+    }
+    th { background: #f3f3f3; }
+    pre {
+      background: #f7f7f7;
+      border: 1px solid #ddd;
+      padding: 8px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 4px 0;
+      font-size: 12px;
+    }
+    .ev-item {
+      border-top: 1px solid #ddd;
+      padding: 8px 0;
+    }
+    .tag {
+      display: inline-block;
+      border: 1px solid #555;
+      padding: 0 5px;
+      font-size: 11px;
+      margin-left: 4px;
+    }
+    .tag-flag {
+      border-color: #993300;
+      color: #993300;
+      font-weight: 600;
+    }
+    .placeholder {
+      border: 1px dashed #666;
+      padding: 10px 14px;
+      margin-top: 18px;
+      background: #fcfcfc;
+    }
+    a { color: #0645ad; }
+    ul { margin: 4px 0 8px 18px; padding: 0; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <section class="summary-box" id="summary">
+    <h1>{{ pkg.incident.id }}: {{ pkg.incident.title }}</h1>
+    <div class="summary-grid">
+      <div class="label">Assessment</div>
+      <div>{% if pkg.incident.is_real_incident %}Real incident{% else %}False alarm{% endif %}</div>
+
+      <div class="label">Failure domain</div>
+      <div>
+        {{ pkg.incident.failure_domain }}
+        {% if pkg.incident.runner_up_domain %} (runner-up: {{ pkg.incident.runner_up_domain }}){% endif %}
+      </div>
+
+      <div class="label">Severity</div>
+      <div>{{ pkg.incident.severity }} — {{ pkg.incident.severity_justification }}</div>
+
+      <div class="label">First affected component</div>
+      <div>
+        {{ pkg.incident.first_affected_component or "unknown" }}
+        ({% if component_verified %}verified{% else %}unverified{% endif %})
+      </div>
+
+      <div class="label">ROOT CAUSE</div>
+      <div><strong>{{ pkg.diagnosis.root_cause or "Not determined" }}</strong></div>
+
+      <div class="label">SYMPTOM</div>
+      <div>{{ pkg.diagnosis.symptom }}</div>
+
+      <div class="label">CONFIDENCE</div>
+      <div>
+        <strong>{{ pkg.diagnosis.confidence.level }}</strong>
+        ({{ "%.2f"|format(pkg.diagnosis.confidence.score) }}) —
+        {{ confidence_one_line }}
+      </div>
+
+      <div class="label">What we could not verify</div>
+      <div>
+        {% if pkg.diagnosis.missing_evidence %}
+          <ul>
+            {% for item in pkg.diagnosis.missing_evidence %}
+              <li>{{ item }}</li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          None listed.
+        {% endif %}
+      </div>
+
+      <div class="label">Injection warnings</div>
+      <div>{{ pkg.security.injection_flags|length }}</div>
+    </div>
+
+    <div class="banner">
+      Approval status: {{ pkg.approval_gate.decision }}. No change was applied. Recommendation is a Level 2 output.
+    </div>
+  </section>
+
+  <details open>
+    <summary>Causal Chain &amp; Verified Claims ({{ pkg.investigation.causal_links|length }} link(s), {{ pkg.diagnosis.claims|length }} claim(s))</summary>
+    <h2>Causal Links</h2>
+    {% if pkg.investigation.causal_links %}
+      <table>
+        <thead>
+          <tr><th>Cause</th><th>Relation</th><th>Effect</th><th>Evidence</th><th>Verified Quote</th></tr>
+        </thead>
+        <tbody>
+          {% for link in pkg.investigation.causal_links %}
+            <tr>
+              <td>{{ link.cause }}</td>
+              <td>{{ link.relation }}</td>
+              <td>{{ link.effect }}</td>
+              <td>
+                {% for eid in link.evidence_ids %}
+                  <a href="#ev-{{ eid }}" class="mono">{{ eid }}</a>{% if not loop.last %}, {% endif %}
+                {% endfor %}
+              </td>
+              <td>
+                {% set lq = link_quotes[loop.index0] %}
+                {% if lq %}{{ lq }}{% else %}(no claim quote attached){% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p>No verified causal links recorded.</p>
+    {% endif %}
+
+    <h2>Verified Claims</h2>
+    {% if pkg.diagnosis.claims %}
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Statement</th><th>Evidence</th><th>Verified Quote</th></tr>
+        </thead>
+        <tbody>
+          {% for claim in pkg.diagnosis.claims %}
+            <tr>
+              <td class="mono">{{ claim.id }}</td>
+              <td>{{ claim.statement }}</td>
+              <td>
+                {% for eid in claim.evidence_ids %}
+                  <a href="#ev-{{ eid }}" class="mono">{{ eid }}</a>{% if not loop.last %}, {% endif %}
+                {% endfor %}
+              </td>
+              <td>{% if claim.quote %}{{ claim.quote }}{% else %}(none){% endif %}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p>No verified claims.</p>
+    {% endif %}
+  </details>
+
+  <details>
+    <summary>Hypotheses ({{ pkg.investigation.hypotheses|length }})</summary>
+    {% if pkg.investigation.hypotheses %}
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Status</th><th>Statement</th><th>Supporting Evidence</th><th>Refuting Evidence</th></tr>
+        </thead>
+        <tbody>
+          {% for hyp in pkg.investigation.hypotheses %}
+            <tr>
+              <td class="mono">{{ hyp.id }}</td>
+              <td>{{ hyp.status }}</td>
+              <td>{{ hyp.statement }}</td>
+              <td>
+                {% for eid in hyp.supporting_evidence_ids %}
+                  <a href="#ev-{{ eid }}" class="mono">{{ eid }}</a>{% if not loop.last %}, {% endif %}
+                {% else %}-{% endfor %}
+              </td>
+              <td>
+                {% for eid in hyp.refuting_evidence_ids %}
+                  <a href="#ev-{{ eid }}" class="mono">{{ eid }}</a>{% if not loop.last %}, {% endif %}
+                {% else %}-{% endfor %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p>No hypotheses recorded.</p>
+    {% endif %}
+  </details>
+
+  <details>
+    <summary>Timeline ({{ pkg.investigation.timeline|length }} event(s))</summary>
+    {% if ordering_caveats %}
+      <div class="warn">
+        <strong>Ordering caveats:</strong>
+        <ul>
+          {% for caveat in ordering_caveats %}
+            <li>{{ caveat }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% endif %}
+    {% if pkg.investigation.timeline %}
+      <table>
+        <thead>
+          <tr><th>Timestamp (UTC)</th><th>Description</th><th>Evidence</th></tr>
+        </thead>
+        <tbody>
+          {% for ev in pkg.investigation.timeline %}
+            <tr>
+              <td class="mono">{{ ev.timestamp.isoformat() }}</td>
+              <td>{{ ev.description }}</td>
+              <td>
+                {% for eid in ev.evidence_ids %}
+                  <a href="#ev-{{ eid }}" class="mono">{{ eid }}</a>{% if not loop.last %}, {% endif %}
+                {% endfor %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p>No timestamped events.</p>
+    {% endif %}
+  </details>
+
+  <details>
+    <summary>Dependency Trace</summary>
+    <p><strong>Upstream:</strong>
+      {% if pkg.investigation.dependency_trace.upstream %}
+        {{ pkg.investigation.dependency_trace.upstream|join(", ") }}
+      {% else %}(none){% endif %}
+    </p>
+    <p><strong>Downstream:</strong>
+      {% if pkg.investigation.dependency_trace.downstream %}
+        {{ pkg.investigation.dependency_trace.downstream|join(", ") }}
+      {% else %}(none){% endif %}
+    </p>
+  </details>
+
+  <details>
+    <summary>Evidence ({{ pkg.investigation.evidence|length }} item(s))</summary>
+    {% if pkg.investigation.evidence %}
+      {% for ev in pkg.investigation.evidence %}
+        <div class="ev-item" id="ev-{{ ev.id }}">
+          <div>
+            <strong class="mono">{{ ev.id }}</strong>
+            <span class="tag">{{ ev.source }}</span>
+            <span class="tag">{{ ev.kind }}</span>
+            {% if ev.id in flagged_ids %}<span class="tag tag-flag">flagged</span>{% endif %}
+          </div>
+          <div class="mono">
+            ref: {{ ev.metadata.get("reference", "-") }}
+            | time: {% if ev.timestamp %}{{ ev.timestamp.isoformat() }}{% else %}none{% endif %}
+          </div>
+          <pre>{{ ev.content }}</pre>
+        </div>
+      {% endfor %}
+    {% else %}
+      <p>No evidence collected.</p>
+    {% endif %}
+  </details>
+
+  <details>
+    <summary>Confidence Rubric</summary>
+    <ul>
+      {% for line in rubric_lines %}
+        <li>{{ line }}</li>
+      {% endfor %}
+    </ul>
+  </details>
+
+  <details>
+    <summary>Security ({{ pkg.security.injection_flags|length }} flag(s), {{ pkg.security.masked_count }} masked)</summary>
+    <p><strong>Masked count:</strong> {{ pkg.security.masked_count }}</p>
+    {% if pkg.security.injection_flags %}
+      <table>
+        <thead>
+          <tr><th>Target ID</th><th>Reason</th><th>Excerpt</th></tr>
+        </thead>
+        <tbody>
+          {% for flag in pkg.security.injection_flags %}
+            <tr>
+              <td class="mono">
+                {% if flag.evidence_id in evidence_ids %}
+                  <a href="#ev-{{ flag.evidence_id }}">{{ flag.evidence_id }}</a>
+                {% else %}
+                  {{ flag.evidence_id }}
+                {% endif %}
+              </td>
+              <td>{{ flag.reason }}</td>
+              <td><pre>{{ flag.excerpt }}</pre></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p>No injection flags raised.</p>
+    {% endif %}
+  </details>
+
+  <details>
+    <summary>Investigation Loops ({{ pkg.investigation.loops|length }})</summary>
+    {% if pkg.investigation.loops %}
+      <table>
+        <thead>
+          <tr><th>From</th><th>To</th><th>Reason</th></tr>
+        </thead>
+        <tbody>
+          {% for lp in pkg.investigation.loops %}
+            <tr>
+              <td>{{ lp.from_step }}</td>
+              <td>{{ lp.to_step }}</td>
+              <td>{{ lp.reason }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p>No widening loops executed.</p>
+    {% endif %}
+  </details>
+
+  <details>
+    <summary>Usage &amp; Run Manifest</summary>
+    <div class="summary-grid">
+      <div class="label">Model tag</div>
+      <div class="mono">{{ pkg.usage.model or "none" }}</div>
+      <div class="label">Model version / digest</div>
+      <div class="mono">{{ pkg.usage.version or "none" }}</div>
+      <div class="label">Tokens (in / out)</div>
+      <div class="mono">{{ pkg.usage.input_tokens }} / {{ pkg.usage.output_tokens }}</div>
+      <div class="label">Tool calls (total)</div>
+      <div class="mono">{{ pkg.usage.tool_calls }}</div>
+      <div class="label">Intake broker calls</div>
+      <div class="mono">{{ pkg.usage.config.get("intake_broker_calls", "-") }}</div>
+      <div class="label">Investigation broker calls</div>
+      <div class="mono">{{ pkg.usage.config.get("investigation_broker_calls", "-") }}</div>
+      <div class="label">Model calls</div>
+      <div class="mono">{{ pkg.usage.config.get("model_calls", "-") }}</div>
+      <div class="label">Wall clock (s)</div>
+      <div class="mono">{{ "%.3f"|format(pkg.usage.wall_clock_seconds) }}</div>
+      <div class="label">Seed</div>
+      <div class="mono">{{ pkg.usage.seed if pkg.usage.seed is not none else "none" }}</div>
+      <div class="label">Prompt hashes</div>
+      <div class="mono">{% if pkg.usage.prompt_hashes %}{{ pkg.usage.prompt_hashes|join(", ") }}{% else %}none{% endif %}</div>
+    </div>
+  </details>
+
+  <section class="placeholder" id="level2">
+    <h2>Level 2 Approval (Placeholder)</h2>
+    <p>No recommendation was generated for this Level 1 package. No change was applied.</p>
+    <p>Decision options for a future human reviewer (plain text, not interactive): <strong>approve</strong> | <strong>reject</strong> | <strong>request more investigation</strong>.</p>
+  </section>
+</body>
+</html>

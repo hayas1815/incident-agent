@@ -566,6 +566,8 @@ def test_non_git_sources_reject_git_arguments(tmp_path):
 
 
 def test_git_canary_config_commands_never_execute(tmp_path):
+    if os.name == "nt":
+        pytest.skip("POSIX shell script canary not supported on Windows")
     repo = tmp_path / "repo"
     sha1, sha2 = _init_temp_repo(repo)
     marker = tmp_path / "canary_triggered"
