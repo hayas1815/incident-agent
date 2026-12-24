@@ -5,3 +5,7 @@ __pycache__/
 *.py[cod]
 *.egg-info/
 .pytest_cache/
+
+.DS_Store
+/submission/incident-agent-source.zip
+/deliverables/Team_EiGen_Submission.zip
