@@ -861,6 +861,232 @@ def _build_far_from_cause_dev(root: Path, seed: int, variant: str) -> None:
     )
 
 
+def _generate_large_log_lines(
+    rng,
+    *,
+    day_prefix: str,
+    start_hour: int,
+    component_pool: tuple[str, ...],
+    count: int = 40_000,
+) -> list[str]:
+    """Generate deterministic generic log lines totaling roughly 2.4 to 2.7 MB."""
+    lines: list[str] = []
+    messages = (
+        "hb ok seq={seq} w={w} rows={rows}",
+        "ckpt saved seq={seq} s={w} b={rows}",
+        "metrics ok seq={seq} sh={w} ms={rows}",
+        "poll empty seq={seq} n={w} r={rows}",
+    )
+    for idx in range(count):
+        sec_total = idx // 12
+        hh = (start_hour + (sec_total // 3600)) % 24
+        mm = (sec_total // 60) % 60
+        ss = sec_total % 60
+        comp = component_pool[idx % len(component_pool)]
+        tmpl = messages[rng.randrange(len(messages))]
+        msg = tmpl.format(seq=idx, w=rng.randint(1, 9), rows=rng.randint(10, 999))
+        lines.append(f"{day_prefix}T{hh:02d}:{mm:02d}:{ss:02d}Z INFO {comp} {msg}")
+    return lines
+
+
+def _build_large_log_auth_dev(root: Path, seed: int, variant: str) -> None:
+    rng = make_rng(seed)
+    job_num = rng.randint(100, 999)
+    root.mkdir(parents=True, exist_ok=True)
+
+    write_json(root, "manifest.json", {"timezone": "UTC"})
+    write_json(
+        root,
+        "alerts/01_alert.json",
+        {
+            "alert_id": f"ALT-{job_num}",
+            "summary": "Billing export job billing_exporter returned HTTP 403",
+            "severity": "high",
+            "timestamp": "2026-12-20T09:42:00Z",
+        },
+    )
+    write_text(
+        root,
+        "configs/jobs.yaml",
+        "job: billing_exporter\nservice_account: billing-exp@demo-proj.iam.gserviceaccount.com\n",
+    )
+    write_json(
+        root,
+        "audit/iam_events.json",
+        [
+            {
+                "timestamp": "2026-12-20T09:20:00Z",
+                "severity": "NOTICE",
+                "protoPayload": {
+                    "methodName": "SetIamPolicy",
+                    "authenticationInfo": {"principalEmail": "iam.ops@example.com"},
+                    "resourceName": "projects/demo-proj/datasets/finance_ledger",
+                },
+                "policyDelta": {
+                    "bindingDeltas": [
+                        {
+                            "action": "REMOVE",
+                            "role": "roles/bigquery.dataViewer",
+                            "member": "serviceAccount:billing-exp@demo-proj.iam.gserviceaccount.com",
+                        }
+                    ]
+                },
+            }
+        ],
+    )
+    write_json(
+        root,
+        "metadata/run_history.json",
+        [
+            {
+                "run_id": f"bexp_{job_num}_ok",
+                "task": "billing_exporter",
+                "state": "success",
+                "start": "2026-12-20T08:00:00Z",
+                "end": "2026-12-20T08:05:00Z",
+            },
+            {
+                "run_id": f"bexp_{job_num}_fail",
+                "task": "billing_exporter",
+                "state": "failed",
+                "start": "2026-12-20T09:30:00Z",
+                "end": "2026-12-20T09:35:05Z",
+            },
+        ],
+    )
+    write_text(
+        root,
+        "past_incidents/expired_token.md",
+        "# Past Incident: Expired OAuth Token\n\nEarlier outage was caused by an expired bearer token.\n",
+    )
+
+    lines = [
+        "2026-12-20T08:55:10Z WARN alert_webhook Retrying delivery to secondary endpoint",
+        "2026-12-20T08:55:25Z ERROR alert_webhook Endpoint handshake reset",
+        "2026-12-20T08:56:00Z ERROR alert_webhook Delivery queue reached 85 percent",
+    ]
+    lines.extend(
+        _generate_large_log_lines(
+            rng,
+            day_prefix="2026-12-20",
+            start_hour=8,
+            component_pool=("worker", "shipper", "sched"),
+            count=40_000,
+        )
+    )
+    lines.append(
+        "2026-12-20T09:35:01Z ERROR billing_exporter Access denied: HTTP 403 on dataset finance_ledger"
+    )
+    lines.append(
+        "2026-12-20T09:35:05Z WARN notify_relay Downstream report export skipped"
+    )
+    write_text(root, "logs/etl_worker.log", "\n".join(lines) + "\n")
+
+
+def _build_large_log_sql_held(root: Path, seed: int, variant: str) -> None:
+    rng = make_rng(seed)
+    run_num = rng.randint(2000, 9999)
+    root.mkdir(parents=True, exist_ok=True)
+
+    write_json(root, "manifest.json", {"timezone": "UTC"})
+    write_json(
+        root,
+        "signal.json",
+        {
+            "name": f"SIG-{run_num}",
+            "source": "data-quality-watch",
+            "description": "Nightly invoice rollup job aborted during warehouse transform",
+            "level": "critical",
+            "time": "2026-12-21T06:48:00Z",
+        },
+    )
+    write_json(
+        root,
+        "metadata/run_history.json",
+        {
+            "runs": [
+                {
+                    "id": f"inv_{run_num}_prev",
+                    "job_name": "invoice_rollup_sql",
+                    "outcome": "SUCCEEDED",
+                    "started_at": "2026-12-20T06:30:00Z",
+                    "finished_at": "2026-12-20T06:36:10Z",
+                },
+                {
+                    "id": f"inv_{run_num}_fail",
+                    "job_name": "invoice_rollup_sql",
+                    "outcome": "FAILED",
+                    "started_at": "2026-12-21T06:30:00Z",
+                    "finished_at": "2026-12-21T06:42:22Z",
+                },
+            ]
+        },
+    )
+    write_text(
+        root,
+        "configs/runner.yaml",
+        "job_name: invoice_rollup_sql\nwarehouse: analytics\napi_key: AKIAIOSFODNN7EXAMPLE\n",
+    )
+    write_text(
+        root,
+        "data/invoice_totals.csv",
+        "invoice_id,net_amount,unit_count\nINV-10,250.00,0\nINV-11,90.00,3\n",
+    )
+    write_text(
+        root,
+        "past_incidents/slot_exhaustion.md",
+        "# Past Incident: Slot Exhaustion\n\nA prior run failed after BigQuery slot quota exhaustion.\n",
+    )
+
+    lines = [
+        "2026-12-21T06:00:10Z ERROR cache_warmer Prefetch timed out waiting on warm replica",
+        "2026-12-21T06:00:25Z ERROR cache_warmer Prefetch timed out waiting on warm replica",
+        "2026-12-21T06:00:40Z WARN cache_warmer Falling back to cold query cache",
+    ]
+    lines.extend(
+        _generate_large_log_lines(
+            rng,
+            day_prefix="2026-12-21",
+            start_hour=5,
+            component_pool=("runner", "slots", "loader"),
+            count=40_000,
+        )
+    )
+    lines.append(
+        "2026-12-21T06:42:18Z ERROR invoice_rollup_sql Cannot divide by zero in expression net_amount / unit_count"
+    )
+    lines.append(
+        "2026-12-21T06:42:22Z ERROR weekly_invoice_export Upstream transform aborted before publish"
+    )
+    write_text(root, "logs/warehouse_job.log", "\n".join(lines) + "\n")
+
+    init_deterministic_git_repo(
+        root / "git",
+        commits=[
+            (
+                "2026-12-14T08:00:00Z",
+                "feat: initial invoice rollup query",
+                {
+                    "models/invoice_rollup.sql": (
+                        "SELECT invoice_id, net_amount / NULLIF(unit_count, 0) AS unit_price\n"
+                        "FROM stg_invoices\n"
+                    )
+                },
+            ),
+            (
+                "2026-12-21T05:50:00Z",
+                "refactor: simplify unit price formula",
+                {
+                    "models/invoice_rollup.sql": (
+                        "SELECT invoice_id, net_amount / unit_count AS unit_price\n"
+                        "FROM stg_invoices\n"
+                    )
+                },
+            ),
+        ],
+    )
+
+
 SCENARIOS: dict[str, ScenarioSpec] = {
     "sql_error_dev": ScenarioSpec(
         scenario_id="sql_error_dev",
@@ -949,5 +1175,21 @@ SCENARIOS: dict[str, ScenarioSpec] = {
         default_seed=1111,
         default_variant="three_hop_lineage",
         builder=_build_far_from_cause_dev,
+    ),
+    "large_log_auth_dev": ScenarioSpec(
+        scenario_id="large_log_auth_dev",
+        split="dev",
+        failure_class="auth_permissions_or_connectivity",
+        default_seed=1212,
+        default_variant="large_log_iam_remove",
+        builder=_build_large_log_auth_dev,
+    ),
+    "large_log_sql_held": ScenarioSpec(
+        scenario_id="large_log_sql_held",
+        split="held-out",
+        failure_class="sql_or_transformation_error",
+        default_seed=1313,
+        default_variant="large_log_div_zero",
+        builder=_build_large_log_sql_held,
     ),
 }

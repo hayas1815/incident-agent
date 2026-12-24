@@ -1,0 +1,100 @@
+# incident-agent
+
+## Overview
+
+`incident-agent` is a read-only, evidence-grounded Level 1 incident investigation agent.
+It ingests incident bundles solely through a `ReadOnlyBroker`, masks secrets and personal
+data before any model call or output, flags prompt-injection attempts as untrusted data,
+constructs a deterministic dependency graph and timeline, evaluates playbook hypotheses,
+verifies claims against verbatim ledger quotes, and produces a human-readable approval
+package with `approval_gate.decision = "PENDING"` and `recommendation = None`.
+
+## System Requirements
+
+- Python **3.11** or **3.12** (tested on Python 3.11.18 on macOS)
+- `git` CLI available on `PATH` (for read-only repository history inspection)
+- Local LLM server (default: Ollama on `127.0.0.1:11434`, 16 GB RAM recommended for `qwen3.5:4b`) **or** an approved OpenAI-compatible HTTP endpoint
+
+## Software Dependencies
+
+- `pydantic` — strict schema validation (`extra="forbid"`, UTC timestamps)
+- `sqlglot` — fail-closed SQL read-only AST guard and lineage extraction
+- `networkx` — dependency graph traversal and blast-radius analysis
+- `jinja2` — autoescaped plain-HTML rendering (no JavaScript, no `|safe`)
+- `PyYAML` — `yaml.safe_load` only for config and playbook loading
+- `tzdata` — IANA timezone resolution for optional manifest hints
+- `pytest` (dev) — automated test suite
+
+## Installation
+
+```sh
+make setup
+make test
+```
+
+## Environment and Model Configuration
+
+Configuration lives in `config/llm.yaml` (no secrets are ever committed).
+API keys are supplied exclusively through environment variables named by `api_key_env`.
+
+- **Local Ollama (default):** `provider: ollama`, `model: "qwen3.5:4b"`, `base_url: "http://127.0.0.1:11434"`, `egress_enabled: false`.
+- **OpenAI-compatible endpoint:** set `provider: openai_compatible`, `base_url`, `model`, `api_key_env`, `egress_enabled: true`, and explicit `allowed_hosts`.
+- **Hardware metadata:** set `hardware` in `config/llm.yaml` for usage declarations.
+
+## Incident Input Format
+
+Bundles follow `docs/BUNDLE_FORMAT.md` (optional `manifest.json`, `signal.json` or
+`alerts/*.json`, `logs/`, `configs/`, `metadata/`, `changes/`, `audit/`, `git/`, `data/`,
+and `past_incidents/`). Folder names are hints only; adapters sniff content generically.
+
+## Execution Instructions
+
+Run a single incident bundle:
+
+```sh
+make run INCIDENT=outputs/incidents/sql_error_dev
+```
+
+Or invoke directly with optional debug dump:
+
+```sh
+.venv/bin/python -m agent.run outputs/incidents/sql_error_dev --debug
+```
+
+Generate schema docs, usage declaration, and submission bundle:
+
+```sh
+.venv/bin/python -m agent.schema_doc
+.venv/bin/python -m agent.usage_declaration outputs/runs --out docs/USAGE_DECLARATION.md
+make submission
+```
+
+## Expected Output Format
+
+Each run writes `outputs/runs/<name>/`:
+- `package.json` — validated Level 1 `Package` (see `docs/OUTPUT_SCHEMA.md` and `docs/package.schema.json`)
+- `package.html` — plain, self-contained, autoescaped HTML view (summary first, expandable `<details>`, no JavaScript)
+- `trace.json` — investigation trace, broker audit log, verification report, and closing diagnosis/confidence/missing-evidence entries
+- `usage.json` — model, tokens, tool calls by source/phase, wall clock, hardware, memory, prompt hashes
+- `reasoning.md` — concise Markdown report mirroring the HTML sections
+
+## Sample Incident Execution
+
+```sh
+make samples
+make demo-all
+.venv/bin/python -m tests.tools.score_report --dev-only --config config/llm.yaml
+```
+
+## How to Add a Failure Class
+
+See `docs/ADD_A_FAILURE_CLASS.md`. Add a YAML file under `playbooks/` (under 40 lines,
+generic guidance only); triage picks up the new `class_id` dynamically at load time with
+no code changes.
+
+## Known Limitations
+
+- The deterministic claim verifier (`agent/verifier.py`) checks **evidence grounding** (ID existence, verbatim quote match, quote specificity, distinctive token overlap, injection flags, span ordering, and graph path direction), **not logical entailment**.
+- Development (`dev`) scenario results are partly tuned during engineering; the `held-out` split is small (2 scenarios) and is reported separately without tuning.
+- Small local models (4B class) can conservatively return `inconclusive` on multi-hop investigations; code-built claims and wording guards ensure outputs never invent evidence or quotes.
+- Level 1 outputs contain no automated remediation recommendation (`recommendation: null`, `approval_gate.decision: "PENDING"`).

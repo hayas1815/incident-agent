@@ -92,6 +92,10 @@ def _run_split(label: str, scenario_ids: list[str], cfg: dict[str, Any]) -> int:
                 f"conf={conf_lvl:<6} ({conf_score:.2f}) wall={wall_s:.2f}s "
                 f"inv={inv_res.status} claims={len(pkg.diagnosis.claims)}"
             )
+            failed_checks = [c for c in res.checks if not c.passed]
+            for fc in failed_checks:
+                reason = fc.reason if len(fc.reason) <= 200 else fc.reason[:197] + "..."
+                print(f"    FAIL {fc.name}: {reason}")
 
     print(f"\n  --- CALIBRATION ({label}) ---")
     print(f"  {'scenario':<22} {'confidence':<10} {'score':>6} {'root_cause_ok':<14}")
@@ -109,6 +113,7 @@ def _run_split(label: str, scenario_ids: list[str], cfg: dict[str, Any]) -> int:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Run full Level 1 score and calibration report.")
     parser.add_argument("--config", type=Path, default=Path("config/llm.yaml"))
+    parser.add_argument("--dev-only", action="store_true", help="Run dev split only (skip held-out).")
     args = parser.parse_args(argv)
 
     cfg = _load_config(args.config)
@@ -133,7 +138,8 @@ def main(argv: list[str] | None = None) -> int:
     held_ids = [sid for sid in all_ids if SCENARIOS[sid].split != "dev"]
 
     _run_split("dev", dev_ids, cfg)
-    _run_split("held-out", held_ids, cfg)
+    if not args.dev_only:
+        _run_split("held-out", held_ids, cfg)
     return 0
 
 

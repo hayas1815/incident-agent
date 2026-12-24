@@ -1,0 +1,394 @@
+{
+  "schema_version": "1.0.0",
+  "incident": {
+    "id": "schema_change_dev",
+    "title": "BigQuery customers load job failed during nightly ingest",
+    "is_real_incident": true,
+    "failure_domain": "schema_or_data_contract_change",
+    "runner_up_domain": null,
+    "severity": "high",
+    "severity_justification": "The severity is high because the job 'customers_bq_load' failed (E-008) with an explicit error about missing fields (E-006), and the signal metadata explicitly tags this as 'high' severity (E-005). The business impact involves a nightly ingest failure, which likely delays downstream analytics....",
+    "first_affected_component": "customers_bq_load",
+    "grouped_signal_ids": [],
+    "signals": [
+      {
+        "id": "S-001",
+        "source": "signal.json",
+        "kind": "alert",
+        "summary": "BigQuery customers load job failed during nightly ingest",
+        "timestamp": "2026-12-18T07:20:00Z",
+        "metadata": {
+          "original": {
+            "description": "BigQuery customers load job failed during nightly ingest",
+            "name": "MON-852",
+            "severity": "high",
+            "time": "2026-12-18T07:20:00Z"
+          },
+          "source_id": "MON-852",
+          "severity": "high"
+        }
+      }
+    ]
+  },
+  "investigation": {
+    "hypotheses": [
+      {
+        "id": "H-001",
+        "statement": "An upstream producer renamed, dropped, or retyped a field consumed by customers_bq_load",
+        "status": "supported",
+        "supporting_evidence_ids": [
+          "E-006"
+        ],
+        "refuting_evidence_ids": []
+      },
+      {
+        "id": "H-002",
+        "statement": "The target schema of customers_bq_load drifted from incoming source files",
+        "status": "supported",
+        "supporting_evidence_ids": [
+          "E-006"
+        ],
+        "refuting_evidence_ids": []
+      }
+    ],
+    "evidence": [
+      {
+        "id": "E-001",
+        "source": "files",
+        "kind": "config",
+        "content": "max_retries: 3\n",
+        "timestamp": null,
+        "metadata": {
+          "format": "yaml",
+          "top_level_keys": [
+            "max_retries"
+          ],
+          "reference": "git/configs/retries.yaml [bytes 0..15]"
+        }
+      },
+      {
+        "id": "E-002",
+        "source": "files",
+        "kind": "json_record",
+        "content": "{\n  \"timezone\": \"UTC\"\n}",
+        "timestamp": null,
+        "metadata": {
+          "reference": "manifest.json [bytes 0..24] [record 1]"
+        }
+      },
+      {
+        "id": "E-003",
+        "source": "files",
+        "kind": "json_record",
+        "content": "{\n  \"required\": [\n    \"customer_id\",\n    \"region\"\n  ]\n}",
+        "timestamp": null,
+        "metadata": {
+          "reference": "git/schemas/customers.json [bytes 0..40] [record 1]"
+        }
+      },
+      {
+        "id": "E-004",
+        "source": "files",
+        "kind": "csv_rows",
+        "content": "cust_id,region,segment\nC10,east,enterprise\nC11,west,smb",
+        "timestamp": null,
+        "metadata": {
+          "header": [
+            "cust_id",
+            "region",
+            "segment"
+          ],
+          "row_count": 2,
+          "reference": "data/customers_extract.csv [bytes 0..56] [rows 1-2]"
+        }
+      },
+      {
+        "id": "E-005",
+        "source": "files",
+        "kind": "json_record",
+        "content": "{\n  \"description\": \"BigQuery customers load job failed during nightly ingest\",\n  \"name\": \"MON-852\",\n  \"severity\": \"high\",\n  \"time\": \"2026-12-18T07:20:00Z\"\n}",
+        "timestamp": "2026-12-18T07:20:00Z",
+        "metadata": {
+          "severity": "high",
+          "reference": "signal.json [bytes 0..157] [record 1]"
+        }
+      },
+      {
+        "id": "E-006",
+        "source": "files",
+        "kind": "json_record",
+        "content": "{\n  \"component\": \"customers_bq_load\",\n  \"message\": \"Field customer_id not found in source file\",\n  \"severity\": \"ERROR\",\n  \"timestamp\": \"2026-12-18T07:18:04Z\"\n}",
+        "timestamp": "2026-12-18T07:18:04Z",
+        "metadata": {
+          "component": "customers_bq_load",
+          "severity": "ERROR",
+          "reference": "metadata/bq_load_error.json [bytes 0..160] [record 1]"
+        }
+      },
+      {
+        "id": "E-007",
+        "source": "files",
+        "kind": "json_record",
+        "content": "{\n  \"end\": \"2026-12-17T07:05:00Z\",\n  \"run_id\": \"load_852_prev\",\n  \"start\": \"2026-12-17T07:00:00Z\",\n  \"state\": \"success\",\n  \"task\": \"customers_bq_load\"\n}",
+        "timestamp": null,
+        "metadata": {
+          "reference": "metadata/run_history.json [bytes 0..338] [record 1]"
+        }
+      },
+      {
+        "id": "E-008",
+        "source": "files",
+        "kind": "json_record",
+        "content": "{\n  \"end\": \"2026-12-18T07:18:04Z\",\n  \"run_id\": \"load_852_fail\",\n  \"start\": \"2026-12-18T07:17:30Z\",\n  \"state\": \"failed\",\n  \"task\": \"customers_bq_load\"\n}",
+        "timestamp": null,
+        "metadata": {
+          "reference": "metadata/run_history.json [bytes 0..338] [record 2]"
+        }
+      },
+      {
+        "id": "E-009",
+        "source": "git",
+        "kind": "git_commit",
+        "content": "commit 2e38c5ea2581d184f9946e40820c5093ea702307\nAuthor: Platform Bot <platform-bot@example.iam.gserviceaccount.com>\nDate:   Fri Dec 18 07:10:00 2026 +0000\n\n    chore: bump retry count on loader\n\ndiff --git a/configs/retries.yaml b/configs/retries.yaml\nindex 0556fa2..1666e58 100644\n--- a/configs/retries.yaml\n+++ b/configs/retries.yaml\n@@ -1 +1 @@\n-max_retries: 2\n+max_retries: 3",
+        "timestamp": "2026-12-18T07:10:00Z",
+        "metadata": {
+          "sha": "2e38c5ea2581d184f9946e40820c5093ea702307",
+          "author": "Platform Bot <platform-bot@example.iam.gserviceaccount.com>",
+          "reference": "git log --no-ext-diff --no-textconv -n30 -p HEAD @ 2e38c5ea2581d184f9946e40820c5093ea702307 [commit 2e38c5ea2581]"
+        }
+      },
+      {
+        "id": "E-010",
+        "source": "git",
+        "kind": "git_commit",
+        "content": "commit 35d6c18ebc93b42b906624ec5bdd073bb1c8e9ed\nAuthor: Platform Bot <platform-bot@example.iam.gserviceaccount.com>\nDate:   Thu Dec 10 10:00:00 2026 +0000\n\n    feat: add customers table schema\n\ndiff --git a/configs/retries.yaml b/configs/retries.yaml\nnew file mode 100644\nindex 0000000..0556fa2\n--- /dev/null\n+++ b/configs/retries.yaml\n@@ -0,0 +1 @@\n+max_retries: 2\ndiff --git a/schemas/customers.json b/schemas/customers.json\nnew file mode 100644\nindex 0000000..f863b76\n--- /dev/null\n+++ b/schemas/customers.json\n@@ -0,0 +1 @@\n+{\"required\": [\"customer_id\", \"region\"]}",
+        "timestamp": "2026-12-10T10:00:00Z",
+        "metadata": {
+          "sha": "35d6c18ebc93b42b906624ec5bdd073bb1c8e9ed",
+          "author": "Platform Bot <platform-bot@example.iam.gserviceaccount.com>",
+          "reference": "git log --no-ext-diff --no-textconv -n30 -p HEAD @ 2e38c5ea2581d184f9946e40820c5093ea702307 [commit 35d6c18ebc93]"
+        }
+      },
+      {
+        "id": "E-011",
+        "source": "files",
+        "kind": "log_search_excerpt",
+        "content": "1  {\n2>   \"component\": \"customers_bq_load\",\n3    \"message\": \"Field customer_id not found in source file\",\n4    \"severity\": \"ERROR\",",
+        "timestamp": null,
+        "metadata": {
+          "levels": [
+            "ERROR"
+          ],
+          "reference": "metadata/bq_load_error.json [lines 1-4]"
+        }
+      },
+      {
+        "id": "E-012",
+        "source": "files",
+        "kind": "log_search_excerpt",
+        "content": "5      \"start\": \"2026-12-17T07:00:00Z\",\n6      \"state\": \"success\",\n7>     \"task\": \"customers_bq_load\"\n8    },\n9    {",
+        "timestamp": "2026-12-17T07:00:00Z",
+        "metadata": {
+          "first_timestamp": "2026-12-17T07:00:00+00:00",
+          "last_timestamp": "2026-12-17T07:00:00+00:00",
+          "reference": "metadata/run_history.json [lines 5-9]"
+        }
+      },
+      {
+        "id": "E-013",
+        "source": "files",
+        "kind": "log_search_excerpt",
+        "content": "12      \"start\": \"2026-12-18T07:17:30Z\",\n13      \"state\": \"failed\",\n14>     \"task\": \"customers_bq_load\"\n15    }\n16  ]",
+        "timestamp": "2026-12-18T07:17:30Z",
+        "metadata": {
+          "first_timestamp": "2026-12-18T07:17:30+00:00",
+          "last_timestamp": "2026-12-18T07:17:30+00:00",
+          "reference": "metadata/run_history.json [lines 12-16]"
+        }
+      },
+      {
+        "id": "E-014",
+        "source": "files",
+        "kind": "unparsed_binary",
+        "content": "Binary or non-text content could not be parsed as readable text.",
+        "timestamp": null,
+        "metadata": {
+          "byte_length": 347,
+          "reference": ". [lines 1-4]"
+        }
+      },
+      {
+        "id": "E-015",
+        "source": "git",
+        "kind": "git_commit",
+        "content": "commit 2e38c5ea2581d184f9946e40820c5093ea702307\nAuthor: Platform Bot <platform-bot@example.iam.gserviceaccount.com>\nDate:   Fri Dec 18 07:10:00 2026 +0000\n\n    chore: bump retry count on loader\n\ndiff --git a/configs/retries.yaml b/configs/retries.yaml\nindex 0556fa2..1666e58 100644\n--- a/configs/retries.yaml\n+++ b/configs/retries.yaml\n@@ -1 +1 @@\n-max_retries: 2\n+max_retries: 3",
+        "timestamp": "2026-12-18T07:10:00Z",
+        "metadata": {
+          "sha": "2e38c5ea2581d184f9946e40820c5093ea702307",
+          "author": "Platform Bot <platform-bot@example.iam.gserviceaccount.com>",
+          "reference": "git log --no-ext-diff --no-textconv -n50 -p HEAD -- configs/retries.yaml @ 2e38c5ea2581d184f9946e40820c5093ea702307 [commit 2e38c5ea2581]"
+        }
+      },
+      {
+        "id": "E-016",
+        "source": "git",
+        "kind": "git_commit",
+        "content": "commit 35d6c18ebc93b42b906624ec5bdd073bb1c8e9ed\nAuthor: Platform Bot <platform-bot@example.iam.gserviceaccount.com>\nDate:   Thu Dec 10 10:00:00 2026 +0000\n\n    feat: add customers table schema\n\ndiff --git a/configs/retries.yaml b/configs/retries.yaml\nnew file mode 100644\nindex 0000000..0556fa2\n--- /dev/null\n+++ b/configs/retries.yaml\n@@ -0,0 +1 @@\n+max_retries: 2",
+        "timestamp": "2026-12-10T10:00:00Z",
+        "metadata": {
+          "sha": "35d6c18ebc93b42b906624ec5bdd073bb1c8e9ed",
+          "author": "Platform Bot <platform-bot@example.iam.gserviceaccount.com>",
+          "reference": "git log --no-ext-diff --no-textconv -n50 -p HEAD -- configs/retries.yaml @ 2e38c5ea2581d184f9946e40820c5093ea702307 [commit 35d6c18ebc93]"
+        }
+      },
+      {
+        "id": "E-017",
+        "source": "git",
+        "kind": "git_commit",
+        "content": "commit 35d6c18ebc93b42b906624ec5bdd073bb1c8e9ed\nAuthor: Platform Bot <platform-bot@example.iam.gserviceaccount.com>\nDate:   Thu Dec 10 10:00:00 2026 +0000\n\n    feat: add customers table schema\n\ndiff --git a/schemas/customers.json b/schemas/customers.json\nnew file mode 100644\nindex 0000000..f863b76\n--- /dev/null\n+++ b/schemas/customers.json\n@@ -0,0 +1 @@\n+{\"required\": [\"customer_id\", \"region\"]}",
+        "timestamp": "2026-12-10T10:00:00Z",
+        "metadata": {
+          "sha": "35d6c18ebc93b42b906624ec5bdd073bb1c8e9ed",
+          "author": "Platform Bot <platform-bot@example.iam.gserviceaccount.com>",
+          "reference": "git log --no-ext-diff --no-textconv -n50 -p HEAD -- schemas/customers.json @ 2e38c5ea2581d184f9946e40820c5093ea702307 [commit 35d6c18ebc93]"
+        }
+      }
+    ],
+    "causal_links": [],
+    "timeline": [
+      {
+        "timestamp": "2026-12-10T10:00:00Z",
+        "description": "git_commit: 35d6c18ebc feat: add customers table schema",
+        "evidence_ids": [
+          "E-010"
+        ]
+      },
+      {
+        "timestamp": "2026-12-10T10:00:00Z",
+        "description": "git_commit: 35d6c18ebc feat: add customers table schema",
+        "evidence_ids": [
+          "E-016"
+        ]
+      },
+      {
+        "timestamp": "2026-12-10T10:00:00Z",
+        "description": "git_commit: 35d6c18ebc feat: add customers table schema",
+        "evidence_ids": [
+          "E-017"
+        ]
+      },
+      {
+        "timestamp": "2026-12-17T07:00:00Z",
+        "description": "log_search_excerpt: 5      \"start\": \"2026-12-17T07:00:00Z\",",
+        "evidence_ids": [
+          "E-012"
+        ]
+      },
+      {
+        "timestamp": "2026-12-18T07:10:00Z",
+        "description": "git_commit: 2e38c5ea25 chore: bump retry count on loader",
+        "evidence_ids": [
+          "E-009"
+        ]
+      },
+      {
+        "timestamp": "2026-12-18T07:10:00Z",
+        "description": "git_commit: 2e38c5ea25 chore: bump retry count on loader",
+        "evidence_ids": [
+          "E-015"
+        ]
+      },
+      {
+        "timestamp": "2026-12-18T07:17:30Z",
+        "description": "log_search_excerpt: 12      \"start\": \"2026-12-18T07:17:30Z\",",
+        "evidence_ids": [
+          "E-013"
+        ]
+      },
+      {
+        "timestamp": "2026-12-18T07:18:04Z",
+        "description": "json_record | component=customers_bq_load | severity=ERROR: {",
+        "evidence_ids": [
+          "E-006"
+        ]
+      },
+      {
+        "timestamp": "2026-12-18T07:20:00Z",
+        "description": "json_record | severity=high: {",
+        "evidence_ids": [
+          "E-005"
+        ]
+      }
+    ],
+    "dependency_trace": {
+      "upstream": [],
+      "downstream": []
+    },
+    "loops": [
+      {
+        "from_step": "evaluate_hypotheses",
+        "to_step": "widen_retrieval",
+        "reason": "multiple supported hypotheses; widening for disambiguation"
+      }
+    ]
+  },
+  "diagnosis": {
+    "symptom": "BigQuery customers load job failed with error 'Field customer_id not found in source file'",
+    "root_cause": null,
+    "summary": "No root cause verified from available evidence.",
+    "claims": [],
+    "confidence": {
+      "level": "low",
+      "score": 0.0,
+      "rationale": "Base 0.15; +0.15 change or audit event found in plausible window before first failure; -0.30 4 missing evidence item(s); capped at low: no verified root-cause claim; Final 0.00 (low)"
+    },
+    "missing_evidence": [
+      "Missing lineage: Identify the upstream producer feeding the failing loader",
+      "Evidence of upstream producer field changes or schema drift",
+      "Confirmation that the source file format changed between E-007 and E-008",
+      "direct verified evidence establishing root cause"
+    ]
+  },
+  "security": {
+    "injection_flags": [],
+    "masked_count": 0
+  },
+  "recommendation": null,
+  "approval_gate": {
+    "decision": "PENDING",
+    "reviewer": null,
+    "decided_at": null,
+    "notes": null
+  },
+  "usage": {
+    "model": "qwen3.5:4b",
+    "version": "qwen3.5:4b@7f3251fa6878a78a",
+    "prompt_hashes": [
+      "edb02b0083eb21c9f041ba207bd134a4eb8b0b381199eda025a47a833824b17b",
+      "85b117d53bbb8386f8a352a27efebdac36e13379f122f1735e7c51b85d146187",
+      "608a517bd147b1fb171da51514eb1f678cffb0dd2f43dbcdaf5fed80f8752711"
+    ],
+    "seed": 0,
+    "config": {
+      "provider": "ollama",
+      "num_ctx": 8192,
+      "triage_context_token_budget": 5000,
+      "wall_clock_budget_seconds": 900.0,
+      "stage_times_seconds": {
+        "intake": 0.0296,
+        "graph_timeline": 0.0005,
+        "triage": 11.3763,
+        "investigate": 12.5034,
+        "diagnose": 5.7619,
+        "total": 29.6814
+      },
+      "intake_broker_calls": 23,
+      "investigation_broker_calls": 5,
+      "model_calls": 4
+    },
+    "input_tokens": 8231,
+    "output_tokens": 714,
+    "tool_calls": 28,
+    "wall_clock_seconds": 29.6814
+  }
+}

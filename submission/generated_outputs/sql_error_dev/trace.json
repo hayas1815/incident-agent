@@ -1,0 +1,372 @@
+{
+  "status": "COMPLETE",
+  "stop_reason": "max widening iterations (1) reached",
+  "trace": [
+    {
+      "step": "change_candidates",
+      "detail": "Found 2 change candidate(s) within 4.0h window.",
+      "evidence_ids": [
+        "E-012",
+        "E-013"
+      ],
+      "loop": 0
+    },
+    {
+      "step": "grounded_terms",
+      "detail": "Selected 6 grounded search term(s): ['stg_orders_sql', 'sql/stg_orders.sql', 'configs/logging.yaml', 'bi_export_task', 'dim_customers', 'fct_revenue_mart']",
+      "evidence_ids": [],
+      "loop": 0
+    },
+    {
+      "step": "search",
+      "detail": "Executed search on files path='.' -> 8 item(s)",
+      "evidence_ids": [
+        "E-016",
+        "E-017",
+        "E-018",
+        "E-019",
+        "E-020",
+        "E-021",
+        "E-022",
+        "E-023"
+      ],
+      "loop": 0
+    },
+    {
+      "step": "search",
+      "detail": "Executed search on files path='.' -> 1 item(s)",
+      "evidence_ids": [
+        "E-024"
+      ],
+      "loop": 0
+    },
+    {
+      "step": "search",
+      "detail": "Executed search on files path='.' -> 1 item(s)",
+      "evidence_ids": [
+        "E-025"
+      ],
+      "loop": 0
+    },
+    {
+      "step": "search",
+      "detail": "Executed search on files path='.' -> 3 item(s)",
+      "evidence_ids": [
+        "E-026",
+        "E-027",
+        "E-028"
+      ],
+      "loop": 0
+    },
+    {
+      "step": "search",
+      "detail": "Executed search on files path='.' -> 1 item(s)",
+      "evidence_ids": [
+        "E-029"
+      ],
+      "loop": 0
+    },
+    {
+      "step": "search",
+      "detail": "Executed search on files path='.' -> 3 item(s)",
+      "evidence_ids": [
+        "E-030",
+        "E-031",
+        "E-032"
+      ],
+      "loop": 0
+    },
+    {
+      "step": "generate_hypotheses",
+      "detail": "Generated 4 deterministic hypothesis candidate(s).",
+      "evidence_ids": [],
+      "loop": 0
+    },
+    {
+      "step": "evaluate_hypothesis",
+      "detail": "H-001 -> supports (E-012)",
+      "evidence_ids": [
+        "E-012"
+      ],
+      "loop": 0
+    },
+    {
+      "step": "evaluate_hypothesis",
+      "detail": "H-002 -> supports (E-007)",
+      "evidence_ids": [
+        "E-007"
+      ],
+      "loop": 0
+    },
+    {
+      "step": "evaluate_hypothesis",
+      "detail": "H-003 -> supports (E-012)",
+      "evidence_ids": [
+        "E-012"
+      ],
+      "loop": 0
+    },
+    {
+      "step": "evaluate_hypothesis",
+      "detail": "H-004 -> supports (E-007)",
+      "evidence_ids": [
+        "E-007"
+      ],
+      "loop": 0
+    },
+    {
+      "step": "widen_retrieval",
+      "detail": "Starting single widening iteration: multiple supported hypotheses; widening for disambiguation",
+      "evidence_ids": [],
+      "loop": 1
+    },
+    {
+      "step": "list",
+      "detail": "Executed list on git path='configs/logging.yaml' -> 2 item(s)",
+      "evidence_ids": [
+        "E-033",
+        "E-034"
+      ],
+      "loop": 1
+    },
+    {
+      "step": "list",
+      "detail": "Executed list on git path='sql/stg_orders.sql' -> 3 item(s)",
+      "evidence_ids": [
+        "E-035",
+        "E-036",
+        "E-037"
+      ],
+      "loop": 1
+    },
+    {
+      "step": "search",
+      "detail": "Executed search on files path='.' -> 2 item(s)",
+      "evidence_ids": [
+        "E-038",
+        "E-039"
+      ],
+      "loop": 1
+    },
+    {
+      "step": "evaluate_hypothesis",
+      "detail": "H-001 -> supports (E-012)",
+      "evidence_ids": [
+        "E-012"
+      ],
+      "loop": 1
+    },
+    {
+      "step": "evaluate_hypothesis",
+      "detail": "H-002 -> supports (E-007)",
+      "evidence_ids": [
+        "E-007"
+      ],
+      "loop": 1
+    },
+    {
+      "step": "evaluate_hypothesis",
+      "detail": "H-003 -> supports (E-012)",
+      "evidence_ids": [
+        "E-012"
+      ],
+      "loop": 1
+    },
+    {
+      "step": "evaluate_hypothesis",
+      "detail": "H-004 -> supports (E-007)",
+      "evidence_ids": [
+        "E-007"
+      ],
+      "loop": 1
+    },
+    {
+      "step": "discriminate_hypotheses",
+      "detail": "H-003: downgraded (E-012 targets neighbour, not raw_orders_csv)",
+      "evidence_ids": [],
+      "loop": 1
+    },
+    {
+      "step": "discriminate_hypotheses",
+      "detail": "H-004: downgraded (generic template lacks component attribution)",
+      "evidence_ids": [],
+      "loop": 1
+    }
+  ],
+  "audit_log": [
+    {
+      "seq": 1,
+      "timestamp": "2026-12-23T01:03:37.181884Z",
+      "verb": "search",
+      "source": "files",
+      "arguments": {
+        "query": "stg_orders_sql"
+      },
+      "outcome": "allowed",
+      "reason": "ok"
+    },
+    {
+      "seq": 2,
+      "timestamp": "2026-12-23T01:03:37.193052Z",
+      "verb": "search",
+      "source": "files",
+      "arguments": {
+        "query": "sql/stg_orders.sql"
+      },
+      "outcome": "allowed",
+      "reason": "ok"
+    },
+    {
+      "seq": 3,
+      "timestamp": "2026-12-23T01:03:37.200245Z",
+      "verb": "search",
+      "source": "files",
+      "arguments": {
+        "query": "configs/logging.yaml"
+      },
+      "outcome": "allowed",
+      "reason": "ok"
+    },
+    {
+      "seq": 4,
+      "timestamp": "2026-12-23T01:03:37.206508Z",
+      "verb": "search",
+      "source": "files",
+      "arguments": {
+        "query": "bi_export_task"
+      },
+      "outcome": "allowed",
+      "reason": "ok"
+    },
+    {
+      "seq": 5,
+      "timestamp": "2026-12-23T01:03:37.212744Z",
+      "verb": "search",
+      "source": "files",
+      "arguments": {
+        "query": "dim_customers"
+      },
+      "outcome": "allowed",
+      "reason": "ok"
+    },
+    {
+      "seq": 6,
+      "timestamp": "2026-12-23T01:03:37.218106Z",
+      "verb": "search",
+      "source": "files",
+      "arguments": {
+        "query": "fct_revenue_mart"
+      },
+      "outcome": "allowed",
+      "reason": "ok"
+    },
+    {
+      "seq": 7,
+      "timestamp": "2026-12-23T01:03:51.605514Z",
+      "verb": "list",
+      "source": "git",
+      "arguments": {
+        "path": "configs/logging.yaml",
+        "op": "log",
+        "flags": [
+          "-p"
+        ],
+        "limit": 50
+      },
+      "outcome": "allowed",
+      "reason": "ok"
+    },
+    {
+      "seq": 8,
+      "timestamp": "2026-12-23T01:03:51.639205Z",
+      "verb": "list",
+      "source": "git",
+      "arguments": {
+        "path": "sql/stg_orders.sql",
+        "op": "log",
+        "flags": [
+          "-p"
+        ],
+        "limit": 50
+      },
+      "outcome": "allowed",
+      "reason": "ok"
+    },
+    {
+      "seq": 9,
+      "timestamp": "2026-12-23T01:03:51.646188Z",
+      "verb": "search",
+      "source": "files",
+      "arguments": {
+        "query": "raw_orders_csv"
+      },
+      "outcome": "allowed",
+      "reason": "ok"
+    }
+  ],
+  "verification": {
+    "verified_claims": [
+      {
+        "id": "C1",
+        "statement": "A recent edit modified a join, cast, filter, or expression in stg_orders_sql: refactor: simplify join expression",
+        "evidence_ids": [
+          "E-012"
+        ],
+        "quote": "refactor: simplify join expression"
+      },
+      {
+        "id": "C2",
+        "statement": "Corroborating json_record evidence (E-007): \"message\": \"No matching signature for operator = for argument types: INT64, STRING\",",
+        "evidence_ids": [
+          "E-007"
+        ],
+        "quote": "\"message\": \"No matching signature for operator = for argument types: INT64, STRING\","
+      }
+    ],
+    "removed_claims": [],
+    "claim_checks": [
+      {
+        "claim_id": "C1",
+        "passed": true,
+        "is_absence_claim": false,
+        "reasons": [],
+        "shared_tokens": [
+          "expression",
+          "refactor",
+          "simplify"
+        ],
+        "quote_hit_count": 2
+      },
+      {
+        "claim_id": "C2",
+        "passed": true,
+        "is_absence_claim": false,
+        "reasons": [],
+        "shared_tokens": [
+          "argument",
+          "int64",
+          "matching",
+          "message",
+          "operator",
+          "signature",
+          "string",
+          "types"
+        ],
+        "quote_hit_count": 2
+      }
+    ],
+    "causal_link_checks": [],
+    "verified_causal_links": [],
+    "unverified_causal_links": [],
+    "absence_claim_ids": [],
+    "ordering_risks": [
+      "Overlapping time span (14 overlapping pairs; examples: E-007 inside E-011, E-007 inside E-016, E-007 inside E-017): ordering within that window is unresolved; a narrower line-level search is needed."
+    ],
+    "root_chain_ordering_risks": [],
+    "cause_before_effect": true,
+    "symptom_equals_root_cause": false,
+    "root_cause_verified": true,
+    "effective_root_cause": "A recent edit modified a join, cast, filter, or expression in stg_orders_sql",
+    "notes": []
+  }
+}

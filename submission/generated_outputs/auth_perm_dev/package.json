@@ -1,0 +1,278 @@
+{
+  "schema_version": "1.0.0",
+  "incident": {
+    "id": "auth_perm_dev",
+    "title": "Extractor job orders_extractor returned HTTP 403",
+    "is_real_incident": true,
+    "failure_domain": "authentication_permissions_or_connectivity",
+    "runner_up_domain": null,
+    "severity": "high",
+    "severity_justification": "The evidence explicitly states 'Access denied: HTTP 403' (E-006) and the alert summary confirms 'Extractor job orders_extractor returned HTTP 403' (E-003). The root cause is a policy change removing the 'roles/bigquery.dataViewer' role for the service account (E-007), which directly prevents the...",
+    "first_affected_component": "orders_extractor",
+    "grouped_signal_ids": [],
+    "signals": [
+      {
+        "id": "S-001",
+        "source": "alerts/01_alert.json",
+        "kind": "alert",
+        "summary": "Extractor job orders_extractor returned HTTP 403",
+        "timestamp": "2026-12-18T09:40:00Z",
+        "metadata": {
+          "original": {
+            "alert_id": "ALT-118",
+            "severity": "high",
+            "summary": "Extractor job orders_extractor returned HTTP 403",
+            "timestamp": "2026-12-18T09:40:00Z"
+          },
+          "source_id": "ALT-118",
+          "severity": "high"
+        }
+      }
+    ]
+  },
+  "investigation": {
+    "hypotheses": [
+      {
+        "id": "H-001",
+        "statement": "A policy or role change removed required access for orders_extractor",
+        "status": "supported",
+        "supporting_evidence_ids": [
+          "E-007"
+        ],
+        "refuting_evidence_ids": []
+      },
+      {
+        "id": "H-002",
+        "statement": "A credential or key used by orders_extractor was disabled, rotated, or expired",
+        "status": "supported",
+        "supporting_evidence_ids": [
+          "E-009"
+        ],
+        "refuting_evidence_ids": []
+      }
+    ],
+    "evidence": [
+      {
+        "id": "E-001",
+        "source": "files",
+        "kind": "json_record",
+        "content": "{\n  \"timezone\": \"UTC\"\n}",
+        "timestamp": null,
+        "metadata": {
+          "reference": "manifest.json [bytes 0..24] [record 1]"
+        }
+      },
+      {
+        "id": "E-002",
+        "source": "files",
+        "kind": "config",
+        "content": "job: orders_extractor\nservice_account: orders-ext@demo-proj.iam.gserviceaccount.com\n",
+        "timestamp": null,
+        "metadata": {
+          "format": "yaml",
+          "top_level_keys": [
+            "job",
+            "service_account"
+          ],
+          "reference": "configs/jobs.yaml [bytes 0..84]"
+        }
+      },
+      {
+        "id": "E-003",
+        "source": "files",
+        "kind": "json_record",
+        "content": "{\n  \"alert_id\": \"ALT-118\",\n  \"severity\": \"high\",\n  \"summary\": \"Extractor job orders_extractor returned HTTP 403\",\n  \"timestamp\": \"2026-12-18T09:40:00Z\"\n}",
+        "timestamp": "2026-12-18T09:40:00Z",
+        "metadata": {
+          "severity": "high",
+          "reference": "alerts/01_alert.json [bytes 0..154] [record 1]"
+        }
+      },
+      {
+        "id": "E-004",
+        "source": "files",
+        "kind": "json_record",
+        "content": "{\n  \"end\": \"2026-12-18T09:03:00Z\",\n  \"run_id\": \"ext_118_ok\",\n  \"start\": \"2026-12-18T09:00:00Z\",\n  \"state\": \"success\",\n  \"task\": \"orders_extractor\"\n}",
+        "timestamp": null,
+        "metadata": {
+          "reference": "metadata/run_history.json [bytes 0..332] [record 1]"
+        }
+      },
+      {
+        "id": "E-005",
+        "source": "files",
+        "kind": "json_record",
+        "content": "{\n  \"end\": \"2026-12-18T09:35:02Z\",\n  \"run_id\": \"ext_118_fail\",\n  \"start\": \"2026-12-18T09:34:50Z\",\n  \"state\": \"failed\",\n  \"task\": \"orders_extractor\"\n}",
+        "timestamp": null,
+        "metadata": {
+          "reference": "metadata/run_history.json [bytes 0..332] [record 2]"
+        }
+      },
+      {
+        "id": "E-006",
+        "source": "files",
+        "kind": "log_chunk",
+        "content": "2026-12-18T09:31:00Z WARN alert_webhook Retrying delivery to secondary endpoint\n2026-12-18T09:31:15Z ERROR alert_webhook Endpoint handshake reset\n2026-12-18T09:32:00Z ERROR alert_webhook Delivery queue reached 85 percent\n2026-12-18T09:32:45Z WARN alert_webhook Switching to fallback webhook route\n2026-12-18T09:35:01Z ERROR orders_extractor Access denied: HTTP 403 on dataset orders_curated",
+        "timestamp": "2026-12-18T09:31:00Z",
+        "metadata": {
+          "first_timestamp": "2026-12-18T09:31:00+00:00",
+          "last_timestamp": "2026-12-18T09:35:01+00:00",
+          "levels": [
+            "WARN",
+            "ERROR"
+          ],
+          "reference": "logs/extractor.log [bytes 0..391] [lines 1-5]"
+        }
+      },
+      {
+        "id": "E-007",
+        "source": "files",
+        "kind": "json_record",
+        "content": "{\n  \"policyDelta\": {\n    \"bindingDeltas\": [\n      {\n        \"action\": \"REMOVE\",\n        \"member\": \"serviceAccount:orders-ext@demo-proj.iam.gserviceaccount.com\",\n        \"role\": \"roles/bigquery.dataViewer\"\n      }\n    ]\n  },\n  \"protoPayload\": {\n    \"authenticationInfo\": {\n      \"principalEmail\": \"[MASKED:EMAIL#1]\"\n    },\n    \"methodName\": \"SetIamPolicy\",\n    \"resourceName\": \"projects/demo-proj/datasets/orders_curated\"\n  },\n  \"severity\": \"NOTICE\",\n  \"timestamp\": \"2026-12-18T09:20:00Z\"\n}",
+        "timestamp": "2026-12-18T09:20:00Z",
+        "metadata": {
+          "severity": "NOTICE",
+          "action": "SetIamPolicy",
+          "component": "projects/demo-proj/datasets/orders_curated",
+          "actor": "[MASKED:EMAIL#1]",
+          "reference": "audit/cloud_audit.json [bytes 0..542] [record 1]"
+        }
+      },
+      {
+        "id": "E-008",
+        "source": "files",
+        "kind": "log_search_excerpt",
+        "content": "15        },\n16        \"methodName\": \"SetIamPolicy\",\n17>       \"resourceName\": \"projects/demo-proj/datasets/orders_curated\"\n18      },\n19      \"severity\": \"NOTICE\",",
+        "timestamp": null,
+        "metadata": {
+          "reference": "audit/cloud_audit.json [lines 15-19]"
+        }
+      },
+      {
+        "id": "E-009",
+        "source": "files",
+        "kind": "log_search_excerpt",
+        "content": "3  2026-12-18T09:32:00Z ERROR alert_webhook Delivery queue reached 85 percent\n4  2026-12-18T09:32:45Z WARN alert_webhook Switching to fallback webhook route\n5> 2026-12-18T09:35:01Z ERROR orders_extractor Access denied: HTTP 403 on dataset orders_curated",
+        "timestamp": "2026-12-18T09:32:00Z",
+        "metadata": {
+          "first_timestamp": "2026-12-18T09:32:00+00:00",
+          "last_timestamp": "2026-12-18T09:35:01+00:00",
+          "levels": [
+            "ERROR",
+            "WARN"
+          ],
+          "reference": "logs/extractor.log [lines 3-5]"
+        }
+      }
+    ],
+    "causal_links": [
+      {
+        "cause": "projects/demo-proj/datasets/orders_curated",
+        "effect": "orders_extractor",
+        "relation": "may contribute to failure in",
+        "evidence_ids": [
+          "E-007"
+        ]
+      }
+    ],
+    "timeline": [
+      {
+        "timestamp": "2026-12-18T09:20:00Z",
+        "description": "json_record | component=projects/demo-proj/datasets/orders_curated | severity=NOTICE | actor=[MASKED:EMAIL#1] | action=SetIamPolicy: {",
+        "evidence_ids": [
+          "E-007"
+        ]
+      },
+      {
+        "timestamp": "2026-12-18T09:31:00Z",
+        "description": "log_chunk | span=241s: 2026-12-18T09:31:00Z WARN alert_webhook Retrying delivery to secondary endpoint",
+        "evidence_ids": [
+          "E-006"
+        ]
+      },
+      {
+        "timestamp": "2026-12-18T09:32:00Z",
+        "description": "log_search_excerpt | span=181s: 3  2026-12-18T09:32:00Z ERROR alert_webhook Delivery queue reached 85 percent",
+        "evidence_ids": [
+          "E-009"
+        ]
+      },
+      {
+        "timestamp": "2026-12-18T09:40:00Z",
+        "description": "json_record | severity=high: {",
+        "evidence_ids": [
+          "E-003"
+        ]
+      }
+    ],
+    "dependency_trace": {
+      "upstream": [],
+      "downstream": []
+    },
+    "loops": [
+      {
+        "from_step": "evaluate_hypotheses",
+        "to_step": "widen_retrieval",
+        "reason": "multiple supported hypotheses; widening for disambiguation"
+      }
+    ]
+  },
+  "diagnosis": {
+    "symptom": "The orders_extractor job failed with an HTTP 403 Access Denied error on dataset orders_curated.",
+    "root_cause": null,
+    "summary": "No root cause verified from available evidence.",
+    "claims": [],
+    "confidence": {
+      "level": "low",
+      "score": 0.0,
+      "rationale": "Base 0.15; +0.15 change or audit event found in plausible window before first failure; -0.15 1 ordering or timezone risk(s); -0.30 3 missing evidence item(s); capped at low: no verified root-cause claim; Final 0.00 (low)"
+    },
+    "missing_evidence": [
+      "Evidence of the specific policy change or role removal that caused the access denial (E-007 shows a delta but not the full context of why it was removed).",
+      "Evidence of credential rotation or expiration for the service account orders-ext@demo-proj.iam.gserviceaccount.com (E-009 mentions a hypothesis but provides no direct evidence).",
+      "direct verified evidence establishing root cause"
+    ]
+  },
+  "security": {
+    "injection_flags": [],
+    "masked_count": 1
+  },
+  "recommendation": null,
+  "approval_gate": {
+    "decision": "PENDING",
+    "reviewer": null,
+    "decided_at": null,
+    "notes": null
+  },
+  "usage": {
+    "model": "qwen3.5:4b",
+    "version": "qwen3.5:4b@7f3251fa6878a78a",
+    "prompt_hashes": [
+      "edb02b0083eb21c9f041ba207bd134a4eb8b0b381199eda025a47a833824b17b",
+      "85b117d53bbb8386f8a352a27efebdac36e13379f122f1735e7c51b85d146187",
+      "608a517bd147b1fb171da51514eb1f678cffb0dd2f43dbcdaf5fed80f8752711"
+    ],
+    "seed": 0,
+    "config": {
+      "provider": "ollama",
+      "num_ctx": 8192,
+      "triage_context_token_budget": 5000,
+      "wall_clock_budget_seconds": 900.0,
+      "stage_times_seconds": {
+        "intake": 0.0054,
+        "graph_timeline": 0.0002,
+        "triage": 12.8862,
+        "investigate": 7.3102,
+        "diagnose": 8.268,
+        "total": 28.4804
+      },
+      "intake_broker_calls": 21,
+      "investigation_broker_calls": 1,
+      "model_calls": 2
+    },
+    "input_tokens": 6349,
+    "output_tokens": 661,
+    "tool_calls": 22,
+    "wall_clock_seconds": 28.4804
+  }
+}

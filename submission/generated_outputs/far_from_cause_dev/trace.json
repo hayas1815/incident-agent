@@ -1,0 +1,266 @@
+{
+  "status": "COMPLETE",
+  "stop_reason": "max widening iterations (1) reached",
+  "trace": [
+    {
+      "step": "change_candidates",
+      "detail": "Found 1 change candidate(s) within 4.0h window.",
+      "evidence_ids": [
+        "E-008"
+      ],
+      "loop": 0
+    },
+    {
+      "step": "grounded_terms",
+      "detail": "Selected 6 grounded search term(s): ['bi_export', 'sql/ingest_sales.sql', 'fct_sales', 'ingest_sales', 'raw_sales', 'stg_sales']",
+      "evidence_ids": [],
+      "loop": 0
+    },
+    {
+      "step": "search",
+      "detail": "Executed search on files path='.' -> 4 item(s)",
+      "evidence_ids": [
+        "E-010",
+        "E-011",
+        "E-012",
+        "E-013"
+      ],
+      "loop": 0
+    },
+    {
+      "step": "search",
+      "detail": "Executed search on files path='.' -> 1 item(s)",
+      "evidence_ids": [
+        "E-014"
+      ],
+      "loop": 0
+    },
+    {
+      "step": "search",
+      "detail": "Executed search on files path='.' -> 4 item(s)",
+      "evidence_ids": [
+        "E-015",
+        "E-016",
+        "E-017",
+        "E-018"
+      ],
+      "loop": 0
+    },
+    {
+      "step": "search",
+      "detail": "Executed search on files path='.' -> 1 item(s)",
+      "evidence_ids": [
+        "E-019"
+      ],
+      "loop": 0
+    },
+    {
+      "step": "search",
+      "detail": "Executed search on files path='.' -> 1 item(s)",
+      "evidence_ids": [
+        "E-020"
+      ],
+      "loop": 0
+    },
+    {
+      "step": "search",
+      "detail": "Executed search on files path='.' -> 3 item(s)",
+      "evidence_ids": [
+        "E-021",
+        "E-022",
+        "E-023"
+      ],
+      "loop": 0
+    },
+    {
+      "step": "generate_hypotheses",
+      "detail": "Generated 5 deterministic hypothesis candidate(s).",
+      "evidence_ids": [],
+      "loop": 0
+    },
+    {
+      "step": "evaluate_hypothesis",
+      "detail": "H-001 -> inconclusive",
+      "evidence_ids": [],
+      "loop": 0
+    },
+    {
+      "step": "evaluate_hypothesis",
+      "detail": "H-002 -> inconclusive",
+      "evidence_ids": [],
+      "loop": 0
+    },
+    {
+      "step": "evaluate_hypothesis",
+      "detail": "H-003 -> inconclusive",
+      "evidence_ids": [],
+      "loop": 0
+    },
+    {
+      "step": "evaluate_hypothesis",
+      "detail": "H-004 -> refutes (E-004)",
+      "evidence_ids": [
+        "E-004"
+      ],
+      "loop": 0
+    },
+    {
+      "step": "evaluate_hypothesis",
+      "detail": "H-005 -> refutes (E-010)",
+      "evidence_ids": [
+        "E-010"
+      ],
+      "loop": 0
+    },
+    {
+      "step": "widen_retrieval",
+      "detail": "Starting single widening iteration: no supported hypothesis found after initial evaluation",
+      "evidence_ids": [],
+      "loop": 1
+    },
+    {
+      "step": "list",
+      "detail": "Executed list on git path='sql/ingest_sales.sql' -> 2 item(s)",
+      "evidence_ids": [
+        "E-024",
+        "E-025"
+      ],
+      "loop": 1
+    },
+    {
+      "step": "evaluate_hypothesis",
+      "detail": "H-001 -> inconclusive",
+      "evidence_ids": [],
+      "loop": 1
+    },
+    {
+      "step": "evaluate_hypothesis",
+      "detail": "H-002 -> inconclusive",
+      "evidence_ids": [],
+      "loop": 1
+    },
+    {
+      "step": "evaluate_hypothesis",
+      "detail": "H-003 -> inconclusive",
+      "evidence_ids": [],
+      "loop": 1
+    },
+    {
+      "step": "evaluate_hypothesis",
+      "detail": "H-004 -> refutes (E-004)",
+      "evidence_ids": [
+        "E-004"
+      ],
+      "loop": 1
+    },
+    {
+      "step": "evaluate_hypothesis",
+      "detail": "H-005 -> refutes (E-010)",
+      "evidence_ids": [
+        "E-010"
+      ],
+      "loop": 1
+    }
+  ],
+  "audit_log": [
+    {
+      "seq": 1,
+      "timestamp": "2026-12-23T00:36:42.091636Z",
+      "verb": "search",
+      "source": "files",
+      "arguments": {
+        "query": "bi_export"
+      },
+      "outcome": "allowed",
+      "reason": "ok"
+    },
+    {
+      "seq": 2,
+      "timestamp": "2026-12-23T00:36:42.100690Z",
+      "verb": "search",
+      "source": "files",
+      "arguments": {
+        "query": "sql/ingest_sales.sql"
+      },
+      "outcome": "allowed",
+      "reason": "ok"
+    },
+    {
+      "seq": 3,
+      "timestamp": "2026-12-23T00:36:42.106790Z",
+      "verb": "search",
+      "source": "files",
+      "arguments": {
+        "query": "fct_sales"
+      },
+      "outcome": "allowed",
+      "reason": "ok"
+    },
+    {
+      "seq": 4,
+      "timestamp": "2026-12-23T00:36:42.113243Z",
+      "verb": "search",
+      "source": "files",
+      "arguments": {
+        "query": "ingest_sales"
+      },
+      "outcome": "allowed",
+      "reason": "ok"
+    },
+    {
+      "seq": 5,
+      "timestamp": "2026-12-23T00:36:42.118270Z",
+      "verb": "search",
+      "source": "files",
+      "arguments": {
+        "query": "raw_sales"
+      },
+      "outcome": "allowed",
+      "reason": "ok"
+    },
+    {
+      "seq": 6,
+      "timestamp": "2026-12-23T00:36:42.122609Z",
+      "verb": "search",
+      "source": "files",
+      "arguments": {
+        "query": "stg_sales"
+      },
+      "outcome": "allowed",
+      "reason": "ok"
+    },
+    {
+      "seq": 7,
+      "timestamp": "2026-12-23T00:36:59.014199Z",
+      "verb": "list",
+      "source": "git",
+      "arguments": {
+        "path": "sql/ingest_sales.sql",
+        "op": "log",
+        "flags": [
+          "-p"
+        ],
+        "limit": 50
+      },
+      "outcome": "allowed",
+      "reason": "ok"
+    }
+  ],
+  "verification": {
+    "verified_claims": [],
+    "removed_claims": [],
+    "claim_checks": [],
+    "causal_link_checks": [],
+    "verified_causal_links": [],
+    "unverified_causal_links": [],
+    "absence_claim_ids": [],
+    "ordering_risks": [
+      "Overlapping time span (9 overlapping pairs; examples: E-004 inside E-011, E-004 inside E-015, E-010 inside E-004): ordering within that window is unresolved; a narrower line-level search is needed."
+    ],
+    "cause_before_effect": null,
+    "symptom_equals_root_cause": false,
+    "root_cause_verified": false,
+    "effective_root_cause": null,
+    "notes": []
+  }
+}

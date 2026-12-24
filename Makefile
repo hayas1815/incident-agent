@@ -1,7 +1,7 @@
 PYTHON ?= python3.11
 VENV ?= .venv
 
-.PHONY: setup test run check-model
+.PHONY: setup test run check-model samples demo-all submission
 
 setup:
 	$(PYTHON) -m venv $(VENV)
@@ -19,3 +19,18 @@ run:
 		exit 1; \
 	fi
 	$(VENV)/bin/python -m agent.run "$(INCIDENT)"
+
+samples:
+	$(VENV)/bin/python -c "from pathlib import Path; from tests.incident_factory.cli import generate_scenario; from tests.incident_factory.scenarios import SCENARIOS; [generate_scenario(sid, output_dir=Path('outputs/incidents') / sid) for sid in sorted(SCENARIOS)]"
+
+demo-all: samples
+	@for dir in outputs/incidents/*; do \
+		if [ -d "$$dir" ]; then \
+			$(VENV)/bin/python -m agent.run "$$dir" || exit 1; \
+		fi; \
+	done
+
+submission:
+	$(VENV)/bin/python -m agent.schema_doc
+	$(VENV)/bin/python -m agent.usage_declaration outputs/runs --out docs/USAGE_DECLARATION.md
+	$(VENV)/bin/python -m agent.build_submission --out submission

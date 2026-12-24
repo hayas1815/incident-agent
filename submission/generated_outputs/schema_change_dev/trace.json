@@ -1,0 +1,189 @@
+{
+  "status": "COMPLETE",
+  "stop_reason": "max widening iterations (1) reached",
+  "trace": [
+    {
+      "step": "change_candidates",
+      "detail": "Found 1 change candidate(s) within 4.0h window.",
+      "evidence_ids": [
+        "E-009"
+      ],
+      "loop": 0
+    },
+    {
+      "step": "grounded_terms",
+      "detail": "Selected 3 grounded search term(s): ['customers_bq_load', 'configs/retries.yaml', 'schemas/customers.json']",
+      "evidence_ids": [],
+      "loop": 0
+    },
+    {
+      "step": "search",
+      "detail": "Executed search on files path='.' -> 3 item(s)",
+      "evidence_ids": [
+        "E-011",
+        "E-012",
+        "E-013"
+      ],
+      "loop": 0
+    },
+    {
+      "step": "search",
+      "detail": "Executed search on files path='.' -> 1 item(s)",
+      "evidence_ids": [
+        "E-014"
+      ],
+      "loop": 0
+    },
+    {
+      "step": "search",
+      "detail": "Executed search on files path='.' -> 1 item(s)",
+      "evidence_ids": [
+        "E-014"
+      ],
+      "loop": 0
+    },
+    {
+      "step": "generate_hypotheses",
+      "detail": "Generated 2 deterministic hypothesis candidate(s).",
+      "evidence_ids": [],
+      "loop": 0
+    },
+    {
+      "step": "evaluate_hypothesis",
+      "detail": "H-001 -> supports (E-006)",
+      "evidence_ids": [
+        "E-006"
+      ],
+      "loop": 0
+    },
+    {
+      "step": "evaluate_hypothesis",
+      "detail": "H-002 -> supports (E-006)",
+      "evidence_ids": [
+        "E-006"
+      ],
+      "loop": 0
+    },
+    {
+      "step": "widen_retrieval",
+      "detail": "Starting single widening iteration: multiple supported hypotheses; widening for disambiguation",
+      "evidence_ids": [],
+      "loop": 1
+    },
+    {
+      "step": "list",
+      "detail": "Executed list on git path='configs/retries.yaml' -> 2 item(s)",
+      "evidence_ids": [
+        "E-015",
+        "E-016"
+      ],
+      "loop": 1
+    },
+    {
+      "step": "list",
+      "detail": "Executed list on git path='schemas/customers.json' -> 1 item(s)",
+      "evidence_ids": [
+        "E-017"
+      ],
+      "loop": 1
+    },
+    {
+      "step": "evaluate_hypothesis",
+      "detail": "H-001 -> supports (E-006)",
+      "evidence_ids": [
+        "E-006"
+      ],
+      "loop": 1
+    },
+    {
+      "step": "evaluate_hypothesis",
+      "detail": "H-002 -> supports (E-006)",
+      "evidence_ids": [
+        "E-006"
+      ],
+      "loop": 1
+    }
+  ],
+  "audit_log": [
+    {
+      "seq": 1,
+      "timestamp": "2026-12-23T00:37:58.794963Z",
+      "verb": "search",
+      "source": "files",
+      "arguments": {
+        "query": "customers_bq_load"
+      },
+      "outcome": "allowed",
+      "reason": "ok"
+    },
+    {
+      "seq": 2,
+      "timestamp": "2026-12-23T00:37:58.803460Z",
+      "verb": "search",
+      "source": "files",
+      "arguments": {
+        "query": "configs/retries.yaml"
+      },
+      "outcome": "allowed",
+      "reason": "ok"
+    },
+    {
+      "seq": 3,
+      "timestamp": "2026-12-23T00:37:58.809372Z",
+      "verb": "search",
+      "source": "files",
+      "arguments": {
+        "query": "schemas/customers.json"
+      },
+      "outcome": "allowed",
+      "reason": "ok"
+    },
+    {
+      "seq": 4,
+      "timestamp": "2026-12-23T00:38:05.229292Z",
+      "verb": "list",
+      "source": "git",
+      "arguments": {
+        "path": "configs/retries.yaml",
+        "op": "log",
+        "flags": [
+          "-p"
+        ],
+        "limit": 50
+      },
+      "outcome": "allowed",
+      "reason": "ok"
+    },
+    {
+      "seq": 5,
+      "timestamp": "2026-12-23T00:38:05.252864Z",
+      "verb": "list",
+      "source": "git",
+      "arguments": {
+        "path": "schemas/customers.json",
+        "op": "log",
+        "flags": [
+          "-p"
+        ],
+        "limit": 50
+      },
+      "outcome": "allowed",
+      "reason": "ok"
+    }
+  ],
+  "verification": {
+    "verified_claims": [],
+    "removed_claims": [],
+    "claim_checks": [],
+    "causal_link_checks": [],
+    "verified_causal_links": [],
+    "unverified_causal_links": [],
+    "absence_claim_ids": [],
+    "ordering_risks": [],
+    "cause_before_effect": null,
+    "symptom_equals_root_cause": false,
+    "root_cause_verified": false,
+    "effective_root_cause": null,
+    "notes": []
+  }
+}

@@ -51,6 +51,7 @@ def _format_reasoning_md(
     stage_times: dict[str, float],
 ) -> str:
     """Render plain-text/markdown reasoning summary without marking content safe."""
+    flagged_ids = {f.evidence_id for f in pkg.security.injection_flags}
     lines = [
         f"# Incident Report: {pkg.incident.id}",
         "",
@@ -61,14 +62,49 @@ def _format_reasoning_md(
         f"- **Confidence**: `{pkg.diagnosis.confidence.level}` ({pkg.diagnosis.confidence.score:.2f})",
         f"- **Approval gate**: `{pkg.approval_gate.decision}`",
         "",
-        "## Diagnosis",
-        f"- **Symptom**: {pkg.diagnosis.symptom}",
-        f"- **Root cause**: {pkg.diagnosis.root_cause or 'None (not verified)'}",
-        f"- **Summary**: {pkg.diagnosis.summary}",
-        f"- **Confidence rationale**: {pkg.diagnosis.confidence.rationale}",
-        "",
-        "## Verified Claims",
+        "## Initial abnormal signal",
     ]
+    if pkg.incident.signals:
+        for sig in pkg.incident.signals:
+            ts = sig.timestamp.isoformat() if sig.timestamp else "none"
+            fl = " [flagged]" if sig.id in flagged_ids else ""
+            lines.append(f"- **{sig.id}** ({sig.source}, {ts}){fl}: {sig.summary}")
+    else:
+        lines.append("- (none)")
+
+    lines.extend(["", "## Affected components"])
+    dep = pkg.investigation.dependency_trace
+    lines.append(
+        f"- **First affected component**: `{pkg.incident.first_affected_component or 'not available in evidence'}`"
+    )
+    if dep.upstream or dep.downstream:
+        lines.append(f"- **Upstream chain**: {', '.join(dep.upstream) if dep.upstream else '(none)'}")
+        lines.append(f"- **Downstream blast radius**: {', '.join(dep.downstream) if dep.downstream else '(none)'}")
+    else:
+        lines.append("- **Dependency graph**: not available in evidence")
+
+    by_src = pkg.usage.config.get("tool_calls_by_source") or {}
+    src_str = ", ".join(f"{k}={v}" for k, v in by_src.items()) or "n/a"
+    hyp_open = sum(1 for h in pkg.investigation.hypotheses if h.status == "open")
+    hyp_closed = sum(1 for h in pkg.investigation.hypotheses if h.status in ("supported", "rejected"))
+    lines.extend(
+        [
+            "",
+            "## Investigation activities",
+            f"- **Tool calls**: {pkg.usage.tool_calls} ({src_str})",
+            f"- **Model calls**: {pkg.usage.config.get('model_calls', 0)}",
+            f"- **Loops**: {len(pkg.investigation.loops)}",
+            f"- **Hypotheses**: {hyp_open} open / {hyp_closed} closed (total {len(pkg.investigation.hypotheses)})",
+            "",
+            "## Diagnosis",
+            f"- **Symptom**: {pkg.diagnosis.symptom}",
+            f"- **Root cause**: {pkg.diagnosis.root_cause or 'None (not verified)'}",
+            f"- **Summary**: {pkg.diagnosis.summary}",
+            f"- **Confidence rationale**: {pkg.diagnosis.confidence.rationale}",
+            "",
+            "## Verified Claims",
+        ]
+    )
     if pkg.diagnosis.claims:
         for c in pkg.diagnosis.claims:
             q = f' | quote: "{c.quote}"' if c.quote else ""
@@ -218,15 +254,32 @@ def run_pipeline(
         usage_config={
             "provider": cfg.get("provider"),
             "num_ctx": cfg.get("num_ctx"),
+            "temperature": float(cfg.get("temperature", 0.0)),
             "triage_context_token_budget": token_budget,
             "wall_clock_budget_seconds": wall_clock_budget_s,
             "stage_times_seconds": stage_times,
+            "hardware": str(cfg.get("hardware") or "not specified"),
+            "peak_model_memory": str(cfg.get("peak_model_memory") or "not measured"),
+            "egress_enabled": bool(cfg.get("egress_enabled", False)),
+            "allowed_hosts": list(cfg.get("allowed_hosts") or []),
+            "tool_calls_by_source": _count_calls_by_source(inv_res, intake_report.audit_log),
         },
         input_tokens=gov.usage.input_tokens,
         output_tokens=gov.usage.output_tokens,
         wall_clock_seconds=total_wall,
     )
     return pkg, inv_res, diag_bundle, stage_times
+
+
+def _count_calls_by_source(
+    inv_res: InvestigationResult,
+    intake_audit: tuple[Any, ...],
+) -> dict[str, int]:
+    counts: dict[str, int] = {}
+    for entry in (*intake_audit, *inv_res.audit_log):
+        src = str(getattr(entry, "source", "unknown"))
+        counts[src] = counts.get(src, 0) + 1
+    return dict(sorted(counts.items()))
 
 
 def _write_outputs(
@@ -248,10 +301,40 @@ def _write_outputs(
         render_package_html(pkg),
         encoding="utf-8",
     )
+    rubric_lines = [
+        part.strip()
+        for part in pkg.diagnosis.confidence.rationale.split(";")
+        if part.strip()
+    ]
+    trace_entries = [t.model_dump(mode="json") for t in inv_res.trace]
+    trace_entries.extend(
+        [
+            {
+                "step": "diagnosis_conclusion",
+                "detail": pkg.diagnosis.root_cause or "not determined",
+                "evidence_ids": sorted({eid for c in pkg.diagnosis.claims for eid in c.evidence_ids}),
+                "loop": len(inv_res.loops),
+            },
+            {
+                "step": "confidence_rubric",
+                "detail": f"{pkg.diagnosis.confidence.level} ({pkg.diagnosis.confidence.score:.2f})",
+                "rubric_lines": rubric_lines,
+                "evidence_ids": [],
+                "loop": len(inv_res.loops),
+            },
+            {
+                "step": "missing_evidence",
+                "detail": f"{len(pkg.diagnosis.missing_evidence)} missing evidence item(s)",
+                "items": list(pkg.diagnosis.missing_evidence),
+                "evidence_ids": [],
+                "loop": len(inv_res.loops),
+            },
+        ]
+    )
     trace_payload = {
         "status": inv_res.status,
         "stop_reason": inv_res.stop_reason,
-        "trace": [t.model_dump(mode="json") for t in inv_res.trace],
+        "trace": trace_entries,
         "audit_log": [a.model_dump(mode="json") for a in inv_res.audit_log],
         "verification": diag_bundle.verification.model_dump(mode="json"),
     }

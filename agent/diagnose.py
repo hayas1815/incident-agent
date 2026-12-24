@@ -48,6 +48,173 @@ MAX_TEXT_LEN = 300
 MAX_SNIPPET_CHARS = 1200
 MAX_SNIPPETS = 8
 _CONTROL_CHARS_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
+_DIFF_FILE_RE = re.compile(r"^diff --git a/(\S+) b/(\S+)$")
+_COMMIT_SHA_RE = re.compile(r"(?m)^commit\s+([0-9a-fA-F]{7,40})\b")
+_IDENT_NAME_RE = re.compile(r"\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\b")
+
+
+def _extract_git_change_pair_claim(
+    ev: Evidence,
+    ledger: EvidenceLedger,
+    all_ev: Sequence[Evidence],
+    *,
+    component: str | None,
+    mask_session: MaskSession,
+    claim_id: str,
+) -> tuple[Claim | None, str | None, str | None]:
+    """Extract a verbatim removed/added diff-hunk pair as a code-written ``change`` claim.
+
+    Returns ``(claim, short_sha, changed_path)``.
+    """
+    if ev.kind != "git_commit" and "diff --git " not in ev.content:
+        return None, None, None
+
+    sha_raw = ev.metadata.get("sha")
+    if isinstance(sha_raw, str) and len(sha_raw.strip()) >= 10:
+        short_sha = sha_raw.strip()[:10]
+    else:
+        m_sha = _COMMIT_SHA_RE.search(ev.content)
+        short_sha = m_sha.group(1)[:10] if m_sha else "unknown"
+
+    comp_tokens: set[str] = set()
+    if component and component.lower() != "unknown":
+        cl = component.lower()
+        comp_tokens.add(cl)
+        for suffix in ("_sql", "_csv", "_task", "_job", "_py", "_yaml", "_json"):
+            if cl.endswith(suffix) and len(cl) > len(suffix) + 2:
+                comp_tokens.add(cl[: -len(suffix)])
+
+    # Parse diff hunks grouped by file path.
+    cur_path: str | None = None
+    hunks: list[tuple[str, str, str]] = []  # (path, removed, added)
+    pending_removed: str | None = None
+    for raw in ev.content.splitlines():
+        m_file = _DIFF_FILE_RE.match(raw.strip())
+        if m_file:
+            cur_path = m_file.group(2)
+            pending_removed = None
+            continue
+        if raw.startswith("---") or raw.startswith("+++") or raw.startswith("@@"):
+            pending_removed = None
+            continue
+        if raw.startswith("-") and not raw.startswith("--"):
+            pending_removed = raw.strip()
+        elif raw.startswith("+") and not raw.startswith("++"):
+            if pending_removed is not None and cur_path is not None:
+                hunks.append((cur_path, pending_removed, raw.strip()))
+                pending_removed = None
+            elif cur_path is not None:
+                hunks.append((cur_path, "", raw.strip()))
+        else:
+            pending_removed = None
+
+    if not hunks:
+        return None, short_sha, None
+
+    # Prefer hunks whose file path matches the target component tokens.
+    hunks.sort(
+        key=lambda item: (
+            0 if any(tok in item[0].lower() for tok in comp_tokens if len(tok) >= 3) else 1,
+            0 if item[1] and item[2] else 1,
+            item[0],
+        )
+    )
+    for path, rem, add in hunks:
+        quote = f"{rem}\n{add}".strip() if (rem and add) else (rem or add)
+        if len(quote) < MIN_QUOTE_CHARS or len(quote.split()) < MIN_QUOTE_WORDS:
+            continue
+        if not ledger.contains_quote(ev.id, quote):
+            # Fallback to the single removed or added line if whitespace differs.
+            single = rem if (rem and len(rem) >= MIN_QUOTE_CHARS) else add
+            if not single or not ledger.contains_quote(ev.id, single):
+                continue
+            quote = single
+        hits = sum(1 for item in all_ev if ledger.contains_quote(item.id, quote))
+        if hits > MAX_QUOTE_EVIDENCE_HITS:
+            continue
+        rem_disp = _clean_text(rem, mask_session, max_len=110) if rem else "(none)"
+        add_disp = _clean_text(add, mask_session, max_len=110) if add else "(none)"
+        stmt = _clean_text(
+            f"Commit {short_sha} changed {path}: removed {rem_disp} / added {add_disp}",
+            mask_session,
+            max_len=MAX_TEXT_LEN,
+        )
+        return (
+            Claim(
+                id=claim_id,
+                statement=stmt,
+                evidence_ids=[ev.id],
+                quote=quote,
+            ),
+            short_sha,
+            path,
+        )
+    return None, short_sha, None
+
+
+def _is_generic_root_cause_template(text: str | None) -> bool:
+    if not text:
+        return True
+    low = text.strip().lower()
+    return low.startswith(
+        (
+            "a recent edit modified a join, cast, filter, or expression in ",
+            "edge-case input values triggered an unguarded arithmetic or type error in ",
+            "a policy or role change removed required access for ",
+            "a credential or key used by ",
+        )
+    )
+
+
+def _validate_or_build_root_cause_wording(
+    candidate: str | None,
+    *,
+    verified_claims: Sequence[Claim],
+    ledger_text_low: str,
+    component: str | None,
+    change_sha: str | None,
+    change_path: str | None,
+    mask_session: MaskSession,
+) -> str | None:
+    """Validate model wording against verified claims and ledger; else build by code."""
+    if not verified_claims:
+        return None
+
+    quote_tokens: set[str] = set()
+    for c in verified_claims:
+        if c.quote:
+            quote_tokens.update(distinctive_tokens(c.quote))
+        quote_tokens.update(distinctive_tokens(c.statement))
+
+    cand_clean = _clean_text(candidate, mask_session) if candidate else ""
+    if cand_clean and not _is_generic_root_cause_template(cand_clean):
+        cand_toks = distinctive_tokens(cand_clean)
+        shared = cand_toks & quote_tokens
+        # Reject any snake_case identifier absent from the ledger.
+        invented = [
+            ident
+            for ident in _IDENT_NAME_RE.findall(cand_clean.lower())
+            if ident not in ledger_text_low
+        ]
+        if len(shared) >= 2 and not invented:
+            return cand_clean
+
+    # Deterministic code-written fallback built directly from verified claims.
+    comp_disp = component if (component and component.lower() != "unknown") else "affected component"
+    err_claim = next(
+        (c for c in verified_claims if c.quote and not c.statement.startswith("Commit ")),
+        verified_claims[0],
+    )
+    err_text = _clean_text(err_claim.quote or err_claim.statement, mask_session, max_len=140)
+    if change_sha and change_path:
+        return _clean_text(
+            f"Component {comp_disp} failed with {err_text}; preceded by commit {change_sha} that changed {change_path}",
+            mask_session,
+        )
+    return _clean_text(
+        f"Component {comp_disp} failed with {err_text}",
+        mask_session,
+    )
 
 
 class DiagnoseOutput(BaseModel):
@@ -154,20 +321,35 @@ def _build_code_claims(
     )
     if primary_eval is not None and primary_eval.evidence_id and primary_eval.quote:
         ev = by_id[primary_eval.evidence_id]
-        quote = primary_eval.quote.strip()
-        if len(quote) >= MIN_QUOTE_CHARS and len(quote.split()) >= MIN_QUOTE_WORDS:
-            stmt = _clean_text(f"{primary_eval.statement}: {quote[:140]}", mask_session)
-            claims.append(
-                Claim(
-                    id=f"C{len(claims) + 1}",
-                    statement=stmt,
-                    evidence_ids=[ev.id],
-                    quote=quote,
-                )
-            )
+        # Prefer verbatim diff hunk removed/added pair for git_commit evidence (Step 10d #2).
+        change_claim, change_sha, change_path = _extract_git_change_pair_claim(
+            ev,
+            ledger,
+            all_ev,
+            component=triage_res.first_affected_component,
+            mask_session=mask_session,
+            claim_id=f"C{len(claims) + 1}",
+        )
+        if change_claim is not None:
+            claims.append(change_claim)
             used_ev_ids.add(ev.id)
             primary_kind = ev.kind
             primary_ev_id = ev.id
+        else:
+            quote = primary_eval.quote.strip()
+            if len(quote) >= MIN_QUOTE_CHARS and len(quote.split()) >= MIN_QUOTE_WORDS:
+                stmt = _clean_text(f"{primary_eval.statement}: {quote[:140]}", mask_session)
+                claims.append(
+                    Claim(
+                        id=f"C{len(claims) + 1}",
+                        statement=stmt,
+                        evidence_ids=[ev.id],
+                        quote=quote,
+                    )
+                )
+                used_ev_ids.add(ev.id)
+                primary_kind = ev.kind
+                primary_ev_id = ev.id
 
     # 2. Corroborating second source of a different evidence kind (prefer error evidence on component).
     comp_low = (triage_res.first_affected_component or "").strip().lower()
@@ -507,9 +689,38 @@ def diagnose(
         triage_fallback=(triage_res.fallback_reason is not None or fallback_reason is not None),
     )
 
+    # Extract git change metadata for code-written root-cause fallback (Step 10d #3).
+    primary_ev_obj = next(
+        (ev for ev in ledger.all() if ev.id == primary_ev_id),
+        None,
+    )
+    rc_sha: str | None = None
+    rc_path: str | None = None
+    if primary_ev_obj is not None and (primary_ev_obj.kind == "git_commit" or "diff --git " in primary_ev_obj.content):
+        _, rc_sha, rc_path = _extract_git_change_pair_claim(
+            primary_ev_obj,
+            ledger,
+            ledger.all(),
+            component=triage_res.first_affected_component,
+            mask_session=mask_session,
+            claim_id="C0",
+        )
+    ledger_text_low = " ".join(ev.content.lower() for ev in ledger.all())
+    final_rc: str | None = None
+    if triage_res.is_real_incident and verification.root_cause_verified:
+        final_rc = _validate_or_build_root_cause_wording(
+            draft_root_cause,
+            verified_claims=verification.verified_claims,
+            ledger_text_low=ledger_text_low,
+            component=triage_res.first_affected_component,
+            change_sha=rc_sha,
+            change_path=rc_path,
+            mask_session=mask_session,
+        )
+
     final_diag = Diagnosis(
         symptom=draft_symptom,
-        root_cause=verification.effective_root_cause if triage_res.is_real_incident else None,
+        root_cause=final_rc,
         summary=draft_summary,
         claims=list(verification.verified_claims),
         confidence=conf_assessment.confidence,

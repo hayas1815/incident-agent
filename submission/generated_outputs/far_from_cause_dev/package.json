@@ -1,0 +1,494 @@
+{
+  "schema_version": "1.0.0",
+  "incident": {
+    "id": "far_from_cause_dev",
+    "title": "bi_export returned empty report",
+    "is_real_incident": true,
+    "failure_domain": "sql_or_transformation_error",
+    "runner_up_domain": null,
+    "severity": "high",
+    "severity_justification": "Business impact: The bi_export job returned an empty report (E-003), indicating no data was processed for the reporting period. SLA impact: Not available in evidence; however, the high severity alert and zero-row output suggest a breach of expected data availability. Downstream spread: The...",
+    "first_affected_component": "ingest_sales",
+    "grouped_signal_ids": [],
+    "signals": [
+      {
+        "id": "S-001",
+        "source": "alerts/01_alert.json",
+        "kind": "alert",
+        "summary": "bi_export returned empty report",
+        "timestamp": "2026-12-18T02:05:00Z",
+        "metadata": {
+          "original": {
+            "alert_id": "EVT-301",
+            "fired_at": "2026-12-18T02:05:00Z",
+            "severity": "high",
+            "title": "bi_export returned empty report"
+          },
+          "source_id": "EVT-301",
+          "severity": "high"
+        }
+      }
+    ]
+  },
+  "investigation": {
+    "hypotheses": [
+      {
+        "id": "H-001",
+        "statement": "A recent edit modified a join, cast, filter, or expression in ingest_sales",
+        "status": "open",
+        "supporting_evidence_ids": [],
+        "refuting_evidence_ids": []
+      },
+      {
+        "id": "H-002",
+        "statement": "Edge-case input values triggered an unguarded arithmetic or type error in ingest_sales",
+        "status": "open",
+        "supporting_evidence_ids": [],
+        "refuting_evidence_ids": []
+      },
+      {
+        "id": "H-003",
+        "statement": "A recent edit modified a join, cast, filter, or expression in fct_sales",
+        "status": "open",
+        "supporting_evidence_ids": [],
+        "refuting_evidence_ids": []
+      },
+      {
+        "id": "H-004",
+        "statement": "Edge-case input values triggered an unguarded arithmetic or type error in fct_sales",
+        "status": "rejected",
+        "supporting_evidence_ids": [],
+        "refuting_evidence_ids": [
+          "E-004"
+        ]
+      },
+      {
+        "id": "H-005",
+        "statement": "A recent edit modified a join, cast, filter, or expression in bi_export",
+        "status": "rejected",
+        "supporting_evidence_ids": [],
+        "refuting_evidence_ids": [
+          "E-010"
+        ]
+      }
+    ],
+    "evidence": [
+      {
+        "id": "E-001",
+        "source": "files",
+        "kind": "json_record",
+        "content": "{\n  \"timezone\": \"UTC\"\n}",
+        "timestamp": null,
+        "metadata": {
+          "reference": "manifest.json [bytes 0..24] [record 1]"
+        }
+      },
+      {
+        "id": "E-002",
+        "source": "files",
+        "kind": "text_chunk",
+        "content": "SELECT sale_id, store_id, total_amt FROM raw_sales",
+        "timestamp": null,
+        "metadata": {
+          "reference": "git/sql/ingest_sales.sql [bytes 0..51] [lines 1-1]"
+        }
+      },
+      {
+        "id": "E-003",
+        "source": "files",
+        "kind": "json_record",
+        "content": "{\n  \"alert_id\": \"EVT-301\",\n  \"fired_at\": \"2026-12-18T02:05:00Z\",\n  \"severity\": \"high\",\n  \"title\": \"bi_export returned empty report\"\n}",
+        "timestamp": null,
+        "metadata": {
+          "severity": "high",
+          "reference": "alerts/01_alert.json [bytes 0..134] [record 1]"
+        }
+      },
+      {
+        "id": "E-004",
+        "source": "files",
+        "kind": "log_chunk",
+        "content": "2026-12-18T01:40:00Z WARN ingest_sales partition filter matched 0 partitions\n2026-12-18T01:55:00Z ERROR fct_sales Intermediate shuffle spill high\n2026-12-18T02:05:00Z ERROR bi_export Export completed with 0 rows",
+        "timestamp": "2026-12-18T01:40:00Z",
+        "metadata": {
+          "first_timestamp": "2026-12-18T01:40:00+00:00",
+          "last_timestamp": "2026-12-18T02:05:00+00:00",
+          "levels": [
+            "WARN",
+            "ERROR"
+          ],
+          "reference": "logs/ingest.log [bytes 0..212] [lines 1-3]"
+        }
+      },
+      {
+        "id": "E-005",
+        "source": "files",
+        "kind": "json_record",
+        "content": "{\n  \"end\": \"2026-12-18T01:05:00Z\",\n  \"run_id\": \"ing_prev\",\n  \"start\": \"2026-12-18T01:00:00Z\",\n  \"state\": \"success\",\n  \"task\": \"ingest_sales\"\n}",
+        "timestamp": null,
+        "metadata": {
+          "reference": "metadata/run_history.json [bytes 0..319] [record 1]"
+        }
+      },
+      {
+        "id": "E-006",
+        "source": "files",
+        "kind": "json_record",
+        "content": "{\n  \"end\": \"2026-12-18T01:40:00Z\",\n  \"run_id\": \"ing_next\",\n  \"start\": \"2026-12-18T01:39:00Z\",\n  \"state\": \"success\",\n  \"task\": \"ingest_sales\"\n}",
+        "timestamp": null,
+        "metadata": {
+          "reference": "metadata/run_history.json [bytes 0..319] [record 2]"
+        }
+      },
+      {
+        "id": "E-007",
+        "source": "files",
+        "kind": "json_record",
+        "content": "{\n  \"edges\": [\n    [\n      \"ingest_sales\",\n      \"stg_sales\"\n    ],\n    [\n      \"stg_sales\",\n      \"fct_sales\"\n    ],\n    [\n      \"fct_sales\",\n      \"bi_export\"\n    ]\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"ingest_sales\",\n      \"type\": \"transform\"\n    },\n    {\n      \"id\": \"stg_sales\",\n      \"type\": \"table\"\n    },\n    {\n      \"id\": \"fct_sales\",\n      \"type\": \"table\"\n    },\n    {\n      \"id\": \"bi_export\",\n      \"type\": \"export\"\n    }\n  ]\n}",
+        "timestamp": null,
+        "metadata": {
+          "reference": "metadata/lineage.json [bytes 0..438] [record 1]"
+        }
+      },
+      {
+        "id": "E-008",
+        "source": "git",
+        "kind": "git_commit",
+        "content": "commit b0c43f6d2e9c752595334d3c3a7d18181b3d5c67\nAuthor: Platform Bot <platform-bot@example.iam.gserviceaccount.com>\nDate:   Fri Dec 18 01:30:00 2026 +0000\n\n    refactor: partition_date omitted from projection\n\ndiff --git a/sql/ingest_sales.sql b/sql/ingest_sales.sql\nindex cba0276..07c0ba5 100644\n--- a/sql/ingest_sales.sql\n+++ b/sql/ingest_sales.sql\n@@ -1 +1 @@\n-SELECT sale_id, store_id, total_amt, partition_date FROM raw_sales\n+SELECT sale_id, store_id, total_amt FROM raw_sales",
+        "timestamp": "2026-12-18T01:30:00Z",
+        "metadata": {
+          "sha": "b0c43f6d2e9c752595334d3c3a7d18181b3d5c67",
+          "author": "Platform Bot <platform-bot@example.iam.gserviceaccount.com>",
+          "reference": "git log --no-ext-diff --no-textconv -n30 -p HEAD @ b0c43f6d2e9c752595334d3c3a7d18181b3d5c67 [commit b0c43f6d2e9c]"
+        }
+      },
+      {
+        "id": "E-009",
+        "source": "git",
+        "kind": "git_commit",
+        "content": "commit a056b5361668b219a18af0f8c0e5738b82dde541\nAuthor: Platform Bot <platform-bot@example.iam.gserviceaccount.com>\nDate:   Thu Dec 10 09:00:00 2026 +0000\n\n    feat: initial sales ingest query\n\ndiff --git a/sql/ingest_sales.sql b/sql/ingest_sales.sql\nnew file mode 100644\nindex 0000000..cba0276\n--- /dev/null\n+++ b/sql/ingest_sales.sql\n@@ -0,0 +1 @@\n+SELECT sale_id, store_id, total_amt, partition_date FROM raw_sales",
+        "timestamp": "2026-12-10T09:00:00Z",
+        "metadata": {
+          "sha": "a056b5361668b219a18af0f8c0e5738b82dde541",
+          "author": "Platform Bot <platform-bot@example.iam.gserviceaccount.com>",
+          "reference": "git log --no-ext-diff --no-textconv -n30 -p HEAD @ b0c43f6d2e9c752595334d3c3a7d18181b3d5c67 [commit a056b5361668]"
+        }
+      },
+      {
+        "id": "E-010",
+        "source": "files",
+        "kind": "log_search_excerpt",
+        "content": "3    \"fired_at\": \"2026-12-18T02:05:00Z\",\n4    \"severity\": \"high\",\n5>   \"title\": \"bi_export returned empty report\"\n6  }",
+        "timestamp": "2026-12-18T02:05:00Z",
+        "metadata": {
+          "first_timestamp": "2026-12-18T02:05:00+00:00",
+          "last_timestamp": "2026-12-18T02:05:00+00:00",
+          "reference": "alerts/01_alert.json [lines 3-6]"
+        }
+      },
+      {
+        "id": "E-011",
+        "source": "files",
+        "kind": "log_search_excerpt",
+        "content": "1  2026-12-18T01:40:00Z WARN ingest_sales partition filter matched 0 partitions\n2  2026-12-18T01:55:00Z ERROR fct_sales Intermediate shuffle spill high\n3> 2026-12-18T02:05:00Z ERROR bi_export Export completed with 0 rows",
+        "timestamp": "2026-12-18T01:40:00Z",
+        "metadata": {
+          "first_timestamp": "2026-12-18T01:40:00+00:00",
+          "last_timestamp": "2026-12-18T02:05:00+00:00",
+          "levels": [
+            "WARN",
+            "ERROR"
+          ],
+          "reference": "logs/ingest.log [lines 1-3]"
+        }
+      },
+      {
+        "id": "E-012",
+        "source": "files",
+        "kind": "log_search_excerpt",
+        "content": "11      [\n12        \"fct_sales\",\n13>       \"bi_export\"\n14      ]\n15    ],",
+        "timestamp": null,
+        "metadata": {
+          "reference": "metadata/lineage.json [lines 11-15]"
+        }
+      },
+      {
+        "id": "E-013",
+        "source": "files",
+        "kind": "log_search_excerpt",
+        "content": "28      },\n29      {\n30>       \"id\": \"bi_export\",\n31        \"type\": \"export\"\n32      }",
+        "timestamp": null,
+        "metadata": {
+          "reference": "metadata/lineage.json [lines 28-32]"
+        }
+      },
+      {
+        "id": "E-014",
+        "source": "files",
+        "kind": "unparsed_binary",
+        "content": "Binary or non-text content could not be parsed as readable text.",
+        "timestamp": null,
+        "metadata": {
+          "byte_length": 223,
+          "reference": ". [lines 1-3]"
+        }
+      },
+      {
+        "id": "E-015",
+        "source": "files",
+        "kind": "log_search_excerpt",
+        "content": "1  2026-12-18T01:40:00Z WARN ingest_sales partition filter matched 0 partitions\n2> 2026-12-18T01:55:00Z ERROR fct_sales Intermediate shuffle spill high\n3  2026-12-18T02:05:00Z ERROR bi_export Export completed with 0 rows",
+        "timestamp": "2026-12-18T01:40:00Z",
+        "metadata": {
+          "first_timestamp": "2026-12-18T01:40:00+00:00",
+          "last_timestamp": "2026-12-18T02:05:00+00:00",
+          "levels": [
+            "WARN",
+            "ERROR"
+          ],
+          "reference": "logs/ingest.log [lines 1-3]"
+        }
+      },
+      {
+        "id": "E-016",
+        "source": "files",
+        "kind": "log_search_excerpt",
+        "content": "7      [\n8        \"stg_sales\",\n9>       \"fct_sales\"\n10      ],\n11      [",
+        "timestamp": null,
+        "metadata": {
+          "reference": "metadata/lineage.json [lines 7-11]"
+        }
+      },
+      {
+        "id": "E-017",
+        "source": "files",
+        "kind": "log_search_excerpt",
+        "content": "10      ],\n11      [\n12>       \"fct_sales\",\n13        \"bi_export\"\n14      ]",
+        "timestamp": null,
+        "metadata": {
+          "reference": "metadata/lineage.json [lines 10-14]"
+        }
+      },
+      {
+        "id": "E-018",
+        "source": "files",
+        "kind": "log_search_excerpt",
+        "content": "24      },\n25      {\n26>       \"id\": \"fct_sales\",\n27        \"type\": \"table\"\n28      },",
+        "timestamp": null,
+        "metadata": {
+          "reference": "metadata/lineage.json [lines 24-28]"
+        }
+      },
+      {
+        "id": "E-019",
+        "source": "files",
+        "kind": "unparsed_binary",
+        "content": "Binary or non-text content could not be parsed as readable text.",
+        "timestamp": null,
+        "metadata": {
+          "byte_length": 1067,
+          "reference": ". [lines 1-20]"
+        }
+      },
+      {
+        "id": "E-020",
+        "source": "files",
+        "kind": "search_excerpt",
+        "content": "1> SELECT sale_id, store_id, total_amt FROM raw_sales",
+        "timestamp": null,
+        "metadata": {
+          "reference": "git/sql/ingest_sales.sql [lines 1-1]"
+        }
+      },
+      {
+        "id": "E-021",
+        "source": "files",
+        "kind": "search_excerpt",
+        "content": "3      [\n4        \"ingest_sales\",\n5>       \"stg_sales\"\n6      ],\n7      [",
+        "timestamp": null,
+        "metadata": {
+          "reference": "metadata/lineage.json [lines 3-7]"
+        }
+      },
+      {
+        "id": "E-022",
+        "source": "files",
+        "kind": "search_excerpt",
+        "content": "6      ],\n7      [\n8>       \"stg_sales\",\n9        \"fct_sales\"\n10      ],",
+        "timestamp": null,
+        "metadata": {
+          "reference": "metadata/lineage.json [lines 6-10]"
+        }
+      },
+      {
+        "id": "E-023",
+        "source": "files",
+        "kind": "search_excerpt",
+        "content": "20      },\n21      {\n22>       \"id\": \"stg_sales\",\n23        \"type\": \"table\"\n24      },",
+        "timestamp": null,
+        "metadata": {
+          "reference": "metadata/lineage.json [lines 20-24]"
+        }
+      },
+      {
+        "id": "E-024",
+        "source": "git",
+        "kind": "git_commit",
+        "content": "commit b0c43f6d2e9c752595334d3c3a7d18181b3d5c67\nAuthor: Platform Bot <platform-bot@example.iam.gserviceaccount.com>\nDate:   Fri Dec 18 01:30:00 2026 +0000\n\n    refactor: partition_date omitted from projection\n\ndiff --git a/sql/ingest_sales.sql b/sql/ingest_sales.sql\nindex cba0276..07c0ba5 100644\n--- a/sql/ingest_sales.sql\n+++ b/sql/ingest_sales.sql\n@@ -1 +1 @@\n-SELECT sale_id, store_id, total_amt, partition_date FROM raw_sales\n+SELECT sale_id, store_id, total_amt FROM raw_sales",
+        "timestamp": "2026-12-18T01:30:00Z",
+        "metadata": {
+          "sha": "b0c43f6d2e9c752595334d3c3a7d18181b3d5c67",
+          "author": "Platform Bot <platform-bot@example.iam.gserviceaccount.com>",
+          "reference": "git log --no-ext-diff --no-textconv -n50 -p HEAD -- sql/ingest_sales.sql @ b0c43f6d2e9c752595334d3c3a7d18181b3d5c67 [commit b0c43f6d2e9c]"
+        }
+      },
+      {
+        "id": "E-025",
+        "source": "git",
+        "kind": "git_commit",
+        "content": "commit a056b5361668b219a18af0f8c0e5738b82dde541\nAuthor: Platform Bot <platform-bot@example.iam.gserviceaccount.com>\nDate:   Thu Dec 10 09:00:00 2026 +0000\n\n    feat: initial sales ingest query\n\ndiff --git a/sql/ingest_sales.sql b/sql/ingest_sales.sql\nnew file mode 100644\nindex 0000000..cba0276\n--- /dev/null\n+++ b/sql/ingest_sales.sql\n@@ -0,0 +1 @@\n+SELECT sale_id, store_id, total_amt, partition_date FROM raw_sales",
+        "timestamp": "2026-12-10T09:00:00Z",
+        "metadata": {
+          "sha": "a056b5361668b219a18af0f8c0e5738b82dde541",
+          "author": "Platform Bot <platform-bot@example.iam.gserviceaccount.com>",
+          "reference": "git log --no-ext-diff --no-textconv -n50 -p HEAD -- sql/ingest_sales.sql @ b0c43f6d2e9c752595334d3c3a7d18181b3d5c67 [commit a056b5361668]"
+        }
+      }
+    ],
+    "causal_links": [],
+    "timeline": [
+      {
+        "timestamp": "2026-12-10T09:00:00Z",
+        "description": "git_commit: a056b53616 feat: initial sales ingest query",
+        "evidence_ids": [
+          "E-009"
+        ]
+      },
+      {
+        "timestamp": "2026-12-10T09:00:00Z",
+        "description": "git_commit: a056b53616 feat: initial sales ingest query",
+        "evidence_ids": [
+          "E-025"
+        ]
+      },
+      {
+        "timestamp": "2026-12-18T01:30:00Z",
+        "description": "git_commit: b0c43f6d2e refactor: partition_date omitted from projection",
+        "evidence_ids": [
+          "E-008"
+        ]
+      },
+      {
+        "timestamp": "2026-12-18T01:30:00Z",
+        "description": "git_commit: b0c43f6d2e refactor: partition_date omitted from projection",
+        "evidence_ids": [
+          "E-024"
+        ]
+      },
+      {
+        "timestamp": "2026-12-18T01:40:00Z",
+        "description": "log_chunk | span=1500s: 2026-12-18T01:40:00Z WARN ingest_sales partition filter matched 0 partitions",
+        "evidence_ids": [
+          "E-004"
+        ]
+      },
+      {
+        "timestamp": "2026-12-18T01:40:00Z",
+        "description": "log_search_excerpt | span=1500s: 1  2026-12-18T01:40:00Z WARN ingest_sales partition filter matched 0 partitions",
+        "evidence_ids": [
+          "E-011"
+        ]
+      },
+      {
+        "timestamp": "2026-12-18T01:40:00Z",
+        "description": "log_search_excerpt | span=1500s: 1  2026-12-18T01:40:00Z WARN ingest_sales partition filter matched 0 partitions",
+        "evidence_ids": [
+          "E-015"
+        ]
+      },
+      {
+        "timestamp": "2026-12-18T02:05:00Z",
+        "description": "log_search_excerpt: 3    \"fired_at\": \"2026-12-18T02:05:00Z\",",
+        "evidence_ids": [
+          "E-010"
+        ]
+      }
+    ],
+    "dependency_trace": {
+      "upstream": [
+        "raw_sales"
+      ],
+      "downstream": [
+        "stg_sales",
+        "fct_sales",
+        "bi_export"
+      ]
+    },
+    "loops": [
+      {
+        "from_step": "evaluate_hypotheses",
+        "to_step": "widen_retrieval",
+        "reason": "no supported hypothesis found after initial evaluation"
+      }
+    ]
+  },
+  "diagnosis": {
+    "symptom": "bi_export returned empty report",
+    "root_cause": null,
+    "summary": "No root cause verified from available evidence.",
+    "claims": [],
+    "confidence": {
+      "level": "low",
+      "score": 0.0,
+      "rationale": "Base 0.15; +0.15 change or audit event found in plausible window before first failure; +0.15 2 competing hypothesis(es) refuted with evidence; -0.15 1 ordering or timezone risk(s); -0.30 4 missing evidence item(s); capped at low: no verified root-cause claim; Final 0.00 (low)"
+    },
+    "missing_evidence": [
+      "Missing data: Check source columns for edge-case values referenced by the failing expression",
+      "verification of partition filter logic in ingest_sales",
+      "confirmation that fct_sales intermediate shuffle spill was caused by data loss rather than resource constraints",
+      "direct verified evidence establishing root cause"
+    ]
+  },
+  "security": {
+    "injection_flags": [],
+    "masked_count": 0
+  },
+  "recommendation": null,
+  "approval_gate": {
+    "decision": "PENDING",
+    "reviewer": null,
+    "decided_at": null,
+    "notes": null
+  },
+  "usage": {
+    "model": "qwen3.5:4b",
+    "version": "qwen3.5:4b@7f3251fa6878a78a",
+    "prompt_hashes": [
+      "edb02b0083eb21c9f041ba207bd134a4eb8b0b381199eda025a47a833824b17b",
+      "85b117d53bbb8386f8a352a27efebdac36e13379f122f1735e7c51b85d146187",
+      "608a517bd147b1fb171da51514eb1f678cffb0dd2f43dbcdaf5fed80f8752711"
+    ],
+    "seed": 0,
+    "config": {
+      "provider": "ollama",
+      "num_ctx": 8192,
+      "triage_context_token_budget": 5000,
+      "wall_clock_budget_seconds": 900.0,
+      "stage_times_seconds": {
+        "intake": 0.0299,
+        "graph_timeline": 0.0012,
+        "triage": 10.5216,
+        "investigate": 30.4656,
+        "diagnose": 5.7796,
+        "total": 46.8086
+      },
+      "intake_broker_calls": 22,
+      "investigation_broker_calls": 7,
+      "model_calls": 10
+    },
+    "input_tokens": 17349,
+    "output_tokens": 1064,
+    "tool_calls": 29,
+    "wall_clock_seconds": 46.8086
+  }
+}

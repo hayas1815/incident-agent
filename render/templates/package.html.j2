@@ -160,6 +160,112 @@
   </section>
 
   <details open>
+    <summary>Initial abnormal signal ({{ pkg.incident.signals|length }})</summary>
+    {% if pkg.incident.signals %}
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Source</th><th>Time (UTC)</th><th>Summary</th><th>Flag</th></tr>
+        </thead>
+        <tbody>
+          {% for sig in pkg.incident.signals %}
+            <tr>
+              <td class="mono">{{ sig.id }}</td>
+              <td>{{ sig.source }}</td>
+              <td class="mono">{% if sig.timestamp %}{{ sig.timestamp.isoformat() }}{% else %}none{% endif %}</td>
+              <td>{{ sig.summary }}</td>
+              <td>{% if sig.id in flagged_ids %}<span class="tag tag-flag">flagged</span>{% else %}-{% endif %}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p>No abnormal signals recorded.</p>
+    {% endif %}
+  </details>
+
+  <details open>
+    <summary>Affected components</summary>
+    <p>
+      <strong>First affected component:</strong>
+      {{ pkg.incident.first_affected_component or "not available in evidence" }}
+      ({% if component_verified %}verified{% else %}unverified{% endif %})
+      {% if first_comp_ev %}
+        —
+        {% for eid in first_comp_ev %}
+          <a href="#ev-{{ eid }}" class="mono">{{ eid }}</a>{% if not loop.last %}, {% endif %}
+        {% endfor %}
+      {% endif %}
+    </p>
+    {% if has_graph_data %}
+      <p><strong>Upstream chain:</strong></p>
+      {% if upstream_rows %}
+        <ul>
+          {% for row in upstream_rows %}
+            <li>
+              <span class="mono">{{ row.name }}</span>
+              {% if row.evidence_ids %}
+                (
+                {% for eid in row.evidence_ids %}
+                  <a href="#ev-{{ eid }}" class="mono">{{ eid }}</a>{% if not loop.last %}, {% endif %}
+                {% endfor %}
+                )
+              {% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p>None listed.</p>
+      {% endif %}
+
+      <p><strong>Downstream blast radius:</strong></p>
+      {% if downstream_rows %}
+        <ul>
+          {% for row in downstream_rows %}
+            <li>
+              <span class="mono">{{ row.name }}</span>
+              {% if row.evidence_ids %}
+                (
+                {% for eid in row.evidence_ids %}
+                  <a href="#ev-{{ eid }}" class="mono">{{ eid }}</a>{% if not loop.last %}, {% endif %}
+                {% endfor %}
+                )
+              {% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p>None listed.</p>
+      {% endif %}
+    {% else %}
+      <p>Dependency graph: not available in evidence.</p>
+    {% endif %}
+  </details>
+
+  <details open>
+    <summary>Investigation activities</summary>
+    <div class="summary-grid">
+      <div class="label">Total tool calls</div>
+      <div class="mono">{{ pkg.usage.tool_calls }}</div>
+      <div class="label">Tool calls by source</div>
+      <div class="mono">
+        {% if tool_calls_by_source %}
+          {% for src, cnt in tool_calls_by_source.items() %}
+            {{ src }}={{ cnt }}{% if not loop.last %}, {% endif %}
+          {% endfor %}
+        {% else %}
+          intake={{ pkg.usage.config.get("intake_broker_calls", "-") }}, investigation={{ pkg.usage.config.get("investigation_broker_calls", "-") }}
+        {% endif %}
+      </div>
+      <div class="label">Model calls</div>
+      <div class="mono">{{ pkg.usage.config.get("model_calls", "-") }}</div>
+      <div class="label">Loops executed</div>
+      <div class="mono">{{ pkg.investigation.loops|length }}</div>
+      <div class="label">Hypotheses (opened / closed)</div>
+      <div class="mono">{{ hyp_open }} open / {{ hyp_closed }} closed (total {{ pkg.investigation.hypotheses|length }})</div>
+    </div>
+  </details>
+
+  <details open>
     <summary>Causal Chain &amp; Verified Claims ({{ pkg.investigation.causal_links|length }} link(s), {{ pkg.diagnosis.claims|length }} claim(s))</summary>
     <h2>Causal Links</h2>
     {% if pkg.investigation.causal_links %}

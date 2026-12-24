@@ -1,0 +1,115 @@
+{
+  "status": "COMPLETE",
+  "stop_reason": "no new evidence found during widening",
+  "trace": [
+    {
+      "step": "change_candidates",
+      "detail": "Found 1 change candidate(s) within 4.0h window.",
+      "evidence_ids": [
+        "E-007"
+      ],
+      "loop": 0
+    },
+    {
+      "step": "grounded_terms",
+      "detail": "Selected 1 grounded search term(s): ['orders_curated']",
+      "evidence_ids": [],
+      "loop": 0
+    },
+    {
+      "step": "search",
+      "detail": "Executed search on files path='.' -> 2 item(s)",
+      "evidence_ids": [
+        "E-008",
+        "E-009"
+      ],
+      "loop": 0
+    },
+    {
+      "step": "generate_hypotheses",
+      "detail": "Generated 2 deterministic hypothesis candidate(s).",
+      "evidence_ids": [],
+      "loop": 0
+    },
+    {
+      "step": "evaluate_hypothesis",
+      "detail": "H-001 -> supports (E-007)",
+      "evidence_ids": [
+        "E-007"
+      ],
+      "loop": 0
+    },
+    {
+      "step": "evaluate_hypothesis",
+      "detail": "H-002 -> supports (E-009)",
+      "evidence_ids": [
+        "E-009"
+      ],
+      "loop": 0
+    },
+    {
+      "step": "widen_retrieval",
+      "detail": "Starting single widening iteration: multiple supported hypotheses; widening for disambiguation",
+      "evidence_ids": [],
+      "loop": 1
+    },
+    {
+      "step": "stop_widening",
+      "detail": "no new evidence found during widening",
+      "evidence_ids": [],
+      "loop": 1
+    }
+  ],
+  "audit_log": [
+    {
+      "seq": 1,
+      "timestamp": "2026-12-23T00:37:31.552307Z",
+      "verb": "search",
+      "source": "files",
+      "arguments": {
+        "query": "orders_curated"
+      },
+      "outcome": "allowed",
+      "reason": "ok"
+    }
+  ],
+  "verification": {
+    "verified_claims": [],
+    "removed_claims": [],
+    "claim_checks": [],
+    "causal_link_checks": [
+      {
+        "cause": "projects/demo-proj/datasets/orders_curated",
+        "effect": "orders_extractor",
+        "relation": "may contribute to failure in",
+        "evidence_ids": [
+          "E-007"
+        ],
+        "verified": true,
+        "has_graph_path": null,
+        "ordering_status": "unknown",
+        "reasons": []
+      }
+    ],
+    "verified_causal_links": [
+      {
+        "cause": "projects/demo-proj/datasets/orders_curated",
+        "effect": "orders_extractor",
+        "relation": "may contribute to failure in",
+        "evidence_ids": [
+          "E-007"
+        ]
+      }
+    ],
+    "unverified_causal_links": [],
+    "absence_claim_ids": [],
+    "ordering_risks": [
+      "Overlapping time span (1 overlapping pairs; examples: E-009 inside E-006): ordering within that window is unresolved; a narrower line-level search is needed."
+    ],
+    "cause_before_effect": null,
+    "symptom_equals_root_cause": false,
+    "root_cause_verified": false,
+    "effective_root_cause": null,
+    "notes": []
+  }
+}

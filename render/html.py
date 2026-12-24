@@ -43,7 +43,6 @@ def render_package_html(package: Package) -> str:
     flagged_ids = {
         flag.evidence_id
         for flag in package.security.injection_flags
-        if flag.evidence_id in evidence_ids
     }
     caveats = ordering_caveats(package.investigation.evidence)
 
@@ -74,6 +73,42 @@ def render_package_html(package: Package) -> str:
         comp and comp != "unknown" and "unverified" not in comp
     )
 
+    # Affected components with evidence IDs (from evidence metadata/content).
+    def _ev_ids_for_component(name: str) -> list[str]:
+        low = name.strip().lower()
+        if not low:
+            return []
+        hits: list[str] = []
+        for ev in package.investigation.evidence:
+            meta_comp = str(ev.metadata.get("component", "")).lower()
+            ref_low = str(ev.metadata.get("reference", "")).lower()
+            if low == meta_comp or low in ref_low or low in ev.content.lower():
+                hits.append(ev.id)
+        return hits[:5]
+
+    dep_trace = package.investigation.dependency_trace
+    has_graph_data = bool(dep_trace.upstream or dep_trace.downstream)
+    upstream_rows = [
+        {"name": n, "evidence_ids": _ev_ids_for_component(n)}
+        for n in dep_trace.upstream
+    ]
+    downstream_rows = [
+        {"name": n, "evidence_ids": _ev_ids_for_component(n)}
+        for n in dep_trace.downstream
+    ]
+    first_comp_ev = (
+        _ev_ids_for_component(package.incident.first_affected_component)
+        if package.incident.first_affected_component
+        else []
+    )
+
+    # Investigation activities summary.
+    tool_calls_by_source = package.usage.config.get("tool_calls_by_source") or {}
+    hyp_open = sum(1 for h in package.investigation.hypotheses if h.status == "open")
+    hyp_closed = sum(
+        1 for h in package.investigation.hypotheses if h.status in ("supported", "rejected")
+    )
+
     return template.render(
         pkg=package,
         evidence_ids=evidence_ids,
@@ -83,6 +118,13 @@ def render_package_html(package: Package) -> str:
         rubric_lines=rubric_lines,
         confidence_one_line=confidence_one_line,
         component_verified=component_verified,
+        has_graph_data=has_graph_data,
+        first_comp_ev=first_comp_ev,
+        upstream_rows=upstream_rows,
+        downstream_rows=downstream_rows,
+        tool_calls_by_source=tool_calls_by_source,
+        hyp_open=hyp_open,
+        hyp_closed=hyp_closed,
     )
 
 

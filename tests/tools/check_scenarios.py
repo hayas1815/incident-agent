@@ -152,6 +152,11 @@ def check_bundle_and_expected(
     # 4. QUOTE REACHABILITY
     ledger = _ingest_real_bundle(bundle)
     all_ev = ledger.all()
+    search_broker = ReadOnlyBroker(
+        {"files": make_bundle_source(bundle, clock=_fixed_clock)},
+        session,
+        clock=_fixed_clock,
+    )
     reach_fail = False
     for req in exp.required_evidence:
         hint_low = req.reference_hint.lower()
@@ -164,6 +169,17 @@ def check_bundle_and_expected(
                     found_exact = True
                     break
                 found_other_ref = True
+        if not found_exact:
+            # For files truncated by the default 64 KiB read cap, verify reachability via broker search.
+            sres = search_broker.call("search", "files", query=req.quote, path="")
+            s_evs = ledger.ingest(sres)
+            for ev in s_evs:
+                if ledger.contains_quote(ev.id, req.quote):
+                    ref_low = str(ev.metadata.get("reference", "")).lower()
+                    if hint_low in ref_low or hint_low in sres.content.lower():
+                        found_exact = True
+                        break
+                    found_other_ref = True
         if found_exact:
             print(f"  [OK] quote: {req.reference_hint} -> {req.quote!r}")
         elif found_other_ref:

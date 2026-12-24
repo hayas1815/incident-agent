@@ -1,0 +1,31 @@
+{
+  "model": "qwen3.5:4b",
+  "version": "qwen3.5:4b@7f3251fa6878a78a",
+  "prompt_hashes": [
+    "edb02b0083eb21c9f041ba207bd134a4eb8b0b381199eda025a47a833824b17b",
+    "85b117d53bbb8386f8a352a27efebdac36e13379f122f1735e7c51b85d146187",
+    "608a517bd147b1fb171da51514eb1f678cffb0dd2f43dbcdaf5fed80f8752711"
+  ],
+  "seed": 0,
+  "config": {
+    "provider": "ollama",
+    "num_ctx": 8192,
+    "triage_context_token_budget": 5000,
+    "wall_clock_budget_seconds": 900.0,
+    "stage_times_seconds": {
+      "intake": 0.0299,
+      "graph_timeline": 0.0012,
+      "triage": 10.5216,
+      "investigate": 30.4656,
+      "diagnose": 5.7796,
+      "total": 46.8086
+    },
+    "intake_broker_calls": 22,
+    "investigation_broker_calls": 7,
+    "model_calls": 10
+  },
+  "input_tokens": 17349,
+  "output_tokens": 1064,
+  "tool_calls": 29,
+  "wall_clock_seconds": 46.8086
+}

@@ -1,0 +1,785 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Incident Package: far_from_cause_dev</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #111;
+      background: #fff;
+      margin: 20px auto;
+      max-width: 1000px;
+      padding: 0 16px 40px;
+      line-height: 1.45;
+      font-size: 14px;
+    }
+    h1 { font-size: 20px; margin: 0 0 8px; }
+    h2 { font-size: 15px; margin: 14px 0 6px; }
+    .summary-box {
+      border: 2px solid #222;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      background: #fafafa;
+    }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      gap: 4px 12px;
+      margin: 8px 0;
+    }
+    .label { font-weight: 600; color: #333; }
+    .banner {
+      border: 1px solid #666;
+      padding: 8px 10px;
+      margin-top: 10px;
+      background: #f0f0f0;
+      font-weight: 600;
+    }
+    .warn {
+      border-left: 3px solid #993300;
+      padding: 4px 10px;
+      background: #fff8f5;
+      margin: 6px 0;
+    }
+    details {
+      border: 1px solid #bbb;
+      margin: 10px 0;
+      padding: 6px 12px;
+    }
+    summary {
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0;
+      font-size: 13px;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 5px 7px;
+      vertical-align: top;
+      text-align: left;
+    }
+    th { background: #f3f3f3; }
+    pre {
+      background: #f7f7f7;
+      border: 1px solid #ddd;
+      padding: 8px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 4px 0;
+      font-size: 12px;
+    }
+    .ev-item {
+      border-top: 1px solid #ddd;
+      padding: 8px 0;
+    }
+    .tag {
+      display: inline-block;
+      border: 1px solid #555;
+      padding: 0 5px;
+      font-size: 11px;
+      margin-left: 4px;
+    }
+    .tag-flag {
+      border-color: #993300;
+      color: #993300;
+      font-weight: 600;
+    }
+    .placeholder {
+      border: 1px dashed #666;
+      padding: 10px 14px;
+      margin-top: 18px;
+      background: #fcfcfc;
+    }
+    a { color: #0645ad; }
+    ul { margin: 4px 0 8px 18px; padding: 0; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <section class="summary-box" id="summary">
+    <h1>far_from_cause_dev: bi_export returned empty report</h1>
+    <div class="summary-grid">
+      <div class="label">Assessment</div>
+      <div>Real incident</div>
+
+      <div class="label">Failure domain</div>
+      <div>
+        sql_or_transformation_error
+      </div>
+
+      <div class="label">Severity</div>
+      <div>high — Business impact: The bi_export job returned an empty report (E-003), indicating no data was processed for the reporting period. SLA impact: Not available in evidence; however, the high severity alert and zero-row output suggest a breach of expected data availability. Downstream spread: The...</div>
+
+      <div class="label">First affected component</div>
+      <div>
+        ingest_sales
+        (verified)
+      </div>
+
+      <div class="label">ROOT CAUSE</div>
+      <div><strong>Not determined</strong></div>
+
+      <div class="label">SYMPTOM</div>
+      <div>bi_export returned empty report</div>
+
+      <div class="label">CONFIDENCE</div>
+      <div>
+        <strong>low</strong>
+        (0.00) —
+        Base 0.15; Final 0.00 (low)
+      </div>
+
+      <div class="label">What we could not verify</div>
+      <div>
+          <ul>
+              <li>Missing data: Check source columns for edge-case values referenced by the failing expression</li>
+              <li>verification of partition filter logic in ingest_sales</li>
+              <li>confirmation that fct_sales intermediate shuffle spill was caused by data loss rather than resource constraints</li>
+              <li>direct verified evidence establishing root cause</li>
+          </ul>
+      </div>
+
+      <div class="label">Injection warnings</div>
+      <div>0</div>
+    </div>
+
+    <div class="banner">
+      Approval status: PENDING. No change was applied. Recommendation is a Level 2 output.
+    </div>
+  </section>
+
+  <details open>
+    <summary>Causal Chain &amp; Verified Claims (0 link(s), 0 claim(s))</summary>
+    <h2>Causal Links</h2>
+      <p>No verified causal links recorded.</p>
+
+    <h2>Verified Claims</h2>
+      <p>No verified claims.</p>
+  </details>
+
+  <details>
+    <summary>Hypotheses (5)</summary>
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Status</th><th>Statement</th><th>Supporting Evidence</th><th>Refuting Evidence</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+              <td class="mono">H-001</td>
+              <td>open</td>
+              <td>A recent edit modified a join, cast, filter, or expression in ingest_sales</td>
+              <td>
+-              </td>
+              <td>
+-              </td>
+            </tr>
+            <tr>
+              <td class="mono">H-002</td>
+              <td>open</td>
+              <td>Edge-case input values triggered an unguarded arithmetic or type error in ingest_sales</td>
+              <td>
+-              </td>
+              <td>
+-              </td>
+            </tr>
+            <tr>
+              <td class="mono">H-003</td>
+              <td>open</td>
+              <td>A recent edit modified a join, cast, filter, or expression in fct_sales</td>
+              <td>
+-              </td>
+              <td>
+-              </td>
+            </tr>
+            <tr>
+              <td class="mono">H-004</td>
+              <td>rejected</td>
+              <td>Edge-case input values triggered an unguarded arithmetic or type error in fct_sales</td>
+              <td>
+-              </td>
+              <td>
+                  <a href="#ev-E-004" class="mono">E-004</a>              </td>
+            </tr>
+            <tr>
+              <td class="mono">H-005</td>
+              <td>rejected</td>
+              <td>A recent edit modified a join, cast, filter, or expression in bi_export</td>
+              <td>
+-              </td>
+              <td>
+                  <a href="#ev-E-010" class="mono">E-010</a>              </td>
+            </tr>
+        </tbody>
+      </table>
+  </details>
+
+  <details>
+    <summary>Timeline (8 event(s))</summary>
+      <div class="warn">
+        <strong>Ordering caveats:</strong>
+        <ul>
+            <li>Overlapping time span (9 overlapping pairs; examples: E-004 inside E-011, E-004 inside E-015, E-010 inside E-004): ordering within that window is unresolved; a narrower line-level search is needed.</li>
+        </ul>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Timestamp (UTC)</th><th>Description</th><th>Evidence</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+              <td class="mono">2026-12-10T09:00:00+00:00</td>
+              <td>git_commit: a056b53616 feat: initial sales ingest query</td>
+              <td>
+                  <a href="#ev-E-009" class="mono">E-009</a>              </td>
+            </tr>
+            <tr>
+              <td class="mono">2026-12-10T09:00:00+00:00</td>
+              <td>git_commit: a056b53616 feat: initial sales ingest query</td>
+              <td>
+                  <a href="#ev-E-025" class="mono">E-025</a>              </td>
+            </tr>
+            <tr>
+              <td class="mono">2026-12-18T01:30:00+00:00</td>
+              <td>git_commit: b0c43f6d2e refactor: partition_date omitted from projection</td>
+              <td>
+                  <a href="#ev-E-008" class="mono">E-008</a>              </td>
+            </tr>
+            <tr>
+              <td class="mono">2026-12-18T01:30:00+00:00</td>
+              <td>git_commit: b0c43f6d2e refactor: partition_date omitted from projection</td>
+              <td>
+                  <a href="#ev-E-024" class="mono">E-024</a>              </td>
+            </tr>
+            <tr>
+              <td class="mono">2026-12-18T01:40:00+00:00</td>
+              <td>log_chunk | span=1500s: 2026-12-18T01:40:00Z WARN ingest_sales partition filter matched 0 partitions</td>
+              <td>
+                  <a href="#ev-E-004" class="mono">E-004</a>              </td>
+            </tr>
+            <tr>
+              <td class="mono">2026-12-18T01:40:00+00:00</td>
+              <td>log_search_excerpt | span=1500s: 1  2026-12-18T01:40:00Z WARN ingest_sales partition filter matched 0 partitions</td>
+              <td>
+                  <a href="#ev-E-011" class="mono">E-011</a>              </td>
+            </tr>
+            <tr>
+              <td class="mono">2026-12-18T01:40:00+00:00</td>
+              <td>log_search_excerpt | span=1500s: 1  2026-12-18T01:40:00Z WARN ingest_sales partition filter matched 0 partitions</td>
+              <td>
+                  <a href="#ev-E-015" class="mono">E-015</a>              </td>
+            </tr>
+            <tr>
+              <td class="mono">2026-12-18T02:05:00+00:00</td>
+              <td>log_search_excerpt: 3    &#34;fired_at&#34;: &#34;2026-12-18T02:05:00Z&#34;,</td>
+              <td>
+                  <a href="#ev-E-010" class="mono">E-010</a>              </td>
+            </tr>
+        </tbody>
+      </table>
+  </details>
+
+  <details>
+    <summary>Dependency Trace</summary>
+    <p><strong>Upstream:</strong>
+        raw_sales
+    </p>
+    <p><strong>Downstream:</strong>
+        stg_sales, fct_sales, bi_export
+    </p>
+  </details>
+
+  <details>
+    <summary>Evidence (25 item(s))</summary>
+        <div class="ev-item" id="ev-E-001">
+          <div>
+            <strong class="mono">E-001</strong>
+            <span class="tag">files</span>
+            <span class="tag">json_record</span>
+          </div>
+          <div class="mono">
+            ref: manifest.json [bytes 0..24] [record 1]
+            | time: none          </div>
+          <pre>{
+  &#34;timezone&#34;: &#34;UTC&#34;
+}</pre>
+        </div>
+        <div class="ev-item" id="ev-E-002">
+          <div>
+            <strong class="mono">E-002</strong>
+            <span class="tag">files</span>
+            <span class="tag">text_chunk</span>
+          </div>
+          <div class="mono">
+            ref: git/sql/ingest_sales.sql [bytes 0..51] [lines 1-1]
+            | time: none          </div>
+          <pre>SELECT sale_id, store_id, total_amt FROM raw_sales</pre>
+        </div>
+        <div class="ev-item" id="ev-E-003">
+          <div>
+            <strong class="mono">E-003</strong>
+            <span class="tag">files</span>
+            <span class="tag">json_record</span>
+          </div>
+          <div class="mono">
+            ref: alerts/01_alert.json [bytes 0..134] [record 1]
+            | time: none          </div>
+          <pre>{
+  &#34;alert_id&#34;: &#34;EVT-301&#34;,
+  &#34;fired_at&#34;: &#34;2026-12-18T02:05:00Z&#34;,
+  &#34;severity&#34;: &#34;high&#34;,
+  &#34;title&#34;: &#34;bi_export returned empty report&#34;
+}</pre>
+        </div>
+        <div class="ev-item" id="ev-E-004">
+          <div>
+            <strong class="mono">E-004</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_chunk</span>
+          </div>
+          <div class="mono">
+            ref: logs/ingest.log [bytes 0..212] [lines 1-3]
+            | time: 2026-12-18T01:40:00+00:00          </div>
+          <pre>2026-12-18T01:40:00Z WARN ingest_sales partition filter matched 0 partitions
+2026-12-18T01:55:00Z ERROR fct_sales Intermediate shuffle spill high
+2026-12-18T02:05:00Z ERROR bi_export Export completed with 0 rows</pre>
+        </div>
+        <div class="ev-item" id="ev-E-005">
+          <div>
+            <strong class="mono">E-005</strong>
+            <span class="tag">files</span>
+            <span class="tag">json_record</span>
+          </div>
+          <div class="mono">
+            ref: metadata/run_history.json [bytes 0..319] [record 1]
+            | time: none          </div>
+          <pre>{
+  &#34;end&#34;: &#34;2026-12-18T01:05:00Z&#34;,
+  &#34;run_id&#34;: &#34;ing_prev&#34;,
+  &#34;start&#34;: &#34;2026-12-18T01:00:00Z&#34;,
+  &#34;state&#34;: &#34;success&#34;,
+  &#34;task&#34;: &#34;ingest_sales&#34;
+}</pre>
+        </div>
+        <div class="ev-item" id="ev-E-006">
+          <div>
+            <strong class="mono">E-006</strong>
+            <span class="tag">files</span>
+            <span class="tag">json_record</span>
+          </div>
+          <div class="mono">
+            ref: metadata/run_history.json [bytes 0..319] [record 2]
+            | time: none          </div>
+          <pre>{
+  &#34;end&#34;: &#34;2026-12-18T01:40:00Z&#34;,
+  &#34;run_id&#34;: &#34;ing_next&#34;,
+  &#34;start&#34;: &#34;2026-12-18T01:39:00Z&#34;,
+  &#34;state&#34;: &#34;success&#34;,
+  &#34;task&#34;: &#34;ingest_sales&#34;
+}</pre>
+        </div>
+        <div class="ev-item" id="ev-E-007">
+          <div>
+            <strong class="mono">E-007</strong>
+            <span class="tag">files</span>
+            <span class="tag">json_record</span>
+          </div>
+          <div class="mono">
+            ref: metadata/lineage.json [bytes 0..438] [record 1]
+            | time: none          </div>
+          <pre>{
+  &#34;edges&#34;: [
+    [
+      &#34;ingest_sales&#34;,
+      &#34;stg_sales&#34;
+    ],
+    [
+      &#34;stg_sales&#34;,
+      &#34;fct_sales&#34;
+    ],
+    [
+      &#34;fct_sales&#34;,
+      &#34;bi_export&#34;
+    ]
+  ],
+  &#34;nodes&#34;: [
+    {
+      &#34;id&#34;: &#34;ingest_sales&#34;,
+      &#34;type&#34;: &#34;transform&#34;
+    },
+    {
+      &#34;id&#34;: &#34;stg_sales&#34;,
+      &#34;type&#34;: &#34;table&#34;
+    },
+    {
+      &#34;id&#34;: &#34;fct_sales&#34;,
+      &#34;type&#34;: &#34;table&#34;
+    },
+    {
+      &#34;id&#34;: &#34;bi_export&#34;,
+      &#34;type&#34;: &#34;export&#34;
+    }
+  ]
+}</pre>
+        </div>
+        <div class="ev-item" id="ev-E-008">
+          <div>
+            <strong class="mono">E-008</strong>
+            <span class="tag">git</span>
+            <span class="tag">git_commit</span>
+          </div>
+          <div class="mono">
+            ref: git log --no-ext-diff --no-textconv -n30 -p HEAD @ b0c43f6d2e9c752595334d3c3a7d18181b3d5c67 [commit b0c43f6d2e9c]
+            | time: 2026-12-18T01:30:00+00:00          </div>
+          <pre>commit b0c43f6d2e9c752595334d3c3a7d18181b3d5c67
+Author: Platform Bot &lt;platform-bot@example.iam.gserviceaccount.com&gt;
+Date:   Fri Dec 18 01:30:00 2026 +0000
+
+    refactor: partition_date omitted from projection
+
+diff --git a/sql/ingest_sales.sql b/sql/ingest_sales.sql
+index cba0276..07c0ba5 100644
+--- a/sql/ingest_sales.sql
++++ b/sql/ingest_sales.sql
+@@ -1 +1 @@
+-SELECT sale_id, store_id, total_amt, partition_date FROM raw_sales
++SELECT sale_id, store_id, total_amt FROM raw_sales</pre>
+        </div>
+        <div class="ev-item" id="ev-E-009">
+          <div>
+            <strong class="mono">E-009</strong>
+            <span class="tag">git</span>
+            <span class="tag">git_commit</span>
+          </div>
+          <div class="mono">
+            ref: git log --no-ext-diff --no-textconv -n30 -p HEAD @ b0c43f6d2e9c752595334d3c3a7d18181b3d5c67 [commit a056b5361668]
+            | time: 2026-12-10T09:00:00+00:00          </div>
+          <pre>commit a056b5361668b219a18af0f8c0e5738b82dde541
+Author: Platform Bot &lt;platform-bot@example.iam.gserviceaccount.com&gt;
+Date:   Thu Dec 10 09:00:00 2026 +0000
+
+    feat: initial sales ingest query
+
+diff --git a/sql/ingest_sales.sql b/sql/ingest_sales.sql
+new file mode 100644
+index 0000000..cba0276
+--- /dev/null
++++ b/sql/ingest_sales.sql
+@@ -0,0 +1 @@
++SELECT sale_id, store_id, total_amt, partition_date FROM raw_sales</pre>
+        </div>
+        <div class="ev-item" id="ev-E-010">
+          <div>
+            <strong class="mono">E-010</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_search_excerpt</span>
+          </div>
+          <div class="mono">
+            ref: alerts/01_alert.json [lines 3-6]
+            | time: 2026-12-18T02:05:00+00:00          </div>
+          <pre>3    &#34;fired_at&#34;: &#34;2026-12-18T02:05:00Z&#34;,
+4    &#34;severity&#34;: &#34;high&#34;,
+5&gt;   &#34;title&#34;: &#34;bi_export returned empty report&#34;
+6  }</pre>
+        </div>
+        <div class="ev-item" id="ev-E-011">
+          <div>
+            <strong class="mono">E-011</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_search_excerpt</span>
+          </div>
+          <div class="mono">
+            ref: logs/ingest.log [lines 1-3]
+            | time: 2026-12-18T01:40:00+00:00          </div>
+          <pre>1  2026-12-18T01:40:00Z WARN ingest_sales partition filter matched 0 partitions
+2  2026-12-18T01:55:00Z ERROR fct_sales Intermediate shuffle spill high
+3&gt; 2026-12-18T02:05:00Z ERROR bi_export Export completed with 0 rows</pre>
+        </div>
+        <div class="ev-item" id="ev-E-012">
+          <div>
+            <strong class="mono">E-012</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_search_excerpt</span>
+          </div>
+          <div class="mono">
+            ref: metadata/lineage.json [lines 11-15]
+            | time: none          </div>
+          <pre>11      [
+12        &#34;fct_sales&#34;,
+13&gt;       &#34;bi_export&#34;
+14      ]
+15    ],</pre>
+        </div>
+        <div class="ev-item" id="ev-E-013">
+          <div>
+            <strong class="mono">E-013</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_search_excerpt</span>
+          </div>
+          <div class="mono">
+            ref: metadata/lineage.json [lines 28-32]
+            | time: none          </div>
+          <pre>28      },
+29      {
+30&gt;       &#34;id&#34;: &#34;bi_export&#34;,
+31        &#34;type&#34;: &#34;export&#34;
+32      }</pre>
+        </div>
+        <div class="ev-item" id="ev-E-014">
+          <div>
+            <strong class="mono">E-014</strong>
+            <span class="tag">files</span>
+            <span class="tag">unparsed_binary</span>
+          </div>
+          <div class="mono">
+            ref: . [lines 1-3]
+            | time: none          </div>
+          <pre>Binary or non-text content could not be parsed as readable text.</pre>
+        </div>
+        <div class="ev-item" id="ev-E-015">
+          <div>
+            <strong class="mono">E-015</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_search_excerpt</span>
+          </div>
+          <div class="mono">
+            ref: logs/ingest.log [lines 1-3]
+            | time: 2026-12-18T01:40:00+00:00          </div>
+          <pre>1  2026-12-18T01:40:00Z WARN ingest_sales partition filter matched 0 partitions
+2&gt; 2026-12-18T01:55:00Z ERROR fct_sales Intermediate shuffle spill high
+3  2026-12-18T02:05:00Z ERROR bi_export Export completed with 0 rows</pre>
+        </div>
+        <div class="ev-item" id="ev-E-016">
+          <div>
+            <strong class="mono">E-016</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_search_excerpt</span>
+          </div>
+          <div class="mono">
+            ref: metadata/lineage.json [lines 7-11]
+            | time: none          </div>
+          <pre>7      [
+8        &#34;stg_sales&#34;,
+9&gt;       &#34;fct_sales&#34;
+10      ],
+11      [</pre>
+        </div>
+        <div class="ev-item" id="ev-E-017">
+          <div>
+            <strong class="mono">E-017</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_search_excerpt</span>
+          </div>
+          <div class="mono">
+            ref: metadata/lineage.json [lines 10-14]
+            | time: none          </div>
+          <pre>10      ],
+11      [
+12&gt;       &#34;fct_sales&#34;,
+13        &#34;bi_export&#34;
+14      ]</pre>
+        </div>
+        <div class="ev-item" id="ev-E-018">
+          <div>
+            <strong class="mono">E-018</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_search_excerpt</span>
+          </div>
+          <div class="mono">
+            ref: metadata/lineage.json [lines 24-28]
+            | time: none          </div>
+          <pre>24      },
+25      {
+26&gt;       &#34;id&#34;: &#34;fct_sales&#34;,
+27        &#34;type&#34;: &#34;table&#34;
+28      },</pre>
+        </div>
+        <div class="ev-item" id="ev-E-019">
+          <div>
+            <strong class="mono">E-019</strong>
+            <span class="tag">files</span>
+            <span class="tag">unparsed_binary</span>
+          </div>
+          <div class="mono">
+            ref: . [lines 1-20]
+            | time: none          </div>
+          <pre>Binary or non-text content could not be parsed as readable text.</pre>
+        </div>
+        <div class="ev-item" id="ev-E-020">
+          <div>
+            <strong class="mono">E-020</strong>
+            <span class="tag">files</span>
+            <span class="tag">search_excerpt</span>
+          </div>
+          <div class="mono">
+            ref: git/sql/ingest_sales.sql [lines 1-1]
+            | time: none          </div>
+          <pre>1&gt; SELECT sale_id, store_id, total_amt FROM raw_sales</pre>
+        </div>
+        <div class="ev-item" id="ev-E-021">
+          <div>
+            <strong class="mono">E-021</strong>
+            <span class="tag">files</span>
+            <span class="tag">search_excerpt</span>
+          </div>
+          <div class="mono">
+            ref: metadata/lineage.json [lines 3-7]
+            | time: none          </div>
+          <pre>3      [
+4        &#34;ingest_sales&#34;,
+5&gt;       &#34;stg_sales&#34;
+6      ],
+7      [</pre>
+        </div>
+        <div class="ev-item" id="ev-E-022">
+          <div>
+            <strong class="mono">E-022</strong>
+            <span class="tag">files</span>
+            <span class="tag">search_excerpt</span>
+          </div>
+          <div class="mono">
+            ref: metadata/lineage.json [lines 6-10]
+            | time: none          </div>
+          <pre>6      ],
+7      [
+8&gt;       &#34;stg_sales&#34;,
+9        &#34;fct_sales&#34;
+10      ],</pre>
+        </div>
+        <div class="ev-item" id="ev-E-023">
+          <div>
+            <strong class="mono">E-023</strong>
+            <span class="tag">files</span>
+            <span class="tag">search_excerpt</span>
+          </div>
+          <div class="mono">
+            ref: metadata/lineage.json [lines 20-24]
+            | time: none          </div>
+          <pre>20      },
+21      {
+22&gt;       &#34;id&#34;: &#34;stg_sales&#34;,
+23        &#34;type&#34;: &#34;table&#34;
+24      },</pre>
+        </div>
+        <div class="ev-item" id="ev-E-024">
+          <div>
+            <strong class="mono">E-024</strong>
+            <span class="tag">git</span>
+            <span class="tag">git_commit</span>
+          </div>
+          <div class="mono">
+            ref: git log --no-ext-diff --no-textconv -n50 -p HEAD -- sql/ingest_sales.sql @ b0c43f6d2e9c752595334d3c3a7d18181b3d5c67 [commit b0c43f6d2e9c]
+            | time: 2026-12-18T01:30:00+00:00          </div>
+          <pre>commit b0c43f6d2e9c752595334d3c3a7d18181b3d5c67
+Author: Platform Bot &lt;platform-bot@example.iam.gserviceaccount.com&gt;
+Date:   Fri Dec 18 01:30:00 2026 +0000
+
+    refactor: partition_date omitted from projection
+
+diff --git a/sql/ingest_sales.sql b/sql/ingest_sales.sql
+index cba0276..07c0ba5 100644
+--- a/sql/ingest_sales.sql
++++ b/sql/ingest_sales.sql
+@@ -1 +1 @@
+-SELECT sale_id, store_id, total_amt, partition_date FROM raw_sales
++SELECT sale_id, store_id, total_amt FROM raw_sales</pre>
+        </div>
+        <div class="ev-item" id="ev-E-025">
+          <div>
+            <strong class="mono">E-025</strong>
+            <span class="tag">git</span>
+            <span class="tag">git_commit</span>
+          </div>
+          <div class="mono">
+            ref: git log --no-ext-diff --no-textconv -n50 -p HEAD -- sql/ingest_sales.sql @ b0c43f6d2e9c752595334d3c3a7d18181b3d5c67 [commit a056b5361668]
+            | time: 2026-12-10T09:00:00+00:00          </div>
+          <pre>commit a056b5361668b219a18af0f8c0e5738b82dde541
+Author: Platform Bot &lt;platform-bot@example.iam.gserviceaccount.com&gt;
+Date:   Thu Dec 10 09:00:00 2026 +0000
+
+    feat: initial sales ingest query
+
+diff --git a/sql/ingest_sales.sql b/sql/ingest_sales.sql
+new file mode 100644
+index 0000000..cba0276
+--- /dev/null
++++ b/sql/ingest_sales.sql
+@@ -0,0 +1 @@
++SELECT sale_id, store_id, total_amt, partition_date FROM raw_sales</pre>
+        </div>
+  </details>
+
+  <details>
+    <summary>Confidence Rubric</summary>
+    <ul>
+        <li>Base 0.15</li>
+        <li>+0.15 change or audit event found in plausible window before first failure</li>
+        <li>+0.15 2 competing hypothesis(es) refuted with evidence</li>
+        <li>-0.15 1 ordering or timezone risk(s)</li>
+        <li>-0.30 4 missing evidence item(s)</li>
+        <li>capped at low: no verified root-cause claim</li>
+        <li>Final 0.00 (low)</li>
+    </ul>
+  </details>
+
+  <details>
+    <summary>Security (0 flag(s), 0 masked)</summary>
+    <p><strong>Masked count:</strong> 0</p>
+      <p>No injection flags raised.</p>
+  </details>
+
+  <details>
+    <summary>Investigation Loops (1)</summary>
+      <table>
+        <thead>
+          <tr><th>From</th><th>To</th><th>Reason</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+              <td>evaluate_hypotheses</td>
+              <td>widen_retrieval</td>
+              <td>no supported hypothesis found after initial evaluation</td>
+            </tr>
+        </tbody>
+      </table>
+  </details>
+
+  <details>
+    <summary>Usage &amp; Run Manifest</summary>
+    <div class="summary-grid">
+      <div class="label">Model tag</div>
+      <div class="mono">qwen3.5:4b</div>
+      <div class="label">Model version / digest</div>
+      <div class="mono">qwen3.5:4b@7f3251fa6878a78a</div>
+      <div class="label">Tokens (in / out)</div>
+      <div class="mono">17349 / 1064</div>
+      <div class="label">Tool calls (total)</div>
+      <div class="mono">29</div>
+      <div class="label">Intake broker calls</div>
+      <div class="mono">22</div>
+      <div class="label">Investigation broker calls</div>
+      <div class="mono">7</div>
+      <div class="label">Model calls</div>
+      <div class="mono">10</div>
+      <div class="label">Wall clock (s)</div>
+      <div class="mono">46.809</div>
+      <div class="label">Seed</div>
+      <div class="mono">0</div>
+      <div class="label">Prompt hashes</div>
+      <div class="mono">edb02b0083eb21c9f041ba207bd134a4eb8b0b381199eda025a47a833824b17b, 85b117d53bbb8386f8a352a27efebdac36e13379f122f1735e7c51b85d146187, 608a517bd147b1fb171da51514eb1f678cffb0dd2f43dbcdaf5fed80f8752711</div>
+    </div>
+  </details>
+
+  <section class="placeholder" id="level2">
+    <h2>Level 2 Approval (Placeholder)</h2>
+    <p>No recommendation was generated for this Level 1 package. No change was applied.</p>
+    <p>Decision options for a future human reviewer (plain text, not interactive): <strong>approve</strong> | <strong>reject</strong> | <strong>request more investigation</strong>.</p>
+  </section>
+</body>
+</html>

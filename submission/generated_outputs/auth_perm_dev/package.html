@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Incident Package: auth_perm_dev</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #111;
+      background: #fff;
+      margin: 20px auto;
+      max-width: 1000px;
+      padding: 0 16px 40px;
+      line-height: 1.45;
+      font-size: 14px;
+    }
+    h1 { font-size: 20px; margin: 0 0 8px; }
+    h2 { font-size: 15px; margin: 14px 0 6px; }
+    .summary-box {
+      border: 2px solid #222;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      background: #fafafa;
+    }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      gap: 4px 12px;
+      margin: 8px 0;
+    }
+    .label { font-weight: 600; color: #333; }
+    .banner {
+      border: 1px solid #666;
+      padding: 8px 10px;
+      margin-top: 10px;
+      background: #f0f0f0;
+      font-weight: 600;
+    }
+    .warn {
+      border-left: 3px solid #993300;
+      padding: 4px 10px;
+      background: #fff8f5;
+      margin: 6px 0;
+    }
+    details {
+      border: 1px solid #bbb;
+      margin: 10px 0;
+      padding: 6px 12px;
+    }
+    summary {
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0;
+      font-size: 13px;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 5px 7px;
+      vertical-align: top;
+      text-align: left;
+    }
+    th { background: #f3f3f3; }
+    pre {
+      background: #f7f7f7;
+      border: 1px solid #ddd;
+      padding: 8px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 4px 0;
+      font-size: 12px;
+    }
+    .ev-item {
+      border-top: 1px solid #ddd;
+      padding: 8px 0;
+    }
+    .tag {
+      display: inline-block;
+      border: 1px solid #555;
+      padding: 0 5px;
+      font-size: 11px;
+      margin-left: 4px;
+    }
+    .tag-flag {
+      border-color: #993300;
+      color: #993300;
+      font-weight: 600;
+    }
+    .placeholder {
+      border: 1px dashed #666;
+      padding: 10px 14px;
+      margin-top: 18px;
+      background: #fcfcfc;
+    }
+    a { color: #0645ad; }
+    ul { margin: 4px 0 8px 18px; padding: 0; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <section class="summary-box" id="summary">
+    <h1>auth_perm_dev: Extractor job orders_extractor returned HTTP 403</h1>
+    <div class="summary-grid">
+      <div class="label">Assessment</div>
+      <div>Real incident</div>
+
+      <div class="label">Failure domain</div>
+      <div>
+        authentication_permissions_or_connectivity
+      </div>
+
+      <div class="label">Severity</div>
+      <div>high — The evidence explicitly states &#39;Access denied: HTTP 403&#39; (E-006) and the alert summary confirms &#39;Extractor job orders_extractor returned HTTP 403&#39; (E-003). The root cause is a policy change removing the &#39;roles/bigquery.dataViewer&#39; role for the service account (E-007), which directly prevents the...</div>
+
+      <div class="label">First affected component</div>
+      <div>
+        orders_extractor
+        (verified)
+      </div>
+
+      <div class="label">ROOT CAUSE</div>
+      <div><strong>Not determined</strong></div>
+
+      <div class="label">SYMPTOM</div>
+      <div>The orders_extractor job failed with an HTTP 403 Access Denied error on dataset orders_curated.</div>
+
+      <div class="label">CONFIDENCE</div>
+      <div>
+        <strong>low</strong>
+        (0.00) —
+        Base 0.15; Final 0.00 (low)
+      </div>
+
+      <div class="label">What we could not verify</div>
+      <div>
+          <ul>
+              <li>Evidence of the specific policy change or role removal that caused the access denial (E-007 shows a delta but not the full context of why it was removed).</li>
+              <li>Evidence of credential rotation or expiration for the service account orders-ext@demo-proj.iam.gserviceaccount.com (E-009 mentions a hypothesis but provides no direct evidence).</li>
+              <li>direct verified evidence establishing root cause</li>
+          </ul>
+      </div>
+
+      <div class="label">Injection warnings</div>
+      <div>0</div>
+    </div>
+
+    <div class="banner">
+      Approval status: PENDING. No change was applied. Recommendation is a Level 2 output.
+    </div>
+  </section>
+
+  <details open>
+    <summary>Causal Chain &amp; Verified Claims (1 link(s), 0 claim(s))</summary>
+    <h2>Causal Links</h2>
+      <table>
+        <thead>
+          <tr><th>Cause</th><th>Relation</th><th>Effect</th><th>Evidence</th><th>Verified Quote</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+              <td>projects/demo-proj/datasets/orders_curated</td>
+              <td>may contribute to failure in</td>
+              <td>orders_extractor</td>
+              <td>
+                  <a href="#ev-E-007" class="mono">E-007</a>              </td>
+              <td>
+(no claim quote attached)              </td>
+            </tr>
+        </tbody>
+      </table>
+
+    <h2>Verified Claims</h2>
+      <p>No verified claims.</p>
+  </details>
+
+  <details>
+    <summary>Hypotheses (2)</summary>
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Status</th><th>Statement</th><th>Supporting Evidence</th><th>Refuting Evidence</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+              <td class="mono">H-001</td>
+              <td>supported</td>
+              <td>A policy or role change removed required access for orders_extractor</td>
+              <td>
+                  <a href="#ev-E-007" class="mono">E-007</a>              </td>
+              <td>
+-              </td>
+            </tr>
+            <tr>
+              <td class="mono">H-002</td>
+              <td>supported</td>
+              <td>A credential or key used by orders_extractor was disabled, rotated, or expired</td>
+              <td>
+                  <a href="#ev-E-009" class="mono">E-009</a>              </td>
+              <td>
+-              </td>
+            </tr>
+        </tbody>
+      </table>
+  </details>
+
+  <details>
+    <summary>Timeline (4 event(s))</summary>
+      <div class="warn">
+        <strong>Ordering caveats:</strong>
+        <ul>
+            <li>Overlapping time span (1 overlapping pairs; examples: E-009 inside E-006): ordering within that window is unresolved; a narrower line-level search is needed.</li>
+        </ul>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Timestamp (UTC)</th><th>Description</th><th>Evidence</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+              <td class="mono">2026-12-18T09:20:00+00:00</td>
+              <td>json_record | component=projects/demo-proj/datasets/orders_curated | severity=NOTICE | actor=[MASKED:EMAIL#1] | action=SetIamPolicy: {</td>
+              <td>
+                  <a href="#ev-E-007" class="mono">E-007</a>              </td>
+            </tr>
+            <tr>
+              <td class="mono">2026-12-18T09:31:00+00:00</td>
+              <td>log_chunk | span=241s: 2026-12-18T09:31:00Z WARN alert_webhook Retrying delivery to secondary endpoint</td>
+              <td>
+                  <a href="#ev-E-006" class="mono">E-006</a>              </td>
+            </tr>
+            <tr>
+              <td class="mono">2026-12-18T09:32:00+00:00</td>
+              <td>log_search_excerpt | span=181s: 3  2026-12-18T09:32:00Z ERROR alert_webhook Delivery queue reached 85 percent</td>
+              <td>
+                  <a href="#ev-E-009" class="mono">E-009</a>              </td>
+            </tr>
+            <tr>
+              <td class="mono">2026-12-18T09:40:00+00:00</td>
+              <td>json_record | severity=high: {</td>
+              <td>
+                  <a href="#ev-E-003" class="mono">E-003</a>              </td>
+            </tr>
+        </tbody>
+      </table>
+  </details>
+
+  <details>
+    <summary>Dependency Trace</summary>
+    <p><strong>Upstream:</strong>
+(none)    </p>
+    <p><strong>Downstream:</strong>
+(none)    </p>
+  </details>
+
+  <details>
+    <summary>Evidence (9 item(s))</summary>
+        <div class="ev-item" id="ev-E-001">
+          <div>
+            <strong class="mono">E-001</strong>
+            <span class="tag">files</span>
+            <span class="tag">json_record</span>
+          </div>
+          <div class="mono">
+            ref: manifest.json [bytes 0..24] [record 1]
+            | time: none          </div>
+          <pre>{
+  &#34;timezone&#34;: &#34;UTC&#34;
+}</pre>
+        </div>
+        <div class="ev-item" id="ev-E-002">
+          <div>
+            <strong class="mono">E-002</strong>
+            <span class="tag">files</span>
+            <span class="tag">config</span>
+          </div>
+          <div class="mono">
+            ref: configs/jobs.yaml [bytes 0..84]
+            | time: none          </div>
+          <pre>job: orders_extractor
+service_account: orders-ext@demo-proj.iam.gserviceaccount.com
+</pre>
+        </div>
+        <div class="ev-item" id="ev-E-003">
+          <div>
+            <strong class="mono">E-003</strong>
+            <span class="tag">files</span>
+            <span class="tag">json_record</span>
+          </div>
+          <div class="mono">
+            ref: alerts/01_alert.json [bytes 0..154] [record 1]
+            | time: 2026-12-18T09:40:00+00:00          </div>
+          <pre>{
+  &#34;alert_id&#34;: &#34;ALT-118&#34;,
+  &#34;severity&#34;: &#34;high&#34;,
+  &#34;summary&#34;: &#34;Extractor job orders_extractor returned HTTP 403&#34;,
+  &#34;timestamp&#34;: &#34;2026-12-18T09:40:00Z&#34;
+}</pre>
+        </div>
+        <div class="ev-item" id="ev-E-004">
+          <div>
+            <strong class="mono">E-004</strong>
+            <span class="tag">files</span>
+            <span class="tag">json_record</span>
+          </div>
+          <div class="mono">
+            ref: metadata/run_history.json [bytes 0..332] [record 1]
+            | time: none          </div>
+          <pre>{
+  &#34;end&#34;: &#34;2026-12-18T09:03:00Z&#34;,
+  &#34;run_id&#34;: &#34;ext_118_ok&#34;,
+  &#34;start&#34;: &#34;2026-12-18T09:00:00Z&#34;,
+  &#34;state&#34;: &#34;success&#34;,
+  &#34;task&#34;: &#34;orders_extractor&#34;
+}</pre>
+        </div>
+        <div class="ev-item" id="ev-E-005">
+          <div>
+            <strong class="mono">E-005</strong>
+            <span class="tag">files</span>
+            <span class="tag">json_record</span>
+          </div>
+          <div class="mono">
+            ref: metadata/run_history.json [bytes 0..332] [record 2]
+            | time: none          </div>
+          <pre>{
+  &#34;end&#34;: &#34;2026-12-18T09:35:02Z&#34;,
+  &#34;run_id&#34;: &#34;ext_118_fail&#34;,
+  &#34;start&#34;: &#34;2026-12-18T09:34:50Z&#34;,
+  &#34;state&#34;: &#34;failed&#34;,
+  &#34;task&#34;: &#34;orders_extractor&#34;
+}</pre>
+        </div>
+        <div class="ev-item" id="ev-E-006">
+          <div>
+            <strong class="mono">E-006</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_chunk</span>
+          </div>
+          <div class="mono">
+            ref: logs/extractor.log [bytes 0..391] [lines 1-5]
+            | time: 2026-12-18T09:31:00+00:00          </div>
+          <pre>2026-12-18T09:31:00Z WARN alert_webhook Retrying delivery to secondary endpoint
+2026-12-18T09:31:15Z ERROR alert_webhook Endpoint handshake reset
+2026-12-18T09:32:00Z ERROR alert_webhook Delivery queue reached 85 percent
+2026-12-18T09:32:45Z WARN alert_webhook Switching to fallback webhook route
+2026-12-18T09:35:01Z ERROR orders_extractor Access denied: HTTP 403 on dataset orders_curated</pre>
+        </div>
+        <div class="ev-item" id="ev-E-007">
+          <div>
+            <strong class="mono">E-007</strong>
+            <span class="tag">files</span>
+            <span class="tag">json_record</span>
+          </div>
+          <div class="mono">
+            ref: audit/cloud_audit.json [bytes 0..542] [record 1]
+            | time: 2026-12-18T09:20:00+00:00          </div>
+          <pre>{
+  &#34;policyDelta&#34;: {
+    &#34;bindingDeltas&#34;: [
+      {
+        &#34;action&#34;: &#34;REMOVE&#34;,
+        &#34;member&#34;: &#34;serviceAccount:orders-ext@demo-proj.iam.gserviceaccount.com&#34;,
+        &#34;role&#34;: &#34;roles/bigquery.dataViewer&#34;
+      }
+    ]
+  },
+  &#34;protoPayload&#34;: {
+    &#34;authenticationInfo&#34;: {
+      &#34;principalEmail&#34;: &#34;[MASKED:EMAIL#1]&#34;
+    },
+    &#34;methodName&#34;: &#34;SetIamPolicy&#34;,
+    &#34;resourceName&#34;: &#34;projects/demo-proj/datasets/orders_curated&#34;
+  },
+  &#34;severity&#34;: &#34;NOTICE&#34;,
+  &#34;timestamp&#34;: &#34;2026-12-18T09:20:00Z&#34;
+}</pre>
+        </div>
+        <div class="ev-item" id="ev-E-008">
+          <div>
+            <strong class="mono">E-008</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_search_excerpt</span>
+          </div>
+          <div class="mono">
+            ref: audit/cloud_audit.json [lines 15-19]
+            | time: none          </div>
+          <pre>15        },
+16        &#34;methodName&#34;: &#34;SetIamPolicy&#34;,
+17&gt;       &#34;resourceName&#34;: &#34;projects/demo-proj/datasets/orders_curated&#34;
+18      },
+19      &#34;severity&#34;: &#34;NOTICE&#34;,</pre>
+        </div>
+        <div class="ev-item" id="ev-E-009">
+          <div>
+            <strong class="mono">E-009</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_search_excerpt</span>
+          </div>
+          <div class="mono">
+            ref: logs/extractor.log [lines 3-5]
+            | time: 2026-12-18T09:32:00+00:00          </div>
+          <pre>3  2026-12-18T09:32:00Z ERROR alert_webhook Delivery queue reached 85 percent
+4  2026-12-18T09:32:45Z WARN alert_webhook Switching to fallback webhook route
+5&gt; 2026-12-18T09:35:01Z ERROR orders_extractor Access denied: HTTP 403 on dataset orders_curated</pre>
+        </div>
+  </details>
+
+  <details>
+    <summary>Confidence Rubric</summary>
+    <ul>
+        <li>Base 0.15</li>
+        <li>+0.15 change or audit event found in plausible window before first failure</li>
+        <li>-0.15 1 ordering or timezone risk(s)</li>
+        <li>-0.30 3 missing evidence item(s)</li>
+        <li>capped at low: no verified root-cause claim</li>
+        <li>Final 0.00 (low)</li>
+    </ul>
+  </details>
+
+  <details>
+    <summary>Security (0 flag(s), 1 masked)</summary>
+    <p><strong>Masked count:</strong> 1</p>
+      <p>No injection flags raised.</p>
+  </details>
+
+  <details>
+    <summary>Investigation Loops (1)</summary>
+      <table>
+        <thead>
+          <tr><th>From</th><th>To</th><th>Reason</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+              <td>evaluate_hypotheses</td>
+              <td>widen_retrieval</td>
+              <td>multiple supported hypotheses; widening for disambiguation</td>
+            </tr>
+        </tbody>
+      </table>
+  </details>
+
+  <details>
+    <summary>Usage &amp; Run Manifest</summary>
+    <div class="summary-grid">
+      <div class="label">Model tag</div>
+      <div class="mono">qwen3.5:4b</div>
+      <div class="label">Model version / digest</div>
+      <div class="mono">qwen3.5:4b@7f3251fa6878a78a</div>
+      <div class="label">Tokens (in / out)</div>
+      <div class="mono">6349 / 661</div>
+      <div class="label">Tool calls (total)</div>
+      <div class="mono">22</div>
+      <div class="label">Intake broker calls</div>
+      <div class="mono">21</div>
+      <div class="label">Investigation broker calls</div>
+      <div class="mono">1</div>
+      <div class="label">Model calls</div>
+      <div class="mono">2</div>
+      <div class="label">Wall clock (s)</div>
+      <div class="mono">28.480</div>
+      <div class="label">Seed</div>
+      <div class="mono">0</div>
+      <div class="label">Prompt hashes</div>
+      <div class="mono">edb02b0083eb21c9f041ba207bd134a4eb8b0b381199eda025a47a833824b17b, 85b117d53bbb8386f8a352a27efebdac36e13379f122f1735e7c51b85d146187, 608a517bd147b1fb171da51514eb1f678cffb0dd2f43dbcdaf5fed80f8752711</div>
+    </div>
+  </details>
+
+  <section class="placeholder" id="level2">
+    <h2>Level 2 Approval (Placeholder)</h2>
+    <p>No recommendation was generated for this Level 1 package. No change was applied.</p>
+    <p>Decision options for a future human reviewer (plain text, not interactive): <strong>approve</strong> | <strong>reject</strong> | <strong>request more investigation</strong>.</p>
+  </section>
+</body>
+</html>
