@@ -884,14 +884,97 @@ def generate_hypotheses(
     )
 
 
+def _is_change_hypothesis(statement: str) -> bool:
+    """True for hypotheses anchored on a code/config/policy/credential change."""
+    if _is_generic_template_statement(statement):
+        return False
+    low = statement.lower()
+    return any(
+        kw in low
+        for kw in (
+            "recent edit",
+            "recent change",
+            "modified",
+            "policy or role change",
+            "credential or key",
+            "disabled, rotated, or expired",
+            "schema",
+            "contract",
+            "config",
+            "deployment",
+            "rollback",
+            "commit",
+        )
+    )
+
+
+def _slice_commit_hunks_for_component(
+    ev: Evidence,
+    component: str,
+    max_chars: int = MAX_SNIPPET_CHARS,
+) -> Evidence:
+    """When a commit diff exceeds ``max_chars``, keep header + hunks touching ``component``."""
+    if len(ev.content) <= max_chars:
+        return ev
+    if ev.kind != "git_commit" and "diff --git " not in ev.content:
+        return ev
+
+    comp_low = component.strip().lower()
+    tokens = {comp_low}
+    for suffix in ("_sql", "_csv", "_task", "_job", "_py", "_yaml", "_json"):
+        if comp_low.endswith(suffix) and len(comp_low) > len(suffix) + 2:
+            tokens.add(comp_low[: -len(suffix)])
+
+    lines = ev.content.splitlines()
+    header: list[str] = []
+    sections: list[tuple[str, list[str]]] = []
+    cur_path: str | None = None
+    cur_lines: list[str] = []
+    for line in lines:
+        if line.startswith("diff --git "):
+            if cur_path is not None:
+                sections.append((cur_path, cur_lines))
+            parts = line.split()
+            cur_path = parts[-1][2:] if len(parts) >= 4 and parts[-1].startswith("b/") else line
+            cur_lines = [line]
+        elif cur_path is None:
+            header.append(line)
+        else:
+            cur_lines.append(line)
+    if cur_path is not None:
+        sections.append((cur_path, cur_lines))
+
+    matched = [
+        sec_lines
+        for sec_path, sec_lines in sections
+        if any(tok in sec_path.lower() for tok in tokens if len(tok) >= 3)
+    ]
+    if not matched:
+        return ev
+    sliced = "\n".join(header + [ln for sec in matched for ln in sec])
+    if len(sliced) >= len(ev.content):
+        return ev
+    return ev.model_copy(update={"content": sliced})
+
+
 def rank_snippets_for_hypothesis(
     hypothesis: Hypothesis,
     signals: Sequence[Signal],
     ledger: EvidenceLedger,
     *,
     limit: int = MAX_SNIPPETS_PER_HYPOTHESIS,
+    graph: DependencyGraph | None = None,
+    change_candidate_ids: set[str] | None = None,
 ) -> tuple[Evidence, ...]:
-    """Rank ledger evidence for a single hypothesis, returning up to 6 items."""
+    """Rank ledger evidence for a single hypothesis, reserving slots for its source evidence.
+
+    Reserved slots (capped by ``limit``) are populated BEFORE general ranking:
+    - change-candidate hypothesis: candidate commit/change evidence (large diffs
+      sliced to hunks touching the hypothesis component's files);
+    - upstream-anomaly hypothesis: error evidence attributable to that component.
+    Generic template hypotheses without a specific source get no reserved slot.
+    """
+    all_ev = ledger.all()
     hyp_tokens = {
         tok.lower()
         for tok in _TOKEN_RE.findall(hypothesis.statement)
@@ -906,6 +989,74 @@ def rank_snippets_for_hypothesis(
     }
     sig_times = [s.timestamp for s in signals if s.timestamp is not None]
     earliest_sig_ts = min(sig_times) if sig_times else None
+
+    known_comps = sorted(
+        {
+            *(graph.nodes if graph is not None else ()),
+            *(
+                str(ev.metadata[k]).strip()
+                for ev in all_ev
+                for k in ("component", "job", "table", "service", "task")
+                if isinstance(ev.metadata.get(k), str) and str(ev.metadata[k]).strip()
+            ),
+        }
+    )
+    comp = _hypothesis_component(hypothesis.statement, known_comps)
+    is_generic = _is_generic_template_statement(hypothesis.statement)
+    is_change_hyp = _is_change_hypothesis(hypothesis.statement)
+    chg_ids = change_candidate_ids or set()
+
+    reserved: list[Evidence] = []
+    # Explicit supporting evidence already attached to the hypothesis (not generic template).
+    if hypothesis.supporting_evidence_ids and not is_generic:
+        sup_set = set(hypothesis.supporting_evidence_ids)
+        for ev in all_ev:
+            if ev.id in sup_set and ev.kind != "empty_result":
+                reserved.append(
+                    _slice_commit_hunks_for_component(ev, comp) if comp else ev
+                )
+
+    if not is_generic:
+        if is_change_hyp:
+            # Prefer candidate commits/changes attributable to the hypothesis component.
+            chg_pool = [
+                ev
+                for ev in all_ev
+                if ev.kind != "empty_result"
+                and (ev.id in chg_ids or (ev.kind == "git_commit" and _is_change_like(ev)))
+            ]
+            chg_pool.sort(
+                key=lambda ev: (
+                    0 if (comp and _evidence_directly_attributes_component(ev, comp)) else 1,
+                    0 if ev.id in chg_ids else 1,
+                    0 if ev.kind == "git_commit" else 1,
+                    -(ev.timestamp.timestamp() if ev.timestamp else 0.0),
+                    ev.id,
+                )
+            )
+            for ev in chg_pool:
+                if comp and _evidence_directly_attributes_component(ev, comp):
+                    reserved.append(_slice_commit_hunks_for_component(ev, comp))
+                elif ev.id in chg_ids and not reserved:
+                    reserved.append(
+                        _slice_commit_hunks_for_component(ev, comp) if comp else ev
+                    )
+        elif comp is not None:
+            # Upstream-anomaly hypothesis: reserve error evidence of that component.
+            err_pool = [
+                ev
+                for ev in all_ev
+                if ev.kind != "empty_result"
+                and _is_error_evidence(ev)
+                and _evidence_directly_attributes_component(ev, comp)
+            ]
+            err_pool.sort(
+                key=lambda ev: (
+                    ev.timestamp.timestamp() if ev.timestamp else float("inf"),
+                    ev.id,
+                )
+            )
+            reserved.extend(err_pool[:2])
 
     def _score(ev: Evidence) -> tuple[int, int, int, int, float, str]:
         is_empty = 1 if ev.kind == "empty_result" else 0
@@ -935,9 +1086,18 @@ def rank_snippets_for_hypothesis(
         )
         return (is_empty, -(hyp_hits * 2 + sig_hits), is_chg, has_err, dist, ev.id)
 
-    ranked = sorted(ledger.all(), key=_score)
     selected: list[Evidence] = []
     seen_bodies: set[tuple[str, str]] = set()
+    for ev in reserved:
+        body_key = (ev.kind, " ".join(ev.content.split()))
+        if body_key in seen_bodies:
+            continue
+        seen_bodies.add(body_key)
+        selected.append(ev)
+        if len(selected) >= limit:
+            return tuple(selected)
+
+    ranked = sorted(all_ev, key=_score)
     for ev in ranked:
         body_key = (ev.kind, " ".join(ev.content.split()))
         if body_key in seen_bodies:
@@ -959,6 +1119,7 @@ def evaluate_hypotheses(
     *,
     first_failure_ts: datetime | None = None,
     has_mixed_tz_caveat: bool = False,
+    change_candidate_ids: set[str] | None = None,
     trace: list[TraceEntry] | None = None,
     loop: int = 0,
     max_hypotheses: int = MAX_HYPOTHESES,
@@ -969,7 +1130,13 @@ def evaluate_hypotheses(
     evaluations: list[HypothesisEvaluation] = []
 
     for hyp in list(hypotheses)[:max_hypotheses]:
-        snippets = rank_snippets_for_hypothesis(hyp, signals, ledger)
+        snippets = rank_snippets_for_hypothesis(
+            hyp,
+            signals,
+            ledger,
+            graph=graph,
+            change_candidate_ids=change_candidate_ids,
+        )
         snippet_blocks: list[str] = []
         for ev in snippets:
             ref = str(ev.metadata.get("reference", ""))
@@ -1880,6 +2047,7 @@ def investigate(
         return any("Mixed timezone basis" in c for c in cavs)
 
     if stop_status == "COMPLETE" and client is not None and hypotheses:
+        eval_change_ids = {eid for c in cands for eid in c.event.evidence_ids}
         first_fail_ts = _earliest_failure_ts(
             intake_report.signals,
             ledger,
@@ -1895,6 +2063,7 @@ def investigate(
             mask_session,
             first_failure_ts=first_fail_ts,
             has_mixed_tz_caveat=_mixed_tz_present(),
+            change_candidate_ids=eval_change_ids,
             trace=trace,
             loop=0,
         )
@@ -1968,6 +2137,7 @@ def investigate(
                         mask_session,
                         first_failure_ts=first_fail_ts,
                         has_mixed_tz_caveat=_mixed_tz_present(),
+                        change_candidate_ids=eval_change_ids,
                         trace=trace,
                         loop=1,
                     )
