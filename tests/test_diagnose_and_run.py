@@ -149,7 +149,7 @@ def test_run_pipeline_weak_evidence_dev_stays_low_with_missing_evidence(tmp_path
     assert pkg.diagnosis.root_cause is None
     assert pkg.diagnosis.confidence.level == "low"
     assert pkg.diagnosis.missing_evidence
-    assert not pkg.diagnosis.claims
+    assert len(pkg.diagnosis.claims) >= 1  # Step 10e: symptom claim allowed while root_cause stays None
 
 
 def test_run_pipeline_prompt_injection_dev_masks_planted_secrets(tmp_path: Path) -> None:

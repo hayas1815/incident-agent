@@ -245,6 +245,7 @@ def run_pipeline(
         confidence=diag_bundle.confidence,
         symptom=diag_bundle.diagnosis.symptom,
         summary=diag_bundle.diagnosis.summary,
+        root_cause_override=diag_bundle.diagnosis.root_cause,
         missing_evidence=diag_bundle.missing_evidence,
         signal_injection_flags=intake_report.signal_injection_flags,
         model_id=str(manifest.get("model_id") or cfg.get("model") or ""),

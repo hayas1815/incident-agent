@@ -54,6 +54,7 @@ def build_package(
     *,
     symptom: str,
     summary: str,
+    root_cause_override: str | None = None,
     missing_evidence: Sequence[str] = (),
     signal_injection_flags: Sequence[InjectionFlag] = (),
     model_id: str | None = None,
@@ -74,7 +75,10 @@ def build_package(
 
     # Enforce schema invariants cleanly without fabricating evidence.
     is_real = triage_res.is_real_incident
-    root_cause: str | None = verification.effective_root_cause if is_real else None
+    if not is_real or not verification.root_cause_verified:
+        root_cause: str | None = None
+    else:
+        root_cause = root_cause_override if root_cause_override is not None else verification.effective_root_cause
     if root_cause is not None and not claims:
         root_cause = None
 
