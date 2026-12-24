@@ -20,7 +20,7 @@ Copy-paste fields for the Unstop submission form (SHAASTRA 2027 · FedEx SMART C
 ## Links / files to submit
 | Requirement | What to provide |
 | --- | --- |
-| Presentation (PPT/PDF) | Upload `docs/Team_EiGen_Presentation.pptx` (13 slides, covers all 12 FAQ Q66 sections) |
+| Presentation (PPT/PDF) | Upload `docs/Team_EiGen_Presentation.pdf` (14 professionally designed slides — recommended for viewing) or the editable `.pptx`; covers all 12 FAQ Q66 sections in plain language for non-technical reviewers |
 | Source code | GitHub link: https://github.com/hayas1815/incident-agent (public) — archive also in `SOURCE_CODE.md` / `incident-agent-source.zip` |
 | README | `docs/README.md` (also in repo root) |
 | Demonstration video | Upload `demo/Team_EiGen_Demo.mp4` (narrated ~4 min walkthrough of live workflow, package, trace, uncertainty, injection, safety) |
