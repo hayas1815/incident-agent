@@ -1,5 +1,20 @@
 # incident-agent
 
+**Team EiGen** — Karthika I, Keerthanadevi Murugan, Deepan Ananda Kumar A, Hayagreevan K  
+IITM FedEx SMART Center Hackathon · SHAASTRA 2027 Self-Healing Platform · Level 1 submission  
+Repository: https://github.com/hayas1815/incident-agent
+
+## Submission Deliverables
+
+- **Technical design document (3 pages):** `docs/Technical_Design_Document.pdf` / `docs/DESIGN_DOC.md`
+- **Usage declaration:** `docs/USAGE_DECLARATION.md`
+- **Approval packages, reasoning traces, usage reports (all 13 scenarios):** `submission/generated_outputs/<scenario>/` (`package.json`, `package.html`, `trace.json`, `reasoning.md`, `usage.json`)
+- **Sample incident inputs (no expected answers):** `submission/sample_incidents.zip`
+- **Presentation (PDF + PPTX):** `submission/docs/Team_EiGen_Presentation.pdf` / `.pptx`
+- **Demonstration video:** `submission/demo/Team_EiGen_Demo.mp4`
+- **Output schema and bundle format:** `docs/OUTPUT_SCHEMA.md`, `docs/package.schema.json`, `docs/BUNDLE_FORMAT.md`
+- **Full submission summary:** `submission/README_SUBMISSION.md`
+
 ## Overview
 
 `incident-agent` is a read-only, evidence-grounded Level 1 incident investigation agent.

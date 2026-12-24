@@ -1,0 +1,356 @@
+{
+  "status": "COMPLETE",
+  "stop_reason": "max widening iterations (1) reached",
+  "trace": [
+    {
+      "step": "change_candidates",
+      "detail": "Found 1 change candidate(s) within 4.0h window.",
+      "evidence_ids": [
+        "E-014"
+      ],
+      "loop": 0
+    },
+    {
+      "step": "grounded_terms",
+      "detail": "Selected 6 grounded search term(s): ['svc_checkout', 'svc_billing', 'svc_reporting', 'svc_sync', 'configs/shared_pool.yaml', 'shared_pool_cfg']",
+      "evidence_ids": [],
+      "loop": 0
+    },
+    {
+      "step": "search",
+      "detail": "Executed search on files path='.' -> 4 item(s)",
+      "evidence_ids": [
+        "E-016",
+        "E-017",
+        "E-018",
+        "E-019"
+      ],
+      "loop": 0
+    },
+    {
+      "step": "search",
+      "detail": "Executed search on files path='.' -> 4 item(s)",
+      "evidence_ids": [
+        "E-020",
+        "E-021",
+        "E-022",
+        "E-023"
+      ],
+      "loop": 0
+    },
+    {
+      "step": "search",
+      "detail": "Executed search on files path='.' -> 4 item(s)",
+      "evidence_ids": [
+        "E-024",
+        "E-025",
+        "E-026",
+        "E-027"
+      ],
+      "loop": 0
+    },
+    {
+      "step": "search",
+      "detail": "Executed search on files path='.' -> 4 item(s)",
+      "evidence_ids": [
+        "E-028",
+        "E-029",
+        "E-030",
+        "E-031"
+      ],
+      "loop": 0
+    },
+    {
+      "step": "search",
+      "detail": "Executed search on files path='.' -> 1 item(s)",
+      "evidence_ids": [
+        "E-032"
+      ],
+      "loop": 0
+    },
+    {
+      "step": "search",
+      "detail": "Executed search on files path='.' -> 6 item(s)",
+      "evidence_ids": [
+        "E-033",
+        "E-034",
+        "E-035",
+        "E-036",
+        "E-037",
+        "E-038"
+      ],
+      "loop": 0
+    },
+    {
+      "step": "generate_hypotheses",
+      "detail": "Generated 5 deterministic hypothesis candidate(s).",
+      "evidence_ids": [],
+      "loop": 0
+    },
+    {
+      "step": "evaluate_hypothesis",
+      "detail": "H-001 -> supports (E-014)",
+      "evidence_ids": [
+        "E-014"
+      ],
+      "loop": 0
+    },
+    {
+      "step": "evaluate_hypothesis",
+      "detail": "H-002 -> inconclusive",
+      "evidence_ids": [],
+      "loop": 0
+    },
+    {
+      "step": "evaluate_hypothesis",
+      "detail": "H-003 -> supports (E-014)",
+      "evidence_ids": [
+        "E-014"
+      ],
+      "loop": 0
+    },
+    {
+      "step": "evaluate_hypothesis",
+      "detail": "H-004 -> inconclusive",
+      "evidence_ids": [],
+      "loop": 0
+    },
+    {
+      "step": "evaluate_hypothesis",
+      "detail": "H-005 -> supports (E-014)",
+      "evidence_ids": [
+        "E-014"
+      ],
+      "loop": 0
+    },
+    {
+      "step": "widen_retrieval",
+      "detail": "Starting single widening iteration: multiple supported hypotheses; widening for disambiguation",
+      "evidence_ids": [],
+      "loop": 1
+    },
+    {
+      "step": "list",
+      "detail": "Executed list on git path='configs/shared_pool.yaml' -> 2 item(s)",
+      "evidence_ids": [
+        "E-039",
+        "E-040"
+      ],
+      "loop": 1
+    },
+    {
+      "step": "evaluate_hypothesis",
+      "detail": "H-001 -> supports (E-014)",
+      "evidence_ids": [
+        "E-014"
+      ],
+      "loop": 1
+    },
+    {
+      "step": "evaluate_hypothesis",
+      "detail": "H-002 -> inconclusive",
+      "evidence_ids": [],
+      "loop": 1
+    },
+    {
+      "step": "evaluate_hypothesis",
+      "detail": "H-003 -> supports (E-014)",
+      "evidence_ids": [
+        "E-014"
+      ],
+      "loop": 1
+    },
+    {
+      "step": "evaluate_hypothesis",
+      "detail": "H-004 -> inconclusive",
+      "evidence_ids": [],
+      "loop": 1
+    },
+    {
+      "step": "evaluate_hypothesis",
+      "detail": "H-005 -> supports (E-014)",
+      "evidence_ids": [
+        "E-014"
+      ],
+      "loop": 1
+    },
+    {
+      "step": "discriminate_hypotheses",
+      "detail": "H-001: downgraded (E-014 not attributable to svc_checkout)",
+      "evidence_ids": [],
+      "loop": 1
+    },
+    {
+      "step": "discriminate_hypotheses",
+      "detail": "H-003: downgraded (E-014 not attributable to svc_billing)",
+      "evidence_ids": [],
+      "loop": 1
+    },
+    {
+      "step": "discriminate_hypotheses",
+      "detail": "H-005: downgraded (E-014 not attributable to svc_reporting)",
+      "evidence_ids": [],
+      "loop": 1
+    },
+    {
+      "step": "diagnosis_conclusion",
+      "detail": "not determined",
+      "evidence_ids": [
+        "E-004"
+      ],
+      "loop": 1
+    },
+    {
+      "step": "confidence_rubric",
+      "detail": "low (0.20)",
+      "rubric_lines": [
+        "Base 0.15",
+        "+0.15 1 verified claim(s) grounded in evidence",
+        "+0.15 change or audit event found in plausible window before first failure",
+        "-0.15 1 ordering or timezone risk(s) in root-cause chain",
+        "-0.10 1 missing evidence item(s)",
+        "capped at low: no verified root-cause claim",
+        "Final 0.20 (low)"
+      ],
+      "evidence_ids": [],
+      "loop": 1
+    },
+    {
+      "step": "missing_evidence",
+      "detail": "1 missing evidence item(s)",
+      "items": [
+        "direct verified evidence establishing root cause"
+      ],
+      "evidence_ids": [],
+      "loop": 1
+    }
+  ],
+  "audit_log": [
+    {
+      "seq": 1,
+      "timestamp": "2026-12-24T16:18:41.274199Z",
+      "verb": "search",
+      "source": "files",
+      "arguments": {
+        "query": "svc_checkout"
+      },
+      "outcome": "allowed",
+      "reason": "ok"
+    },
+    {
+      "seq": 2,
+      "timestamp": "2026-12-24T16:18:41.282221Z",
+      "verb": "search",
+      "source": "files",
+      "arguments": {
+        "query": "svc_billing"
+      },
+      "outcome": "allowed",
+      "reason": "ok"
+    },
+    {
+      "seq": 3,
+      "timestamp": "2026-12-24T16:18:41.289148Z",
+      "verb": "search",
+      "source": "files",
+      "arguments": {
+        "query": "svc_reporting"
+      },
+      "outcome": "allowed",
+      "reason": "ok"
+    },
+    {
+      "seq": 4,
+      "timestamp": "2026-12-24T16:18:41.295370Z",
+      "verb": "search",
+      "source": "files",
+      "arguments": {
+        "query": "svc_sync"
+      },
+      "outcome": "allowed",
+      "reason": "ok"
+    },
+    {
+      "seq": 5,
+      "timestamp": "2026-12-24T16:18:41.300852Z",
+      "verb": "search",
+      "source": "files",
+      "arguments": {
+        "query": "configs/shared_pool.yaml"
+      },
+      "outcome": "allowed",
+      "reason": "ok"
+    },
+    {
+      "seq": 6,
+      "timestamp": "2026-12-24T16:18:41.305508Z",
+      "verb": "search",
+      "source": "files",
+      "arguments": {
+        "query": "shared_pool_cfg"
+      },
+      "outcome": "allowed",
+      "reason": "ok"
+    },
+    {
+      "seq": 7,
+      "timestamp": "2026-12-24T16:19:48.454442Z",
+      "verb": "list",
+      "source": "git",
+      "arguments": {
+        "path": "configs/shared_pool.yaml",
+        "op": "log",
+        "flags": [
+          "-p"
+        ],
+        "limit": 50
+      },
+      "outcome": "allowed",
+      "reason": "ok"
+    }
+  ],
+  "verification": {
+    "verified_claims": [
+      {
+        "id": "C1",
+        "statement": "Symptom log_chunk evidence (E-004): 2026-12-18T15:15:00Z ERROR svc_checkout Checkout API connection pool exhausted",
+        "evidence_ids": [
+          "E-004"
+        ],
+        "quote": "2026-12-18T15:15:00Z ERROR svc_checkout Checkout API connection pool exhausted"
+      }
+    ],
+    "removed_claims": [],
+    "claim_checks": [
+      {
+        "claim_id": "C1",
+        "passed": true,
+        "is_absence_claim": false,
+        "reasons": [],
+        "shared_tokens": [
+          "2026-12-18t15:15:00z",
+          "checkout",
+          "connection",
+          "exhausted",
+          "svc_checkout"
+        ],
+        "quote_hit_count": 2
+      }
+    ],
+    "causal_link_checks": [],
+    "verified_causal_links": [],
+    "unverified_causal_links": [],
+    "absence_claim_ids": [],
+    "ordering_risks": [
+      "cause and symptom evidence time spans overlap; ordering is unresolved"
+    ],
+    "root_chain_ordering_risks": [
+      "cause and symptom evidence time spans overlap; ordering is unresolved"
+    ],
+    "cause_before_effect": null,
+    "symptom_equals_root_cause": false,
+    "root_cause_verified": false,
+    "effective_root_cause": null,
+    "notes": []
+  }
+}

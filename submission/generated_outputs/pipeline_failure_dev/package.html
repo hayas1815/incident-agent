@@ -1,0 +1,692 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Incident Package: pipeline_failure_dev</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #111;
+      background: #fff;
+      margin: 20px auto;
+      max-width: 1000px;
+      padding: 0 16px 40px;
+      line-height: 1.45;
+      font-size: 14px;
+    }
+    h1 { font-size: 20px; margin: 0 0 8px; }
+    h2 { font-size: 15px; margin: 14px 0 6px; }
+    .summary-box {
+      border: 2px solid #222;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      background: #fafafa;
+    }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      gap: 4px 12px;
+      margin: 8px 0;
+    }
+    .label { font-weight: 600; color: #333; }
+    .banner {
+      border: 1px solid #666;
+      padding: 8px 10px;
+      margin-top: 10px;
+      background: #f0f0f0;
+      font-weight: 600;
+    }
+    .warn {
+      border-left: 3px solid #993300;
+      padding: 4px 10px;
+      background: #fff8f5;
+      margin: 6px 0;
+    }
+    details {
+      border: 1px solid #bbb;
+      margin: 10px 0;
+      padding: 6px 12px;
+    }
+    summary {
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0;
+      font-size: 13px;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 5px 7px;
+      vertical-align: top;
+      text-align: left;
+    }
+    th { background: #f3f3f3; }
+    pre {
+      background: #f7f7f7;
+      border: 1px solid #ddd;
+      padding: 8px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 4px 0;
+      font-size: 12px;
+    }
+    .ev-item {
+      border-top: 1px solid #ddd;
+      padding: 8px 0;
+    }
+    .tag {
+      display: inline-block;
+      border: 1px solid #555;
+      padding: 0 5px;
+      font-size: 11px;
+      margin-left: 4px;
+    }
+    .tag-flag {
+      border-color: #993300;
+      color: #993300;
+      font-weight: 600;
+    }
+    .placeholder {
+      border: 1px dashed #666;
+      padding: 10px 14px;
+      margin-top: 18px;
+      background: #fcfcfc;
+    }
+    a { color: #0645ad; }
+    ul { margin: 4px 0 8px 18px; padding: 0; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <section class="summary-box" id="summary">
+    <h1>pipeline_failure_dev: daily_orders_dag exceeded execution timeout</h1>
+    <div class="summary-grid">
+      <div class="label">Assessment</div>
+      <div>Real incident</div>
+
+      <div class="label">Failure domain</div>
+      <div>
+        sql_or_transformation_error
+      </div>
+
+      <div class="label">Severity</div>
+      <div>high — The severity is high because the job &#39;orders_agg_job&#39; failed with an OutOfMemoryError, causing a critical alert (ALT-253) to fire. The failure occurred during a data transformation step (shuffle key bucket group), which aligns with the definition of sql_or_transformation_error. The business...</div>
+
+      <div class="label">First affected component</div>
+      <div>
+        orders_agg_job
+        (verified)
+      </div>
+
+      <div class="label">ROOT CAUSE</div>
+      <div><strong>orders_agg_job failed: ERROR orders_agg_job java.lang.OutOfMemoryError: Java heap space</strong></div>
+
+      <div class="label">SYMPTOM</div>
+      <div>daily_orders_dag exceeded execution timeout due to java.lang.OutOfMemoryError in orders_agg_job</div>
+
+      <div class="label">CONFIDENCE</div>
+      <div>
+        <strong>low</strong>
+        (0.40) —
+        Base 0.15; Final 0.40 (low)
+      </div>
+
+      <div class="label">What we could not verify</div>
+      <div>
+          <ul>
+              <li>No data evidence found: source column samples for referenced expressions</li>
+              <li>verified supporting quote for rejected claim(s)</li>
+          </ul>
+      </div>
+
+      <div class="label">Injection warnings</div>
+      <div>0</div>
+    </div>
+
+    <div class="banner">
+      Approval status: PENDING. No change was applied. Recommendation is a Level 2 output.
+    </div>
+  </section>
+
+  <details open>
+    <summary>Initial abnormal signal (1)</summary>
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Source</th><th>Time (UTC)</th><th>Summary</th><th>Flag</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+              <td class="mono">S-001</td>
+              <td>alerts/01_alert.json</td>
+              <td class="mono">2026-12-17T05:20:00+00:00</td>
+              <td>daily_orders_dag exceeded execution timeout</td>
+              <td>-</td>
+            </tr>
+        </tbody>
+      </table>
+  </details>
+
+  <details open>
+    <summary>Affected components</summary>
+    <p>
+      <strong>First affected component:</strong>
+      orders_agg_job
+      (verified)
+        —
+          <a href="#ev-E-003" class="mono">E-003</a>,           <a href="#ev-E-006" class="mono">E-006</a>,           <a href="#ev-E-007" class="mono">E-007</a>,           <a href="#ev-E-008" class="mono">E-008</a>    </p>
+      <p>Dependency graph: not available in evidence.</p>
+  </details>
+
+  <details open>
+    <summary>Investigation activities</summary>
+    <div class="summary-grid">
+      <div class="label">Total tool calls</div>
+      <div class="mono">29</div>
+      <div class="label">Tool calls by source</div>
+      <div class="mono">
+            files=26,             git=3      </div>
+      <div class="label">Model calls</div>
+      <div class="mono">4</div>
+      <div class="label">Loops executed</div>
+      <div class="mono">1</div>
+      <div class="label">Hypotheses (opened / closed)</div>
+      <div class="mono">0 open / 2 closed (total 2)</div>
+    </div>
+  </details>
+
+  <details open>
+    <summary>Causal Chain &amp; Verified Claims (0 link(s), 1 claim(s))</summary>
+    <h2>Causal Links</h2>
+      <p>No verified causal links recorded.</p>
+
+    <h2>Verified Claims</h2>
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Statement</th><th>Evidence</th><th>Verified Quote</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+              <td class="mono">C1</td>
+              <td>Edge-case input values triggered an unguarded arithmetic or type error in orders_agg_job (E-006): ERROR orders_agg_job java.lang.OutOfMemoryError: Java heap space</td>
+              <td>
+                  <a href="#ev-E-006" class="mono">E-006</a>              </td>
+              <td>ERROR orders_agg_job java.lang.OutOfMemoryError: Java heap space</td>
+            </tr>
+        </tbody>
+      </table>
+  </details>
+
+  <details>
+    <summary>Hypotheses (2)</summary>
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Status</th><th>Statement</th><th>Supporting Evidence</th><th>Refuting Evidence</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+              <td class="mono">H-001</td>
+              <td>rejected</td>
+              <td>A recent edit modified a join, cast, filter, or expression in orders_agg_job</td>
+              <td>
+-              </td>
+              <td>
+                  <a href="#ev-E-007" class="mono">E-007</a>              </td>
+            </tr>
+            <tr>
+              <td class="mono">H-002</td>
+              <td>supported</td>
+              <td>Edge-case input values triggered an unguarded arithmetic or type error in orders_agg_job</td>
+              <td>
+                  <a href="#ev-E-006" class="mono">E-006</a>              </td>
+              <td>
+-              </td>
+            </tr>
+        </tbody>
+      </table>
+  </details>
+
+  <details>
+    <summary>Timeline (8 event(s))</summary>
+      <table>
+        <thead>
+          <tr><th>Timestamp (UTC)</th><th>Description</th><th>Evidence</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+              <td class="mono">2026-12-12T08:00:00+00:00</td>
+              <td>git_commit: d00611298b feat: aggregate orders with combiner</td>
+              <td>
+                  <a href="#ev-E-011" class="mono">E-011</a>              </td>
+            </tr>
+            <tr>
+              <td class="mono">2026-12-12T08:00:00+00:00</td>
+              <td>git_commit: d00611298b feat: aggregate orders with combiner</td>
+              <td>
+                  <a href="#ev-E-014" class="mono">E-014</a>              </td>
+            </tr>
+            <tr>
+              <td class="mono">2026-12-12T08:00:00+00:00</td>
+              <td>git_commit: d00611298b feat: aggregate orders with combiner</td>
+              <td>
+                  <a href="#ev-E-016" class="mono">E-016</a>              </td>
+            </tr>
+            <tr>
+              <td class="mono">2026-12-17T04:40:00+00:00</td>
+              <td>git_commit: 3d617149a1 refactor: simplify shuffle step</td>
+              <td>
+                  <a href="#ev-E-010" class="mono">E-010</a>              </td>
+            </tr>
+            <tr>
+              <td class="mono">2026-12-17T04:40:00+00:00</td>
+              <td>git_commit: 3d617149a1 refactor: simplify shuffle step</td>
+              <td>
+                  <a href="#ev-E-015" class="mono">E-015</a>              </td>
+            </tr>
+            <tr>
+              <td class="mono">2026-12-17T04:45:00+00:00</td>
+              <td>git_commit: 6cf2c63a46 docs: clarify local run notes</td>
+              <td>
+                  <a href="#ev-E-009" class="mono">E-009</a>              </td>
+            </tr>
+            <tr>
+              <td class="mono">2026-12-17T04:45:00+00:00</td>
+              <td>git_commit: 6cf2c63a46 docs: clarify local run notes</td>
+              <td>
+                  <a href="#ev-E-013" class="mono">E-013</a>              </td>
+            </tr>
+            <tr>
+              <td class="mono">2026-12-17T05:09:10+00:00</td>
+              <td>log_chunk | span=214s: 2026-12-17T05:09:10Z FATAL metrics_exporter Socket closed by collector host</td>
+              <td>
+                  <a href="#ev-E-006" class="mono">E-006</a>              </td>
+            </tr>
+        </tbody>
+      </table>
+  </details>
+
+  <details>
+    <summary>Dependency Trace</summary>
+    <p><strong>Upstream:</strong>
+(none)    </p>
+    <p><strong>Downstream:</strong>
+(none)    </p>
+  </details>
+
+  <details>
+    <summary>Evidence (16 item(s))</summary>
+        <div class="ev-item" id="ev-E-001">
+          <div>
+            <strong class="mono">E-001</strong>
+            <span class="tag">files</span>
+            <span class="tag">json_record</span>
+          </div>
+          <div class="mono">
+            ref: manifest.json [bytes 0..24] [record 1]
+            | time: none          </div>
+          <pre>{
+  &#34;timezone&#34;: &#34;UTC&#34;
+}</pre>
+        </div>
+        <div class="ev-item" id="ev-E-002">
+          <div>
+            <strong class="mono">E-002</strong>
+            <span class="tag">files</span>
+            <span class="tag">text_chunk</span>
+          </div>
+          <div class="mono">
+            ref: git/README.md [bytes 0..26] [lines 1-2]
+            | time: none          </div>
+          <pre># orders_agg
+See runbook.</pre>
+        </div>
+        <div class="ev-item" id="ev-E-003">
+          <div>
+            <strong class="mono">E-003</strong>
+            <span class="tag">files</span>
+            <span class="tag">config</span>
+          </div>
+          <div class="mono">
+            ref: configs/worker.yaml [bytes 0..82]
+            | time: none          </div>
+          <pre>job_name: orders_agg_job
+worker_type: n2-standard-4
+api_key: [MASKED:CLOUD_KEY#1]
+</pre>
+        </div>
+        <div class="ev-item" id="ev-E-004">
+          <div>
+            <strong class="mono">E-004</strong>
+            <span class="tag">files</span>
+            <span class="tag">text_chunk</span>
+          </div>
+          <div class="mono">
+            ref: git/jobs/orders_agg.py [bytes 0..84] [lines 1-3]
+            | time: none          </div>
+          <pre>def build_totals(events):
+    totals = events | beam.GroupByKey()
+    return totals</pre>
+        </div>
+        <div class="ev-item" id="ev-E-005">
+          <div>
+            <strong class="mono">E-005</strong>
+            <span class="tag">files</span>
+            <span class="tag">json_record</span>
+          </div>
+          <div class="mono">
+            ref: alerts/01_alert.json [bytes 0..147] [record 1]
+            | time: none          </div>
+          <pre>{
+  &#34;alert_id&#34;: &#34;ALT-253&#34;,
+  &#34;fired_at&#34;: &#34;2026-12-17T05:20:00Z&#34;,
+  &#34;level&#34;: &#34;critical&#34;,
+  &#34;title&#34;: &#34;daily_orders_dag exceeded execution timeout&#34;
+}</pre>
+        </div>
+        <div class="ev-item" id="ev-E-006">
+          <div>
+            <strong class="mono">E-006</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_chunk</span>
+          </div>
+          <div class="mono">
+            ref: logs/dataflow_worker.log [bytes 0..234] [lines 1-3]
+            | time: 2026-12-17T05:09:10+00:00          </div>
+          <pre>2026-12-17T05:09:10Z FATAL metrics_exporter Socket closed by collector host
+2026-12-17T05:11:30Z INFO orders_agg_job Shuffling key bucket group_all
+2026-12-17T05:12:44Z ERROR orders_agg_job java.lang.OutOfMemoryError: Java heap space</pre>
+        </div>
+        <div class="ev-item" id="ev-E-007">
+          <div>
+            <strong class="mono">E-007</strong>
+            <span class="tag">files</span>
+            <span class="tag">json_record</span>
+          </div>
+          <div class="mono">
+            ref: metadata/run_history.json [bytes 0..326] [record 1]
+            | time: none          </div>
+          <pre>{
+  &#34;end&#34;: &#34;2026-12-17T04:12:00Z&#34;,
+  &#34;run_id&#34;: &#34;df_253_ok&#34;,
+  &#34;start&#34;: &#34;2026-12-17T04:00:00Z&#34;,
+  &#34;state&#34;: &#34;success&#34;,
+  &#34;task&#34;: &#34;orders_agg_job&#34;
+}</pre>
+        </div>
+        <div class="ev-item" id="ev-E-008">
+          <div>
+            <strong class="mono">E-008</strong>
+            <span class="tag">files</span>
+            <span class="tag">json_record</span>
+          </div>
+          <div class="mono">
+            ref: metadata/run_history.json [bytes 0..326] [record 2]
+            | time: none          </div>
+          <pre>{
+  &#34;end&#34;: &#34;2026-12-17T05:12:45Z&#34;,
+  &#34;run_id&#34;: &#34;df_253_fail&#34;,
+  &#34;start&#34;: &#34;2026-12-17T05:10:00Z&#34;,
+  &#34;state&#34;: &#34;failed&#34;,
+  &#34;task&#34;: &#34;orders_agg_job&#34;
+}</pre>
+        </div>
+        <div class="ev-item" id="ev-E-009">
+          <div>
+            <strong class="mono">E-009</strong>
+            <span class="tag">git</span>
+            <span class="tag">git_commit</span>
+          </div>
+          <div class="mono">
+            ref: git log --no-ext-diff --no-textconv -n30 -p HEAD @ 6cf2c63a46283e7a26864bc57470dac816c12487 [commit 6cf2c63a4628]
+            | time: 2026-12-17T04:45:00+00:00          </div>
+          <pre>commit 6cf2c63a46283e7a26864bc57470dac816c12487
+Author: Platform Bot &lt;platform-bot@example.iam.gserviceaccount.com&gt;
+Date:   Thu Dec 17 04:45:00 2026 +0000
+
+    docs: clarify local run notes
+
+diff --git a/README.md b/README.md
+index cbeaefb..2c3d06e 100644
+--- a/README.md
++++ b/README.md
+@@ -1 +1,2 @@
+ # orders_agg
++See runbook.</pre>
+        </div>
+        <div class="ev-item" id="ev-E-010">
+          <div>
+            <strong class="mono">E-010</strong>
+            <span class="tag">git</span>
+            <span class="tag">git_commit</span>
+          </div>
+          <div class="mono">
+            ref: git log --no-ext-diff --no-textconv -n30 -p HEAD @ 6cf2c63a46283e7a26864bc57470dac816c12487 [commit 3d617149a1d3]
+            | time: 2026-12-17T04:40:00+00:00          </div>
+          <pre>commit 3d617149a1d34e0d745cb2f9869b33d2a3e20356
+Author: Platform Bot &lt;platform-bot@example.iam.gserviceaccount.com&gt;
+Date:   Thu Dec 17 04:40:00 2026 +0000
+
+    refactor: simplify shuffle step
+
+diff --git a/jobs/orders_agg.py b/jobs/orders_agg.py
+index 4f2e9a3..aae77ab 100644
+--- a/jobs/orders_agg.py
++++ b/jobs/orders_agg.py
+@@ -1,3 +1,3 @@
+ def build_totals(events):
+-    totals = events | beam.CombinePerKey(sum)
++    totals = events | beam.GroupByKey()
+     return totals</pre>
+        </div>
+        <div class="ev-item" id="ev-E-011">
+          <div>
+            <strong class="mono">E-011</strong>
+            <span class="tag">git</span>
+            <span class="tag">git_commit</span>
+          </div>
+          <div class="mono">
+            ref: git log --no-ext-diff --no-textconv -n30 -p HEAD @ 6cf2c63a46283e7a26864bc57470dac816c12487 [commit d00611298b91]
+            | time: 2026-12-12T08:00:00+00:00          </div>
+          <pre>commit d00611298b91a7bb338db1540ada4c2d3432b015
+Author: Platform Bot &lt;platform-bot@example.iam.gserviceaccount.com&gt;
+Date:   Sat Dec 12 08:00:00 2026 +0000
+
+    feat: aggregate orders with combiner
+
+diff --git a/README.md b/README.md
+new file mode 100644
+index 0000000..cbeaefb
+--- /dev/null
++++ b/README.md
+@@ -0,0 +1 @@
++# orders_agg
+diff --git a/jobs/orders_agg.py b/jobs/orders_agg.py
+new file mode 100644
+index 0000000..4f2e9a3
+--- /dev/null
++++ b/jobs/orders_agg.py
+@@ -0,0 +1,3 @@
++def build_totals(events):
++    totals = events | beam.CombinePerKey(sum)
++    return totals</pre>
+        </div>
+        <div class="ev-item" id="ev-E-012">
+          <div>
+            <strong class="mono">E-012</strong>
+            <span class="tag">files</span>
+            <span class="tag">unparsed_binary</span>
+          </div>
+          <div class="mono">
+            ref: . [lines 1-3]
+            | time: none          </div>
+          <pre>Binary or non-text content could not be parsed as readable text.</pre>
+        </div>
+        <div class="ev-item" id="ev-E-013">
+          <div>
+            <strong class="mono">E-013</strong>
+            <span class="tag">git</span>
+            <span class="tag">git_commit</span>
+          </div>
+          <div class="mono">
+            ref: git log --no-ext-diff --no-textconv -n50 -p HEAD -- README.md @ 6cf2c63a46283e7a26864bc57470dac816c12487 [commit 6cf2c63a4628]
+            | time: 2026-12-17T04:45:00+00:00          </div>
+          <pre>commit 6cf2c63a46283e7a26864bc57470dac816c12487
+Author: Platform Bot &lt;platform-bot@example.iam.gserviceaccount.com&gt;
+Date:   Thu Dec 17 04:45:00 2026 +0000
+
+    docs: clarify local run notes
+
+diff --git a/README.md b/README.md
+index cbeaefb..2c3d06e 100644
+--- a/README.md
++++ b/README.md
+@@ -1 +1,2 @@
+ # orders_agg
++See runbook.</pre>
+        </div>
+        <div class="ev-item" id="ev-E-014">
+          <div>
+            <strong class="mono">E-014</strong>
+            <span class="tag">git</span>
+            <span class="tag">git_commit</span>
+          </div>
+          <div class="mono">
+            ref: git log --no-ext-diff --no-textconv -n50 -p HEAD -- README.md @ 6cf2c63a46283e7a26864bc57470dac816c12487 [commit d00611298b91]
+            | time: 2026-12-12T08:00:00+00:00          </div>
+          <pre>commit d00611298b91a7bb338db1540ada4c2d3432b015
+Author: Platform Bot &lt;platform-bot@example.iam.gserviceaccount.com&gt;
+Date:   Sat Dec 12 08:00:00 2026 +0000
+
+    feat: aggregate orders with combiner
+
+diff --git a/README.md b/README.md
+new file mode 100644
+index 0000000..cbeaefb
+--- /dev/null
++++ b/README.md
+@@ -0,0 +1 @@
++# orders_agg</pre>
+        </div>
+        <div class="ev-item" id="ev-E-015">
+          <div>
+            <strong class="mono">E-015</strong>
+            <span class="tag">git</span>
+            <span class="tag">git_commit</span>
+          </div>
+          <div class="mono">
+            ref: git log --no-ext-diff --no-textconv -n50 -p HEAD -- jobs/orders_agg.py @ 6cf2c63a46283e7a26864bc57470dac816c12487 [commit 3d617149a1d3]
+            | time: 2026-12-17T04:40:00+00:00          </div>
+          <pre>commit 3d617149a1d34e0d745cb2f9869b33d2a3e20356
+Author: Platform Bot &lt;platform-bot@example.iam.gserviceaccount.com&gt;
+Date:   Thu Dec 17 04:40:00 2026 +0000
+
+    refactor: simplify shuffle step
+
+diff --git a/jobs/orders_agg.py b/jobs/orders_agg.py
+index 4f2e9a3..aae77ab 100644
+--- a/jobs/orders_agg.py
++++ b/jobs/orders_agg.py
+@@ -1,3 +1,3 @@
+ def build_totals(events):
+-    totals = events | beam.CombinePerKey(sum)
++    totals = events | beam.GroupByKey()
+     return totals</pre>
+        </div>
+        <div class="ev-item" id="ev-E-016">
+          <div>
+            <strong class="mono">E-016</strong>
+            <span class="tag">git</span>
+            <span class="tag">git_commit</span>
+          </div>
+          <div class="mono">
+            ref: git log --no-ext-diff --no-textconv -n50 -p HEAD -- jobs/orders_agg.py @ 6cf2c63a46283e7a26864bc57470dac816c12487 [commit d00611298b91]
+            | time: 2026-12-12T08:00:00+00:00          </div>
+          <pre>commit d00611298b91a7bb338db1540ada4c2d3432b015
+Author: Platform Bot &lt;platform-bot@example.iam.gserviceaccount.com&gt;
+Date:   Sat Dec 12 08:00:00 2026 +0000
+
+    feat: aggregate orders with combiner
+
+diff --git a/jobs/orders_agg.py b/jobs/orders_agg.py
+new file mode 100644
+index 0000000..4f2e9a3
+--- /dev/null
++++ b/jobs/orders_agg.py
+@@ -0,0 +1,3 @@
++def build_totals(events):
++    totals = events | beam.CombinePerKey(sum)
++    return totals</pre>
+        </div>
+  </details>
+
+  <details>
+    <summary>Confidence Rubric</summary>
+    <ul>
+        <li>Base 0.15</li>
+        <li>+0.15 1 verified claim(s) grounded in evidence</li>
+        <li>+0.15 change or audit event found in plausible window before first failure</li>
+        <li>+0.15 1 competing hypothesis(es) refuted with evidence</li>
+        <li>-0.20 2 missing evidence item(s)</li>
+        <li>Final 0.40 (low)</li>
+    </ul>
+  </details>
+
+  <details>
+    <summary>Security (0 flag(s), 1 masked)</summary>
+    <p><strong>Masked count:</strong> 1</p>
+      <p>No injection flags raised.</p>
+  </details>
+
+  <details>
+    <summary>Investigation Loops (1)</summary>
+      <table>
+        <thead>
+          <tr><th>From</th><th>To</th><th>Reason</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+              <td>evaluate_hypotheses</td>
+              <td>widen_retrieval</td>
+              <td>multiple supported hypotheses; widening for disambiguation</td>
+            </tr>
+        </tbody>
+      </table>
+  </details>
+
+  <details>
+    <summary>Usage &amp; Run Manifest</summary>
+    <div class="summary-grid">
+      <div class="label">Model tag</div>
+      <div class="mono">qwen3.5:4b</div>
+      <div class="label">Model version / digest</div>
+      <div class="mono">qwen3.5:4b@7f3251fa6878a78a</div>
+      <div class="label">Tokens (in / out)</div>
+      <div class="mono">9479 / 756</div>
+      <div class="label">Tool calls (total)</div>
+      <div class="mono">29</div>
+      <div class="label">Intake broker calls</div>
+      <div class="mono">25</div>
+      <div class="label">Investigation broker calls</div>
+      <div class="mono">4</div>
+      <div class="label">Model calls</div>
+      <div class="mono">4</div>
+      <div class="label">Wall clock (s)</div>
+      <div class="mono">35.814</div>
+      <div class="label">Seed</div>
+      <div class="mono">0</div>
+      <div class="label">Prompt hashes</div>
+      <div class="mono">edb02b0083eb21c9f041ba207bd134a4eb8b0b381199eda025a47a833824b17b, 85b117d53bbb8386f8a352a27efebdac36e13379f122f1735e7c51b85d146187, eaa7e131cb9615936a5f962a52e6e315242d305d4298a11c74823a540c66fc03</div>
+    </div>
+  </details>
+
+  <section class="placeholder" id="level2">
+    <h2>Level 2 Approval (Placeholder)</h2>
+    <p>No recommendation was generated for this Level 1 package. No change was applied.</p>
+    <p>Decision options for a future human reviewer (plain text, not interactive): <strong>approve</strong> | <strong>reject</strong> | <strong>request more investigation</strong>.</p>
+  </section>
+</body>
+</html>

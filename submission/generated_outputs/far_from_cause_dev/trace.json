@@ -80,8 +80,10 @@
     },
     {
       "step": "evaluate_hypothesis",
-      "detail": "H-001 -> inconclusive",
-      "evidence_ids": [],
+      "detail": "H-001 -> supports (E-008)",
+      "evidence_ids": [
+        "E-008"
+      ],
       "loop": 0
     },
     {
@@ -92,8 +94,10 @@
     },
     {
       "step": "evaluate_hypothesis",
-      "detail": "H-003 -> inconclusive",
-      "evidence_ids": [],
+      "detail": "H-003 -> supports (E-008)",
+      "evidence_ids": [
+        "E-008"
+      ],
       "loop": 0
     },
     {
@@ -106,15 +110,15 @@
     },
     {
       "step": "evaluate_hypothesis",
-      "detail": "H-005 -> refutes (E-010)",
+      "detail": "H-005 -> supports (E-008)",
       "evidence_ids": [
-        "E-010"
+        "E-008"
       ],
       "loop": 0
     },
     {
       "step": "widen_retrieval",
-      "detail": "Starting single widening iteration: no supported hypothesis found after initial evaluation",
+      "detail": "Starting single widening iteration: multiple supported hypotheses; widening for disambiguation",
       "evidence_ids": [],
       "loop": 1
     },
@@ -129,8 +133,10 @@
     },
     {
       "step": "evaluate_hypothesis",
-      "detail": "H-001 -> inconclusive",
-      "evidence_ids": [],
+      "detail": "H-001 -> supports (E-008)",
+      "evidence_ids": [
+        "E-008"
+      ],
       "loop": 1
     },
     {
@@ -141,8 +147,10 @@
     },
     {
       "step": "evaluate_hypothesis",
-      "detail": "H-003 -> inconclusive",
-      "evidence_ids": [],
+      "detail": "H-003 -> supports (E-008)",
+      "evidence_ids": [
+        "E-008"
+      ],
       "loop": 1
     },
     {
@@ -155,17 +163,69 @@
     },
     {
       "step": "evaluate_hypothesis",
-      "detail": "H-005 -> refutes (E-010)",
+      "detail": "H-005 -> supports (E-008)",
       "evidence_ids": [
-        "E-010"
+        "E-008"
       ],
+      "loop": 1
+    },
+    {
+      "step": "discriminate_hypotheses",
+      "detail": "H-003: downgraded (E-008 not attributable to fct_sales)",
+      "evidence_ids": [],
+      "loop": 1
+    },
+    {
+      "step": "discriminate_hypotheses",
+      "detail": "H-005: downgraded (E-008 not attributable to bi_export)",
+      "evidence_ids": [],
+      "loop": 1
+    },
+    {
+      "step": "discriminate_hypotheses",
+      "detail": "H-002: refuted by successful run E-005 with no anomaly evidence",
+      "evidence_ids": [],
+      "loop": 1
+    },
+    {
+      "step": "diagnosis_conclusion",
+      "detail": "ingest_sales failed; preceded by Commit b0c43f6d2e changed sql/ingest_sales.sql: removed -SELECT sale_id, store_id, total_amt, partition_date FROM raw_sales / added +SELECT sale_id, store_id,...",
+      "evidence_ids": [
+        "E-008"
+      ],
+      "loop": 1
+    },
+    {
+      "step": "confidence_rubric",
+      "detail": "medium (0.45)",
+      "rubric_lines": [
+        "Base 0.15",
+        "+0.15 1 verified claim(s) grounded in evidence",
+        "+0.15 change or audit event found in plausible window before first failure",
+        "+0.15 cause evidence precedes symptom evidence with non-overlapping spans",
+        "+0.15 2 competing hypothesis(es) refuted with evidence",
+        "-0.30 3 missing evidence item(s)",
+        "Final 0.45 (medium)"
+      ],
+      "evidence_ids": [],
+      "loop": 1
+    },
+    {
+      "step": "missing_evidence",
+      "detail": "3 missing evidence item(s)",
+      "items": [
+        "No data evidence found: source column samples for referenced expressions",
+        "Graph warning: 5 unparseable SQL snippet(s) skipped (e.g. E-008, E-009, E-020)",
+        "verified supporting quote for rejected claim(s)"
+      ],
+      "evidence_ids": [],
       "loop": 1
     }
   ],
   "audit_log": [
     {
       "seq": 1,
-      "timestamp": "2026-12-23T00:36:42.091636Z",
+      "timestamp": "2026-12-24T16:16:42.071823Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -176,7 +236,7 @@
     },
     {
       "seq": 2,
-      "timestamp": "2026-12-23T00:36:42.100690Z",
+      "timestamp": "2026-12-24T16:16:42.075773Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -187,7 +247,7 @@
     },
     {
       "seq": 3,
-      "timestamp": "2026-12-23T00:36:42.106790Z",
+      "timestamp": "2026-12-24T16:16:42.078730Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -198,7 +258,7 @@
     },
     {
       "seq": 4,
-      "timestamp": "2026-12-23T00:36:42.113243Z",
+      "timestamp": "2026-12-24T16:16:42.082091Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -209,7 +269,7 @@
     },
     {
       "seq": 5,
-      "timestamp": "2026-12-23T00:36:42.118270Z",
+      "timestamp": "2026-12-24T16:16:42.085811Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -220,7 +280,7 @@
     },
     {
       "seq": 6,
-      "timestamp": "2026-12-23T00:36:42.122609Z",
+      "timestamp": "2026-12-24T16:16:42.089857Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -231,7 +291,7 @@
     },
     {
       "seq": 7,
-      "timestamp": "2026-12-23T00:36:59.014199Z",
+      "timestamp": "2026-12-24T16:17:24.375422Z",
       "verb": "list",
       "source": "git",
       "arguments": {
@@ -247,9 +307,108 @@
     }
   ],
   "verification": {
-    "verified_claims": [],
-    "removed_claims": [],
-    "claim_checks": [],
+    "verified_claims": [
+      {
+        "id": "C1",
+        "statement": "Commit b0c43f6d2e changed sql/ingest_sales.sql: removed -SELECT sale_id, store_id, total_amt, partition_date FROM raw_sales / added +SELECT sale_id, store_id, total_amt FROM raw_sales",
+        "evidence_ids": [
+          "E-008"
+        ],
+        "quote": "-SELECT sale_id, store_id, total_amt, partition_date FROM raw_sales\n+SELECT sale_id, store_id, total_amt FROM raw_sales"
+      }
+    ],
+    "removed_claims": [
+      {
+        "id": "C2",
+        "statement": "Symptom log_chunk evidence (E-004): 2026-12-18T01:55:00Z ERROR fct_sales Intermediate shuffle spill high",
+        "evidence_ids": [
+          "E-004"
+        ],
+        "quote": "2026-12-18T01:55:00Z ERROR fct_sales Intermediate shuffle spill high"
+      },
+      {
+        "id": "C3",
+        "statement": "Corroborating log_search_excerpt evidence (E-011): 2 2026-12-18T01:55:00Z ERROR fct_sales Intermediate shuffle spill high",
+        "evidence_ids": [
+          "E-011"
+        ],
+        "quote": "2 2026-12-18T01:55:00Z ERROR fct_sales Intermediate shuffle spill high"
+      },
+      {
+        "id": "C4",
+        "statement": "Corroborating json_record evidence (E-003): \"title\": \"bi_export returned empty report\"",
+        "evidence_ids": [
+          "E-003"
+        ],
+        "quote": "\"title\": \"bi_export returned empty report\""
+      }
+    ],
+    "claim_checks": [
+      {
+        "claim_id": "C1",
+        "passed": true,
+        "is_absence_claim": false,
+        "reasons": [],
+        "shared_tokens": [
+          "-select",
+          "partition_date",
+          "raw_sales",
+          "sale_id",
+          "select",
+          "store_id",
+          "total_amt"
+        ],
+        "quote_hit_count": 2
+      },
+      {
+        "claim_id": "C2",
+        "passed": false,
+        "is_absence_claim": false,
+        "reasons": [
+          "root-cause claim does not cite evidence from supported hypothesis or cause component"
+        ],
+        "shared_tokens": [
+          "2026-12-18t01:55:00z",
+          "fct_sales",
+          "intermediate",
+          "shuffle",
+          "spill"
+        ],
+        "quote_hit_count": 3
+      },
+      {
+        "claim_id": "C3",
+        "passed": false,
+        "is_absence_claim": false,
+        "reasons": [
+          "root-cause claim does not cite evidence from supported hypothesis or cause component"
+        ],
+        "shared_tokens": [
+          "2026-12-18t01:55:00z",
+          "fct_sales",
+          "intermediate",
+          "shuffle",
+          "spill"
+        ],
+        "quote_hit_count": 1
+      },
+      {
+        "claim_id": "C4",
+        "passed": false,
+        "is_absence_claim": false,
+        "reasons": [
+          "root-cause claim does not cite evidence from supported hypothesis or cause component"
+        ],
+        "shared_tokens": [
+          "bi_export",
+          "empty",
+          "report",
+          "returned",
+          "title"
+        ],
+        "quote_hit_count": 2
+      }
+    ],
     "causal_link_checks": [],
     "verified_causal_links": [],
     "unverified_causal_links": [],
@@ -257,10 +416,11 @@
     "ordering_risks": [
       "Overlapping time span (9 overlapping pairs; examples: E-004 inside E-011, E-004 inside E-015, E-010 inside E-004): ordering within that window is unresolved; a narrower line-level search is needed."
     ],
-    "cause_before_effect": null,
+    "root_chain_ordering_risks": [],
+    "cause_before_effect": true,
     "symptom_equals_root_cause": false,
-    "root_cause_verified": false,
-    "effective_root_cause": null,
+    "root_cause_verified": true,
+    "effective_root_cause": "A recent edit modified a join, cast, filter, or expression in ingest_sales",
     "notes": []
   }
 }

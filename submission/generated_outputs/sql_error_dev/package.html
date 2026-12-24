@@ -124,16 +124,16 @@
       </div>
 
       <div class="label">ROOT CAUSE</div>
-      <div><strong>A recent edit modified a join, cast, filter, or expression in stg_orders_sql</strong></div>
+      <div><strong>stg_orders_sql failed: &#34;message&#34;: &#34;No matching signature for operator = for argument types: INT64, STRING&#34;,; preceded by Commit 1068460f4c changed sql/stg_orders.sql: removed -JOIN dim_customers c ON CAST(o.customer_id AS STRING) = c.customer_code / added +JOIN dim_customers c ON...</strong></div>
 
       <div class="label">SYMPTOM</div>
-      <div>Revenue mart daily export produced zero rows due to a SQL execution error in stg_orders_sql.</div>
+      <div>Revenue mart daily export produced zero rows with a SQL type mismatch error.</div>
 
       <div class="label">CONFIDENCE</div>
       <div>
         <strong>medium</strong>
-        (0.55) —
-        Base 0.15; Final 0.55 (medium)
+        (0.45) —
+        Base 0.15; Final 0.45 (medium)
       </div>
 
       <div class="label">What we could not verify</div>
@@ -141,6 +141,7 @@
           <ul>
               <li>No data evidence found: source column samples for referenced expressions</li>
               <li>Graph warning: 7 unparseable SQL snippet(s) skipped (e.g. E-012, E-014, E-015)</li>
+              <li>verified supporting quote for rejected claim(s)</li>
           </ul>
       </div>
 
@@ -152,6 +153,73 @@
       Approval status: PENDING. No change was applied. Recommendation is a Level 2 output.
     </div>
   </section>
+
+  <details open>
+    <summary>Initial abnormal signal (1)</summary>
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Source</th><th>Time (UTC)</th><th>Summary</th><th>Flag</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+              <td class="mono">S-001</td>
+              <td>composer-monitoring</td>
+              <td class="mono">2026-12-18T06:20:00+00:00</td>
+              <td>Revenue mart daily export produced zero rows</td>
+              <td>-</td>
+            </tr>
+        </tbody>
+      </table>
+  </details>
+
+  <details open>
+    <summary>Affected components</summary>
+    <p>
+      <strong>First affected component:</strong>
+      stg_orders_sql
+      (verified)
+        —
+          <a href="#ev-E-007" class="mono">E-007</a>,           <a href="#ev-E-008" class="mono">E-008</a>,           <a href="#ev-E-009" class="mono">E-009</a>,           <a href="#ev-E-010" class="mono">E-010</a>,           <a href="#ev-E-011" class="mono">E-011</a>    </p>
+      <p><strong>Upstream chain:</strong></p>
+        <ul>
+            <li>
+              <span class="mono">raw_orders_csv</span>
+                (
+                  <a href="#ev-E-010" class="mono">E-010</a>,                   <a href="#ev-E-019" class="mono">E-019</a>,                   <a href="#ev-E-038" class="mono">E-038</a>,                   <a href="#ev-E-039" class="mono">E-039</a>                )
+            </li>
+        </ul>
+
+      <p><strong>Downstream blast radius:</strong></p>
+        <ul>
+            <li>
+              <span class="mono">fct_revenue_mart</span>
+                (
+                  <a href="#ev-E-010" class="mono">E-010</a>,                   <a href="#ev-E-020" class="mono">E-020</a>,                   <a href="#ev-E-027" class="mono">E-027</a>,                   <a href="#ev-E-030" class="mono">E-030</a>,                   <a href="#ev-E-031" class="mono">E-031</a>                )
+            </li>
+            <li>
+              <span class="mono">bi_export_task</span>
+                (
+                  <a href="#ev-E-010" class="mono">E-010</a>,                   <a href="#ev-E-011" class="mono">E-011</a>,                   <a href="#ev-E-016" class="mono">E-016</a>,                   <a href="#ev-E-017" class="mono">E-017</a>,                   <a href="#ev-E-026" class="mono">E-026</a>                )
+            </li>
+        </ul>
+  </details>
+
+  <details open>
+    <summary>Investigation activities</summary>
+    <div class="summary-grid">
+      <div class="label">Total tool calls</div>
+      <div class="mono">42</div>
+      <div class="label">Tool calls by source</div>
+      <div class="mono">
+            files=39,             git=3      </div>
+      <div class="label">Model calls</div>
+      <div class="mono">8</div>
+      <div class="label">Loops executed</div>
+      <div class="mono">1</div>
+      <div class="label">Hypotheses (opened / closed)</div>
+      <div class="mono">2 open / 2 closed (total 4)</div>
+    </div>
+  </details>
 
   <details open>
     <summary>Causal Chain &amp; Verified Claims (0 link(s), 2 claim(s))</summary>
@@ -166,14 +234,15 @@
         <tbody>
             <tr>
               <td class="mono">C1</td>
-              <td>A recent edit modified a join, cast, filter, or expression in stg_orders_sql: refactor: simplify join expression</td>
+              <td>Commit 1068460f4c changed sql/stg_orders.sql: removed -JOIN dim_customers c ON CAST(o.customer_id AS STRING) = c.customer_code / added +JOIN dim_customers c ON o.customer_id = c.customer_code</td>
               <td>
                   <a href="#ev-E-012" class="mono">E-012</a>              </td>
-              <td>refactor: simplify join expression</td>
+              <td>-JOIN dim_customers c ON CAST(o.customer_id AS STRING) = c.customer_code
++JOIN dim_customers c ON o.customer_id = c.customer_code</td>
             </tr>
             <tr>
               <td class="mono">C2</td>
-              <td>Corroborating json_record evidence (E-007): &#34;message&#34;: &#34;No matching signature for operator = for argument types: INT64, STRING&#34;,</td>
+              <td>Symptom json_record evidence (E-007): &#34;message&#34;: &#34;No matching signature for operator = for argument types: INT64, STRING&#34;,</td>
               <td>
                   <a href="#ev-E-007" class="mono">E-007</a>              </td>
               <td>&#34;message&#34;: &#34;No matching signature for operator = for argument types: INT64, STRING&#34;,</td>
@@ -801,7 +870,7 @@ index 0000000..be26a57
             <span class="tag">unparsed_binary</span>
           </div>
           <div class="mono">
-            ref: . [lines 2-6]
+            ref: . [lines 1-5]
             | time: none          </div>
           <pre>Binary or non-text content could not be parsed as readable text.</pre>
         </div>
@@ -1069,8 +1138,8 @@ index 0000000..be26a57
         <li>+0.15 change or audit event found in plausible window before first failure</li>
         <li>+0.15 cause evidence precedes symptom evidence with non-overlapping spans</li>
         <li>+0.15 independent evidence kinds corroborate claims (git_commit, json_record)</li>
-        <li>-0.20 2 missing evidence item(s)</li>
-        <li>Final 0.55 (medium)</li>
+        <li>-0.30 3 missing evidence item(s)</li>
+        <li>Final 0.45 (medium)</li>
     </ul>
   </details>
 
@@ -1104,7 +1173,7 @@ index 0000000..be26a57
       <div class="label">Model version / digest</div>
       <div class="mono">qwen3.5:4b@7f3251fa6878a78a</div>
       <div class="label">Tokens (in / out)</div>
-      <div class="mono">24104 / 1236</div>
+      <div class="mono">24351 / 1258</div>
       <div class="label">Tool calls (total)</div>
       <div class="mono">42</div>
       <div class="label">Intake broker calls</div>
@@ -1114,7 +1183,7 @@ index 0000000..be26a57
       <div class="label">Model calls</div>
       <div class="mono">8</div>
       <div class="label">Wall clock (s)</div>
-      <div class="mono">50.965</div>
+      <div class="mono">79.905</div>
       <div class="label">Seed</div>
       <div class="mono">0</div>
       <div class="label">Prompt hashes</div>

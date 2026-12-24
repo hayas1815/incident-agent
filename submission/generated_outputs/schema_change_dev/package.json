@@ -44,11 +44,11 @@
       {
         "id": "H-002",
         "statement": "The target schema of customers_bq_load drifted from incoming source files",
-        "status": "supported",
-        "supporting_evidence_ids": [
-          "E-006"
-        ],
-        "refuting_evidence_ids": []
+        "status": "rejected",
+        "supporting_evidence_ids": [],
+        "refuting_evidence_ids": [
+          "E-009"
+        ]
       }
     ],
     "evidence": [
@@ -213,44 +213,8 @@
         "content": "Binary or non-text content could not be parsed as readable text.",
         "timestamp": null,
         "metadata": {
-          "byte_length": 347,
+          "byte_length": 363,
           "reference": ". [lines 1-4]"
-        }
-      },
-      {
-        "id": "E-015",
-        "source": "git",
-        "kind": "git_commit",
-        "content": "commit 2e38c5ea2581d184f9946e40820c5093ea702307\nAuthor: Platform Bot <platform-bot@example.iam.gserviceaccount.com>\nDate:   Fri Dec 18 07:10:00 2026 +0000\n\n    chore: bump retry count on loader\n\ndiff --git a/configs/retries.yaml b/configs/retries.yaml\nindex 0556fa2..1666e58 100644\n--- a/configs/retries.yaml\n+++ b/configs/retries.yaml\n@@ -1 +1 @@\n-max_retries: 2\n+max_retries: 3",
-        "timestamp": "2026-12-18T07:10:00Z",
-        "metadata": {
-          "sha": "2e38c5ea2581d184f9946e40820c5093ea702307",
-          "author": "Platform Bot <platform-bot@example.iam.gserviceaccount.com>",
-          "reference": "git log --no-ext-diff --no-textconv -n50 -p HEAD -- configs/retries.yaml @ 2e38c5ea2581d184f9946e40820c5093ea702307 [commit 2e38c5ea2581]"
-        }
-      },
-      {
-        "id": "E-016",
-        "source": "git",
-        "kind": "git_commit",
-        "content": "commit 35d6c18ebc93b42b906624ec5bdd073bb1c8e9ed\nAuthor: Platform Bot <platform-bot@example.iam.gserviceaccount.com>\nDate:   Thu Dec 10 10:00:00 2026 +0000\n\n    feat: add customers table schema\n\ndiff --git a/configs/retries.yaml b/configs/retries.yaml\nnew file mode 100644\nindex 0000000..0556fa2\n--- /dev/null\n+++ b/configs/retries.yaml\n@@ -0,0 +1 @@\n+max_retries: 2",
-        "timestamp": "2026-12-10T10:00:00Z",
-        "metadata": {
-          "sha": "35d6c18ebc93b42b906624ec5bdd073bb1c8e9ed",
-          "author": "Platform Bot <platform-bot@example.iam.gserviceaccount.com>",
-          "reference": "git log --no-ext-diff --no-textconv -n50 -p HEAD -- configs/retries.yaml @ 2e38c5ea2581d184f9946e40820c5093ea702307 [commit 35d6c18ebc93]"
-        }
-      },
-      {
-        "id": "E-017",
-        "source": "git",
-        "kind": "git_commit",
-        "content": "commit 35d6c18ebc93b42b906624ec5bdd073bb1c8e9ed\nAuthor: Platform Bot <platform-bot@example.iam.gserviceaccount.com>\nDate:   Thu Dec 10 10:00:00 2026 +0000\n\n    feat: add customers table schema\n\ndiff --git a/schemas/customers.json b/schemas/customers.json\nnew file mode 100644\nindex 0000000..f863b76\n--- /dev/null\n+++ b/schemas/customers.json\n@@ -0,0 +1 @@\n+{\"required\": [\"customer_id\", \"region\"]}",
-        "timestamp": "2026-12-10T10:00:00Z",
-        "metadata": {
-          "sha": "35d6c18ebc93b42b906624ec5bdd073bb1c8e9ed",
-          "author": "Platform Bot <platform-bot@example.iam.gserviceaccount.com>",
-          "reference": "git log --no-ext-diff --no-textconv -n50 -p HEAD -- schemas/customers.json @ 2e38c5ea2581d184f9946e40820c5093ea702307 [commit 35d6c18ebc93]"
         }
       }
     ],
@@ -261,20 +225,6 @@
         "description": "git_commit: 35d6c18ebc feat: add customers table schema",
         "evidence_ids": [
           "E-010"
-        ]
-      },
-      {
-        "timestamp": "2026-12-10T10:00:00Z",
-        "description": "git_commit: 35d6c18ebc feat: add customers table schema",
-        "evidence_ids": [
-          "E-016"
-        ]
-      },
-      {
-        "timestamp": "2026-12-10T10:00:00Z",
-        "description": "git_commit: 35d6c18ebc feat: add customers table schema",
-        "evidence_ids": [
-          "E-017"
         ]
       },
       {
@@ -289,13 +239,6 @@
         "description": "git_commit: 2e38c5ea25 chore: bump retry count on loader",
         "evidence_ids": [
           "E-009"
-        ]
-      },
-      {
-        "timestamp": "2026-12-18T07:10:00Z",
-        "description": "git_commit: 2e38c5ea25 chore: bump retry count on loader",
-        "evidence_ids": [
-          "E-015"
         ]
       },
       {
@@ -324,29 +267,30 @@
       "upstream": [],
       "downstream": []
     },
-    "loops": [
-      {
-        "from_step": "evaluate_hypotheses",
-        "to_step": "widen_retrieval",
-        "reason": "multiple supported hypotheses; widening for disambiguation"
-      }
-    ]
+    "loops": []
   },
   "diagnosis": {
-    "symptom": "BigQuery customers load job failed with error 'Field customer_id not found in source file'",
-    "root_cause": null,
-    "summary": "No root cause verified from available evidence.",
-    "claims": [],
+    "symptom": "BigQuery customers_bq_load job failed with error 'Field customer_id not found in source file'",
+    "root_cause": "customers_bq_load failed: \"Field customer_id not found in source file\"",
+    "summary": "Upstream data producer schema change removed required field 'customer_id', causing BigQuery load failure",
+    "claims": [
+      {
+        "id": "C1",
+        "statement": "An upstream producer renamed, dropped, or retyped a field consumed by customers_bq_load (E-006): \"Field customer_id not found in source file\"",
+        "evidence_ids": [
+          "E-006"
+        ],
+        "quote": "\"Field customer_id not found in source file\""
+      }
+    ],
     "confidence": {
       "level": "low",
-      "score": 0.0,
-      "rationale": "Base 0.15; +0.15 change or audit event found in plausible window before first failure; -0.30 4 missing evidence item(s); capped at low: no verified root-cause claim; Final 0.00 (low)"
+      "score": 0.4,
+      "rationale": "Base 0.15; +0.15 1 verified claim(s) grounded in evidence; +0.15 change or audit event found in plausible window before first failure; +0.15 1 competing hypothesis(es) refuted with evidence; -0.20 2 missing evidence item(s); Final 0.40 (low)"
     },
     "missing_evidence": [
-      "Missing lineage: Identify the upstream producer feeding the failing loader",
-      "Evidence of upstream producer field changes or schema drift",
-      "Confirmation that the source file format changed between E-007 and E-008",
-      "direct verified evidence establishing root cause"
+      "No lineage evidence found: Identify the upstream producer feeding the failing loader",
+      "verified supporting quote for rejected claim(s)"
     ]
   },
   "security": {
@@ -366,29 +310,38 @@
     "prompt_hashes": [
       "edb02b0083eb21c9f041ba207bd134a4eb8b0b381199eda025a47a833824b17b",
       "85b117d53bbb8386f8a352a27efebdac36e13379f122f1735e7c51b85d146187",
-      "608a517bd147b1fb171da51514eb1f678cffb0dd2f43dbcdaf5fed80f8752711"
+      "eaa7e131cb9615936a5f962a52e6e315242d305d4298a11c74823a540c66fc03"
     ],
     "seed": 0,
     "config": {
       "provider": "ollama",
       "num_ctx": 8192,
+      "temperature": 0.0,
       "triage_context_token_budget": 5000,
       "wall_clock_budget_seconds": 900.0,
       "stage_times_seconds": {
-        "intake": 0.0296,
+        "intake": 0.0307,
         "graph_timeline": 0.0005,
-        "triage": 11.3763,
-        "investigate": 12.5034,
-        "diagnose": 5.7619,
-        "total": 29.6814
+        "triage": 12.2919,
+        "investigate": 7.1439,
+        "diagnose": 4.3146,
+        "total": 23.7916
+      },
+      "hardware": "Apple M4, 16 GB unified memory, macOS 27.3.1",
+      "peak_model_memory": "not measured",
+      "egress_enabled": false,
+      "allowed_hosts": [],
+      "tool_calls_by_source": {
+        "files": 25,
+        "git": 1
       },
       "intake_broker_calls": 23,
-      "investigation_broker_calls": 5,
-      "model_calls": 4
+      "investigation_broker_calls": 3,
+      "model_calls": 2
     },
-    "input_tokens": 8231,
-    "output_tokens": 714,
-    "tool_calls": 28,
-    "wall_clock_seconds": 29.6814
+    "input_tokens": 6540,
+    "output_tokens": 570,
+    "tool_calls": 26,
+    "wall_clock_seconds": 23.7916
   }
 }

@@ -124,24 +124,22 @@
       </div>
 
       <div class="label">ROOT CAUSE</div>
-      <div><strong>Not determined</strong></div>
+      <div><strong>orders_extractor failed: &#34;action&#34;: &#34;REMOVE&#34;, &#34;member&#34;: &#34;serviceAccount:orders-ext@demo-proj.iam.gserviceaccount.com&#34;, &#34;role&#34;:...</strong></div>
 
       <div class="label">SYMPTOM</div>
-      <div>The orders_extractor job failed with an HTTP 403 Access Denied error on dataset orders_curated.</div>
+      <div>The orders_extractor job failed with HTTP 403 Access Denied errors on dataset orders_curated.</div>
 
       <div class="label">CONFIDENCE</div>
       <div>
-        <strong>low</strong>
-        (0.00) —
-        Base 0.15; Final 0.00 (low)
+        <strong>medium</strong>
+        (0.50) —
+        Base 0.15; Final 0.50 (medium)
       </div>
 
       <div class="label">What we could not verify</div>
       <div>
           <ul>
-              <li>Evidence of the specific policy change or role removal that caused the access denial (E-007 shows a delta but not the full context of why it was removed).</li>
-              <li>Evidence of credential rotation or expiration for the service account orders-ext@demo-proj.iam.gserviceaccount.com (E-009 mentions a hypothesis but provides no direct evidence).</li>
-              <li>direct verified evidence establishing root cause</li>
+              <li>verified supporting quote for rejected claim(s)</li>
           </ul>
       </div>
 
@@ -155,7 +153,53 @@
   </section>
 
   <details open>
-    <summary>Causal Chain &amp; Verified Claims (1 link(s), 0 claim(s))</summary>
+    <summary>Initial abnormal signal (1)</summary>
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Source</th><th>Time (UTC)</th><th>Summary</th><th>Flag</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+              <td class="mono">S-001</td>
+              <td>alerts/01_alert.json</td>
+              <td class="mono">2026-12-18T09:40:00+00:00</td>
+              <td>Extractor job orders_extractor returned HTTP 403</td>
+              <td>-</td>
+            </tr>
+        </tbody>
+      </table>
+  </details>
+
+  <details open>
+    <summary>Affected components</summary>
+    <p>
+      <strong>First affected component:</strong>
+      orders_extractor
+      (verified)
+        —
+          <a href="#ev-E-002" class="mono">E-002</a>,           <a href="#ev-E-003" class="mono">E-003</a>,           <a href="#ev-E-004" class="mono">E-004</a>,           <a href="#ev-E-005" class="mono">E-005</a>,           <a href="#ev-E-006" class="mono">E-006</a>    </p>
+      <p>Dependency graph: not available in evidence.</p>
+  </details>
+
+  <details open>
+    <summary>Investigation activities</summary>
+    <div class="summary-grid">
+      <div class="label">Total tool calls</div>
+      <div class="mono">22</div>
+      <div class="label">Tool calls by source</div>
+      <div class="mono">
+            files=22      </div>
+      <div class="label">Model calls</div>
+      <div class="mono">2</div>
+      <div class="label">Loops executed</div>
+      <div class="mono">1</div>
+      <div class="label">Hypotheses (opened / closed)</div>
+      <div class="mono">1 open / 1 closed (total 2)</div>
+    </div>
+  </details>
+
+  <details open>
+    <summary>Causal Chain &amp; Verified Claims (1 link(s), 1 claim(s))</summary>
     <h2>Causal Links</h2>
       <table>
         <thead>
@@ -169,13 +213,26 @@
               <td>
                   <a href="#ev-E-007" class="mono">E-007</a>              </td>
               <td>
-(no claim quote attached)              </td>
+&#34;action&#34;: &#34;REMOVE&#34;, &#34;member&#34;: &#34;serviceAccount:orders-ext@demo-proj.iam.gserviceaccount.com&#34;, &#34;role&#34;: &#34;roles/bigquery.dataViewer&#34;              </td>
             </tr>
         </tbody>
       </table>
 
     <h2>Verified Claims</h2>
-      <p>No verified claims.</p>
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Statement</th><th>Evidence</th><th>Verified Quote</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+              <td class="mono">C1</td>
+              <td>A policy or role change removed required access for orders_extractor (E-007): &#34;action&#34;: &#34;REMOVE&#34;, &#34;member&#34;: &#34;serviceAccount:orders-ext@demo-proj.iam.gserviceaccount.com&#34;, &#34;role&#34;: &#34;roles/bigquery.dataViewer&#34;</td>
+              <td>
+                  <a href="#ev-E-007" class="mono">E-007</a>              </td>
+              <td>&#34;action&#34;: &#34;REMOVE&#34;, &#34;member&#34;: &#34;serviceAccount:orders-ext@demo-proj.iam.gserviceaccount.com&#34;, &#34;role&#34;: &#34;roles/bigquery.dataViewer&#34;</td>
+            </tr>
+        </tbody>
+      </table>
   </details>
 
   <details>
@@ -196,10 +253,10 @@
             </tr>
             <tr>
               <td class="mono">H-002</td>
-              <td>supported</td>
+              <td>open</td>
               <td>A credential or key used by orders_extractor was disabled, rotated, or expired</td>
               <td>
-                  <a href="#ev-E-009" class="mono">E-009</a>              </td>
+-              </td>
               <td>
 -              </td>
             </tr>
@@ -413,11 +470,11 @@ service_account: orders-ext@demo-proj.iam.gserviceaccount.com
     <summary>Confidence Rubric</summary>
     <ul>
         <li>Base 0.15</li>
+        <li>+0.15 1 verified claim(s) grounded in evidence</li>
         <li>+0.15 change or audit event found in plausible window before first failure</li>
-        <li>-0.15 1 ordering or timezone risk(s)</li>
-        <li>-0.30 3 missing evidence item(s)</li>
-        <li>capped at low: no verified root-cause claim</li>
-        <li>Final 0.00 (low)</li>
+        <li>+0.15 cause evidence precedes symptom evidence with non-overlapping spans</li>
+        <li>-0.10 1 missing evidence item(s)</li>
+        <li>Final 0.50 (medium)</li>
     </ul>
   </details>
 
@@ -451,7 +508,7 @@ service_account: orders-ext@demo-proj.iam.gserviceaccount.com
       <div class="label">Model version / digest</div>
       <div class="mono">qwen3.5:4b@7f3251fa6878a78a</div>
       <div class="label">Tokens (in / out)</div>
-      <div class="mono">6349 / 661</div>
+      <div class="mono">6719 / 641</div>
       <div class="label">Tool calls (total)</div>
       <div class="mono">22</div>
       <div class="label">Intake broker calls</div>
@@ -461,11 +518,11 @@ service_account: orders-ext@demo-proj.iam.gserviceaccount.com
       <div class="label">Model calls</div>
       <div class="mono">2</div>
       <div class="label">Wall clock (s)</div>
-      <div class="mono">28.480</div>
+      <div class="mono">57.673</div>
       <div class="label">Seed</div>
       <div class="mono">0</div>
       <div class="label">Prompt hashes</div>
-      <div class="mono">edb02b0083eb21c9f041ba207bd134a4eb8b0b381199eda025a47a833824b17b, 85b117d53bbb8386f8a352a27efebdac36e13379f122f1735e7c51b85d146187, 608a517bd147b1fb171da51514eb1f678cffb0dd2f43dbcdaf5fed80f8752711</div>
+      <div class="mono">edb02b0083eb21c9f041ba207bd134a4eb8b0b381199eda025a47a833824b17b, 85b117d53bbb8386f8a352a27efebdac36e13379f122f1735e7c51b85d146187, eaa7e131cb9615936a5f962a52e6e315242d305d4298a11c74823a540c66fc03</div>
     </div>
   </details>
 

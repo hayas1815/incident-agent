@@ -191,12 +191,47 @@
       "detail": "H-004: downgraded (generic template lacks component attribution)",
       "evidence_ids": [],
       "loop": 1
+    },
+    {
+      "step": "diagnosis_conclusion",
+      "detail": "stg_orders_sql failed: \"message\": \"No matching signature for operator = for argument types: INT64, STRING\",; preceded by Commit 1068460f4c changed sql/stg_orders.sql: removed -JOIN dim_customers c ON CAST(o.customer_id AS STRING) = c.customer_code / added +JOIN dim_customers c ON...",
+      "evidence_ids": [
+        "E-007",
+        "E-012"
+      ],
+      "loop": 1
+    },
+    {
+      "step": "confidence_rubric",
+      "detail": "medium (0.45)",
+      "rubric_lines": [
+        "Base 0.15",
+        "+0.15 2 verified claim(s) grounded in evidence",
+        "+0.15 change or audit event found in plausible window before first failure",
+        "+0.15 cause evidence precedes symptom evidence with non-overlapping spans",
+        "+0.15 independent evidence kinds corroborate claims (git_commit, json_record)",
+        "-0.30 3 missing evidence item(s)",
+        "Final 0.45 (medium)"
+      ],
+      "evidence_ids": [],
+      "loop": 1
+    },
+    {
+      "step": "missing_evidence",
+      "detail": "3 missing evidence item(s)",
+      "items": [
+        "No data evidence found: source column samples for referenced expressions",
+        "Graph warning: 7 unparseable SQL snippet(s) skipped (e.g. E-012, E-014, E-015)",
+        "verified supporting quote for rejected claim(s)"
+      ],
+      "evidence_ids": [],
+      "loop": 1
     }
   ],
   "audit_log": [
     {
       "seq": 1,
-      "timestamp": "2026-12-23T01:03:37.181884Z",
+      "timestamp": "2026-12-24T16:24:55.190680Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -207,7 +242,7 @@
     },
     {
       "seq": 2,
-      "timestamp": "2026-12-23T01:03:37.193052Z",
+      "timestamp": "2026-12-24T16:24:55.201918Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -218,7 +253,7 @@
     },
     {
       "seq": 3,
-      "timestamp": "2026-12-23T01:03:37.200245Z",
+      "timestamp": "2026-12-24T16:24:55.208419Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -229,7 +264,7 @@
     },
     {
       "seq": 4,
-      "timestamp": "2026-12-23T01:03:37.206508Z",
+      "timestamp": "2026-12-24T16:24:55.214226Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -240,7 +275,7 @@
     },
     {
       "seq": 5,
-      "timestamp": "2026-12-23T01:03:37.212744Z",
+      "timestamp": "2026-12-24T16:24:55.220063Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -251,7 +286,7 @@
     },
     {
       "seq": 6,
-      "timestamp": "2026-12-23T01:03:37.218106Z",
+      "timestamp": "2026-12-24T16:24:55.225072Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -262,7 +297,7 @@
     },
     {
       "seq": 7,
-      "timestamp": "2026-12-23T01:03:51.605514Z",
+      "timestamp": "2026-12-24T16:25:22.900468Z",
       "verb": "list",
       "source": "git",
       "arguments": {
@@ -278,7 +313,7 @@
     },
     {
       "seq": 8,
-      "timestamp": "2026-12-23T01:03:51.639205Z",
+      "timestamp": "2026-12-24T16:25:22.926736Z",
       "verb": "list",
       "source": "git",
       "arguments": {
@@ -294,7 +329,7 @@
     },
     {
       "seq": 9,
-      "timestamp": "2026-12-23T01:03:51.646188Z",
+      "timestamp": "2026-12-24T16:25:22.933534Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -308,22 +343,39 @@
     "verified_claims": [
       {
         "id": "C1",
-        "statement": "A recent edit modified a join, cast, filter, or expression in stg_orders_sql: refactor: simplify join expression",
+        "statement": "Commit 1068460f4c changed sql/stg_orders.sql: removed -JOIN dim_customers c ON CAST(o.customer_id AS STRING) = c.customer_code / added +JOIN dim_customers c ON o.customer_id = c.customer_code",
         "evidence_ids": [
           "E-012"
         ],
-        "quote": "refactor: simplify join expression"
+        "quote": "-JOIN dim_customers c ON CAST(o.customer_id AS STRING) = c.customer_code\n+JOIN dim_customers c ON o.customer_id = c.customer_code"
       },
       {
         "id": "C2",
-        "statement": "Corroborating json_record evidence (E-007): \"message\": \"No matching signature for operator = for argument types: INT64, STRING\",",
+        "statement": "Symptom json_record evidence (E-007): \"message\": \"No matching signature for operator = for argument types: INT64, STRING\",",
         "evidence_ids": [
           "E-007"
         ],
         "quote": "\"message\": \"No matching signature for operator = for argument types: INT64, STRING\","
       }
     ],
-    "removed_claims": [],
+    "removed_claims": [
+      {
+        "id": "C3",
+        "statement": "Corroborating log_chunk evidence (E-011): 2026-12-18T06:01:00Z ERROR pubsub_relay Deadline exceeded publishing telemetry batch 1",
+        "evidence_ids": [
+          "E-011"
+        ],
+        "quote": "2026-12-18T06:01:00Z ERROR pubsub_relay Deadline exceeded publishing telemetry batch 1"
+      },
+      {
+        "id": "C4",
+        "statement": "Corroborating log_search_excerpt evidence (E-016): 7 2026-12-18T06:07:00Z ERROR pubsub_relay Deadline exceeded publishing telemetry batch 7",
+        "evidence_ids": [
+          "E-016"
+        ],
+        "quote": "7 2026-12-18T06:07:00Z ERROR pubsub_relay Deadline exceeded publishing telemetry batch 7"
+      }
+    ],
     "claim_checks": [
       {
         "claim_id": "C1",
@@ -331,9 +383,11 @@
         "is_absence_claim": false,
         "reasons": [],
         "shared_tokens": [
-          "expression",
-          "refactor",
-          "simplify"
+          "-join",
+          "c.customer_code",
+          "dim_customers",
+          "o.customer_id",
+          "string"
         ],
         "quote_hit_count": 2
       },
@@ -353,6 +407,42 @@
           "types"
         ],
         "quote_hit_count": 2
+      },
+      {
+        "claim_id": "C3",
+        "passed": false,
+        "is_absence_claim": false,
+        "reasons": [
+          "root-cause claim does not cite evidence from supported hypothesis or cause component"
+        ],
+        "shared_tokens": [
+          "2026-12-18t06:01:00z",
+          "batch",
+          "deadline",
+          "exceeded",
+          "publishing",
+          "pubsub_relay",
+          "telemetry"
+        ],
+        "quote_hit_count": 1
+      },
+      {
+        "claim_id": "C4",
+        "passed": false,
+        "is_absence_claim": false,
+        "reasons": [
+          "root-cause claim does not cite evidence from supported hypothesis or cause component"
+        ],
+        "shared_tokens": [
+          "2026-12-18t06:07:00z",
+          "batch",
+          "deadline",
+          "exceeded",
+          "publishing",
+          "pubsub_relay",
+          "telemetry"
+        ],
+        "quote_hit_count": 1
       }
     ],
     "causal_link_checks": [],

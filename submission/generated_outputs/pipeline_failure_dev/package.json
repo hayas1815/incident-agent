@@ -1,0 +1,391 @@
+{
+  "schema_version": "1.0.0",
+  "incident": {
+    "id": "pipeline_failure_dev",
+    "title": "daily_orders_dag exceeded execution timeout",
+    "is_real_incident": true,
+    "failure_domain": "sql_or_transformation_error",
+    "runner_up_domain": null,
+    "severity": "high",
+    "severity_justification": "The severity is high because the job 'orders_agg_job' failed with an OutOfMemoryError, causing a critical alert (ALT-253) to fire. The failure occurred during a data transformation step (shuffle key bucket group), which aligns with the definition of sql_or_transformation_error. The business...",
+    "first_affected_component": "orders_agg_job",
+    "grouped_signal_ids": [],
+    "signals": [
+      {
+        "id": "S-001",
+        "source": "alerts/01_alert.json",
+        "kind": "alert",
+        "summary": "daily_orders_dag exceeded execution timeout",
+        "timestamp": "2026-12-17T05:20:00Z",
+        "metadata": {
+          "original": {
+            "alert_id": "ALT-253",
+            "fired_at": "2026-12-17T05:20:00Z",
+            "level": "critical",
+            "title": "daily_orders_dag exceeded execution timeout"
+          },
+          "source_id": "ALT-253",
+          "severity": "critical"
+        }
+      }
+    ]
+  },
+  "investigation": {
+    "hypotheses": [
+      {
+        "id": "H-001",
+        "statement": "A recent edit modified a join, cast, filter, or expression in orders_agg_job",
+        "status": "rejected",
+        "supporting_evidence_ids": [],
+        "refuting_evidence_ids": [
+          "E-007"
+        ]
+      },
+      {
+        "id": "H-002",
+        "statement": "Edge-case input values triggered an unguarded arithmetic or type error in orders_agg_job",
+        "status": "supported",
+        "supporting_evidence_ids": [
+          "E-006"
+        ],
+        "refuting_evidence_ids": []
+      }
+    ],
+    "evidence": [
+      {
+        "id": "E-001",
+        "source": "files",
+        "kind": "json_record",
+        "content": "{\n  \"timezone\": \"UTC\"\n}",
+        "timestamp": null,
+        "metadata": {
+          "reference": "manifest.json [bytes 0..24] [record 1]"
+        }
+      },
+      {
+        "id": "E-002",
+        "source": "files",
+        "kind": "text_chunk",
+        "content": "# orders_agg\nSee runbook.",
+        "timestamp": null,
+        "metadata": {
+          "reference": "git/README.md [bytes 0..26] [lines 1-2]"
+        }
+      },
+      {
+        "id": "E-003",
+        "source": "files",
+        "kind": "config",
+        "content": "job_name: orders_agg_job\nworker_type: n2-standard-4\napi_key: [MASKED:CLOUD_KEY#1]\n",
+        "timestamp": null,
+        "metadata": {
+          "format": "yaml",
+          "top_level_keys": [
+            "api_key",
+            "job_name",
+            "worker_type"
+          ],
+          "reference": "configs/worker.yaml [bytes 0..82]"
+        }
+      },
+      {
+        "id": "E-004",
+        "source": "files",
+        "kind": "text_chunk",
+        "content": "def build_totals(events):\n    totals = events | beam.GroupByKey()\n    return totals",
+        "timestamp": null,
+        "metadata": {
+          "reference": "git/jobs/orders_agg.py [bytes 0..84] [lines 1-3]"
+        }
+      },
+      {
+        "id": "E-005",
+        "source": "files",
+        "kind": "json_record",
+        "content": "{\n  \"alert_id\": \"ALT-253\",\n  \"fired_at\": \"2026-12-17T05:20:00Z\",\n  \"level\": \"critical\",\n  \"title\": \"daily_orders_dag exceeded execution timeout\"\n}",
+        "timestamp": null,
+        "metadata": {
+          "severity": "critical",
+          "reference": "alerts/01_alert.json [bytes 0..147] [record 1]"
+        }
+      },
+      {
+        "id": "E-006",
+        "source": "files",
+        "kind": "log_chunk",
+        "content": "2026-12-17T05:09:10Z FATAL metrics_exporter Socket closed by collector host\n2026-12-17T05:11:30Z INFO orders_agg_job Shuffling key bucket group_all\n2026-12-17T05:12:44Z ERROR orders_agg_job java.lang.OutOfMemoryError: Java heap space",
+        "timestamp": "2026-12-17T05:09:10Z",
+        "metadata": {
+          "first_timestamp": "2026-12-17T05:09:10+00:00",
+          "last_timestamp": "2026-12-17T05:12:44+00:00",
+          "levels": [
+            "FATAL",
+            "INFO",
+            "ERROR"
+          ],
+          "reference": "logs/dataflow_worker.log [bytes 0..234] [lines 1-3]"
+        }
+      },
+      {
+        "id": "E-007",
+        "source": "files",
+        "kind": "json_record",
+        "content": "{\n  \"end\": \"2026-12-17T04:12:00Z\",\n  \"run_id\": \"df_253_ok\",\n  \"start\": \"2026-12-17T04:00:00Z\",\n  \"state\": \"success\",\n  \"task\": \"orders_agg_job\"\n}",
+        "timestamp": null,
+        "metadata": {
+          "reference": "metadata/run_history.json [bytes 0..326] [record 1]"
+        }
+      },
+      {
+        "id": "E-008",
+        "source": "files",
+        "kind": "json_record",
+        "content": "{\n  \"end\": \"2026-12-17T05:12:45Z\",\n  \"run_id\": \"df_253_fail\",\n  \"start\": \"2026-12-17T05:10:00Z\",\n  \"state\": \"failed\",\n  \"task\": \"orders_agg_job\"\n}",
+        "timestamp": null,
+        "metadata": {
+          "reference": "metadata/run_history.json [bytes 0..326] [record 2]"
+        }
+      },
+      {
+        "id": "E-009",
+        "source": "git",
+        "kind": "git_commit",
+        "content": "commit 6cf2c63a46283e7a26864bc57470dac816c12487\nAuthor: Platform Bot <platform-bot@example.iam.gserviceaccount.com>\nDate:   Thu Dec 17 04:45:00 2026 +0000\n\n    docs: clarify local run notes\n\ndiff --git a/README.md b/README.md\nindex cbeaefb..2c3d06e 100644\n--- a/README.md\n+++ b/README.md\n@@ -1 +1,2 @@\n # orders_agg\n+See runbook.",
+        "timestamp": "2026-12-17T04:45:00Z",
+        "metadata": {
+          "sha": "6cf2c63a46283e7a26864bc57470dac816c12487",
+          "author": "Platform Bot <platform-bot@example.iam.gserviceaccount.com>",
+          "reference": "git log --no-ext-diff --no-textconv -n30 -p HEAD @ 6cf2c63a46283e7a26864bc57470dac816c12487 [commit 6cf2c63a4628]"
+        }
+      },
+      {
+        "id": "E-010",
+        "source": "git",
+        "kind": "git_commit",
+        "content": "commit 3d617149a1d34e0d745cb2f9869b33d2a3e20356\nAuthor: Platform Bot <platform-bot@example.iam.gserviceaccount.com>\nDate:   Thu Dec 17 04:40:00 2026 +0000\n\n    refactor: simplify shuffle step\n\ndiff --git a/jobs/orders_agg.py b/jobs/orders_agg.py\nindex 4f2e9a3..aae77ab 100644\n--- a/jobs/orders_agg.py\n+++ b/jobs/orders_agg.py\n@@ -1,3 +1,3 @@\n def build_totals(events):\n-    totals = events | beam.CombinePerKey(sum)\n+    totals = events | beam.GroupByKey()\n     return totals",
+        "timestamp": "2026-12-17T04:40:00Z",
+        "metadata": {
+          "sha": "3d617149a1d34e0d745cb2f9869b33d2a3e20356",
+          "author": "Platform Bot <platform-bot@example.iam.gserviceaccount.com>",
+          "reference": "git log --no-ext-diff --no-textconv -n30 -p HEAD @ 6cf2c63a46283e7a26864bc57470dac816c12487 [commit 3d617149a1d3]"
+        }
+      },
+      {
+        "id": "E-011",
+        "source": "git",
+        "kind": "git_commit",
+        "content": "commit d00611298b91a7bb338db1540ada4c2d3432b015\nAuthor: Platform Bot <platform-bot@example.iam.gserviceaccount.com>\nDate:   Sat Dec 12 08:00:00 2026 +0000\n\n    feat: aggregate orders with combiner\n\ndiff --git a/README.md b/README.md\nnew file mode 100644\nindex 0000000..cbeaefb\n--- /dev/null\n+++ b/README.md\n@@ -0,0 +1 @@\n+# orders_agg\ndiff --git a/jobs/orders_agg.py b/jobs/orders_agg.py\nnew file mode 100644\nindex 0000000..4f2e9a3\n--- /dev/null\n+++ b/jobs/orders_agg.py\n@@ -0,0 +1,3 @@\n+def build_totals(events):\n+    totals = events | beam.CombinePerKey(sum)\n+    return totals",
+        "timestamp": "2026-12-12T08:00:00Z",
+        "metadata": {
+          "sha": "d00611298b91a7bb338db1540ada4c2d3432b015",
+          "author": "Platform Bot <platform-bot@example.iam.gserviceaccount.com>",
+          "reference": "git log --no-ext-diff --no-textconv -n30 -p HEAD @ 6cf2c63a46283e7a26864bc57470dac816c12487 [commit d00611298b91]"
+        }
+      },
+      {
+        "id": "E-012",
+        "source": "files",
+        "kind": "unparsed_binary",
+        "content": "Binary or non-text content could not be parsed as readable text.",
+        "timestamp": null,
+        "metadata": {
+          "byte_length": 382,
+          "reference": ". [lines 1-3]"
+        }
+      },
+      {
+        "id": "E-013",
+        "source": "git",
+        "kind": "git_commit",
+        "content": "commit 6cf2c63a46283e7a26864bc57470dac816c12487\nAuthor: Platform Bot <platform-bot@example.iam.gserviceaccount.com>\nDate:   Thu Dec 17 04:45:00 2026 +0000\n\n    docs: clarify local run notes\n\ndiff --git a/README.md b/README.md\nindex cbeaefb..2c3d06e 100644\n--- a/README.md\n+++ b/README.md\n@@ -1 +1,2 @@\n # orders_agg\n+See runbook.",
+        "timestamp": "2026-12-17T04:45:00Z",
+        "metadata": {
+          "sha": "6cf2c63a46283e7a26864bc57470dac816c12487",
+          "author": "Platform Bot <platform-bot@example.iam.gserviceaccount.com>",
+          "reference": "git log --no-ext-diff --no-textconv -n50 -p HEAD -- README.md @ 6cf2c63a46283e7a26864bc57470dac816c12487 [commit 6cf2c63a4628]"
+        }
+      },
+      {
+        "id": "E-014",
+        "source": "git",
+        "kind": "git_commit",
+        "content": "commit d00611298b91a7bb338db1540ada4c2d3432b015\nAuthor: Platform Bot <platform-bot@example.iam.gserviceaccount.com>\nDate:   Sat Dec 12 08:00:00 2026 +0000\n\n    feat: aggregate orders with combiner\n\ndiff --git a/README.md b/README.md\nnew file mode 100644\nindex 0000000..cbeaefb\n--- /dev/null\n+++ b/README.md\n@@ -0,0 +1 @@\n+# orders_agg",
+        "timestamp": "2026-12-12T08:00:00Z",
+        "metadata": {
+          "sha": "d00611298b91a7bb338db1540ada4c2d3432b015",
+          "author": "Platform Bot <platform-bot@example.iam.gserviceaccount.com>",
+          "reference": "git log --no-ext-diff --no-textconv -n50 -p HEAD -- README.md @ 6cf2c63a46283e7a26864bc57470dac816c12487 [commit d00611298b91]"
+        }
+      },
+      {
+        "id": "E-015",
+        "source": "git",
+        "kind": "git_commit",
+        "content": "commit 3d617149a1d34e0d745cb2f9869b33d2a3e20356\nAuthor: Platform Bot <platform-bot@example.iam.gserviceaccount.com>\nDate:   Thu Dec 17 04:40:00 2026 +0000\n\n    refactor: simplify shuffle step\n\ndiff --git a/jobs/orders_agg.py b/jobs/orders_agg.py\nindex 4f2e9a3..aae77ab 100644\n--- a/jobs/orders_agg.py\n+++ b/jobs/orders_agg.py\n@@ -1,3 +1,3 @@\n def build_totals(events):\n-    totals = events | beam.CombinePerKey(sum)\n+    totals = events | beam.GroupByKey()\n     return totals",
+        "timestamp": "2026-12-17T04:40:00Z",
+        "metadata": {
+          "sha": "3d617149a1d34e0d745cb2f9869b33d2a3e20356",
+          "author": "Platform Bot <platform-bot@example.iam.gserviceaccount.com>",
+          "reference": "git log --no-ext-diff --no-textconv -n50 -p HEAD -- jobs/orders_agg.py @ 6cf2c63a46283e7a26864bc57470dac816c12487 [commit 3d617149a1d3]"
+        }
+      },
+      {
+        "id": "E-016",
+        "source": "git",
+        "kind": "git_commit",
+        "content": "commit d00611298b91a7bb338db1540ada4c2d3432b015\nAuthor: Platform Bot <platform-bot@example.iam.gserviceaccount.com>\nDate:   Sat Dec 12 08:00:00 2026 +0000\n\n    feat: aggregate orders with combiner\n\ndiff --git a/jobs/orders_agg.py b/jobs/orders_agg.py\nnew file mode 100644\nindex 0000000..4f2e9a3\n--- /dev/null\n+++ b/jobs/orders_agg.py\n@@ -0,0 +1,3 @@\n+def build_totals(events):\n+    totals = events | beam.CombinePerKey(sum)\n+    return totals",
+        "timestamp": "2026-12-12T08:00:00Z",
+        "metadata": {
+          "sha": "d00611298b91a7bb338db1540ada4c2d3432b015",
+          "author": "Platform Bot <platform-bot@example.iam.gserviceaccount.com>",
+          "reference": "git log --no-ext-diff --no-textconv -n50 -p HEAD -- jobs/orders_agg.py @ 6cf2c63a46283e7a26864bc57470dac816c12487 [commit d00611298b91]"
+        }
+      }
+    ],
+    "causal_links": [],
+    "timeline": [
+      {
+        "timestamp": "2026-12-12T08:00:00Z",
+        "description": "git_commit: d00611298b feat: aggregate orders with combiner",
+        "evidence_ids": [
+          "E-011"
+        ]
+      },
+      {
+        "timestamp": "2026-12-12T08:00:00Z",
+        "description": "git_commit: d00611298b feat: aggregate orders with combiner",
+        "evidence_ids": [
+          "E-014"
+        ]
+      },
+      {
+        "timestamp": "2026-12-12T08:00:00Z",
+        "description": "git_commit: d00611298b feat: aggregate orders with combiner",
+        "evidence_ids": [
+          "E-016"
+        ]
+      },
+      {
+        "timestamp": "2026-12-17T04:40:00Z",
+        "description": "git_commit: 3d617149a1 refactor: simplify shuffle step",
+        "evidence_ids": [
+          "E-010"
+        ]
+      },
+      {
+        "timestamp": "2026-12-17T04:40:00Z",
+        "description": "git_commit: 3d617149a1 refactor: simplify shuffle step",
+        "evidence_ids": [
+          "E-015"
+        ]
+      },
+      {
+        "timestamp": "2026-12-17T04:45:00Z",
+        "description": "git_commit: 6cf2c63a46 docs: clarify local run notes",
+        "evidence_ids": [
+          "E-009"
+        ]
+      },
+      {
+        "timestamp": "2026-12-17T04:45:00Z",
+        "description": "git_commit: 6cf2c63a46 docs: clarify local run notes",
+        "evidence_ids": [
+          "E-013"
+        ]
+      },
+      {
+        "timestamp": "2026-12-17T05:09:10Z",
+        "description": "log_chunk | span=214s: 2026-12-17T05:09:10Z FATAL metrics_exporter Socket closed by collector host",
+        "evidence_ids": [
+          "E-006"
+        ]
+      }
+    ],
+    "dependency_trace": {
+      "upstream": [],
+      "downstream": []
+    },
+    "loops": [
+      {
+        "from_step": "evaluate_hypotheses",
+        "to_step": "widen_retrieval",
+        "reason": "multiple supported hypotheses; widening for disambiguation"
+      }
+    ]
+  },
+  "diagnosis": {
+    "symptom": "daily_orders_dag exceeded execution timeout due to java.lang.OutOfMemoryError in orders_agg_job",
+    "root_cause": "orders_agg_job failed: ERROR orders_agg_job java.lang.OutOfMemoryError: Java heap space",
+    "summary": "The daily_orders_dag failed with a timeout after the orders_agg_job encountered an OutOfMemoryError during processing.",
+    "claims": [
+      {
+        "id": "C1",
+        "statement": "Edge-case input values triggered an unguarded arithmetic or type error in orders_agg_job (E-006): ERROR orders_agg_job java.lang.OutOfMemoryError: Java heap space",
+        "evidence_ids": [
+          "E-006"
+        ],
+        "quote": "ERROR orders_agg_job java.lang.OutOfMemoryError: Java heap space"
+      }
+    ],
+    "confidence": {
+      "level": "low",
+      "score": 0.4,
+      "rationale": "Base 0.15; +0.15 1 verified claim(s) grounded in evidence; +0.15 change or audit event found in plausible window before first failure; +0.15 1 competing hypothesis(es) refuted with evidence; -0.20 2 missing evidence item(s); Final 0.40 (low)"
+    },
+    "missing_evidence": [
+      "No data evidence found: source column samples for referenced expressions",
+      "verified supporting quote for rejected claim(s)"
+    ]
+  },
+  "security": {
+    "injection_flags": [],
+    "masked_count": 1
+  },
+  "recommendation": null,
+  "approval_gate": {
+    "decision": "PENDING",
+    "reviewer": null,
+    "decided_at": null,
+    "notes": null
+  },
+  "usage": {
+    "model": "qwen3.5:4b",
+    "version": "qwen3.5:4b@7f3251fa6878a78a",
+    "prompt_hashes": [
+      "edb02b0083eb21c9f041ba207bd134a4eb8b0b381199eda025a47a833824b17b",
+      "85b117d53bbb8386f8a352a27efebdac36e13379f122f1735e7c51b85d146187",
+      "eaa7e131cb9615936a5f962a52e6e315242d305d4298a11c74823a540c66fc03"
+    ],
+    "seed": 0,
+    "config": {
+      "provider": "ollama",
+      "num_ctx": 8192,
+      "temperature": 0.0,
+      "triage_context_token_budget": 5000,
+      "wall_clock_budget_seconds": 900.0,
+      "stage_times_seconds": {
+        "intake": 0.0295,
+        "graph_timeline": 0.0005,
+        "triage": 14.6083,
+        "investigate": 12.7868,
+        "diagnose": 8.379,
+        "total": 35.8142
+      },
+      "hardware": "Apple M4, 16 GB unified memory, macOS 27.3.1",
+      "peak_model_memory": "not measured",
+      "egress_enabled": false,
+      "allowed_hosts": [],
+      "tool_calls_by_source": {
+        "files": 26,
+        "git": 3
+      },
+      "intake_broker_calls": 25,
+      "investigation_broker_calls": 4,
+      "model_calls": 4
+    },
+    "input_tokens": 9479,
+    "output_tokens": 756,
+    "tool_calls": 29,
+    "wall_clock_seconds": 35.8142
+  }
+}

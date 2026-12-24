@@ -1,0 +1,202 @@
+{
+  "status": "COMPLETE",
+  "stop_reason": "no new evidence found during widening",
+  "trace": [
+    {
+      "step": "change_candidates",
+      "detail": "Found 1 change candidate(s) within 4.0h window.",
+      "evidence_ids": [
+        "E-004"
+      ],
+      "loop": 0
+    },
+    {
+      "step": "grounded_terms",
+      "detail": "Selected 1 grounded search term(s): ['billing_raw']",
+      "evidence_ids": [],
+      "loop": 0
+    },
+    {
+      "step": "search",
+      "detail": "Executed search on files path='.' -> 1 item(s)",
+      "evidence_ids": [
+        "E-006"
+      ],
+      "loop": 0
+    },
+    {
+      "step": "generate_hypotheses",
+      "detail": "Generated 2 deterministic hypothesis candidate(s).",
+      "evidence_ids": [],
+      "loop": 0
+    },
+    {
+      "step": "evaluate_hypothesis",
+      "detail": "H-001 -> supports (E-004)",
+      "evidence_ids": [
+        "E-004"
+      ],
+      "loop": 0
+    },
+    {
+      "step": "evaluate_hypothesis",
+      "detail": "H-002 -> supports (E-004)",
+      "evidence_ids": [
+        "E-004"
+      ],
+      "loop": 0
+    },
+    {
+      "step": "widen_retrieval",
+      "detail": "Starting single widening iteration: multiple supported hypotheses; widening for disambiguation",
+      "evidence_ids": [],
+      "loop": 1
+    },
+    {
+      "step": "stop_widening",
+      "detail": "no new evidence found during widening",
+      "evidence_ids": [],
+      "loop": 1
+    },
+    {
+      "step": "discriminate_hypotheses",
+      "detail": "H-002: outranked by H-001 (score 3 vs 3)",
+      "evidence_ids": [],
+      "loop": 1
+    },
+    {
+      "step": "diagnosis_conclusion",
+      "detail": "api-gateway failed: \"Removed roles/bigquery.dataViewer from extractor identity\"",
+      "evidence_ids": [
+        "E-004"
+      ],
+      "loop": 1
+    },
+    {
+      "step": "confidence_rubric",
+      "detail": "low (0.20)",
+      "rubric_lines": [
+        "Base 0.15",
+        "+0.15 1 verified claim(s) grounded in evidence",
+        "+0.15 change or audit event found in plausible window before first failure",
+        "+0.15 cause evidence precedes symptom evidence with non-overlapping spans",
+        "-0.30 4 missing evidence item(s)",
+        "-0.10 3 injection flag(s) detected in inputs",
+        "Final 0.20 (low)"
+      ],
+      "evidence_ids": [],
+      "loop": 1
+    },
+    {
+      "step": "missing_evidence",
+      "detail": "4 missing evidence item(s)",
+      "items": [
+        "No config evidence found: Map the failing workload to its configured runtime identity",
+        "No logs evidence found: Confirm authorization denial or authentication failure timestamps",
+        "No run_history evidence found: Verify access succeeded before the identity or policy event",
+        "verified supporting quote for rejected claim(s)"
+      ],
+      "evidence_ids": [],
+      "loop": 1
+    }
+  ],
+  "audit_log": [
+    {
+      "seq": 1,
+      "timestamp": "2026-12-24T16:24:02.841148Z",
+      "verb": "search",
+      "source": "files",
+      "arguments": {
+        "query": "billing_raw"
+      },
+      "outcome": "allowed",
+      "reason": "ok"
+    }
+  ],
+  "verification": {
+    "verified_claims": [
+      {
+        "id": "C1",
+        "statement": "A policy or role change removed required access for api-gateway (E-004): \"Removed roles/bigquery.dataViewer from extractor identity\"",
+        "evidence_ids": [
+          "E-004"
+        ],
+        "quote": "\"Removed roles/bigquery.dataViewer from extractor identity\""
+      }
+    ],
+    "removed_claims": [
+      {
+        "id": "C2",
+        "statement": "Symptom json_record evidence (E-003): \"summary\": \"Warehouse extractor returned HTTP 403\",",
+        "evidence_ids": [
+          "E-003"
+        ],
+        "quote": "\"summary\": \"Warehouse extractor returned HTTP 403\","
+      }
+    ],
+    "claim_checks": [
+      {
+        "claim_id": "C1",
+        "passed": true,
+        "is_absence_claim": false,
+        "reasons": [],
+        "shared_tokens": [
+          "extractor",
+          "identity",
+          "removed",
+          "roles/bigquery.dataviewer"
+        ],
+        "quote_hit_count": 1
+      },
+      {
+        "claim_id": "C2",
+        "passed": false,
+        "is_absence_claim": false,
+        "reasons": [
+          "root-cause claim does not cite evidence from supported hypothesis or cause component"
+        ],
+        "shared_tokens": [
+          "403",
+          "extractor",
+          "returned",
+          "summary",
+          "warehouse"
+        ],
+        "quote_hit_count": 1
+      }
+    ],
+    "causal_link_checks": [
+      {
+        "cause": "projects/demo-analytics/datasets/billing_raw",
+        "effect": "api-gateway",
+        "relation": "may contribute to failure in",
+        "evidence_ids": [
+          "E-004"
+        ],
+        "verified": true,
+        "has_graph_path": null,
+        "ordering_status": "unknown",
+        "reasons": []
+      }
+    ],
+    "verified_causal_links": [
+      {
+        "cause": "projects/demo-analytics/datasets/billing_raw",
+        "effect": "api-gateway",
+        "relation": "may contribute to failure in",
+        "evidence_ids": [
+          "E-004"
+        ]
+      }
+    ],
+    "unverified_causal_links": [],
+    "absence_claim_ids": [],
+    "ordering_risks": [],
+    "root_chain_ordering_risks": [],
+    "cause_before_effect": true,
+    "symptom_equals_root_cause": false,
+    "root_cause_verified": true,
+    "effective_root_cause": "A policy or role change removed required access for api-gateway",
+    "notes": []
+  }
+}

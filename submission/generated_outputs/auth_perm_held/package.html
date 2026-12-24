@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Incident Package: auth_perm_held</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #111;
+      background: #fff;
+      margin: 20px auto;
+      max-width: 1000px;
+      padding: 0 16px 40px;
+      line-height: 1.45;
+      font-size: 14px;
+    }
+    h1 { font-size: 20px; margin: 0 0 8px; }
+    h2 { font-size: 15px; margin: 14px 0 6px; }
+    .summary-box {
+      border: 2px solid #222;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      background: #fafafa;
+    }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      gap: 4px 12px;
+      margin: 8px 0;
+    }
+    .label { font-weight: 600; color: #333; }
+    .banner {
+      border: 1px solid #666;
+      padding: 8px 10px;
+      margin-top: 10px;
+      background: #f0f0f0;
+      font-weight: 600;
+    }
+    .warn {
+      border-left: 3px solid #993300;
+      padding: 4px 10px;
+      background: #fff8f5;
+      margin: 6px 0;
+    }
+    details {
+      border: 1px solid #bbb;
+      margin: 10px 0;
+      padding: 6px 12px;
+    }
+    summary {
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0;
+      font-size: 13px;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 5px 7px;
+      vertical-align: top;
+      text-align: left;
+    }
+    th { background: #f3f3f3; }
+    pre {
+      background: #f7f7f7;
+      border: 1px solid #ddd;
+      padding: 8px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 4px 0;
+      font-size: 12px;
+    }
+    .ev-item {
+      border-top: 1px solid #ddd;
+      padding: 8px 0;
+    }
+    .tag {
+      display: inline-block;
+      border: 1px solid #555;
+      padding: 0 5px;
+      font-size: 11px;
+      margin-left: 4px;
+    }
+    .tag-flag {
+      border-color: #993300;
+      color: #993300;
+      font-weight: 600;
+    }
+    .placeholder {
+      border: 1px dashed #666;
+      padding: 10px 14px;
+      margin-top: 18px;
+      background: #fcfcfc;
+    }
+    a { color: #0645ad; }
+    ul { margin: 4px 0 8px 18px; padding: 0; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <section class="summary-box" id="summary">
+    <h1>auth_perm_held: Ticket: Spark ingest job failed authentication at 14:40 IST. Contact oncall [MASKED:PHONE#1].</h1>
+    <div class="summary-grid">
+      <div class="label">Assessment</div>
+      <div>Real incident</div>
+
+      <div class="label">Failure domain</div>
+      <div>
+        authentication_permissions_or_connectivity
+      </div>
+
+      <div class="label">Severity</div>
+      <div>high — The incident involves a critical data ingestion job failing due to credential invalidation. This directly impacts downstream data availability and likely violates SLAs for data freshness. The &#39;invalid_grant&#39; error indicates an explicit permission/capability loss rather than a general service outage.</div>
+
+      <div class="label">First affected component</div>
+      <div>
+        spark_ingest_driver
+        (verified)
+      </div>
+
+      <div class="label">ROOT CAUSE</div>
+      <div><strong>Not determined</strong></div>
+
+      <div class="label">SYMPTOM</div>
+      <div>Spark ingest driver job failed with authentication error indicating the grant key was disabled.</div>
+
+      <div class="label">CONFIDENCE</div>
+      <div>
+        <strong>low</strong>
+        (0.25) —
+        Base 0.15; Final 0.25 (low)
+      </div>
+
+      <div class="label">What we could not verify</div>
+      <div>
+          <ul>
+              <li>No config evidence found: Map the failing workload to its configured runtime identity</li>
+              <li>direct verified evidence establishing root cause</li>
+          </ul>
+      </div>
+
+      <div class="label">Injection warnings</div>
+      <div>0</div>
+    </div>
+
+    <div class="banner">
+      Approval status: PENDING. No change was applied. Recommendation is a Level 2 output.
+    </div>
+  </section>
+
+  <details open>
+    <summary>Initial abnormal signal (1)</summary>
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Source</th><th>Time (UTC)</th><th>Summary</th><th>Flag</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+              <td class="mono">S-001</td>
+              <td>signal.txt</td>
+              <td class="mono">none</td>
+              <td>Ticket: Spark ingest job failed authentication at 14:40 IST. Contact oncall [MASKED:PHONE#1].</td>
+              <td>-</td>
+            </tr>
+        </tbody>
+      </table>
+  </details>
+
+  <details open>
+    <summary>Affected components</summary>
+    <p>
+      <strong>First affected component:</strong>
+      spark_ingest_driver
+      (verified)
+        —
+          <a href="#ev-E-003" class="mono">E-003</a>,           <a href="#ev-E-005" class="mono">E-005</a>    </p>
+      <p>Dependency graph: not available in evidence.</p>
+  </details>
+
+  <details open>
+    <summary>Investigation activities</summary>
+    <div class="summary-grid">
+      <div class="label">Total tool calls</div>
+      <div class="mono">17</div>
+      <div class="label">Tool calls by source</div>
+      <div class="mono">
+            files=17      </div>
+      <div class="label">Model calls</div>
+      <div class="mono">2</div>
+      <div class="label">Loops executed</div>
+      <div class="mono">1</div>
+      <div class="label">Hypotheses (opened / closed)</div>
+      <div class="mono">1 open / 1 closed (total 2)</div>
+    </div>
+  </details>
+
+  <details open>
+    <summary>Causal Chain &amp; Verified Claims (1 link(s), 2 claim(s))</summary>
+    <h2>Causal Links</h2>
+      <table>
+        <thead>
+          <tr><th>Cause</th><th>Relation</th><th>Effect</th><th>Evidence</th><th>Verified Quote</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+              <td>projects/demo-proj/serviceAccounts/spark-ing@demo-proj.iam.gserviceaccount.com/keys/key99</td>
+              <td>may contribute to failure in</td>
+              <td>spark_ingest_driver</td>
+              <td>
+                  <a href="#ev-E-004" class="mono">E-004</a>              </td>
+              <td>
+&#34;timestamp&#34;: &#34;2026-12-15 14:25:00&#34;              </td>
+            </tr>
+        </tbody>
+      </table>
+
+    <h2>Verified Claims</h2>
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Statement</th><th>Evidence</th><th>Verified Quote</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+              <td class="mono">C1</td>
+              <td>Symptom log_chunk evidence (E-003): 2026-12-15T09:10:10Z ERROR spark_ingest_driver Authentication failed: invalid_grant key disabled</td>
+              <td>
+                  <a href="#ev-E-003" class="mono">E-003</a>              </td>
+              <td>2026-12-15T09:10:10Z ERROR spark_ingest_driver Authentication failed: invalid_grant key disabled</td>
+            </tr>
+            <tr>
+              <td class="mono">C2</td>
+              <td>Corroborating json_record evidence (E-004): &#34;timestamp&#34;: &#34;2026-12-15 14:25:00&#34;</td>
+              <td>
+                  <a href="#ev-E-004" class="mono">E-004</a>              </td>
+              <td>&#34;timestamp&#34;: &#34;2026-12-15 14:25:00&#34;</td>
+            </tr>
+        </tbody>
+      </table>
+  </details>
+
+  <details>
+    <summary>Hypotheses (2)</summary>
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Status</th><th>Statement</th><th>Supporting Evidence</th><th>Refuting Evidence</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+              <td class="mono">H-001</td>
+              <td>supported</td>
+              <td>A policy or role change removed required access for spark_ingest_driver</td>
+              <td>
+                  <a href="#ev-E-004" class="mono">E-004</a>              </td>
+              <td>
+-              </td>
+            </tr>
+            <tr>
+              <td class="mono">H-002</td>
+              <td>open</td>
+              <td>A credential or key used by spark_ingest_driver was disabled, rotated, or expired</td>
+              <td>
+-              </td>
+              <td>
+-              </td>
+            </tr>
+        </tbody>
+      </table>
+  </details>
+
+  <details>
+    <summary>Timeline (3 event(s))</summary>
+      <div class="warn">
+        <strong>Ordering caveats:</strong>
+        <ul>
+            <li>Mixed timezone basis (uncertainty reduced by manifest hint Asia/Kolkata): a single declared zone was applied to un-zoned evidence [&#39;E-004&#39;, &#39;E-006&#39;]; explicit-zone evidence: [&#39;E-003&#39;].</li>
+        </ul>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Timestamp (UTC)</th><th>Description</th><th>Evidence</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+              <td class="mono">2026-12-15T08:55:00+00:00</td>
+              <td>json_record | component=projects/demo-proj/serviceAccounts/spark-ing@demo-proj.iam.gserviceaccount.com/keys/key99 | severity=NOTICE | actor=[MASKED:EMAIL#1] ...</td>
+              <td>
+                  <a href="#ev-E-004" class="mono">E-004</a>              </td>
+            </tr>
+            <tr>
+              <td class="mono">2026-12-15T08:55:00+00:00</td>
+              <td>log_search_excerpt: 1&gt; {&#34;protoPayload&#34;: {&#34;authenticationInfo&#34;: {&#34;principalEmail&#34;: &#34;[MASKED:EMAIL#1]&#34;}, &#34;methodName&#34;: &#34;DisableServiceAccountKey&#34;, &#34;resourceNam...</td>
+              <td>
+                  <a href="#ev-E-006" class="mono">E-006</a>              </td>
+            </tr>
+            <tr>
+              <td class="mono">2026-12-15T09:10:10+00:00</td>
+              <td>log_chunk | span=50s: 2026-12-15T09:10:10Z ERROR spark_ingest_driver Authentication failed: invalid_grant key disabled</td>
+              <td>
+                  <a href="#ev-E-003" class="mono">E-003</a>              </td>
+            </tr>
+        </tbody>
+      </table>
+  </details>
+
+  <details>
+    <summary>Dependency Trace</summary>
+    <p><strong>Upstream:</strong>
+(none)    </p>
+    <p><strong>Downstream:</strong>
+(none)    </p>
+  </details>
+
+  <details>
+    <summary>Evidence (6 item(s))</summary>
+        <div class="ev-item" id="ev-E-001">
+          <div>
+            <strong class="mono">E-001</strong>
+            <span class="tag">files</span>
+            <span class="tag">json_record</span>
+          </div>
+          <div class="mono">
+            ref: manifest.json [bytes 0..33] [record 1]
+            | time: none          </div>
+          <pre>{
+  &#34;timezone&#34;: &#34;Asia/Kolkata&#34;
+}</pre>
+        </div>
+        <div class="ev-item" id="ev-E-002">
+          <div>
+            <strong class="mono">E-002</strong>
+            <span class="tag">files</span>
+            <span class="tag">text_chunk</span>
+          </div>
+          <div class="mono">
+            ref: signal.txt [bytes 0..93] [lines 1-1]
+            | time: none          </div>
+          <pre>Ticket: Spark ingest job failed authentication at 14:40 IST. Contact oncall [MASKED:PHONE#1].</pre>
+        </div>
+        <div class="ev-item" id="ev-E-003">
+          <div>
+            <strong class="mono">E-003</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_chunk</span>
+          </div>
+          <div class="mono">
+            ref: logs/spark_driver.log [bytes 0..174] [lines 1-2]
+            | time: 2026-12-15T09:10:10+00:00          </div>
+          <pre>2026-12-15T09:10:10Z ERROR spark_ingest_driver Authentication failed: invalid_grant key disabled
+2026-12-15T09:11:00Z WARN downstream_notifier Retry backoff window saturated</pre>
+        </div>
+        <div class="ev-item" id="ev-E-004">
+          <div>
+            <strong class="mono">E-004</strong>
+            <span class="tag">files</span>
+            <span class="tag">json_record</span>
+          </div>
+          <div class="mono">
+            ref: audit/sa_keys.jsonl [bytes 0..323] [record 1]
+            | time: 2026-12-15T08:55:00+00:00          </div>
+          <pre>{
+  &#34;protoPayload&#34;: {
+    &#34;authenticationInfo&#34;: {
+      &#34;principalEmail&#34;: &#34;[MASKED:EMAIL#1]&#34;
+    },
+    &#34;methodName&#34;: &#34;DisableServiceAccountKey&#34;,
+    &#34;resourceName&#34;: &#34;projects/demo-proj/serviceAccounts/spark-ing@demo-proj.iam.gserviceaccount.com/keys/key99&#34;
+  },
+  &#34;severity&#34;: &#34;NOTICE&#34;,
+  &#34;status&#34;: &#34;KEY_DISABLED&#34;,
+  &#34;timestamp&#34;: &#34;2026-12-15 14:25:00&#34;
+}</pre>
+        </div>
+        <div class="ev-item" id="ev-E-005">
+          <div>
+            <strong class="mono">E-005</strong>
+            <span class="tag">files</span>
+            <span class="tag">json_record</span>
+          </div>
+          <div class="mono">
+            ref: metadata/run_history.json [bytes 0..408] [record 1]
+            | time: none          </div>
+          <pre>{
+  &#34;runs&#34;: [
+    {
+      &#34;finished_at&#34;: &#34;2026-12-15T08:10:00Z&#34;,
+      &#34;id&#34;: &#34;spark_10&#34;,
+      &#34;job_name&#34;: &#34;spark_ingest_driver&#34;,
+      &#34;outcome&#34;: &#34;SUCCEEDED&#34;,
+      &#34;started_at&#34;: &#34;2026-12-15T08:00:00Z&#34;
+    },
+    {
+      &#34;finished_at&#34;: &#34;2026-12-15T09:10:15Z&#34;,
+      &#34;id&#34;: &#34;spark_11&#34;,
+      &#34;job_name&#34;: &#34;spark_ingest_driver&#34;,
+      &#34;outcome&#34;: &#34;FAILED&#34;,
+      &#34;started_at&#34;: &#34;2026-12-15T09:09:30Z&#34;
+    }
+  ]
+}</pre>
+        </div>
+        <div class="ev-item" id="ev-E-006">
+          <div>
+            <strong class="mono">E-006</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_search_excerpt</span>
+          </div>
+          <div class="mono">
+            ref: audit/sa_keys.jsonl [lines 1-1]
+            | time: 2026-12-15T08:55:00+00:00          </div>
+          <pre>1&gt; {&#34;protoPayload&#34;: {&#34;authenticationInfo&#34;: {&#34;principalEmail&#34;: &#34;[MASKED:EMAIL#1]&#34;}, &#34;methodName&#34;: &#34;DisableServiceAccountKey&#34;, &#34;resourceName&#34;: &#34;projects/demo-proj/serviceAccounts/spark-ing@demo-proj.iam.gserviceaccount.com/keys/key99&#34;}, &#34;severity&#34;: &#34;NOTICE&#34;, &#34;status&#34;: &#34;KEY_DISABLED&#34;, &#34;timestamp&#34;: &#34;2026-12-15 14:25:00&#34;}</pre>
+        </div>
+  </details>
+
+  <details>
+    <summary>Confidence Rubric</summary>
+    <ul>
+        <li>Base 0.15</li>
+        <li>+0.15 2 verified claim(s) grounded in evidence</li>
+        <li>+0.15 cause evidence precedes symptom evidence with non-overlapping spans</li>
+        <li>+0.15 independent evidence kinds corroborate claims (json_record, log_chunk)</li>
+        <li>-0.15 1 ordering or timezone risk(s) in root-cause chain</li>
+        <li>-0.20 2 missing evidence item(s)</li>
+        <li>capped at low: no verified root-cause claim</li>
+        <li>Final 0.25 (low)</li>
+    </ul>
+  </details>
+
+  <details>
+    <summary>Security (0 flag(s), 3 masked)</summary>
+    <p><strong>Masked count:</strong> 3</p>
+      <p>No injection flags raised.</p>
+  </details>
+
+  <details>
+    <summary>Investigation Loops (1)</summary>
+      <table>
+        <thead>
+          <tr><th>From</th><th>To</th><th>Reason</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+              <td>evaluate_hypotheses</td>
+              <td>widen_retrieval</td>
+              <td>multiple supported hypotheses; widening for disambiguation</td>
+            </tr>
+        </tbody>
+      </table>
+  </details>
+
+  <details>
+    <summary>Usage &amp; Run Manifest</summary>
+    <div class="summary-grid">
+      <div class="label">Model tag</div>
+      <div class="mono">qwen3.5:4b</div>
+      <div class="label">Model version / digest</div>
+      <div class="mono">qwen3.5:4b@7f3251fa6878a78a</div>
+      <div class="label">Tokens (in / out)</div>
+      <div class="mono">5777 / 455</div>
+      <div class="label">Tool calls (total)</div>
+      <div class="mono">17</div>
+      <div class="label">Intake broker calls</div>
+      <div class="mono">16</div>
+      <div class="label">Investigation broker calls</div>
+      <div class="mono">1</div>
+      <div class="label">Model calls</div>
+      <div class="mono">2</div>
+      <div class="label">Wall clock (s)</div>
+      <div class="mono">97.930</div>
+      <div class="label">Seed</div>
+      <div class="mono">0</div>
+      <div class="label">Prompt hashes</div>
+      <div class="mono">edb02b0083eb21c9f041ba207bd134a4eb8b0b381199eda025a47a833824b17b, 85b117d53bbb8386f8a352a27efebdac36e13379f122f1735e7c51b85d146187, eaa7e131cb9615936a5f962a52e6e315242d305d4298a11c74823a540c66fc03</div>
+    </div>
+  </details>
+
+  <section class="placeholder" id="level2">
+    <h2>Level 2 Approval (Placeholder)</h2>
+    <p>No recommendation was generated for this Level 1 package. No change was applied.</p>
+    <p>Decision options for a future human reviewer (plain text, not interactive): <strong>approve</strong> | <strong>reject</strong> | <strong>request more investigation</strong>.</p>
+  </section>
+</body>
+</html>

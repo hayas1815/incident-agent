@@ -351,7 +351,7 @@
         "content": "Binary or non-text content could not be parsed as readable text.",
         "timestamp": null,
         "metadata": {
-          "byte_length": 320,
+          "byte_length": 302,
           "reference": ". [lines 3-7]"
         }
       },
@@ -362,8 +362,8 @@
         "content": "Binary or non-text content could not be parsed as readable text.",
         "timestamp": null,
         "metadata": {
-          "byte_length": 315,
-          "reference": ". [lines 2-6]"
+          "byte_length": 322,
+          "reference": ". [lines 1-5]"
         }
       },
       {
@@ -657,21 +657,21 @@
     ]
   },
   "diagnosis": {
-    "symptom": "Revenue mart daily export produced zero rows due to a SQL execution error in stg_orders_sql.",
-    "root_cause": "A recent edit modified a join, cast, filter, or expression in stg_orders_sql",
-    "summary": "A recent refactor removed a CAST operation around o.customer_id in the join condition of stg_orders_sql, causing a type mismatch (INT64 vs STRING) that prevented query execution and resulted in zero rows exported.",
+    "symptom": "Revenue mart daily export produced zero rows with a SQL type mismatch error.",
+    "root_cause": "stg_orders_sql failed: \"message\": \"No matching signature for operator = for argument types: INT64, STRING\",; preceded by Commit 1068460f4c changed sql/stg_orders.sql: removed -JOIN dim_customers c ON CAST(o.customer_id AS STRING) = c.customer_code / added +JOIN dim_customers c ON...",
+    "summary": "A recent commit removed a CAST operation in the join condition for stg_orders.sql, causing a type mismatch between INT64 and STRING that resulted in zero rows being exported.",
     "claims": [
       {
         "id": "C1",
-        "statement": "A recent edit modified a join, cast, filter, or expression in stg_orders_sql: refactor: simplify join expression",
+        "statement": "Commit 1068460f4c changed sql/stg_orders.sql: removed -JOIN dim_customers c ON CAST(o.customer_id AS STRING) = c.customer_code / added +JOIN dim_customers c ON o.customer_id = c.customer_code",
         "evidence_ids": [
           "E-012"
         ],
-        "quote": "refactor: simplify join expression"
+        "quote": "-JOIN dim_customers c ON CAST(o.customer_id AS STRING) = c.customer_code\n+JOIN dim_customers c ON o.customer_id = c.customer_code"
       },
       {
         "id": "C2",
-        "statement": "Corroborating json_record evidence (E-007): \"message\": \"No matching signature for operator = for argument types: INT64, STRING\",",
+        "statement": "Symptom json_record evidence (E-007): \"message\": \"No matching signature for operator = for argument types: INT64, STRING\",",
         "evidence_ids": [
           "E-007"
         ],
@@ -680,12 +680,13 @@
     ],
     "confidence": {
       "level": "medium",
-      "score": 0.55,
-      "rationale": "Base 0.15; +0.15 2 verified claim(s) grounded in evidence; +0.15 change or audit event found in plausible window before first failure; +0.15 cause evidence precedes symptom evidence with non-overlapping spans; +0.15 independent evidence kinds corroborate claims (git_commit, json_record); -0.20 2 missing evidence item(s); Final 0.55 (medium)"
+      "score": 0.45,
+      "rationale": "Base 0.15; +0.15 2 verified claim(s) grounded in evidence; +0.15 change or audit event found in plausible window before first failure; +0.15 cause evidence precedes symptom evidence with non-overlapping spans; +0.15 independent evidence kinds corroborate claims (git_commit, json_record); -0.30 3 missing evidence item(s); Final 0.45 (medium)"
     },
     "missing_evidence": [
       "No data evidence found: source column samples for referenced expressions",
-      "Graph warning: 7 unparseable SQL snippet(s) skipped (e.g. E-012, E-014, E-015)"
+      "Graph warning: 7 unparseable SQL snippet(s) skipped (e.g. E-012, E-014, E-015)",
+      "verified supporting quote for rejected claim(s)"
     ]
   },
   "security": {
@@ -711,23 +712,32 @@
     "config": {
       "provider": "ollama",
       "num_ctx": 8192,
+      "temperature": 0.0,
       "triage_context_token_budget": 5000,
       "wall_clock_budget_seconds": 900.0,
       "stage_times_seconds": {
-        "intake": 0.0394,
+        "intake": 0.0362,
         "graph_timeline": 0.0016,
-        "triage": 19.1544,
-        "investigate": 26.7622,
-        "diagnose": 4.997,
-        "total": 50.9652
+        "triage": 18.0,
+        "investigate": 56.7769,
+        "diagnose": 5.0804,
+        "total": 79.9053
+      },
+      "hardware": "Apple M4, 16 GB unified memory, macOS 27.3.1",
+      "peak_model_memory": "not measured",
+      "egress_enabled": false,
+      "allowed_hosts": [],
+      "tool_calls_by_source": {
+        "files": 39,
+        "git": 3
       },
       "intake_broker_calls": 33,
       "investigation_broker_calls": 9,
       "model_calls": 8
     },
-    "input_tokens": 24104,
-    "output_tokens": 1236,
+    "input_tokens": 24351,
+    "output_tokens": 1258,
     "tool_calls": 42,
-    "wall_clock_seconds": 50.9652
+    "wall_clock_seconds": 79.9053
   }
 }

@@ -1,0 +1,286 @@
+{
+  "status": "COMPLETE",
+  "stop_reason": "max widening iterations (1) reached",
+  "trace": [
+    {
+      "step": "change_candidates",
+      "detail": "Found 1 change candidate(s) within 4.0h window.",
+      "evidence_ids": [
+        "E-030"
+      ],
+      "loop": 0
+    },
+    {
+      "step": "grounded_terms",
+      "detail": "Selected 3 grounded search term(s): ['models/invoice_rollup.sql', 'invoice_rollup', 'stg_invoices']",
+      "evidence_ids": [],
+      "loop": 0
+    },
+    {
+      "step": "search",
+      "detail": "Executed search on files path='.' -> 1 item(s)",
+      "evidence_ids": [
+        "E-032"
+      ],
+      "loop": 0
+    },
+    {
+      "step": "search",
+      "detail": "Executed search on files path='.' -> 1 item(s)",
+      "evidence_ids": [
+        "E-033"
+      ],
+      "loop": 0
+    },
+    {
+      "step": "search",
+      "detail": "Executed search on files path='.' -> 1 item(s)",
+      "evidence_ids": [
+        "E-034"
+      ],
+      "loop": 0
+    },
+    {
+      "step": "generate_hypotheses",
+      "detail": "Generated 2 deterministic hypothesis candidate(s).",
+      "evidence_ids": [],
+      "loop": 0
+    },
+    {
+      "step": "evaluate_hypothesis",
+      "detail": "H-001 -> supports (E-030)",
+      "evidence_ids": [
+        "E-030"
+      ],
+      "loop": 0
+    },
+    {
+      "step": "evaluate_hypothesis",
+      "detail": "H-002 -> supports (E-006)",
+      "evidence_ids": [
+        "E-006"
+      ],
+      "loop": 0
+    },
+    {
+      "step": "widen_retrieval",
+      "detail": "Starting single widening iteration: multiple supported hypotheses; widening for disambiguation",
+      "evidence_ids": [],
+      "loop": 1
+    },
+    {
+      "step": "list",
+      "detail": "Executed list on git path='models/invoice_rollup.sql' -> 2 item(s)",
+      "evidence_ids": [
+        "E-035",
+        "E-036"
+      ],
+      "loop": 1
+    },
+    {
+      "step": "evaluate_hypothesis",
+      "detail": "H-001 -> supports (E-030)",
+      "evidence_ids": [
+        "E-030"
+      ],
+      "loop": 1
+    },
+    {
+      "step": "evaluate_hypothesis",
+      "detail": "H-002 -> supports (E-006)",
+      "evidence_ids": [
+        "E-006"
+      ],
+      "loop": 1
+    },
+    {
+      "step": "discriminate_hypotheses",
+      "detail": "H-002: outranked by H-001 (score 0 vs 3)",
+      "evidence_ids": [],
+      "loop": 1
+    },
+    {
+      "step": "diagnosis_conclusion",
+      "detail": "affected component failed; preceded by Commit 6d8a54d5ac changed models/invoice_rollup.sql: removed -SELECT invoice_id, net_amount / NULLIF(unit_count, 0) AS unit_price / added +SELECT invoice_id,...",
+      "evidence_ids": [
+        "E-030"
+      ],
+      "loop": 1
+    },
+    {
+      "step": "confidence_rubric",
+      "detail": "low (0.15)",
+      "rubric_lines": [
+        "Base 0.15",
+        "+0.15 1 verified claim(s) grounded in evidence",
+        "+0.15 change or audit event found in plausible window before first failure",
+        "+0.15 cause evidence precedes symptom evidence with non-overlapping spans",
+        "-0.30 4 missing evidence item(s)",
+        "-0.15 triage fell back to undetermined",
+        "capped at low: triage fallback",
+        "Final 0.15 (low)"
+      ],
+      "evidence_ids": [],
+      "loop": 1
+    },
+    {
+      "step": "missing_evidence",
+      "detail": "4 missing evidence item(s)",
+      "items": [
+        "No audit evidence found: Check administrative or access changes before the anomaly",
+        "Truncated or deferred file (partially read: use search): logs/warehouse_job.log",
+        "Graph warning: 5 unparseable SQL snippet(s) skipped (e.g. E-030, E-031, E-034)",
+        "verified supporting quote for rejected claim(s)"
+      ],
+      "evidence_ids": [],
+      "loop": 1
+    }
+  ],
+  "audit_log": [
+    {
+      "seq": 1,
+      "timestamp": "2026-12-24T16:22:24.302298Z",
+      "verb": "search",
+      "source": "files",
+      "arguments": {
+        "query": "models/invoice_rollup.sql"
+      },
+      "outcome": "allowed",
+      "reason": "ok"
+    },
+    {
+      "seq": 2,
+      "timestamp": "2026-12-24T16:22:24.321184Z",
+      "verb": "search",
+      "source": "files",
+      "arguments": {
+        "query": "invoice_rollup"
+      },
+      "outcome": "allowed",
+      "reason": "ok"
+    },
+    {
+      "seq": 3,
+      "timestamp": "2026-12-24T16:22:24.336475Z",
+      "verb": "search",
+      "source": "files",
+      "arguments": {
+        "query": "stg_invoices"
+      },
+      "outcome": "allowed",
+      "reason": "ok"
+    },
+    {
+      "seq": 4,
+      "timestamp": "2026-12-24T16:22:58.688343Z",
+      "verb": "list",
+      "source": "git",
+      "arguments": {
+        "path": "models/invoice_rollup.sql",
+        "op": "log",
+        "flags": [
+          "-p"
+        ],
+        "limit": 50
+      },
+      "outcome": "allowed",
+      "reason": "ok"
+    }
+  ],
+  "verification": {
+    "verified_claims": [
+      {
+        "id": "C1",
+        "statement": "Commit 6d8a54d5ac changed models/invoice_rollup.sql: removed -SELECT invoice_id, net_amount / NULLIF(unit_count, 0) AS unit_price / added +SELECT invoice_id, net_amount / unit_count AS unit_price",
+        "evidence_ids": [
+          "E-030"
+        ],
+        "quote": "-SELECT invoice_id, net_amount / NULLIF(unit_count, 0) AS unit_price\n+SELECT invoice_id, net_amount / unit_count AS unit_price"
+      }
+    ],
+    "removed_claims": [
+      {
+        "id": "C2",
+        "statement": "Symptom log_chunk evidence (E-008): 2026-12-21T06:00:10Z ERROR cache_warmer Prefetch timed out waiting on warm replica",
+        "evidence_ids": [
+          "E-008"
+        ],
+        "quote": "2026-12-21T06:00:10Z ERROR cache_warmer Prefetch timed out waiting on warm replica"
+      },
+      {
+        "id": "C3",
+        "statement": "Corroborating json_record evidence (E-006): \"description\": \"Nightly invoice rollup job aborted during warehouse transform\",",
+        "evidence_ids": [
+          "E-006"
+        ],
+        "quote": "\"description\": \"Nightly invoice rollup job aborted during warehouse transform\","
+      }
+    ],
+    "claim_checks": [
+      {
+        "claim_id": "C1",
+        "passed": true,
+        "is_absence_claim": false,
+        "reasons": [],
+        "shared_tokens": [
+          "-select",
+          "invoice_id",
+          "net_amount",
+          "nullif",
+          "select",
+          "unit_count",
+          "unit_price"
+        ],
+        "quote_hit_count": 2
+      },
+      {
+        "claim_id": "C2",
+        "passed": false,
+        "is_absence_claim": false,
+        "reasons": [
+          "root-cause claim does not cite evidence from supported hypothesis or cause component"
+        ],
+        "shared_tokens": [
+          "2026-12-21t06:00:10z",
+          "cache_warmer",
+          "prefetch",
+          "replica",
+          "timed",
+          "waiting"
+        ],
+        "quote_hit_count": 1
+      },
+      {
+        "claim_id": "C3",
+        "passed": false,
+        "is_absence_claim": false,
+        "reasons": [
+          "root-cause claim does not cite evidence from supported hypothesis or cause component"
+        ],
+        "shared_tokens": [
+          "aborted",
+          "description",
+          "invoice",
+          "nightly",
+          "rollup",
+          "transform",
+          "warehouse"
+        ],
+        "quote_hit_count": 1
+      }
+    ],
+    "causal_link_checks": [],
+    "verified_causal_links": [],
+    "unverified_causal_links": [],
+    "absence_claim_ids": [],
+    "ordering_risks": [
+      "Overlapping time span (20 overlapping pairs; examples: E-010 inside E-009, E-011 inside E-010, E-012 inside E-011): ordering within that window is unresolved; a narrower line-level search is needed."
+    ],
+    "root_chain_ordering_risks": [],
+    "cause_before_effect": true,
+    "symptom_equals_root_cause": false,
+    "root_cause_verified": true,
+    "effective_root_cause": "A recent change before the first anomaly affected the affected component",
+    "notes": []
+  }
+}

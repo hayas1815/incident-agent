@@ -1,6 +1,6 @@
 {
   "status": "COMPLETE",
-  "stop_reason": "max widening iterations (1) reached",
+  "stop_reason": "supported hypothesis found with others refuted or inconclusive",
   "trace": [
     {
       "step": "change_candidates",
@@ -58,56 +58,49 @@
     },
     {
       "step": "evaluate_hypothesis",
-      "detail": "H-002 -> supports (E-006)",
+      "detail": "H-002 -> refutes (E-009)",
+      "evidence_ids": [
+        "E-009"
+      ],
+      "loop": 0
+    },
+    {
+      "step": "diagnosis_conclusion",
+      "detail": "customers_bq_load failed: \"Field customer_id not found in source file\"",
       "evidence_ids": [
         "E-006"
       ],
       "loop": 0
     },
     {
-      "step": "widen_retrieval",
-      "detail": "Starting single widening iteration: multiple supported hypotheses; widening for disambiguation",
+      "step": "confidence_rubric",
+      "detail": "low (0.40)",
+      "rubric_lines": [
+        "Base 0.15",
+        "+0.15 1 verified claim(s) grounded in evidence",
+        "+0.15 change or audit event found in plausible window before first failure",
+        "+0.15 1 competing hypothesis(es) refuted with evidence",
+        "-0.20 2 missing evidence item(s)",
+        "Final 0.40 (low)"
+      ],
       "evidence_ids": [],
-      "loop": 1
+      "loop": 0
     },
     {
-      "step": "list",
-      "detail": "Executed list on git path='configs/retries.yaml' -> 2 item(s)",
-      "evidence_ids": [
-        "E-015",
-        "E-016"
+      "step": "missing_evidence",
+      "detail": "2 missing evidence item(s)",
+      "items": [
+        "No lineage evidence found: Identify the upstream producer feeding the failing loader",
+        "verified supporting quote for rejected claim(s)"
       ],
-      "loop": 1
-    },
-    {
-      "step": "list",
-      "detail": "Executed list on git path='schemas/customers.json' -> 1 item(s)",
-      "evidence_ids": [
-        "E-017"
-      ],
-      "loop": 1
-    },
-    {
-      "step": "evaluate_hypothesis",
-      "detail": "H-001 -> supports (E-006)",
-      "evidence_ids": [
-        "E-006"
-      ],
-      "loop": 1
-    },
-    {
-      "step": "evaluate_hypothesis",
-      "detail": "H-002 -> supports (E-006)",
-      "evidence_ids": [
-        "E-006"
-      ],
-      "loop": 1
+      "evidence_ids": [],
+      "loop": 0
     }
   ],
   "audit_log": [
     {
       "seq": 1,
-      "timestamp": "2026-12-23T00:37:58.794963Z",
+      "timestamp": "2026-12-24T16:24:25.412510Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -118,7 +111,7 @@
     },
     {
       "seq": 2,
-      "timestamp": "2026-12-23T00:37:58.803460Z",
+      "timestamp": "2026-12-24T16:24:25.416731Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -129,7 +122,7 @@
     },
     {
       "seq": 3,
-      "timestamp": "2026-12-23T00:37:58.809372Z",
+      "timestamp": "2026-12-24T16:24:25.420090Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -137,53 +130,111 @@
       },
       "outcome": "allowed",
       "reason": "ok"
-    },
-    {
-      "seq": 4,
-      "timestamp": "2026-12-23T00:38:05.229292Z",
-      "verb": "list",
-      "source": "git",
-      "arguments": {
-        "path": "configs/retries.yaml",
-        "op": "log",
-        "flags": [
-          "-p"
-        ],
-        "limit": 50
-      },
-      "outcome": "allowed",
-      "reason": "ok"
-    },
-    {
-      "seq": 5,
-      "timestamp": "2026-12-23T00:38:05.252864Z",
-      "verb": "list",
-      "source": "git",
-      "arguments": {
-        "path": "schemas/customers.json",
-        "op": "log",
-        "flags": [
-          "-p"
-        ],
-        "limit": 50
-      },
-      "outcome": "allowed",
-      "reason": "ok"
     }
   ],
   "verification": {
-    "verified_claims": [],
-    "removed_claims": [],
-    "claim_checks": [],
+    "verified_claims": [
+      {
+        "id": "C1",
+        "statement": "An upstream producer renamed, dropped, or retyped a field consumed by customers_bq_load (E-006): \"Field customer_id not found in source file\"",
+        "evidence_ids": [
+          "E-006"
+        ],
+        "quote": "\"Field customer_id not found in source file\""
+      }
+    ],
+    "removed_claims": [
+      {
+        "id": "C2",
+        "statement": "Symptom log_search_excerpt evidence (E-011): 3 \"message\": \"Field customer_id not found in source file\",",
+        "evidence_ids": [
+          "E-011"
+        ],
+        "quote": "3 \"message\": \"Field customer_id not found in source file\","
+      },
+      {
+        "id": "C3",
+        "statement": "Corroborating git_commit evidence (E-010): +{\"required\": [\"customer_id\", \"region\"]}",
+        "evidence_ids": [
+          "E-010"
+        ],
+        "quote": "+{\"required\": [\"customer_id\", \"region\"]}"
+      },
+      {
+        "id": "C4",
+        "statement": "Bridge log_search_excerpt evidence (E-012): 5 \"start\": \"2026-12-17T07:00:00Z\",",
+        "evidence_ids": [
+          "E-012"
+        ],
+        "quote": "5 \"start\": \"2026-12-17T07:00:00Z\","
+      }
+    ],
+    "claim_checks": [
+      {
+        "claim_id": "C1",
+        "passed": true,
+        "is_absence_claim": false,
+        "reasons": [],
+        "shared_tokens": [
+          "customer_id",
+          "field",
+          "source"
+        ],
+        "quote_hit_count": 2
+      },
+      {
+        "claim_id": "C2",
+        "passed": false,
+        "is_absence_claim": false,
+        "reasons": [
+          "root-cause claim does not cite evidence from supported hypothesis or cause component"
+        ],
+        "shared_tokens": [
+          "customer_id",
+          "field",
+          "message",
+          "source"
+        ],
+        "quote_hit_count": 1
+      },
+      {
+        "claim_id": "C3",
+        "passed": false,
+        "is_absence_claim": false,
+        "reasons": [
+          "root-cause claim does not cite evidence from supported hypothesis or cause component"
+        ],
+        "shared_tokens": [
+          "customer_id",
+          "region",
+          "required"
+        ],
+        "quote_hit_count": 1
+      },
+      {
+        "claim_id": "C4",
+        "passed": false,
+        "is_absence_claim": false,
+        "reasons": [
+          "root-cause claim does not cite evidence from supported hypothesis or cause component"
+        ],
+        "shared_tokens": [
+          "2026-12-17t07:00:00z",
+          "start"
+        ],
+        "quote_hit_count": 1
+      }
+    ],
     "causal_link_checks": [],
     "verified_causal_links": [],
     "unverified_causal_links": [],
     "absence_claim_ids": [],
     "ordering_risks": [],
+    "root_chain_ordering_risks": [],
     "cause_before_effect": null,
     "symptom_equals_root_cause": false,
-    "root_cause_verified": false,
-    "effective_root_cause": null,
+    "root_cause_verified": true,
+    "effective_root_cause": "An upstream producer renamed, dropped, or retyped a field consumed by customers_bq_load",
     "notes": []
   }
 }

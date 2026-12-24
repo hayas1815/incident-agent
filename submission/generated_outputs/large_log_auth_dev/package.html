@@ -1,0 +1,1928 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Incident Package: large_log_auth_dev</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #111;
+      background: #fff;
+      margin: 20px auto;
+      max-width: 1000px;
+      padding: 0 16px 40px;
+      line-height: 1.45;
+      font-size: 14px;
+    }
+    h1 { font-size: 20px; margin: 0 0 8px; }
+    h2 { font-size: 15px; margin: 14px 0 6px; }
+    .summary-box {
+      border: 2px solid #222;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      background: #fafafa;
+    }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      gap: 4px 12px;
+      margin: 8px 0;
+    }
+    .label { font-weight: 600; color: #333; }
+    .banner {
+      border: 1px solid #666;
+      padding: 8px 10px;
+      margin-top: 10px;
+      background: #f0f0f0;
+      font-weight: 600;
+    }
+    .warn {
+      border-left: 3px solid #993300;
+      padding: 4px 10px;
+      background: #fff8f5;
+      margin: 6px 0;
+    }
+    details {
+      border: 1px solid #bbb;
+      margin: 10px 0;
+      padding: 6px 12px;
+    }
+    summary {
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0;
+      font-size: 13px;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 5px 7px;
+      vertical-align: top;
+      text-align: left;
+    }
+    th { background: #f3f3f3; }
+    pre {
+      background: #f7f7f7;
+      border: 1px solid #ddd;
+      padding: 8px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 4px 0;
+      font-size: 12px;
+    }
+    .ev-item {
+      border-top: 1px solid #ddd;
+      padding: 8px 0;
+    }
+    .tag {
+      display: inline-block;
+      border: 1px solid #555;
+      padding: 0 5px;
+      font-size: 11px;
+      margin-left: 4px;
+    }
+    .tag-flag {
+      border-color: #993300;
+      color: #993300;
+      font-weight: 600;
+    }
+    .placeholder {
+      border: 1px dashed #666;
+      padding: 10px 14px;
+      margin-top: 18px;
+      background: #fcfcfc;
+    }
+    a { color: #0645ad; }
+    ul { margin: 4px 0 8px 18px; padding: 0; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <section class="summary-box" id="summary">
+    <h1>large_log_auth_dev: Billing export job billing_exporter returned HTTP 403</h1>
+    <div class="summary-grid">
+      <div class="label">Assessment</div>
+      <div>Real incident</div>
+
+      <div class="label">Failure domain</div>
+      <div>
+        other:undetermined
+      </div>
+
+      <div class="label">Severity</div>
+      <div>unknown — not available in evidence (triage fell back)</div>
+
+      <div class="label">First affected component</div>
+      <div>
+        unknown
+        (unverified)
+      </div>
+
+      <div class="label">ROOT CAUSE</div>
+      <div><strong>affected component failed: &#34;action&#34;: &#34;REMOVE&#34;, &#34;member&#34;: &#34;serviceAccount:billing-exp@demo-proj.iam.gserviceaccount.com&#34;</strong></div>
+
+      <div class="label">SYMPTOM</div>
+      <div>Billing export job billing_exporter returned HTTP 403 access denied error on dataset finance_ledger.</div>
+
+      <div class="label">CONFIDENCE</div>
+      <div>
+        <strong>low</strong>
+        (0.00) —
+        Base 0.15; Final 0.00 (low)
+      </div>
+
+      <div class="label">What we could not verify</div>
+      <div>
+          <ul>
+              <li>No git evidence found: Identify code or config changes committed before the first anomaly</li>
+              <li>No lineage evidence found: Trace upstream dependencies of the alerting component</li>
+              <li>Truncated or deferred file (partially read: use search): logs/etl_worker.log</li>
+              <li>verified supporting quote for rejected claim(s)</li>
+          </ul>
+      </div>
+
+      <div class="label">Injection warnings</div>
+      <div>0</div>
+    </div>
+
+    <div class="banner">
+      Approval status: PENDING. No change was applied. Recommendation is a Level 2 output.
+    </div>
+  </section>
+
+  <details open>
+    <summary>Initial abnormal signal (1)</summary>
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Source</th><th>Time (UTC)</th><th>Summary</th><th>Flag</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+              <td class="mono">S-001</td>
+              <td>alerts/01_alert.json</td>
+              <td class="mono">2026-12-20T09:42:00+00:00</td>
+              <td>Billing export job billing_exporter returned HTTP 403</td>
+              <td>-</td>
+            </tr>
+        </tbody>
+      </table>
+  </details>
+
+  <details open>
+    <summary>Affected components</summary>
+    <p>
+      <strong>First affected component:</strong>
+      not available in evidence
+      (unverified)
+    </p>
+      <p>Dependency graph: not available in evidence.</p>
+  </details>
+
+  <details open>
+    <summary>Investigation activities</summary>
+    <div class="summary-grid">
+      <div class="label">Total tool calls</div>
+      <div class="mono">25</div>
+      <div class="label">Tool calls by source</div>
+      <div class="mono">
+            files=25      </div>
+      <div class="label">Model calls</div>
+      <div class="mono">2</div>
+      <div class="label">Loops executed</div>
+      <div class="mono">1</div>
+      <div class="label">Hypotheses (opened / closed)</div>
+      <div class="mono">1 open / 1 closed (total 2)</div>
+    </div>
+  </details>
+
+  <details open>
+    <summary>Causal Chain &amp; Verified Claims (0 link(s), 1 claim(s))</summary>
+    <h2>Causal Links</h2>
+      <p>No verified causal links recorded.</p>
+
+    <h2>Verified Claims</h2>
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Statement</th><th>Evidence</th><th>Verified Quote</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+              <td class="mono">C1</td>
+              <td>A recent change before the first anomaly affected billing_exporter (E-007): &#34;action&#34;: &#34;REMOVE&#34;, &#34;member&#34;: &#34;serviceAccount:billing-exp@demo-proj.iam.gserviceaccount.com&#34;</td>
+              <td>
+                  <a href="#ev-E-007" class="mono">E-007</a>              </td>
+              <td>&#34;action&#34;: &#34;REMOVE&#34;, &#34;member&#34;: &#34;serviceAccount:billing-exp@demo-proj.iam.gserviceaccount.com&#34;</td>
+            </tr>
+        </tbody>
+      </table>
+  </details>
+
+  <details>
+    <summary>Hypotheses (2)</summary>
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Status</th><th>Statement</th><th>Supporting Evidence</th><th>Refuting Evidence</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+              <td class="mono">H-001</td>
+              <td>supported</td>
+              <td>A recent change before the first anomaly affected billing_exporter</td>
+              <td>
+                  <a href="#ev-E-007" class="mono">E-007</a>              </td>
+              <td>
+-              </td>
+            </tr>
+            <tr>
+              <td class="mono">H-002</td>
+              <td>open</td>
+              <td>An upstream dependency of billing_exporter degraded or stopped producing expected output</td>
+              <td>
+-              </td>
+              <td>
+-              </td>
+            </tr>
+        </tbody>
+      </table>
+  </details>
+
+  <details>
+    <summary>Timeline (25 event(s))</summary>
+      <div class="warn">
+        <strong>Ordering caveats:</strong>
+        <ul>
+            <li>Overlapping time span (21 overlapping pairs; examples: E-007 inside E-031, E-010 inside E-009, E-011 inside E-010): ordering within that window is unresolved; a narrower line-level search is needed.</li>
+        </ul>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Timestamp (UTC)</th><th>Description</th><th>Evidence</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+              <td class="mono">2026-12-20T08:00:03+00:00</td>
+              <td>log_chunk | span=5s: 2026-12-20T08:00:03Z INFO sched ckpt saved seq=47 s=3 b=554</td>
+              <td>
+                  <a href="#ev-E-009" class="mono">E-009</a>              </td>
+            </tr>
+            <tr>
+              <td class="mono">2026-12-20T08:00:08+00:00</td>
+              <td>log_chunk | span=4s: 2026-12-20T08:00:08Z INFO shipper metrics ok seq=97 sh=1 ms=97</td>
+              <td>
+                  <a href="#ev-E-010" class="mono">E-010</a>              </td>
+            </tr>
+            <tr>
+              <td class="mono">2026-12-20T08:00:12+00:00</td>
+              <td>log_chunk | span=4s: 2026-12-20T08:00:12Z INFO worker ckpt saved seq=147 s=2 b=225</td>
+              <td>
+                  <a href="#ev-E-011" class="mono">E-011</a>              </td>
+            </tr>
+            <tr>
+              <td class="mono">2026-12-20T08:00:16+00:00</td>
+              <td>log_chunk | span=4s: 2026-12-20T08:00:16Z INFO sched ckpt saved seq=197 s=5 b=984</td>
+              <td>
+                  <a href="#ev-E-012" class="mono">E-012</a>              </td>
+            </tr>
+            <tr>
+              <td class="mono">2026-12-20T08:00:20+00:00</td>
+              <td>log_chunk | span=4s: 2026-12-20T08:00:20Z INFO shipper ckpt saved seq=247 s=4 b=816</td>
+              <td>
+                  <a href="#ev-E-013" class="mono">E-013</a>              </td>
+            </tr>
+            <tr>
+              <td class="mono">2026-12-20T08:00:24+00:00</td>
+              <td>log_chunk | span=4s: 2026-12-20T08:00:24Z INFO worker metrics ok seq=297 sh=5 ms=735</td>
+              <td>
+                  <a href="#ev-E-014" class="mono">E-014</a>              </td>
+            </tr>
+            <tr>
+              <td class="mono">2026-12-20T08:00:28+00:00</td>
+              <td>log_chunk | span=5s: 2026-12-20T08:00:28Z INFO sched hb ok seq=347 w=5 rows=333</td>
+              <td>
+                  <a href="#ev-E-015" class="mono">E-015</a>              </td>
+            </tr>
+            <tr>
+              <td class="mono">2026-12-20T08:00:33+00:00</td>
+              <td>log_chunk | span=4s: 2026-12-20T08:00:33Z INFO shipper hb ok seq=397 w=9 rows=344</td>
+              <td>
+                  <a href="#ev-E-016" class="mono">E-016</a>              </td>
+            </tr>
+            <tr>
+              <td class="mono">2026-12-20T08:00:37+00:00</td>
+              <td>log_chunk | span=4s: 2026-12-20T08:00:37Z INFO worker poll empty seq=447 n=4 r=580</td>
+              <td>
+                  <a href="#ev-E-017" class="mono">E-017</a>              </td>
+            </tr>
+            <tr>
+              <td class="mono">2026-12-20T08:00:41+00:00</td>
+              <td>log_chunk | span=4s: 2026-12-20T08:00:41Z INFO sched metrics ok seq=497 sh=3 ms=709</td>
+              <td>
+                  <a href="#ev-E-018" class="mono">E-018</a>              </td>
+            </tr>
+            <tr>
+              <td class="mono">2026-12-20T08:00:45+00:00</td>
+              <td>log_chunk | span=4s: 2026-12-20T08:00:45Z INFO shipper hb ok seq=547 w=9 rows=740</td>
+              <td>
+                  <a href="#ev-E-019" class="mono">E-019</a>              </td>
+            </tr>
+            <tr>
+              <td class="mono">2026-12-20T08:00:49+00:00</td>
+              <td>log_chunk | span=4s: 2026-12-20T08:00:49Z INFO worker poll empty seq=597 n=2 r=588</td>
+              <td>
+                  <a href="#ev-E-020" class="mono">E-020</a>              </td>
+            </tr>
+            <tr>
+              <td class="mono">2026-12-20T08:00:53+00:00</td>
+              <td>log_chunk | span=5s: 2026-12-20T08:00:53Z INFO sched poll empty seq=647 n=7 r=594</td>
+              <td>
+                  <a href="#ev-E-021" class="mono">E-021</a>              </td>
+            </tr>
+            <tr>
+              <td class="mono">2026-12-20T08:00:58+00:00</td>
+              <td>log_chunk | span=4s: 2026-12-20T08:00:58Z INFO shipper metrics ok seq=697 sh=9 ms=295</td>
+              <td>
+                  <a href="#ev-E-022" class="mono">E-022</a>              </td>
+            </tr>
+            <tr>
+              <td class="mono">2026-12-20T08:01:02+00:00</td>
+              <td>log_chunk | span=4s: 2026-12-20T08:01:02Z INFO worker poll empty seq=747 n=3 r=997</td>
+              <td>
+                  <a href="#ev-E-023" class="mono">E-023</a>              </td>
+            </tr>
+            <tr>
+              <td class="mono">2026-12-20T08:01:06+00:00</td>
+              <td>log_chunk | span=4s: 2026-12-20T08:01:06Z INFO sched poll empty seq=797 n=3 r=300</td>
+              <td>
+                  <a href="#ev-E-024" class="mono">E-024</a>              </td>
+            </tr>
+            <tr>
+              <td class="mono">2026-12-20T08:01:10+00:00</td>
+              <td>log_chunk | span=4s: 2026-12-20T08:01:10Z INFO shipper ckpt saved seq=847 s=9 b=176</td>
+              <td>
+                  <a href="#ev-E-025" class="mono">E-025</a>              </td>
+            </tr>
+            <tr>
+              <td class="mono">2026-12-20T08:01:14+00:00</td>
+              <td>log_chunk | span=4s: 2026-12-20T08:01:14Z INFO worker metrics ok seq=897 sh=3 ms=865</td>
+              <td>
+                  <a href="#ev-E-026" class="mono">E-026</a>              </td>
+            </tr>
+            <tr>
+              <td class="mono">2026-12-20T08:01:18+00:00</td>
+              <td>log_chunk | span=5s: 2026-12-20T08:01:18Z INFO sched ckpt saved seq=947 s=8 b=578</td>
+              <td>
+                  <a href="#ev-E-027" class="mono">E-027</a>              </td>
+            </tr>
+            <tr>
+              <td class="mono">2026-12-20T08:01:23+00:00</td>
+              <td>log_chunk | span=4s: 2026-12-20T08:01:23Z INFO shipper hb ok seq=997 w=4 rows=340</td>
+              <td>
+                  <a href="#ev-E-028" class="mono">E-028</a>              </td>
+            </tr>
+            <tr>
+              <td class="mono">2026-12-20T08:01:27+00:00</td>
+              <td>log_chunk: 2026-12-20T08:01:27Z INFO worker hb ok seq=1047 w=3 rows=536</td>
+              <td>
+                  <a href="#ev-E-029" class="mono">E-029</a>              </td>
+            </tr>
+            <tr>
+              <td class="mono">2026-12-20T08:55:10+00:00</td>
+              <td>log_chunk: 2026-12-20T08:55:10Z WARN alert_webhook Retrying delivery to secondary endpoint</td>
+              <td>
+                  <a href="#ev-E-008" class="mono">E-008</a>              </td>
+            </tr>
+            <tr>
+              <td class="mono">2026-12-20T08:55:33+00:00</td>
+              <td>log_search_excerpt | span=2372s: 40002  2026-12-20T08:55:33Z INFO sched ckpt saved seq=39998 s=3 b=69</td>
+              <td>
+                  <a href="#ev-E-031" class="mono">E-031</a>              </td>
+            </tr>
+            <tr>
+              <td class="mono">2026-12-20T09:20:00+00:00</td>
+              <td>json_record | component=projects/demo-proj/datasets/finance_ledger | severity=NOTICE | actor=[MASKED:EMAIL#1] | action=SetIamPolicy: {</td>
+              <td>
+                  <a href="#ev-E-007" class="mono">E-007</a>              </td>
+            </tr>
+            <tr>
+              <td class="mono">2026-12-20T09:42:00+00:00</td>
+              <td>json_record | severity=high: {</td>
+              <td>
+                  <a href="#ev-E-004" class="mono">E-004</a>              </td>
+            </tr>
+        </tbody>
+      </table>
+  </details>
+
+  <details>
+    <summary>Dependency Trace</summary>
+    <p><strong>Upstream:</strong>
+(none)    </p>
+    <p><strong>Downstream:</strong>
+(none)    </p>
+  </details>
+
+  <details>
+    <summary>Evidence (31 item(s))</summary>
+        <div class="ev-item" id="ev-E-001">
+          <div>
+            <strong class="mono">E-001</strong>
+            <span class="tag">files</span>
+            <span class="tag">json_record</span>
+          </div>
+          <div class="mono">
+            ref: manifest.json [bytes 0..24] [record 1]
+            | time: none          </div>
+          <pre>{
+  &#34;timezone&#34;: &#34;UTC&#34;
+}</pre>
+        </div>
+        <div class="ev-item" id="ev-E-002">
+          <div>
+            <strong class="mono">E-002</strong>
+            <span class="tag">files</span>
+            <span class="tag">config</span>
+          </div>
+          <div class="mono">
+            ref: configs/jobs.yaml [bytes 0..85]
+            | time: none          </div>
+          <pre>job: billing_exporter
+service_account: billing-exp@demo-proj.iam.gserviceaccount.com
+</pre>
+        </div>
+        <div class="ev-item" id="ev-E-003">
+          <div>
+            <strong class="mono">E-003</strong>
+            <span class="tag">files</span>
+            <span class="tag">text_chunk</span>
+          </div>
+          <div class="mono">
+            ref: past_incidents/expired_token.md [bytes 0..92] [lines 1-3]
+            | time: none          </div>
+          <pre># Past Incident: Expired OAuth Token
+
+Earlier outage was caused by an expired bearer token.</pre>
+        </div>
+        <div class="ev-item" id="ev-E-004">
+          <div>
+            <strong class="mono">E-004</strong>
+            <span class="tag">files</span>
+            <span class="tag">json_record</span>
+          </div>
+          <div class="mono">
+            ref: alerts/01_alert.json [bytes 0..159] [record 1]
+            | time: 2026-12-20T09:42:00+00:00          </div>
+          <pre>{
+  &#34;alert_id&#34;: &#34;ALT-908&#34;,
+  &#34;severity&#34;: &#34;high&#34;,
+  &#34;summary&#34;: &#34;Billing export job billing_exporter returned HTTP 403&#34;,
+  &#34;timestamp&#34;: &#34;2026-12-20T09:42:00Z&#34;
+}</pre>
+        </div>
+        <div class="ev-item" id="ev-E-005">
+          <div>
+            <strong class="mono">E-005</strong>
+            <span class="tag">files</span>
+            <span class="tag">json_record</span>
+          </div>
+          <div class="mono">
+            ref: metadata/run_history.json [bytes 0..334] [record 1]
+            | time: none          </div>
+          <pre>{
+  &#34;end&#34;: &#34;2026-12-20T08:05:00Z&#34;,
+  &#34;run_id&#34;: &#34;bexp_908_ok&#34;,
+  &#34;start&#34;: &#34;2026-12-20T08:00:00Z&#34;,
+  &#34;state&#34;: &#34;success&#34;,
+  &#34;task&#34;: &#34;billing_exporter&#34;
+}</pre>
+        </div>
+        <div class="ev-item" id="ev-E-006">
+          <div>
+            <strong class="mono">E-006</strong>
+            <span class="tag">files</span>
+            <span class="tag">json_record</span>
+          </div>
+          <div class="mono">
+            ref: metadata/run_history.json [bytes 0..334] [record 2]
+            | time: none          </div>
+          <pre>{
+  &#34;end&#34;: &#34;2026-12-20T09:35:05Z&#34;,
+  &#34;run_id&#34;: &#34;bexp_908_fail&#34;,
+  &#34;start&#34;: &#34;2026-12-20T09:30:00Z&#34;,
+  &#34;state&#34;: &#34;failed&#34;,
+  &#34;task&#34;: &#34;billing_exporter&#34;
+}</pre>
+        </div>
+        <div class="ev-item" id="ev-E-007">
+          <div>
+            <strong class="mono">E-007</strong>
+            <span class="tag">files</span>
+            <span class="tag">json_record</span>
+          </div>
+          <div class="mono">
+            ref: audit/iam_events.json [bytes 0..538] [record 1]
+            | time: 2026-12-20T09:20:00+00:00          </div>
+          <pre>{
+  &#34;policyDelta&#34;: {
+    &#34;bindingDeltas&#34;: [
+      {
+        &#34;action&#34;: &#34;REMOVE&#34;,
+        &#34;member&#34;: &#34;serviceAccount:billing-exp@demo-proj.iam.gserviceaccount.com&#34;,
+        &#34;role&#34;: &#34;roles/bigquery.dataViewer&#34;
+      }
+    ]
+  },
+  &#34;protoPayload&#34;: {
+    &#34;authenticationInfo&#34;: {
+      &#34;principalEmail&#34;: &#34;[MASKED:EMAIL#1]&#34;
+    },
+    &#34;methodName&#34;: &#34;SetIamPolicy&#34;,
+    &#34;resourceName&#34;: &#34;projects/demo-proj/datasets/finance_ledger&#34;
+  },
+  &#34;severity&#34;: &#34;NOTICE&#34;,
+  &#34;timestamp&#34;: &#34;2026-12-20T09:20:00Z&#34;
+}</pre>
+        </div>
+        <div class="ev-item" id="ev-E-008">
+          <div>
+            <strong class="mono">E-008</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_chunk</span>
+          </div>
+          <div class="mono">
+            ref: logs/etl_worker.log [bytes 0..65536] [lines 1-50]
+            | time: 2026-12-20T08:55:10+00:00          </div>
+          <pre>2026-12-20T08:55:10Z WARN alert_webhook Retrying delivery to secondary endpoint
+2026-12-20T08:55:25Z ERROR alert_webhook Endpoint handshake reset
+2026-12-20T08:56:00Z ERROR alert_webhook Delivery queue reached 85 percent
+2026-12-20T08:00:00Z INFO worker metrics ok seq=0 sh=5 ms=617
+2026-12-20T08:00:00Z INFO shipper poll empty seq=1 n=3 r=770
+2026-12-20T08:00:00Z INFO sched ckpt saved seq=2 s=6 b=445
+2026-12-20T08:00:00Z INFO worker metrics ok seq=3 sh=1 ms=16
+2026-12-20T08:00:00Z INFO shipper poll empty seq=4 n=6 r=400
+2026-12-20T08:00:00Z INFO sched hb ok seq=5 w=7 rows=57
+2026-12-20T08:00:00Z INFO worker metrics ok seq=6 sh=6 ms=13
+2026-12-20T08:00:00Z INFO shipper poll empty seq=7 n=4 r=629
+2026-12-20T08:00:00Z INFO sched hb ok seq=8 w=1 rows=612
+2026-12-20T08:00:00Z INFO worker hb ok seq=9 w=8 rows=528
+2026-12-20T08:00:00Z INFO shipper poll empty seq=10 n=3 r=482
+2026-12-20T08:00:00Z INFO sched hb ok seq=11 w=1 rows=633
+2026-12-20T08:00:01Z INFO worker poll empty seq=12 n=7 r=554
+2026-12-20T08:00:01Z INFO shipper hb ok seq=13 w=3 rows=764
+2026-12-20T08:00:01Z INFO sched metrics ok seq=14 sh=1 ms=703
+2026-12-20T08:00:01Z INFO worker poll empty seq=15 n=6 r=155
+2026-12-20T08:00:01Z INFO shipper metrics ok seq=16 sh=2 ms=346
+2026-12-20T08:00:01Z INFO sched poll empty seq=17 n=1 r=225
+2026-12-20T08:00:01Z INFO worker ckpt saved seq=18 s=7 b=328
+2026-12-20T08:00:01Z INFO shipper ckpt saved seq=19 s=6 b=64
+2026-12-20T08:00:01Z INFO sched metrics ok seq=20 sh=1 ms=693
+2026-12-20T08:00:01Z INFO worker ckpt saved seq=21 s=6 b=940
+2026-12-20T08:00:01Z INFO shipper poll empty seq=22 n=1 r=958
+2026-12-20T08:00:01Z INFO sched poll empty seq=23 n=1 r=164
+2026-12-20T08:00:02Z INFO worker hb ok seq=24 w=1 rows=911
+2026-12-20T08:00:02Z INFO shipper ckpt saved seq=25 s=5 b=613
+2026-12-20T08:00:02Z INFO sched hb ok seq=26 w=6 rows=907
+2026-12-20T08:00:02Z INFO worker poll empty seq=27 n=5 r=923
+2026-12-20T08:00:02Z INFO shipper metrics ok seq=28 sh=7 ms=203
+2026-12-20T08:00:02Z INFO sched hb ok seq=29 w=7 rows=420
+2026-12-20T08:00:02Z INFO worker hb ok seq=30 w=8 rows=826
+2026-12-20T08:00:02Z INFO shipper hb ok seq=31 w=3 rows=582
+2026-12-20T08:00:02Z INFO sched poll empty seq=32 n=6 r=102
+2026-12-20T08:00:02Z INFO worker hb ok seq=33 w=8 rows=151
+2026-12-20T08:00:02Z INFO shipper ckpt saved seq=34 s=4 b=865
+2026-12-20T08:00:02Z INFO sched poll empty seq=35 n=3 r=817
+2026-12-20T08:00:03Z INFO worker hb ok seq=36 w=2 rows=553
+2026-12-20T08:00:03Z INFO shipper metrics ok seq=37 sh=1 ms=39
+2026-12-20T08:00:03Z INFO sched ckpt saved seq=38 s=6 b=544
+2026-12-20T08:00:03Z INFO worker poll empty seq=39 n=3 r=40
+2026-12-20T08:00:03Z INFO shipper metrics ok seq=40 sh=5 ms=771
+2026-12-20T08:00:03Z INFO sched hb ok seq=41 w=6 rows=690
+2026-12-20T08:00:03Z INFO worker hb ok seq=42 w=7 rows=190
+2026-12-20T08:00:03Z INFO shipper metrics ok seq=43 sh=6 ms=960
+2026-12-20T08:00:03Z INFO sched ckpt saved seq=44 s=5 b=978
+2026-12-20T08:00:03Z INFO worker metrics ok seq=45 sh=2 ms=742
+2026-12-20T08:00:03Z INFO shipper poll empty seq=46 n=7 r=632</pre>
+        </div>
+        <div class="ev-item" id="ev-E-009">
+          <div>
+            <strong class="mono">E-009</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_chunk</span>
+          </div>
+          <div class="mono">
+            ref: logs/etl_worker.log [bytes 0..65536] [lines 51-100]
+            | time: 2026-12-20T08:00:03+00:00          </div>
+          <pre>2026-12-20T08:00:03Z INFO sched ckpt saved seq=47 s=3 b=554
+2026-12-20T08:00:04Z INFO worker metrics ok seq=48 sh=7 ms=479
+2026-12-20T08:00:04Z INFO shipper ckpt saved seq=49 s=3 b=907
+2026-12-20T08:00:04Z INFO sched poll empty seq=50 n=9 r=826
+2026-12-20T08:00:04Z INFO worker poll empty seq=51 n=8 r=154
+2026-12-20T08:00:04Z INFO shipper poll empty seq=52 n=3 r=257
+2026-12-20T08:00:04Z INFO sched hb ok seq=53 w=8 rows=678
+2026-12-20T08:00:04Z INFO worker metrics ok seq=54 sh=6 ms=485
+2026-12-20T08:00:04Z INFO shipper ckpt saved seq=55 s=9 b=561
+2026-12-20T08:00:04Z INFO sched ckpt saved seq=56 s=8 b=672
+2026-12-20T08:00:04Z INFO worker metrics ok seq=57 sh=7 ms=688
+2026-12-20T08:00:04Z INFO shipper ckpt saved seq=58 s=3 b=456
+2026-12-20T08:00:04Z INFO sched metrics ok seq=59 sh=4 ms=78
+2026-12-20T08:00:05Z INFO worker ckpt saved seq=60 s=4 b=482
+2026-12-20T08:00:05Z INFO shipper poll empty seq=61 n=7 r=108
+2026-12-20T08:00:05Z INFO sched poll empty seq=62 n=5 r=325
+2026-12-20T08:00:05Z INFO worker poll empty seq=63 n=8 r=742
+2026-12-20T08:00:05Z INFO shipper poll empty seq=64 n=7 r=690
+2026-12-20T08:00:05Z INFO sched metrics ok seq=65 sh=1 ms=354
+2026-12-20T08:00:05Z INFO worker metrics ok seq=66 sh=2 ms=529
+2026-12-20T08:00:05Z INFO shipper ckpt saved seq=67 s=5 b=797
+2026-12-20T08:00:05Z INFO sched hb ok seq=68 w=3 rows=80
+2026-12-20T08:00:05Z INFO worker ckpt saved seq=69 s=6 b=987
+2026-12-20T08:00:05Z INFO shipper hb ok seq=70 w=8 rows=949
+2026-12-20T08:00:05Z INFO sched metrics ok seq=71 sh=6 ms=500
+2026-12-20T08:00:06Z INFO worker ckpt saved seq=72 s=9 b=604
+2026-12-20T08:00:06Z INFO shipper metrics ok seq=73 sh=2 ms=874
+2026-12-20T08:00:06Z INFO sched hb ok seq=74 w=2 rows=947
+2026-12-20T08:00:06Z INFO worker metrics ok seq=75 sh=4 ms=616
+2026-12-20T08:00:06Z INFO shipper metrics ok seq=76 sh=9 ms=508
+2026-12-20T08:00:06Z INFO sched metrics ok seq=77 sh=1 ms=584
+2026-12-20T08:00:06Z INFO worker metrics ok seq=78 sh=9 ms=120
+2026-12-20T08:00:06Z INFO shipper poll empty seq=79 n=3 r=323
+2026-12-20T08:00:06Z INFO sched metrics ok seq=80 sh=3 ms=379
+2026-12-20T08:00:06Z INFO worker hb ok seq=81 w=4 rows=604
+2026-12-20T08:00:06Z INFO shipper hb ok seq=82 w=8 rows=407
+2026-12-20T08:00:06Z INFO sched ckpt saved seq=83 s=3 b=723
+2026-12-20T08:00:07Z INFO worker hb ok seq=84 w=9 rows=345
+2026-12-20T08:00:07Z INFO shipper poll empty seq=85 n=8 r=91
+2026-12-20T08:00:07Z INFO sched hb ok seq=86 w=8 rows=323
+2026-12-20T08:00:07Z INFO worker hb ok seq=87 w=6 rows=954
+2026-12-20T08:00:07Z INFO shipper poll empty seq=88 n=6 r=733
+2026-12-20T08:00:07Z INFO sched metrics ok seq=89 sh=3 ms=707
+2026-12-20T08:00:07Z INFO worker poll empty seq=90 n=9 r=814
+2026-12-20T08:00:07Z INFO shipper ckpt saved seq=91 s=3 b=93
+2026-12-20T08:00:07Z INFO sched ckpt saved seq=92 s=2 b=992
+2026-12-20T08:00:07Z INFO worker poll empty seq=93 n=2 r=955
+2026-12-20T08:00:07Z INFO shipper ckpt saved seq=94 s=7 b=900
+2026-12-20T08:00:07Z INFO sched ckpt saved seq=95 s=2 b=89
+2026-12-20T08:00:08Z INFO worker metrics ok seq=96 sh=2 ms=192</pre>
+        </div>
+        <div class="ev-item" id="ev-E-010">
+          <div>
+            <strong class="mono">E-010</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_chunk</span>
+          </div>
+          <div class="mono">
+            ref: logs/etl_worker.log [bytes 0..65536] [lines 101-150]
+            | time: 2026-12-20T08:00:08+00:00          </div>
+          <pre>2026-12-20T08:00:08Z INFO shipper metrics ok seq=97 sh=1 ms=97
+2026-12-20T08:00:08Z INFO sched poll empty seq=98 n=7 r=744
+2026-12-20T08:00:08Z INFO worker poll empty seq=99 n=4 r=932
+2026-12-20T08:00:08Z INFO shipper ckpt saved seq=100 s=7 b=574
+2026-12-20T08:00:08Z INFO sched ckpt saved seq=101 s=8 b=885
+2026-12-20T08:00:08Z INFO worker hb ok seq=102 w=6 rows=631
+2026-12-20T08:00:08Z INFO shipper hb ok seq=103 w=9 rows=444
+2026-12-20T08:00:08Z INFO sched hb ok seq=104 w=5 rows=559
+2026-12-20T08:00:08Z INFO worker hb ok seq=105 w=9 rows=963
+2026-12-20T08:00:08Z INFO shipper metrics ok seq=106 sh=6 ms=84
+2026-12-20T08:00:08Z INFO sched ckpt saved seq=107 s=8 b=321
+2026-12-20T08:00:09Z INFO worker ckpt saved seq=108 s=3 b=343
+2026-12-20T08:00:09Z INFO shipper metrics ok seq=109 sh=7 ms=740
+2026-12-20T08:00:09Z INFO sched ckpt saved seq=110 s=9 b=567
+2026-12-20T08:00:09Z INFO worker hb ok seq=111 w=6 rows=690
+2026-12-20T08:00:09Z INFO shipper hb ok seq=112 w=6 rows=454
+2026-12-20T08:00:09Z INFO sched poll empty seq=113 n=5 r=319
+2026-12-20T08:00:09Z INFO worker hb ok seq=114 w=1 rows=633
+2026-12-20T08:00:09Z INFO shipper metrics ok seq=115 sh=7 ms=451
+2026-12-20T08:00:09Z INFO sched metrics ok seq=116 sh=6 ms=523
+2026-12-20T08:00:09Z INFO worker ckpt saved seq=117 s=4 b=298
+2026-12-20T08:00:09Z INFO shipper metrics ok seq=118 sh=6 ms=413
+2026-12-20T08:00:09Z INFO sched ckpt saved seq=119 s=1 b=847
+2026-12-20T08:00:10Z INFO worker ckpt saved seq=120 s=8 b=525
+2026-12-20T08:00:10Z INFO shipper poll empty seq=121 n=1 r=243
+2026-12-20T08:00:10Z INFO sched metrics ok seq=122 sh=6 ms=455
+2026-12-20T08:00:10Z INFO worker hb ok seq=123 w=8 rows=863
+2026-12-20T08:00:10Z INFO shipper hb ok seq=124 w=1 rows=657
+2026-12-20T08:00:10Z INFO sched poll empty seq=125 n=3 r=904
+2026-12-20T08:00:10Z INFO worker poll empty seq=126 n=2 r=426
+2026-12-20T08:00:10Z INFO shipper hb ok seq=127 w=2 rows=809
+2026-12-20T08:00:10Z INFO sched metrics ok seq=128 sh=8 ms=170
+2026-12-20T08:00:10Z INFO worker metrics ok seq=129 sh=5 ms=421
+2026-12-20T08:00:10Z INFO shipper poll empty seq=130 n=8 r=962
+2026-12-20T08:00:10Z INFO sched hb ok seq=131 w=4 rows=694
+2026-12-20T08:00:11Z INFO worker poll empty seq=132 n=5 r=370
+2026-12-20T08:00:11Z INFO shipper hb ok seq=133 w=8 rows=54
+2026-12-20T08:00:11Z INFO sched metrics ok seq=134 sh=6 ms=624
+2026-12-20T08:00:11Z INFO worker poll empty seq=135 n=1 r=188
+2026-12-20T08:00:11Z INFO shipper hb ok seq=136 w=1 rows=208
+2026-12-20T08:00:11Z INFO sched metrics ok seq=137 sh=6 ms=553
+2026-12-20T08:00:11Z INFO worker metrics ok seq=138 sh=4 ms=589
+2026-12-20T08:00:11Z INFO shipper metrics ok seq=139 sh=1 ms=78
+2026-12-20T08:00:11Z INFO sched hb ok seq=140 w=5 rows=509
+2026-12-20T08:00:11Z INFO worker hb ok seq=141 w=5 rows=699
+2026-12-20T08:00:11Z INFO shipper hb ok seq=142 w=7 rows=654
+2026-12-20T08:00:11Z INFO sched ckpt saved seq=143 s=3 b=499
+2026-12-20T08:00:12Z INFO worker metrics ok seq=144 sh=7 ms=409
+2026-12-20T08:00:12Z INFO shipper hb ok seq=145 w=2 rows=676
+2026-12-20T08:00:12Z INFO sched ckpt saved seq=146 s=6 b=991</pre>
+        </div>
+        <div class="ev-item" id="ev-E-011">
+          <div>
+            <strong class="mono">E-011</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_chunk</span>
+          </div>
+          <div class="mono">
+            ref: logs/etl_worker.log [bytes 0..65536] [lines 151-200]
+            | time: 2026-12-20T08:00:12+00:00          </div>
+          <pre>2026-12-20T08:00:12Z INFO worker ckpt saved seq=147 s=2 b=225
+2026-12-20T08:00:12Z INFO shipper poll empty seq=148 n=1 r=512
+2026-12-20T08:00:12Z INFO sched hb ok seq=149 w=6 rows=32
+2026-12-20T08:00:12Z INFO worker poll empty seq=150 n=9 r=379
+2026-12-20T08:00:12Z INFO shipper metrics ok seq=151 sh=8 ms=145
+2026-12-20T08:00:12Z INFO sched poll empty seq=152 n=2 r=772
+2026-12-20T08:00:12Z INFO worker hb ok seq=153 w=5 rows=347
+2026-12-20T08:00:12Z INFO shipper metrics ok seq=154 sh=2 ms=675
+2026-12-20T08:00:12Z INFO sched ckpt saved seq=155 s=8 b=327
+2026-12-20T08:00:13Z INFO worker poll empty seq=156 n=3 r=747
+2026-12-20T08:00:13Z INFO shipper metrics ok seq=157 sh=7 ms=224
+2026-12-20T08:00:13Z INFO sched metrics ok seq=158 sh=9 ms=364
+2026-12-20T08:00:13Z INFO worker hb ok seq=159 w=3 rows=864
+2026-12-20T08:00:13Z INFO shipper metrics ok seq=160 sh=2 ms=40
+2026-12-20T08:00:13Z INFO sched ckpt saved seq=161 s=2 b=412
+2026-12-20T08:00:13Z INFO worker poll empty seq=162 n=5 r=873
+2026-12-20T08:00:13Z INFO shipper ckpt saved seq=163 s=2 b=851
+2026-12-20T08:00:13Z INFO sched metrics ok seq=164 sh=3 ms=128
+2026-12-20T08:00:13Z INFO worker poll empty seq=165 n=2 r=406
+2026-12-20T08:00:13Z INFO shipper ckpt saved seq=166 s=2 b=939
+2026-12-20T08:00:13Z INFO sched ckpt saved seq=167 s=8 b=629
+2026-12-20T08:00:14Z INFO worker ckpt saved seq=168 s=1 b=976
+2026-12-20T08:00:14Z INFO shipper metrics ok seq=169 sh=6 ms=988
+2026-12-20T08:00:14Z INFO sched ckpt saved seq=170 s=5 b=845
+2026-12-20T08:00:14Z INFO worker poll empty seq=171 n=5 r=61
+2026-12-20T08:00:14Z INFO shipper hb ok seq=172 w=1 rows=423
+2026-12-20T08:00:14Z INFO sched ckpt saved seq=173 s=7 b=755
+2026-12-20T08:00:14Z INFO worker hb ok seq=174 w=5 rows=28
+2026-12-20T08:00:14Z INFO shipper hb ok seq=175 w=6 rows=556
+2026-12-20T08:00:14Z INFO sched poll empty seq=176 n=5 r=518
+2026-12-20T08:00:14Z INFO worker hb ok seq=177 w=3 rows=261
+2026-12-20T08:00:14Z INFO shipper metrics ok seq=178 sh=5 ms=35
+2026-12-20T08:00:14Z INFO sched metrics ok seq=179 sh=1 ms=864
+2026-12-20T08:00:15Z INFO worker ckpt saved seq=180 s=6 b=482
+2026-12-20T08:00:15Z INFO shipper poll empty seq=181 n=4 r=310
+2026-12-20T08:00:15Z INFO sched ckpt saved seq=182 s=9 b=420
+2026-12-20T08:00:15Z INFO worker metrics ok seq=183 sh=6 ms=375
+2026-12-20T08:00:15Z INFO shipper poll empty seq=184 n=6 r=648
+2026-12-20T08:00:15Z INFO sched poll empty seq=185 n=1 r=997
+2026-12-20T08:00:15Z INFO worker ckpt saved seq=186 s=1 b=203
+2026-12-20T08:00:15Z INFO shipper metrics ok seq=187 sh=9 ms=972
+2026-12-20T08:00:15Z INFO sched poll empty seq=188 n=4 r=626
+2026-12-20T08:00:15Z INFO worker hb ok seq=189 w=7 rows=430
+2026-12-20T08:00:15Z INFO shipper ckpt saved seq=190 s=8 b=182
+2026-12-20T08:00:15Z INFO sched hb ok seq=191 w=9 rows=627
+2026-12-20T08:00:16Z INFO worker metrics ok seq=192 sh=4 ms=416
+2026-12-20T08:00:16Z INFO shipper ckpt saved seq=193 s=2 b=127
+2026-12-20T08:00:16Z INFO sched poll empty seq=194 n=7 r=956
+2026-12-20T08:00:16Z INFO worker poll empty seq=195 n=9 r=877
+2026-12-20T08:00:16Z INFO shipper poll empty seq=196 n=8 r=316</pre>
+        </div>
+        <div class="ev-item" id="ev-E-012">
+          <div>
+            <strong class="mono">E-012</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_chunk</span>
+          </div>
+          <div class="mono">
+            ref: logs/etl_worker.log [bytes 0..65536] [lines 201-250]
+            | time: 2026-12-20T08:00:16+00:00          </div>
+          <pre>2026-12-20T08:00:16Z INFO sched ckpt saved seq=197 s=5 b=984
+2026-12-20T08:00:16Z INFO worker ckpt saved seq=198 s=4 b=772
+2026-12-20T08:00:16Z INFO shipper metrics ok seq=199 sh=8 ms=68
+2026-12-20T08:00:16Z INFO sched ckpt saved seq=200 s=4 b=283
+2026-12-20T08:00:16Z INFO worker hb ok seq=201 w=1 rows=379
+2026-12-20T08:00:16Z INFO shipper metrics ok seq=202 sh=3 ms=740
+2026-12-20T08:00:16Z INFO sched poll empty seq=203 n=6 r=740
+2026-12-20T08:00:17Z INFO worker hb ok seq=204 w=9 rows=434
+2026-12-20T08:00:17Z INFO shipper ckpt saved seq=205 s=4 b=100
+2026-12-20T08:00:17Z INFO sched metrics ok seq=206 sh=7 ms=341
+2026-12-20T08:00:17Z INFO worker ckpt saved seq=207 s=6 b=376
+2026-12-20T08:00:17Z INFO shipper ckpt saved seq=208 s=6 b=780
+2026-12-20T08:00:17Z INFO sched hb ok seq=209 w=2 rows=13
+2026-12-20T08:00:17Z INFO worker poll empty seq=210 n=9 r=968
+2026-12-20T08:00:17Z INFO shipper ckpt saved seq=211 s=1 b=574
+2026-12-20T08:00:17Z INFO sched metrics ok seq=212 sh=5 ms=424
+2026-12-20T08:00:17Z INFO worker ckpt saved seq=213 s=3 b=623
+2026-12-20T08:00:17Z INFO shipper hb ok seq=214 w=9 rows=66
+2026-12-20T08:00:17Z INFO sched ckpt saved seq=215 s=5 b=927
+2026-12-20T08:00:18Z INFO worker ckpt saved seq=216 s=3 b=764
+2026-12-20T08:00:18Z INFO shipper metrics ok seq=217 sh=9 ms=762
+2026-12-20T08:00:18Z INFO sched metrics ok seq=218 sh=7 ms=763
+2026-12-20T08:00:18Z INFO worker poll empty seq=219 n=5 r=862
+2026-12-20T08:00:18Z INFO shipper poll empty seq=220 n=6 r=759
+2026-12-20T08:00:18Z INFO sched hb ok seq=221 w=7 rows=999
+2026-12-20T08:00:18Z INFO worker hb ok seq=222 w=3 rows=682
+2026-12-20T08:00:18Z INFO shipper hb ok seq=223 w=9 rows=392
+2026-12-20T08:00:18Z INFO sched poll empty seq=224 n=9 r=685
+2026-12-20T08:00:18Z INFO worker hb ok seq=225 w=4 rows=856
+2026-12-20T08:00:18Z INFO shipper ckpt saved seq=226 s=7 b=852
+2026-12-20T08:00:18Z INFO sched poll empty seq=227 n=2 r=348
+2026-12-20T08:00:19Z INFO worker metrics ok seq=228 sh=5 ms=776
+2026-12-20T08:00:19Z INFO shipper poll empty seq=229 n=8 r=590
+2026-12-20T08:00:19Z INFO sched hb ok seq=230 w=8 rows=550
+2026-12-20T08:00:19Z INFO worker hb ok seq=231 w=1 rows=231
+2026-12-20T08:00:19Z INFO shipper poll empty seq=232 n=3 r=782
+2026-12-20T08:00:19Z INFO sched hb ok seq=233 w=7 rows=259
+2026-12-20T08:00:19Z INFO worker ckpt saved seq=234 s=9 b=231
+2026-12-20T08:00:19Z INFO shipper poll empty seq=235 n=7 r=637
+2026-12-20T08:00:19Z INFO sched metrics ok seq=236 sh=9 ms=86
+2026-12-20T08:00:19Z INFO worker poll empty seq=237 n=8 r=805
+2026-12-20T08:00:19Z INFO shipper metrics ok seq=238 sh=7 ms=391
+2026-12-20T08:00:19Z INFO sched hb ok seq=239 w=3 rows=179
+2026-12-20T08:00:20Z INFO worker hb ok seq=240 w=7 rows=493
+2026-12-20T08:00:20Z INFO shipper ckpt saved seq=241 s=4 b=500
+2026-12-20T08:00:20Z INFO sched ckpt saved seq=242 s=8 b=315
+2026-12-20T08:00:20Z INFO worker poll empty seq=243 n=4 r=124
+2026-12-20T08:00:20Z INFO shipper ckpt saved seq=244 s=8 b=633
+2026-12-20T08:00:20Z INFO sched hb ok seq=245 w=7 rows=132
+2026-12-20T08:00:20Z INFO worker hb ok seq=246 w=4 rows=483</pre>
+        </div>
+        <div class="ev-item" id="ev-E-013">
+          <div>
+            <strong class="mono">E-013</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_chunk</span>
+          </div>
+          <div class="mono">
+            ref: logs/etl_worker.log [bytes 0..65536] [lines 251-300]
+            | time: 2026-12-20T08:00:20+00:00          </div>
+          <pre>2026-12-20T08:00:20Z INFO shipper ckpt saved seq=247 s=4 b=816
+2026-12-20T08:00:20Z INFO sched ckpt saved seq=248 s=6 b=673
+2026-12-20T08:00:20Z INFO worker hb ok seq=249 w=8 rows=410
+2026-12-20T08:00:20Z INFO shipper ckpt saved seq=250 s=2 b=60
+2026-12-20T08:00:20Z INFO sched ckpt saved seq=251 s=5 b=158
+2026-12-20T08:00:21Z INFO worker metrics ok seq=252 sh=3 ms=850
+2026-12-20T08:00:21Z INFO shipper poll empty seq=253 n=4 r=143
+2026-12-20T08:00:21Z INFO sched ckpt saved seq=254 s=8 b=558
+2026-12-20T08:00:21Z INFO worker hb ok seq=255 w=9 rows=253
+2026-12-20T08:00:21Z INFO shipper ckpt saved seq=256 s=9 b=656
+2026-12-20T08:00:21Z INFO sched hb ok seq=257 w=5 rows=215
+2026-12-20T08:00:21Z INFO worker metrics ok seq=258 sh=3 ms=513
+2026-12-20T08:00:21Z INFO shipper hb ok seq=259 w=4 rows=998
+2026-12-20T08:00:21Z INFO sched metrics ok seq=260 sh=6 ms=854
+2026-12-20T08:00:21Z INFO worker ckpt saved seq=261 s=5 b=401
+2026-12-20T08:00:21Z INFO shipper hb ok seq=262 w=7 rows=327
+2026-12-20T08:00:21Z INFO sched poll empty seq=263 n=2 r=359
+2026-12-20T08:00:22Z INFO worker hb ok seq=264 w=2 rows=707
+2026-12-20T08:00:22Z INFO shipper ckpt saved seq=265 s=1 b=452
+2026-12-20T08:00:22Z INFO sched metrics ok seq=266 sh=9 ms=207
+2026-12-20T08:00:22Z INFO worker hb ok seq=267 w=7 rows=434
+2026-12-20T08:00:22Z INFO shipper metrics ok seq=268 sh=1 ms=296
+2026-12-20T08:00:22Z INFO sched ckpt saved seq=269 s=4 b=15
+2026-12-20T08:00:22Z INFO worker hb ok seq=270 w=7 rows=355
+2026-12-20T08:00:22Z INFO shipper hb ok seq=271 w=9 rows=777
+2026-12-20T08:00:22Z INFO sched hb ok seq=272 w=2 rows=302
+2026-12-20T08:00:22Z INFO worker hb ok seq=273 w=8 rows=668
+2026-12-20T08:00:22Z INFO shipper hb ok seq=274 w=4 rows=938
+2026-12-20T08:00:22Z INFO sched hb ok seq=275 w=5 rows=434
+2026-12-20T08:00:23Z INFO worker metrics ok seq=276 sh=4 ms=273
+2026-12-20T08:00:23Z INFO shipper hb ok seq=277 w=4 rows=535
+2026-12-20T08:00:23Z INFO sched hb ok seq=278 w=8 rows=833
+2026-12-20T08:00:23Z INFO worker metrics ok seq=279 sh=8 ms=782
+2026-12-20T08:00:23Z INFO shipper ckpt saved seq=280 s=7 b=934
+2026-12-20T08:00:23Z INFO sched ckpt saved seq=281 s=9 b=841
+2026-12-20T08:00:23Z INFO worker metrics ok seq=282 sh=1 ms=605
+2026-12-20T08:00:23Z INFO shipper metrics ok seq=283 sh=9 ms=794
+2026-12-20T08:00:23Z INFO sched ckpt saved seq=284 s=7 b=894
+2026-12-20T08:00:23Z INFO worker hb ok seq=285 w=7 rows=931
+2026-12-20T08:00:23Z INFO shipper hb ok seq=286 w=4 rows=663
+2026-12-20T08:00:23Z INFO sched metrics ok seq=287 sh=4 ms=36
+2026-12-20T08:00:24Z INFO worker hb ok seq=288 w=4 rows=441
+2026-12-20T08:00:24Z INFO shipper metrics ok seq=289 sh=6 ms=403
+2026-12-20T08:00:24Z INFO sched ckpt saved seq=290 s=4 b=815
+2026-12-20T08:00:24Z INFO worker ckpt saved seq=291 s=3 b=216
+2026-12-20T08:00:24Z INFO shipper ckpt saved seq=292 s=3 b=840
+2026-12-20T08:00:24Z INFO sched hb ok seq=293 w=2 rows=729
+2026-12-20T08:00:24Z INFO worker hb ok seq=294 w=2 rows=506
+2026-12-20T08:00:24Z INFO shipper ckpt saved seq=295 s=6 b=750
+2026-12-20T08:00:24Z INFO sched poll empty seq=296 n=4 r=618</pre>
+        </div>
+        <div class="ev-item" id="ev-E-014">
+          <div>
+            <strong class="mono">E-014</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_chunk</span>
+          </div>
+          <div class="mono">
+            ref: logs/etl_worker.log [bytes 0..65536] [lines 301-350]
+            | time: 2026-12-20T08:00:24+00:00          </div>
+          <pre>2026-12-20T08:00:24Z INFO worker metrics ok seq=297 sh=5 ms=735
+2026-12-20T08:00:24Z INFO shipper ckpt saved seq=298 s=1 b=588
+2026-12-20T08:00:24Z INFO sched ckpt saved seq=299 s=3 b=785
+2026-12-20T08:00:25Z INFO worker metrics ok seq=300 sh=9 ms=326
+2026-12-20T08:00:25Z INFO shipper ckpt saved seq=301 s=6 b=365
+2026-12-20T08:00:25Z INFO sched ckpt saved seq=302 s=8 b=416
+2026-12-20T08:00:25Z INFO worker ckpt saved seq=303 s=1 b=869
+2026-12-20T08:00:25Z INFO shipper metrics ok seq=304 sh=2 ms=197
+2026-12-20T08:00:25Z INFO sched poll empty seq=305 n=5 r=237
+2026-12-20T08:00:25Z INFO worker ckpt saved seq=306 s=7 b=246
+2026-12-20T08:00:25Z INFO shipper metrics ok seq=307 sh=2 ms=938
+2026-12-20T08:00:25Z INFO sched poll empty seq=308 n=6 r=234
+2026-12-20T08:00:25Z INFO worker poll empty seq=309 n=6 r=744
+2026-12-20T08:00:25Z INFO shipper poll empty seq=310 n=3 r=670
+2026-12-20T08:00:25Z INFO sched hb ok seq=311 w=7 rows=93
+2026-12-20T08:00:26Z INFO worker metrics ok seq=312 sh=9 ms=311
+2026-12-20T08:00:26Z INFO shipper metrics ok seq=313 sh=1 ms=234
+2026-12-20T08:00:26Z INFO sched ckpt saved seq=314 s=6 b=858
+2026-12-20T08:00:26Z INFO worker metrics ok seq=315 sh=6 ms=691
+2026-12-20T08:00:26Z INFO shipper ckpt saved seq=316 s=1 b=171
+2026-12-20T08:00:26Z INFO sched ckpt saved seq=317 s=6 b=175
+2026-12-20T08:00:26Z INFO worker ckpt saved seq=318 s=9 b=784
+2026-12-20T08:00:26Z INFO shipper ckpt saved seq=319 s=1 b=128
+2026-12-20T08:00:26Z INFO sched hb ok seq=320 w=7 rows=589
+2026-12-20T08:00:26Z INFO worker poll empty seq=321 n=7 r=974
+2026-12-20T08:00:26Z INFO shipper ckpt saved seq=322 s=6 b=44
+2026-12-20T08:00:26Z INFO sched hb ok seq=323 w=6 rows=895
+2026-12-20T08:00:27Z INFO worker metrics ok seq=324 sh=5 ms=581
+2026-12-20T08:00:27Z INFO shipper hb ok seq=325 w=3 rows=824
+2026-12-20T08:00:27Z INFO sched ckpt saved seq=326 s=1 b=69
+2026-12-20T08:00:27Z INFO worker metrics ok seq=327 sh=4 ms=441
+2026-12-20T08:00:27Z INFO shipper ckpt saved seq=328 s=9 b=85
+2026-12-20T08:00:27Z INFO sched poll empty seq=329 n=4 r=619
+2026-12-20T08:00:27Z INFO worker ckpt saved seq=330 s=4 b=703
+2026-12-20T08:00:27Z INFO shipper hb ok seq=331 w=8 rows=955
+2026-12-20T08:00:27Z INFO sched ckpt saved seq=332 s=9 b=33
+2026-12-20T08:00:27Z INFO worker ckpt saved seq=333 s=6 b=616
+2026-12-20T08:00:27Z INFO shipper ckpt saved seq=334 s=1 b=700
+2026-12-20T08:00:27Z INFO sched poll empty seq=335 n=6 r=352
+2026-12-20T08:00:28Z INFO worker ckpt saved seq=336 s=3 b=557
+2026-12-20T08:00:28Z INFO shipper poll empty seq=337 n=5 r=29
+2026-12-20T08:00:28Z INFO sched ckpt saved seq=338 s=1 b=291
+2026-12-20T08:00:28Z INFO worker metrics ok seq=339 sh=1 ms=271
+2026-12-20T08:00:28Z INFO shipper poll empty seq=340 n=4 r=253
+2026-12-20T08:00:28Z INFO sched metrics ok seq=341 sh=1 ms=556
+2026-12-20T08:00:28Z INFO worker metrics ok seq=342 sh=1 ms=422
+2026-12-20T08:00:28Z INFO shipper poll empty seq=343 n=7 r=298
+2026-12-20T08:00:28Z INFO sched metrics ok seq=344 sh=1 ms=827
+2026-12-20T08:00:28Z INFO worker ckpt saved seq=345 s=1 b=126
+2026-12-20T08:00:28Z INFO shipper metrics ok seq=346 sh=9 ms=407</pre>
+        </div>
+        <div class="ev-item" id="ev-E-015">
+          <div>
+            <strong class="mono">E-015</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_chunk</span>
+          </div>
+          <div class="mono">
+            ref: logs/etl_worker.log [bytes 0..65536] [lines 351-400]
+            | time: 2026-12-20T08:00:28+00:00          </div>
+          <pre>2026-12-20T08:00:28Z INFO sched hb ok seq=347 w=5 rows=333
+2026-12-20T08:00:29Z INFO worker poll empty seq=348 n=7 r=259
+2026-12-20T08:00:29Z INFO shipper metrics ok seq=349 sh=6 ms=388
+2026-12-20T08:00:29Z INFO sched metrics ok seq=350 sh=4 ms=478
+2026-12-20T08:00:29Z INFO worker ckpt saved seq=351 s=4 b=857
+2026-12-20T08:00:29Z INFO shipper hb ok seq=352 w=3 rows=18
+2026-12-20T08:00:29Z INFO sched hb ok seq=353 w=7 rows=897
+2026-12-20T08:00:29Z INFO worker poll empty seq=354 n=8 r=151
+2026-12-20T08:00:29Z INFO shipper metrics ok seq=355 sh=5 ms=573
+2026-12-20T08:00:29Z INFO sched metrics ok seq=356 sh=6 ms=268
+2026-12-20T08:00:29Z INFO worker ckpt saved seq=357 s=8 b=99
+2026-12-20T08:00:29Z INFO shipper ckpt saved seq=358 s=4 b=530
+2026-12-20T08:00:29Z INFO sched hb ok seq=359 w=8 rows=847
+2026-12-20T08:00:30Z INFO worker metrics ok seq=360 sh=3 ms=135
+2026-12-20T08:00:30Z INFO shipper ckpt saved seq=361 s=2 b=178
+2026-12-20T08:00:30Z INFO sched poll empty seq=362 n=8 r=399
+2026-12-20T08:00:30Z INFO worker metrics ok seq=363 sh=9 ms=221
+2026-12-20T08:00:30Z INFO shipper metrics ok seq=364 sh=8 ms=528
+2026-12-20T08:00:30Z INFO sched poll empty seq=365 n=3 r=475
+2026-12-20T08:00:30Z INFO worker hb ok seq=366 w=6 rows=35
+2026-12-20T08:00:30Z INFO shipper poll empty seq=367 n=7 r=171
+2026-12-20T08:00:30Z INFO sched metrics ok seq=368 sh=9 ms=229
+2026-12-20T08:00:30Z INFO worker poll empty seq=369 n=5 r=164
+2026-12-20T08:00:30Z INFO shipper metrics ok seq=370 sh=9 ms=782
+2026-12-20T08:00:30Z INFO sched ckpt saved seq=371 s=2 b=345
+2026-12-20T08:00:31Z INFO worker poll empty seq=372 n=5 r=225
+2026-12-20T08:00:31Z INFO shipper poll empty seq=373 n=2 r=822
+2026-12-20T08:00:31Z INFO sched metrics ok seq=374 sh=1 ms=107
+2026-12-20T08:00:31Z INFO worker hb ok seq=375 w=4 rows=348
+2026-12-20T08:00:31Z INFO shipper hb ok seq=376 w=7 rows=262
+2026-12-20T08:00:31Z INFO sched metrics ok seq=377 sh=4 ms=50
+2026-12-20T08:00:31Z INFO worker ckpt saved seq=378 s=6 b=570
+2026-12-20T08:00:31Z INFO shipper metrics ok seq=379 sh=9 ms=268
+2026-12-20T08:00:31Z INFO sched metrics ok seq=380 sh=7 ms=726
+2026-12-20T08:00:31Z INFO worker ckpt saved seq=381 s=7 b=757
+2026-12-20T08:00:31Z INFO shipper hb ok seq=382 w=9 rows=43
+2026-12-20T08:00:31Z INFO sched poll empty seq=383 n=9 r=580
+2026-12-20T08:00:32Z INFO worker ckpt saved seq=384 s=6 b=777
+2026-12-20T08:00:32Z INFO shipper metrics ok seq=385 sh=5 ms=597
+2026-12-20T08:00:32Z INFO sched poll empty seq=386 n=7 r=967
+2026-12-20T08:00:32Z INFO worker ckpt saved seq=387 s=1 b=451
+2026-12-20T08:00:32Z INFO shipper metrics ok seq=388 sh=8 ms=773
+2026-12-20T08:00:32Z INFO sched poll empty seq=389 n=3 r=358
+2026-12-20T08:00:32Z INFO worker poll empty seq=390 n=2 r=621
+2026-12-20T08:00:32Z INFO shipper ckpt saved seq=391 s=3 b=196
+2026-12-20T08:00:32Z INFO sched poll empty seq=392 n=6 r=621
+2026-12-20T08:00:32Z INFO worker poll empty seq=393 n=2 r=704
+2026-12-20T08:00:32Z INFO shipper metrics ok seq=394 sh=3 ms=354
+2026-12-20T08:00:32Z INFO sched ckpt saved seq=395 s=5 b=543
+2026-12-20T08:00:33Z INFO worker ckpt saved seq=396 s=7 b=280</pre>
+        </div>
+        <div class="ev-item" id="ev-E-016">
+          <div>
+            <strong class="mono">E-016</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_chunk</span>
+          </div>
+          <div class="mono">
+            ref: logs/etl_worker.log [bytes 0..65536] [lines 401-450]
+            | time: 2026-12-20T08:00:33+00:00          </div>
+          <pre>2026-12-20T08:00:33Z INFO shipper hb ok seq=397 w=9 rows=344
+2026-12-20T08:00:33Z INFO sched metrics ok seq=398 sh=7 ms=62
+2026-12-20T08:00:33Z INFO worker metrics ok seq=399 sh=1 ms=158
+2026-12-20T08:00:33Z INFO shipper metrics ok seq=400 sh=6 ms=233
+2026-12-20T08:00:33Z INFO sched ckpt saved seq=401 s=9 b=432
+2026-12-20T08:00:33Z INFO worker ckpt saved seq=402 s=6 b=766
+2026-12-20T08:00:33Z INFO shipper hb ok seq=403 w=3 rows=601
+2026-12-20T08:00:33Z INFO sched hb ok seq=404 w=3 rows=541
+2026-12-20T08:00:33Z INFO worker metrics ok seq=405 sh=1 ms=557
+2026-12-20T08:00:33Z INFO shipper ckpt saved seq=406 s=2 b=836
+2026-12-20T08:00:33Z INFO sched poll empty seq=407 n=9 r=407
+2026-12-20T08:00:34Z INFO worker metrics ok seq=408 sh=3 ms=390
+2026-12-20T08:00:34Z INFO shipper poll empty seq=409 n=9 r=344
+2026-12-20T08:00:34Z INFO sched metrics ok seq=410 sh=5 ms=798
+2026-12-20T08:00:34Z INFO worker hb ok seq=411 w=7 rows=103
+2026-12-20T08:00:34Z INFO shipper hb ok seq=412 w=3 rows=947
+2026-12-20T08:00:34Z INFO sched poll empty seq=413 n=3 r=880
+2026-12-20T08:00:34Z INFO worker poll empty seq=414 n=4 r=718
+2026-12-20T08:00:34Z INFO shipper hb ok seq=415 w=3 rows=822
+2026-12-20T08:00:34Z INFO sched poll empty seq=416 n=3 r=507
+2026-12-20T08:00:34Z INFO worker poll empty seq=417 n=2 r=379
+2026-12-20T08:00:34Z INFO shipper poll empty seq=418 n=4 r=414
+2026-12-20T08:00:34Z INFO sched ckpt saved seq=419 s=7 b=215
+2026-12-20T08:00:35Z INFO worker poll empty seq=420 n=8 r=468
+2026-12-20T08:00:35Z INFO shipper poll empty seq=421 n=6 r=58
+2026-12-20T08:00:35Z INFO sched hb ok seq=422 w=7 rows=916
+2026-12-20T08:00:35Z INFO worker hb ok seq=423 w=5 rows=993
+2026-12-20T08:00:35Z INFO shipper hb ok seq=424 w=1 rows=127
+2026-12-20T08:00:35Z INFO sched poll empty seq=425 n=6 r=710
+2026-12-20T08:00:35Z INFO worker hb ok seq=426 w=3 rows=468
+2026-12-20T08:00:35Z INFO shipper ckpt saved seq=427 s=7 b=222
+2026-12-20T08:00:35Z INFO sched poll empty seq=428 n=6 r=398
+2026-12-20T08:00:35Z INFO worker poll empty seq=429 n=1 r=51
+2026-12-20T08:00:35Z INFO shipper metrics ok seq=430 sh=6 ms=189
+2026-12-20T08:00:35Z INFO sched poll empty seq=431 n=9 r=793
+2026-12-20T08:00:36Z INFO worker hb ok seq=432 w=5 rows=87
+2026-12-20T08:00:36Z INFO shipper metrics ok seq=433 sh=2 ms=54
+2026-12-20T08:00:36Z INFO sched metrics ok seq=434 sh=3 ms=48
+2026-12-20T08:00:36Z INFO worker hb ok seq=435 w=9 rows=599
+2026-12-20T08:00:36Z INFO shipper hb ok seq=436 w=5 rows=145
+2026-12-20T08:00:36Z INFO sched metrics ok seq=437 sh=6 ms=245
+2026-12-20T08:00:36Z INFO worker poll empty seq=438 n=7 r=116
+2026-12-20T08:00:36Z INFO shipper ckpt saved seq=439 s=5 b=956
+2026-12-20T08:00:36Z INFO sched ckpt saved seq=440 s=2 b=893
+2026-12-20T08:00:36Z INFO worker metrics ok seq=441 sh=8 ms=523
+2026-12-20T08:00:36Z INFO shipper metrics ok seq=442 sh=9 ms=43
+2026-12-20T08:00:36Z INFO sched metrics ok seq=443 sh=4 ms=842
+2026-12-20T08:00:37Z INFO worker poll empty seq=444 n=1 r=482
+2026-12-20T08:00:37Z INFO shipper metrics ok seq=445 sh=3 ms=621
+2026-12-20T08:00:37Z INFO sched hb ok seq=446 w=4 rows=55</pre>
+        </div>
+        <div class="ev-item" id="ev-E-017">
+          <div>
+            <strong class="mono">E-017</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_chunk</span>
+          </div>
+          <div class="mono">
+            ref: logs/etl_worker.log [bytes 0..65536] [lines 451-500]
+            | time: 2026-12-20T08:00:37+00:00          </div>
+          <pre>2026-12-20T08:00:37Z INFO worker poll empty seq=447 n=4 r=580
+2026-12-20T08:00:37Z INFO shipper poll empty seq=448 n=9 r=383
+2026-12-20T08:00:37Z INFO sched metrics ok seq=449 sh=5 ms=448
+2026-12-20T08:00:37Z INFO worker hb ok seq=450 w=1 rows=289
+2026-12-20T08:00:37Z INFO shipper metrics ok seq=451 sh=7 ms=86
+2026-12-20T08:00:37Z INFO sched hb ok seq=452 w=2 rows=413
+2026-12-20T08:00:37Z INFO worker ckpt saved seq=453 s=6 b=406
+2026-12-20T08:00:37Z INFO shipper hb ok seq=454 w=7 rows=140
+2026-12-20T08:00:37Z INFO sched ckpt saved seq=455 s=5 b=851
+2026-12-20T08:00:38Z INFO worker poll empty seq=456 n=8 r=811
+2026-12-20T08:00:38Z INFO shipper ckpt saved seq=457 s=9 b=251
+2026-12-20T08:00:38Z INFO sched ckpt saved seq=458 s=8 b=587
+2026-12-20T08:00:38Z INFO worker metrics ok seq=459 sh=1 ms=671
+2026-12-20T08:00:38Z INFO shipper metrics ok seq=460 sh=3 ms=765
+2026-12-20T08:00:38Z INFO sched metrics ok seq=461 sh=6 ms=109
+2026-12-20T08:00:38Z INFO worker metrics ok seq=462 sh=6 ms=290
+2026-12-20T08:00:38Z INFO shipper poll empty seq=463 n=4 r=798
+2026-12-20T08:00:38Z INFO sched metrics ok seq=464 sh=3 ms=790
+2026-12-20T08:00:38Z INFO worker ckpt saved seq=465 s=2 b=532
+2026-12-20T08:00:38Z INFO shipper hb ok seq=466 w=2 rows=100
+2026-12-20T08:00:38Z INFO sched metrics ok seq=467 sh=1 ms=661
+2026-12-20T08:00:39Z INFO worker metrics ok seq=468 sh=4 ms=428
+2026-12-20T08:00:39Z INFO shipper metrics ok seq=469 sh=6 ms=575
+2026-12-20T08:00:39Z INFO sched hb ok seq=470 w=1 rows=726
+2026-12-20T08:00:39Z INFO worker poll empty seq=471 n=7 r=201
+2026-12-20T08:00:39Z INFO shipper ckpt saved seq=472 s=7 b=418
+2026-12-20T08:00:39Z INFO sched ckpt saved seq=473 s=5 b=395
+2026-12-20T08:00:39Z INFO worker hb ok seq=474 w=2 rows=675
+2026-12-20T08:00:39Z INFO shipper poll empty seq=475 n=6 r=344
+2026-12-20T08:00:39Z INFO sched metrics ok seq=476 sh=1 ms=55
+2026-12-20T08:00:39Z INFO worker ckpt saved seq=477 s=5 b=581
+2026-12-20T08:00:39Z INFO shipper hb ok seq=478 w=1 rows=267
+2026-12-20T08:00:39Z INFO sched poll empty seq=479 n=7 r=630
+2026-12-20T08:00:40Z INFO worker hb ok seq=480 w=6 rows=646
+2026-12-20T08:00:40Z INFO shipper poll empty seq=481 n=9 r=338
+2026-12-20T08:00:40Z INFO sched metrics ok seq=482 sh=7 ms=262
+2026-12-20T08:00:40Z INFO worker poll empty seq=483 n=3 r=339
+2026-12-20T08:00:40Z INFO shipper poll empty seq=484 n=6 r=64
+2026-12-20T08:00:40Z INFO sched hb ok seq=485 w=6 rows=318
+2026-12-20T08:00:40Z INFO worker hb ok seq=486 w=7 rows=875
+2026-12-20T08:00:40Z INFO shipper ckpt saved seq=487 s=5 b=481
+2026-12-20T08:00:40Z INFO sched poll empty seq=488 n=8 r=214
+2026-12-20T08:00:40Z INFO worker hb ok seq=489 w=2 rows=542
+2026-12-20T08:00:40Z INFO shipper ckpt saved seq=490 s=9 b=444
+2026-12-20T08:00:40Z INFO sched poll empty seq=491 n=5 r=244
+2026-12-20T08:00:41Z INFO worker poll empty seq=492 n=5 r=554
+2026-12-20T08:00:41Z INFO shipper metrics ok seq=493 sh=8 ms=179
+2026-12-20T08:00:41Z INFO sched ckpt saved seq=494 s=3 b=439
+2026-12-20T08:00:41Z INFO worker metrics ok seq=495 sh=5 ms=981
+2026-12-20T08:00:41Z INFO shipper poll empty seq=496 n=9 r=213</pre>
+        </div>
+        <div class="ev-item" id="ev-E-018">
+          <div>
+            <strong class="mono">E-018</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_chunk</span>
+          </div>
+          <div class="mono">
+            ref: logs/etl_worker.log [bytes 0..65536] [lines 501-550]
+            | time: 2026-12-20T08:00:41+00:00          </div>
+          <pre>2026-12-20T08:00:41Z INFO sched metrics ok seq=497 sh=3 ms=709
+2026-12-20T08:00:41Z INFO worker metrics ok seq=498 sh=9 ms=10
+2026-12-20T08:00:41Z INFO shipper hb ok seq=499 w=9 rows=832
+2026-12-20T08:00:41Z INFO sched poll empty seq=500 n=2 r=473
+2026-12-20T08:00:41Z INFO worker hb ok seq=501 w=3 rows=744
+2026-12-20T08:00:41Z INFO shipper hb ok seq=502 w=4 rows=645
+2026-12-20T08:00:41Z INFO sched hb ok seq=503 w=1 rows=515
+2026-12-20T08:00:42Z INFO worker hb ok seq=504 w=7 rows=651
+2026-12-20T08:00:42Z INFO shipper metrics ok seq=505 sh=5 ms=418
+2026-12-20T08:00:42Z INFO sched metrics ok seq=506 sh=3 ms=549
+2026-12-20T08:00:42Z INFO worker ckpt saved seq=507 s=9 b=683
+2026-12-20T08:00:42Z INFO shipper metrics ok seq=508 sh=7 ms=718
+2026-12-20T08:00:42Z INFO sched poll empty seq=509 n=3 r=42
+2026-12-20T08:00:42Z INFO worker ckpt saved seq=510 s=5 b=869
+2026-12-20T08:00:42Z INFO shipper poll empty seq=511 n=9 r=612
+2026-12-20T08:00:42Z INFO sched ckpt saved seq=512 s=1 b=156
+2026-12-20T08:00:42Z INFO worker ckpt saved seq=513 s=1 b=370
+2026-12-20T08:00:42Z INFO shipper hb ok seq=514 w=2 rows=745
+2026-12-20T08:00:42Z INFO sched metrics ok seq=515 sh=7 ms=589
+2026-12-20T08:00:43Z INFO worker ckpt saved seq=516 s=1 b=544
+2026-12-20T08:00:43Z INFO shipper metrics ok seq=517 sh=3 ms=76
+2026-12-20T08:00:43Z INFO sched poll empty seq=518 n=5 r=595
+2026-12-20T08:00:43Z INFO worker poll empty seq=519 n=1 r=798
+2026-12-20T08:00:43Z INFO shipper metrics ok seq=520 sh=4 ms=967
+2026-12-20T08:00:43Z INFO sched ckpt saved seq=521 s=5 b=713
+2026-12-20T08:00:43Z INFO worker poll empty seq=522 n=1 r=772
+2026-12-20T08:00:43Z INFO shipper metrics ok seq=523 sh=8 ms=419
+2026-12-20T08:00:43Z INFO sched hb ok seq=524 w=8 rows=53
+2026-12-20T08:00:43Z INFO worker metrics ok seq=525 sh=7 ms=255
+2026-12-20T08:00:43Z INFO shipper poll empty seq=526 n=5 r=434
+2026-12-20T08:00:43Z INFO sched poll empty seq=527 n=1 r=889
+2026-12-20T08:00:44Z INFO worker metrics ok seq=528 sh=5 ms=181
+2026-12-20T08:00:44Z INFO shipper ckpt saved seq=529 s=5 b=488
+2026-12-20T08:00:44Z INFO sched poll empty seq=530 n=1 r=562
+2026-12-20T08:00:44Z INFO worker ckpt saved seq=531 s=7 b=181
+2026-12-20T08:00:44Z INFO shipper metrics ok seq=532 sh=6 ms=529
+2026-12-20T08:00:44Z INFO sched ckpt saved seq=533 s=8 b=424
+2026-12-20T08:00:44Z INFO worker hb ok seq=534 w=9 rows=845
+2026-12-20T08:00:44Z INFO shipper hb ok seq=535 w=6 rows=757
+2026-12-20T08:00:44Z INFO sched ckpt saved seq=536 s=9 b=990
+2026-12-20T08:00:44Z INFO worker poll empty seq=537 n=6 r=996
+2026-12-20T08:00:44Z INFO shipper hb ok seq=538 w=8 rows=407
+2026-12-20T08:00:44Z INFO sched hb ok seq=539 w=9 rows=159
+2026-12-20T08:00:45Z INFO worker hb ok seq=540 w=8 rows=887
+2026-12-20T08:00:45Z INFO shipper metrics ok seq=541 sh=5 ms=535
+2026-12-20T08:00:45Z INFO sched hb ok seq=542 w=8 rows=687
+2026-12-20T08:00:45Z INFO worker poll empty seq=543 n=8 r=882
+2026-12-20T08:00:45Z INFO shipper metrics ok seq=544 sh=1 ms=69
+2026-12-20T08:00:45Z INFO sched metrics ok seq=545 sh=7 ms=111
+2026-12-20T08:00:45Z INFO worker hb ok seq=546 w=4 rows=992</pre>
+        </div>
+        <div class="ev-item" id="ev-E-019">
+          <div>
+            <strong class="mono">E-019</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_chunk</span>
+          </div>
+          <div class="mono">
+            ref: logs/etl_worker.log [bytes 0..65536] [lines 551-600]
+            | time: 2026-12-20T08:00:45+00:00          </div>
+          <pre>2026-12-20T08:00:45Z INFO shipper hb ok seq=547 w=9 rows=740
+2026-12-20T08:00:45Z INFO sched metrics ok seq=548 sh=8 ms=589
+2026-12-20T08:00:45Z INFO worker poll empty seq=549 n=3 r=175
+2026-12-20T08:00:45Z INFO shipper ckpt saved seq=550 s=2 b=134
+2026-12-20T08:00:45Z INFO sched hb ok seq=551 w=9 rows=13
+2026-12-20T08:00:46Z INFO worker ckpt saved seq=552 s=4 b=212
+2026-12-20T08:00:46Z INFO shipper metrics ok seq=553 sh=4 ms=56
+2026-12-20T08:00:46Z INFO sched hb ok seq=554 w=9 rows=526
+2026-12-20T08:00:46Z INFO worker hb ok seq=555 w=2 rows=928
+2026-12-20T08:00:46Z INFO shipper ckpt saved seq=556 s=7 b=532
+2026-12-20T08:00:46Z INFO sched metrics ok seq=557 sh=4 ms=413
+2026-12-20T08:00:46Z INFO worker poll empty seq=558 n=8 r=34
+2026-12-20T08:00:46Z INFO shipper hb ok seq=559 w=6 rows=347
+2026-12-20T08:00:46Z INFO sched ckpt saved seq=560 s=4 b=778
+2026-12-20T08:00:46Z INFO worker hb ok seq=561 w=9 rows=943
+2026-12-20T08:00:46Z INFO shipper ckpt saved seq=562 s=4 b=65
+2026-12-20T08:00:46Z INFO sched metrics ok seq=563 sh=5 ms=393
+2026-12-20T08:00:47Z INFO worker poll empty seq=564 n=8 r=279
+2026-12-20T08:00:47Z INFO shipper poll empty seq=565 n=7 r=118
+2026-12-20T08:00:47Z INFO sched poll empty seq=566 n=2 r=587
+2026-12-20T08:00:47Z INFO worker poll empty seq=567 n=1 r=372
+2026-12-20T08:00:47Z INFO shipper metrics ok seq=568 sh=8 ms=620
+2026-12-20T08:00:47Z INFO sched hb ok seq=569 w=5 rows=556
+2026-12-20T08:00:47Z INFO worker poll empty seq=570 n=6 r=240
+2026-12-20T08:00:47Z INFO shipper metrics ok seq=571 sh=5 ms=484
+2026-12-20T08:00:47Z INFO sched poll empty seq=572 n=1 r=410
+2026-12-20T08:00:47Z INFO worker ckpt saved seq=573 s=1 b=825
+2026-12-20T08:00:47Z INFO shipper metrics ok seq=574 sh=8 ms=319
+2026-12-20T08:00:47Z INFO sched ckpt saved seq=575 s=6 b=535
+2026-12-20T08:00:48Z INFO worker metrics ok seq=576 sh=2 ms=135
+2026-12-20T08:00:48Z INFO shipper poll empty seq=577 n=4 r=605
+2026-12-20T08:00:48Z INFO sched poll empty seq=578 n=2 r=769
+2026-12-20T08:00:48Z INFO worker hb ok seq=579 w=8 rows=311
+2026-12-20T08:00:48Z INFO shipper hb ok seq=580 w=3 rows=341
+2026-12-20T08:00:48Z INFO sched hb ok seq=581 w=1 rows=640
+2026-12-20T08:00:48Z INFO worker metrics ok seq=582 sh=9 ms=900
+2026-12-20T08:00:48Z INFO shipper metrics ok seq=583 sh=2 ms=200
+2026-12-20T08:00:48Z INFO sched hb ok seq=584 w=5 rows=904
+2026-12-20T08:00:48Z INFO worker poll empty seq=585 n=7 r=689
+2026-12-20T08:00:48Z INFO shipper ckpt saved seq=586 s=5 b=256
+2026-12-20T08:00:48Z INFO sched ckpt saved seq=587 s=8 b=165
+2026-12-20T08:00:49Z INFO worker ckpt saved seq=588 s=4 b=912
+2026-12-20T08:00:49Z INFO shipper metrics ok seq=589 sh=7 ms=520
+2026-12-20T08:00:49Z INFO sched hb ok seq=590 w=4 rows=579
+2026-12-20T08:00:49Z INFO worker ckpt saved seq=591 s=4 b=793
+2026-12-20T08:00:49Z INFO shipper poll empty seq=592 n=1 r=797
+2026-12-20T08:00:49Z INFO sched poll empty seq=593 n=2 r=59
+2026-12-20T08:00:49Z INFO worker metrics ok seq=594 sh=2 ms=56
+2026-12-20T08:00:49Z INFO shipper metrics ok seq=595 sh=8 ms=268
+2026-12-20T08:00:49Z INFO sched hb ok seq=596 w=8 rows=636</pre>
+        </div>
+        <div class="ev-item" id="ev-E-020">
+          <div>
+            <strong class="mono">E-020</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_chunk</span>
+          </div>
+          <div class="mono">
+            ref: logs/etl_worker.log [bytes 0..65536] [lines 601-650]
+            | time: 2026-12-20T08:00:49+00:00          </div>
+          <pre>2026-12-20T08:00:49Z INFO worker poll empty seq=597 n=2 r=588
+2026-12-20T08:00:49Z INFO shipper poll empty seq=598 n=1 r=96
+2026-12-20T08:00:49Z INFO sched metrics ok seq=599 sh=2 ms=814
+2026-12-20T08:00:50Z INFO worker metrics ok seq=600 sh=5 ms=493
+2026-12-20T08:00:50Z INFO shipper poll empty seq=601 n=6 r=940
+2026-12-20T08:00:50Z INFO sched hb ok seq=602 w=6 rows=527
+2026-12-20T08:00:50Z INFO worker ckpt saved seq=603 s=6 b=139
+2026-12-20T08:00:50Z INFO shipper ckpt saved seq=604 s=7 b=203
+2026-12-20T08:00:50Z INFO sched hb ok seq=605 w=3 rows=868
+2026-12-20T08:00:50Z INFO worker hb ok seq=606 w=5 rows=622
+2026-12-20T08:00:50Z INFO shipper hb ok seq=607 w=2 rows=527
+2026-12-20T08:00:50Z INFO sched poll empty seq=608 n=8 r=800
+2026-12-20T08:00:50Z INFO worker metrics ok seq=609 sh=1 ms=518
+2026-12-20T08:00:50Z INFO shipper hb ok seq=610 w=1 rows=347
+2026-12-20T08:00:50Z INFO sched poll empty seq=611 n=7 r=104
+2026-12-20T08:00:51Z INFO worker poll empty seq=612 n=1 r=239
+2026-12-20T08:00:51Z INFO shipper ckpt saved seq=613 s=2 b=525
+2026-12-20T08:00:51Z INFO sched metrics ok seq=614 sh=1 ms=120
+2026-12-20T08:00:51Z INFO worker hb ok seq=615 w=5 rows=269
+2026-12-20T08:00:51Z INFO shipper hb ok seq=616 w=3 rows=608
+2026-12-20T08:00:51Z INFO sched hb ok seq=617 w=5 rows=832
+2026-12-20T08:00:51Z INFO worker poll empty seq=618 n=3 r=974
+2026-12-20T08:00:51Z INFO shipper metrics ok seq=619 sh=3 ms=203
+2026-12-20T08:00:51Z INFO sched poll empty seq=620 n=6 r=312
+2026-12-20T08:00:51Z INFO worker metrics ok seq=621 sh=3 ms=653
+2026-12-20T08:00:51Z INFO shipper poll empty seq=622 n=9 r=120
+2026-12-20T08:00:51Z INFO sched metrics ok seq=623 sh=9 ms=697
+2026-12-20T08:00:52Z INFO worker ckpt saved seq=624 s=7 b=320
+2026-12-20T08:00:52Z INFO shipper hb ok seq=625 w=9 rows=475
+2026-12-20T08:00:52Z INFO sched ckpt saved seq=626 s=7 b=55
+2026-12-20T08:00:52Z INFO worker metrics ok seq=627 sh=2 ms=70
+2026-12-20T08:00:52Z INFO shipper ckpt saved seq=628 s=5 b=980
+2026-12-20T08:00:52Z INFO sched poll empty seq=629 n=6 r=326
+2026-12-20T08:00:52Z INFO worker metrics ok seq=630 sh=4 ms=84
+2026-12-20T08:00:52Z INFO shipper ckpt saved seq=631 s=1 b=405
+2026-12-20T08:00:52Z INFO sched ckpt saved seq=632 s=6 b=522
+2026-12-20T08:00:52Z INFO worker hb ok seq=633 w=8 rows=657
+2026-12-20T08:00:52Z INFO shipper ckpt saved seq=634 s=4 b=374
+2026-12-20T08:00:52Z INFO sched hb ok seq=635 w=7 rows=671
+2026-12-20T08:00:53Z INFO worker hb ok seq=636 w=6 rows=629
+2026-12-20T08:00:53Z INFO shipper ckpt saved seq=637 s=7 b=259
+2026-12-20T08:00:53Z INFO sched poll empty seq=638 n=8 r=283
+2026-12-20T08:00:53Z INFO worker ckpt saved seq=639 s=5 b=951
+2026-12-20T08:00:53Z INFO shipper metrics ok seq=640 sh=1 ms=963
+2026-12-20T08:00:53Z INFO sched poll empty seq=641 n=5 r=227
+2026-12-20T08:00:53Z INFO worker poll empty seq=642 n=6 r=279
+2026-12-20T08:00:53Z INFO shipper hb ok seq=643 w=6 rows=475
+2026-12-20T08:00:53Z INFO sched ckpt saved seq=644 s=5 b=807
+2026-12-20T08:00:53Z INFO worker ckpt saved seq=645 s=6 b=229
+2026-12-20T08:00:53Z INFO shipper hb ok seq=646 w=1 rows=12</pre>
+        </div>
+        <div class="ev-item" id="ev-E-021">
+          <div>
+            <strong class="mono">E-021</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_chunk</span>
+          </div>
+          <div class="mono">
+            ref: logs/etl_worker.log [bytes 0..65536] [lines 651-700]
+            | time: 2026-12-20T08:00:53+00:00          </div>
+          <pre>2026-12-20T08:00:53Z INFO sched poll empty seq=647 n=7 r=594
+2026-12-20T08:00:54Z INFO worker ckpt saved seq=648 s=8 b=17
+2026-12-20T08:00:54Z INFO shipper metrics ok seq=649 sh=4 ms=825
+2026-12-20T08:00:54Z INFO sched poll empty seq=650 n=6 r=925
+2026-12-20T08:00:54Z INFO worker metrics ok seq=651 sh=6 ms=636
+2026-12-20T08:00:54Z INFO shipper poll empty seq=652 n=5 r=840
+2026-12-20T08:00:54Z INFO sched poll empty seq=653 n=7 r=865
+2026-12-20T08:00:54Z INFO worker ckpt saved seq=654 s=3 b=220
+2026-12-20T08:00:54Z INFO shipper ckpt saved seq=655 s=7 b=217
+2026-12-20T08:00:54Z INFO sched hb ok seq=656 w=6 rows=296
+2026-12-20T08:00:54Z INFO worker poll empty seq=657 n=3 r=101
+2026-12-20T08:00:54Z INFO shipper ckpt saved seq=658 s=9 b=596
+2026-12-20T08:00:54Z INFO sched poll empty seq=659 n=9 r=844
+2026-12-20T08:00:55Z INFO worker ckpt saved seq=660 s=1 b=728
+2026-12-20T08:00:55Z INFO shipper hb ok seq=661 w=5 rows=918
+2026-12-20T08:00:55Z INFO sched poll empty seq=662 n=3 r=582
+2026-12-20T08:00:55Z INFO worker poll empty seq=663 n=4 r=320
+2026-12-20T08:00:55Z INFO shipper poll empty seq=664 n=9 r=596
+2026-12-20T08:00:55Z INFO sched poll empty seq=665 n=4 r=463
+2026-12-20T08:00:55Z INFO worker poll empty seq=666 n=4 r=865
+2026-12-20T08:00:55Z INFO shipper ckpt saved seq=667 s=7 b=747
+2026-12-20T08:00:55Z INFO sched ckpt saved seq=668 s=7 b=464
+2026-12-20T08:00:55Z INFO worker metrics ok seq=669 sh=9 ms=912
+2026-12-20T08:00:55Z INFO shipper metrics ok seq=670 sh=5 ms=274
+2026-12-20T08:00:55Z INFO sched metrics ok seq=671 sh=1 ms=636
+2026-12-20T08:00:56Z INFO worker hb ok seq=672 w=8 rows=140
+2026-12-20T08:00:56Z INFO shipper metrics ok seq=673 sh=3 ms=198
+2026-12-20T08:00:56Z INFO sched metrics ok seq=674 sh=2 ms=766
+2026-12-20T08:00:56Z INFO worker poll empty seq=675 n=7 r=798
+2026-12-20T08:00:56Z INFO shipper ckpt saved seq=676 s=9 b=782
+2026-12-20T08:00:56Z INFO sched hb ok seq=677 w=8 rows=348
+2026-12-20T08:00:56Z INFO worker ckpt saved seq=678 s=9 b=222
+2026-12-20T08:00:56Z INFO shipper hb ok seq=679 w=7 rows=566
+2026-12-20T08:00:56Z INFO sched metrics ok seq=680 sh=4 ms=57
+2026-12-20T08:00:56Z INFO worker ckpt saved seq=681 s=9 b=667
+2026-12-20T08:00:56Z INFO shipper ckpt saved seq=682 s=4 b=111
+2026-12-20T08:00:56Z INFO sched ckpt saved seq=683 s=8 b=264
+2026-12-20T08:00:57Z INFO worker ckpt saved seq=684 s=6 b=499
+2026-12-20T08:00:57Z INFO shipper ckpt saved seq=685 s=1 b=937
+2026-12-20T08:00:57Z INFO sched metrics ok seq=686 sh=3 ms=765
+2026-12-20T08:00:57Z INFO worker ckpt saved seq=687 s=4 b=479
+2026-12-20T08:00:57Z INFO shipper ckpt saved seq=688 s=4 b=39
+2026-12-20T08:00:57Z INFO sched poll empty seq=689 n=6 r=417
+2026-12-20T08:00:57Z INFO worker hb ok seq=690 w=5 rows=878
+2026-12-20T08:00:57Z INFO shipper metrics ok seq=691 sh=6 ms=928
+2026-12-20T08:00:57Z INFO sched poll empty seq=692 n=6 r=274
+2026-12-20T08:00:57Z INFO worker ckpt saved seq=693 s=7 b=255
+2026-12-20T08:00:57Z INFO shipper metrics ok seq=694 sh=4 ms=438
+2026-12-20T08:00:57Z INFO sched poll empty seq=695 n=7 r=199
+2026-12-20T08:00:58Z INFO worker poll empty seq=696 n=3 r=351</pre>
+        </div>
+        <div class="ev-item" id="ev-E-022">
+          <div>
+            <strong class="mono">E-022</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_chunk</span>
+          </div>
+          <div class="mono">
+            ref: logs/etl_worker.log [bytes 0..65536] [lines 701-750]
+            | time: 2026-12-20T08:00:58+00:00          </div>
+          <pre>2026-12-20T08:00:58Z INFO shipper metrics ok seq=697 sh=9 ms=295
+2026-12-20T08:00:58Z INFO sched metrics ok seq=698 sh=2 ms=453
+2026-12-20T08:00:58Z INFO worker poll empty seq=699 n=7 r=286
+2026-12-20T08:00:58Z INFO shipper metrics ok seq=700 sh=1 ms=156
+2026-12-20T08:00:58Z INFO sched poll empty seq=701 n=8 r=32
+2026-12-20T08:00:58Z INFO worker poll empty seq=702 n=8 r=400
+2026-12-20T08:00:58Z INFO shipper ckpt saved seq=703 s=9 b=296
+2026-12-20T08:00:58Z INFO sched metrics ok seq=704 sh=5 ms=395
+2026-12-20T08:00:58Z INFO worker metrics ok seq=705 sh=5 ms=82
+2026-12-20T08:00:58Z INFO shipper metrics ok seq=706 sh=5 ms=990
+2026-12-20T08:00:58Z INFO sched poll empty seq=707 n=4 r=629
+2026-12-20T08:00:59Z INFO worker ckpt saved seq=708 s=3 b=467
+2026-12-20T08:00:59Z INFO shipper hb ok seq=709 w=1 rows=11
+2026-12-20T08:00:59Z INFO sched ckpt saved seq=710 s=2 b=366
+2026-12-20T08:00:59Z INFO worker poll empty seq=711 n=5 r=728
+2026-12-20T08:00:59Z INFO shipper ckpt saved seq=712 s=3 b=810
+2026-12-20T08:00:59Z INFO sched poll empty seq=713 n=7 r=509
+2026-12-20T08:00:59Z INFO worker hb ok seq=714 w=7 rows=93
+2026-12-20T08:00:59Z INFO shipper ckpt saved seq=715 s=3 b=461
+2026-12-20T08:00:59Z INFO sched metrics ok seq=716 sh=3 ms=448
+2026-12-20T08:00:59Z INFO worker metrics ok seq=717 sh=4 ms=851
+2026-12-20T08:00:59Z INFO shipper hb ok seq=718 w=7 rows=281
+2026-12-20T08:00:59Z INFO sched metrics ok seq=719 sh=6 ms=494
+2026-12-20T08:01:00Z INFO worker ckpt saved seq=720 s=9 b=581
+2026-12-20T08:01:00Z INFO shipper hb ok seq=721 w=2 rows=260
+2026-12-20T08:01:00Z INFO sched hb ok seq=722 w=3 rows=902
+2026-12-20T08:01:00Z INFO worker metrics ok seq=723 sh=7 ms=841
+2026-12-20T08:01:00Z INFO shipper hb ok seq=724 w=3 rows=94
+2026-12-20T08:01:00Z INFO sched metrics ok seq=725 sh=4 ms=818
+2026-12-20T08:01:00Z INFO worker poll empty seq=726 n=9 r=12
+2026-12-20T08:01:00Z INFO shipper poll empty seq=727 n=7 r=498
+2026-12-20T08:01:00Z INFO sched hb ok seq=728 w=2 rows=656
+2026-12-20T08:01:00Z INFO worker metrics ok seq=729 sh=8 ms=57
+2026-12-20T08:01:00Z INFO shipper hb ok seq=730 w=1 rows=529
+2026-12-20T08:01:00Z INFO sched ckpt saved seq=731 s=2 b=283
+2026-12-20T08:01:01Z INFO worker metrics ok seq=732 sh=8 ms=601
+2026-12-20T08:01:01Z INFO shipper metrics ok seq=733 sh=2 ms=755
+2026-12-20T08:01:01Z INFO sched poll empty seq=734 n=3 r=811
+2026-12-20T08:01:01Z INFO worker ckpt saved seq=735 s=3 b=180
+2026-12-20T08:01:01Z INFO shipper ckpt saved seq=736 s=4 b=46
+2026-12-20T08:01:01Z INFO sched hb ok seq=737 w=6 rows=294
+2026-12-20T08:01:01Z INFO worker ckpt saved seq=738 s=5 b=124
+2026-12-20T08:01:01Z INFO shipper poll empty seq=739 n=3 r=720
+2026-12-20T08:01:01Z INFO sched ckpt saved seq=740 s=6 b=966
+2026-12-20T08:01:01Z INFO worker ckpt saved seq=741 s=7 b=528
+2026-12-20T08:01:01Z INFO shipper poll empty seq=742 n=6 r=669
+2026-12-20T08:01:01Z INFO sched metrics ok seq=743 sh=9 ms=968
+2026-12-20T08:01:02Z INFO worker hb ok seq=744 w=3 rows=991
+2026-12-20T08:01:02Z INFO shipper ckpt saved seq=745 s=2 b=865
+2026-12-20T08:01:02Z INFO sched ckpt saved seq=746 s=7 b=28</pre>
+        </div>
+        <div class="ev-item" id="ev-E-023">
+          <div>
+            <strong class="mono">E-023</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_chunk</span>
+          </div>
+          <div class="mono">
+            ref: logs/etl_worker.log [bytes 0..65536] [lines 751-800]
+            | time: 2026-12-20T08:01:02+00:00          </div>
+          <pre>2026-12-20T08:01:02Z INFO worker poll empty seq=747 n=3 r=997
+2026-12-20T08:01:02Z INFO shipper poll empty seq=748 n=8 r=83
+2026-12-20T08:01:02Z INFO sched ckpt saved seq=749 s=6 b=216
+2026-12-20T08:01:02Z INFO worker metrics ok seq=750 sh=6 ms=662
+2026-12-20T08:01:02Z INFO shipper hb ok seq=751 w=5 rows=871
+2026-12-20T08:01:02Z INFO sched metrics ok seq=752 sh=3 ms=351
+2026-12-20T08:01:02Z INFO worker metrics ok seq=753 sh=5 ms=343
+2026-12-20T08:01:02Z INFO shipper hb ok seq=754 w=1 rows=984
+2026-12-20T08:01:02Z INFO sched ckpt saved seq=755 s=2 b=728
+2026-12-20T08:01:03Z INFO worker metrics ok seq=756 sh=8 ms=848
+2026-12-20T08:01:03Z INFO shipper ckpt saved seq=757 s=2 b=304
+2026-12-20T08:01:03Z INFO sched poll empty seq=758 n=4 r=896
+2026-12-20T08:01:03Z INFO worker poll empty seq=759 n=2 r=711
+2026-12-20T08:01:03Z INFO shipper ckpt saved seq=760 s=5 b=352
+2026-12-20T08:01:03Z INFO sched ckpt saved seq=761 s=9 b=268
+2026-12-20T08:01:03Z INFO worker poll empty seq=762 n=6 r=944
+2026-12-20T08:01:03Z INFO shipper hb ok seq=763 w=5 rows=94
+2026-12-20T08:01:03Z INFO sched metrics ok seq=764 sh=6 ms=360
+2026-12-20T08:01:03Z INFO worker poll empty seq=765 n=7 r=962
+2026-12-20T08:01:03Z INFO shipper ckpt saved seq=766 s=1 b=829
+2026-12-20T08:01:03Z INFO sched metrics ok seq=767 sh=7 ms=657
+2026-12-20T08:01:04Z INFO worker poll empty seq=768 n=8 r=172
+2026-12-20T08:01:04Z INFO shipper metrics ok seq=769 sh=4 ms=713
+2026-12-20T08:01:04Z INFO sched ckpt saved seq=770 s=4 b=844
+2026-12-20T08:01:04Z INFO worker poll empty seq=771 n=1 r=700
+2026-12-20T08:01:04Z INFO shipper ckpt saved seq=772 s=7 b=82
+2026-12-20T08:01:04Z INFO sched metrics ok seq=773 sh=5 ms=897
+2026-12-20T08:01:04Z INFO worker hb ok seq=774 w=1 rows=80
+2026-12-20T08:01:04Z INFO shipper hb ok seq=775 w=3 rows=341
+2026-12-20T08:01:04Z INFO sched metrics ok seq=776 sh=8 ms=207
+2026-12-20T08:01:04Z INFO worker metrics ok seq=777 sh=6 ms=405
+2026-12-20T08:01:04Z INFO shipper ckpt saved seq=778 s=1 b=238
+2026-12-20T08:01:04Z INFO sched metrics ok seq=779 sh=7 ms=743
+2026-12-20T08:01:05Z INFO worker hb ok seq=780 w=7 rows=254
+2026-12-20T08:01:05Z INFO shipper hb ok seq=781 w=8 rows=100
+2026-12-20T08:01:05Z INFO sched ckpt saved seq=782 s=5 b=195
+2026-12-20T08:01:05Z INFO worker hb ok seq=783 w=9 rows=636
+2026-12-20T08:01:05Z INFO shipper ckpt saved seq=784 s=3 b=854
+2026-12-20T08:01:05Z INFO sched poll empty seq=785 n=1 r=40
+2026-12-20T08:01:05Z INFO worker poll empty seq=786 n=9 r=839
+2026-12-20T08:01:05Z INFO shipper hb ok seq=787 w=7 rows=14
+2026-12-20T08:01:05Z INFO sched ckpt saved seq=788 s=3 b=549
+2026-12-20T08:01:05Z INFO worker hb ok seq=789 w=7 rows=526
+2026-12-20T08:01:05Z INFO shipper poll empty seq=790 n=8 r=409
+2026-12-20T08:01:05Z INFO sched hb ok seq=791 w=3 rows=110
+2026-12-20T08:01:06Z INFO worker metrics ok seq=792 sh=9 ms=805
+2026-12-20T08:01:06Z INFO shipper hb ok seq=793 w=4 rows=647
+2026-12-20T08:01:06Z INFO sched ckpt saved seq=794 s=3 b=98
+2026-12-20T08:01:06Z INFO worker poll empty seq=795 n=1 r=77
+2026-12-20T08:01:06Z INFO shipper hb ok seq=796 w=7 rows=108</pre>
+        </div>
+        <div class="ev-item" id="ev-E-024">
+          <div>
+            <strong class="mono">E-024</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_chunk</span>
+          </div>
+          <div class="mono">
+            ref: logs/etl_worker.log [bytes 0..65536] [lines 801-850]
+            | time: 2026-12-20T08:01:06+00:00          </div>
+          <pre>2026-12-20T08:01:06Z INFO sched poll empty seq=797 n=3 r=300
+2026-12-20T08:01:06Z INFO worker hb ok seq=798 w=8 rows=590
+2026-12-20T08:01:06Z INFO shipper poll empty seq=799 n=1 r=427
+2026-12-20T08:01:06Z INFO sched ckpt saved seq=800 s=4 b=977
+2026-12-20T08:01:06Z INFO worker hb ok seq=801 w=1 rows=684
+2026-12-20T08:01:06Z INFO shipper poll empty seq=802 n=7 r=925
+2026-12-20T08:01:06Z INFO sched metrics ok seq=803 sh=2 ms=779
+2026-12-20T08:01:07Z INFO worker metrics ok seq=804 sh=8 ms=455
+2026-12-20T08:01:07Z INFO shipper metrics ok seq=805 sh=9 ms=952
+2026-12-20T08:01:07Z INFO sched metrics ok seq=806 sh=3 ms=394
+2026-12-20T08:01:07Z INFO worker ckpt saved seq=807 s=5 b=90
+2026-12-20T08:01:07Z INFO shipper metrics ok seq=808 sh=7 ms=686
+2026-12-20T08:01:07Z INFO sched poll empty seq=809 n=4 r=245
+2026-12-20T08:01:07Z INFO worker hb ok seq=810 w=3 rows=843
+2026-12-20T08:01:07Z INFO shipper metrics ok seq=811 sh=4 ms=231
+2026-12-20T08:01:07Z INFO sched hb ok seq=812 w=1 rows=101
+2026-12-20T08:01:07Z INFO worker metrics ok seq=813 sh=8 ms=79
+2026-12-20T08:01:07Z INFO shipper ckpt saved seq=814 s=7 b=452
+2026-12-20T08:01:07Z INFO sched hb ok seq=815 w=6 rows=884
+2026-12-20T08:01:08Z INFO worker metrics ok seq=816 sh=8 ms=888
+2026-12-20T08:01:08Z INFO shipper metrics ok seq=817 sh=3 ms=802
+2026-12-20T08:01:08Z INFO sched poll empty seq=818 n=6 r=740
+2026-12-20T08:01:08Z INFO worker ckpt saved seq=819 s=4 b=988
+2026-12-20T08:01:08Z INFO shipper poll empty seq=820 n=7 r=585
+2026-12-20T08:01:08Z INFO sched metrics ok seq=821 sh=2 ms=237
+2026-12-20T08:01:08Z INFO worker hb ok seq=822 w=9 rows=686
+2026-12-20T08:01:08Z INFO shipper ckpt saved seq=823 s=3 b=268
+2026-12-20T08:01:08Z INFO sched hb ok seq=824 w=9 rows=706
+2026-12-20T08:01:08Z INFO worker poll empty seq=825 n=5 r=751
+2026-12-20T08:01:08Z INFO shipper ckpt saved seq=826 s=5 b=895
+2026-12-20T08:01:08Z INFO sched ckpt saved seq=827 s=6 b=515
+2026-12-20T08:01:09Z INFO worker metrics ok seq=828 sh=9 ms=902
+2026-12-20T08:01:09Z INFO shipper hb ok seq=829 w=5 rows=860
+2026-12-20T08:01:09Z INFO sched poll empty seq=830 n=3 r=194
+2026-12-20T08:01:09Z INFO worker hb ok seq=831 w=1 rows=522
+2026-12-20T08:01:09Z INFO shipper hb ok seq=832 w=3 rows=171
+2026-12-20T08:01:09Z INFO sched ckpt saved seq=833 s=1 b=935
+2026-12-20T08:01:09Z INFO worker poll empty seq=834 n=2 r=968
+2026-12-20T08:01:09Z INFO shipper ckpt saved seq=835 s=6 b=706
+2026-12-20T08:01:09Z INFO sched ckpt saved seq=836 s=2 b=269
+2026-12-20T08:01:09Z INFO worker hb ok seq=837 w=3 rows=812
+2026-12-20T08:01:09Z INFO shipper ckpt saved seq=838 s=1 b=527
+2026-12-20T08:01:09Z INFO sched hb ok seq=839 w=7 rows=746
+2026-12-20T08:01:10Z INFO worker metrics ok seq=840 sh=1 ms=469
+2026-12-20T08:01:10Z INFO shipper poll empty seq=841 n=7 r=983
+2026-12-20T08:01:10Z INFO sched poll empty seq=842 n=1 r=594
+2026-12-20T08:01:10Z INFO worker poll empty seq=843 n=2 r=73
+2026-12-20T08:01:10Z INFO shipper poll empty seq=844 n=9 r=125
+2026-12-20T08:01:10Z INFO sched hb ok seq=845 w=6 rows=75
+2026-12-20T08:01:10Z INFO worker poll empty seq=846 n=7 r=940</pre>
+        </div>
+        <div class="ev-item" id="ev-E-025">
+          <div>
+            <strong class="mono">E-025</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_chunk</span>
+          </div>
+          <div class="mono">
+            ref: logs/etl_worker.log [bytes 0..65536] [lines 851-900]
+            | time: 2026-12-20T08:01:10+00:00          </div>
+          <pre>2026-12-20T08:01:10Z INFO shipper ckpt saved seq=847 s=9 b=176
+2026-12-20T08:01:10Z INFO sched metrics ok seq=848 sh=4 ms=115
+2026-12-20T08:01:10Z INFO worker hb ok seq=849 w=1 rows=737
+2026-12-20T08:01:10Z INFO shipper hb ok seq=850 w=4 rows=140
+2026-12-20T08:01:10Z INFO sched metrics ok seq=851 sh=7 ms=33
+2026-12-20T08:01:11Z INFO worker hb ok seq=852 w=3 rows=747
+2026-12-20T08:01:11Z INFO shipper metrics ok seq=853 sh=8 ms=850
+2026-12-20T08:01:11Z INFO sched ckpt saved seq=854 s=6 b=296
+2026-12-20T08:01:11Z INFO worker poll empty seq=855 n=1 r=679
+2026-12-20T08:01:11Z INFO shipper poll empty seq=856 n=3 r=631
+2026-12-20T08:01:11Z INFO sched poll empty seq=857 n=8 r=448
+2026-12-20T08:01:11Z INFO worker poll empty seq=858 n=3 r=699
+2026-12-20T08:01:11Z INFO shipper hb ok seq=859 w=2 rows=780
+2026-12-20T08:01:11Z INFO sched poll empty seq=860 n=1 r=393
+2026-12-20T08:01:11Z INFO worker hb ok seq=861 w=6 rows=308
+2026-12-20T08:01:11Z INFO shipper ckpt saved seq=862 s=3 b=131
+2026-12-20T08:01:11Z INFO sched ckpt saved seq=863 s=4 b=680
+2026-12-20T08:01:12Z INFO worker poll empty seq=864 n=6 r=184
+2026-12-20T08:01:12Z INFO shipper ckpt saved seq=865 s=2 b=92
+2026-12-20T08:01:12Z INFO sched ckpt saved seq=866 s=9 b=342
+2026-12-20T08:01:12Z INFO worker ckpt saved seq=867 s=2 b=701
+2026-12-20T08:01:12Z INFO shipper metrics ok seq=868 sh=4 ms=499
+2026-12-20T08:01:12Z INFO sched metrics ok seq=869 sh=7 ms=501
+2026-12-20T08:01:12Z INFO worker hb ok seq=870 w=4 rows=331
+2026-12-20T08:01:12Z INFO shipper metrics ok seq=871 sh=1 ms=39
+2026-12-20T08:01:12Z INFO sched metrics ok seq=872 sh=9 ms=63
+2026-12-20T08:01:12Z INFO worker metrics ok seq=873 sh=4 ms=895
+2026-12-20T08:01:12Z INFO shipper hb ok seq=874 w=9 rows=64
+2026-12-20T08:01:12Z INFO sched hb ok seq=875 w=4 rows=265
+2026-12-20T08:01:13Z INFO worker hb ok seq=876 w=6 rows=630
+2026-12-20T08:01:13Z INFO shipper ckpt saved seq=877 s=7 b=882
+2026-12-20T08:01:13Z INFO sched poll empty seq=878 n=3 r=623
+2026-12-20T08:01:13Z INFO worker ckpt saved seq=879 s=9 b=998
+2026-12-20T08:01:13Z INFO shipper poll empty seq=880 n=8 r=146
+2026-12-20T08:01:13Z INFO sched hb ok seq=881 w=5 rows=266
+2026-12-20T08:01:13Z INFO worker metrics ok seq=882 sh=7 ms=65
+2026-12-20T08:01:13Z INFO shipper metrics ok seq=883 sh=5 ms=116
+2026-12-20T08:01:13Z INFO sched hb ok seq=884 w=1 rows=363
+2026-12-20T08:01:13Z INFO worker metrics ok seq=885 sh=6 ms=652
+2026-12-20T08:01:13Z INFO shipper hb ok seq=886 w=4 rows=849
+2026-12-20T08:01:13Z INFO sched metrics ok seq=887 sh=7 ms=234
+2026-12-20T08:01:14Z INFO worker hb ok seq=888 w=6 rows=661
+2026-12-20T08:01:14Z INFO shipper metrics ok seq=889 sh=5 ms=318
+2026-12-20T08:01:14Z INFO sched poll empty seq=890 n=2 r=758
+2026-12-20T08:01:14Z INFO worker ckpt saved seq=891 s=9 b=514
+2026-12-20T08:01:14Z INFO shipper ckpt saved seq=892 s=9 b=478
+2026-12-20T08:01:14Z INFO sched ckpt saved seq=893 s=8 b=277
+2026-12-20T08:01:14Z INFO worker poll empty seq=894 n=3 r=152
+2026-12-20T08:01:14Z INFO shipper poll empty seq=895 n=8 r=233
+2026-12-20T08:01:14Z INFO sched ckpt saved seq=896 s=1 b=570</pre>
+        </div>
+        <div class="ev-item" id="ev-E-026">
+          <div>
+            <strong class="mono">E-026</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_chunk</span>
+          </div>
+          <div class="mono">
+            ref: logs/etl_worker.log [bytes 0..65536] [lines 901-950]
+            | time: 2026-12-20T08:01:14+00:00          </div>
+          <pre>2026-12-20T08:01:14Z INFO worker metrics ok seq=897 sh=3 ms=865
+2026-12-20T08:01:14Z INFO shipper hb ok seq=898 w=3 rows=99
+2026-12-20T08:01:14Z INFO sched hb ok seq=899 w=2 rows=628
+2026-12-20T08:01:15Z INFO worker metrics ok seq=900 sh=4 ms=806
+2026-12-20T08:01:15Z INFO shipper hb ok seq=901 w=3 rows=882
+2026-12-20T08:01:15Z INFO sched ckpt saved seq=902 s=3 b=774
+2026-12-20T08:01:15Z INFO worker metrics ok seq=903 sh=5 ms=805
+2026-12-20T08:01:15Z INFO shipper poll empty seq=904 n=4 r=91
+2026-12-20T08:01:15Z INFO sched ckpt saved seq=905 s=5 b=720
+2026-12-20T08:01:15Z INFO worker hb ok seq=906 w=6 rows=94
+2026-12-20T08:01:15Z INFO shipper poll empty seq=907 n=9 r=91
+2026-12-20T08:01:15Z INFO sched ckpt saved seq=908 s=3 b=181
+2026-12-20T08:01:15Z INFO worker poll empty seq=909 n=3 r=465
+2026-12-20T08:01:15Z INFO shipper metrics ok seq=910 sh=5 ms=638
+2026-12-20T08:01:15Z INFO sched poll empty seq=911 n=9 r=904
+2026-12-20T08:01:16Z INFO worker metrics ok seq=912 sh=1 ms=165
+2026-12-20T08:01:16Z INFO shipper hb ok seq=913 w=2 rows=434
+2026-12-20T08:01:16Z INFO sched hb ok seq=914 w=2 rows=902
+2026-12-20T08:01:16Z INFO worker poll empty seq=915 n=6 r=42
+2026-12-20T08:01:16Z INFO shipper poll empty seq=916 n=2 r=929
+2026-12-20T08:01:16Z INFO sched hb ok seq=917 w=7 rows=889
+2026-12-20T08:01:16Z INFO worker poll empty seq=918 n=8 r=947
+2026-12-20T08:01:16Z INFO shipper metrics ok seq=919 sh=7 ms=831
+2026-12-20T08:01:16Z INFO sched ckpt saved seq=920 s=4 b=332
+2026-12-20T08:01:16Z INFO worker ckpt saved seq=921 s=3 b=367
+2026-12-20T08:01:16Z INFO shipper metrics ok seq=922 sh=2 ms=685
+2026-12-20T08:01:16Z INFO sched hb ok seq=923 w=2 rows=889
+2026-12-20T08:01:17Z INFO worker hb ok seq=924 w=6 rows=500
+2026-12-20T08:01:17Z INFO shipper metrics ok seq=925 sh=8 ms=780
+2026-12-20T08:01:17Z INFO sched metrics ok seq=926 sh=1 ms=773
+2026-12-20T08:01:17Z INFO worker ckpt saved seq=927 s=8 b=608
+2026-12-20T08:01:17Z INFO shipper hb ok seq=928 w=6 rows=70
+2026-12-20T08:01:17Z INFO sched metrics ok seq=929 sh=2 ms=965
+2026-12-20T08:01:17Z INFO worker metrics ok seq=930 sh=5 ms=331
+2026-12-20T08:01:17Z INFO shipper poll empty seq=931 n=4 r=391
+2026-12-20T08:01:17Z INFO sched poll empty seq=932 n=8 r=115
+2026-12-20T08:01:17Z INFO worker poll empty seq=933 n=4 r=38
+2026-12-20T08:01:17Z INFO shipper metrics ok seq=934 sh=8 ms=294
+2026-12-20T08:01:17Z INFO sched poll empty seq=935 n=2 r=465
+2026-12-20T08:01:18Z INFO worker ckpt saved seq=936 s=7 b=903
+2026-12-20T08:01:18Z INFO shipper poll empty seq=937 n=4 r=120
+2026-12-20T08:01:18Z INFO sched ckpt saved seq=938 s=2 b=121
+2026-12-20T08:01:18Z INFO worker poll empty seq=939 n=5 r=181
+2026-12-20T08:01:18Z INFO shipper metrics ok seq=940 sh=9 ms=231
+2026-12-20T08:01:18Z INFO sched ckpt saved seq=941 s=4 b=352
+2026-12-20T08:01:18Z INFO worker metrics ok seq=942 sh=4 ms=900
+2026-12-20T08:01:18Z INFO shipper metrics ok seq=943 sh=8 ms=292
+2026-12-20T08:01:18Z INFO sched ckpt saved seq=944 s=9 b=234
+2026-12-20T08:01:18Z INFO worker metrics ok seq=945 sh=1 ms=34
+2026-12-20T08:01:18Z INFO shipper ckpt saved seq=946 s=5 b=908</pre>
+        </div>
+        <div class="ev-item" id="ev-E-027">
+          <div>
+            <strong class="mono">E-027</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_chunk</span>
+          </div>
+          <div class="mono">
+            ref: logs/etl_worker.log [bytes 0..65536] [lines 951-1000]
+            | time: 2026-12-20T08:01:18+00:00          </div>
+          <pre>2026-12-20T08:01:18Z INFO sched ckpt saved seq=947 s=8 b=578
+2026-12-20T08:01:19Z INFO worker poll empty seq=948 n=3 r=597
+2026-12-20T08:01:19Z INFO shipper ckpt saved seq=949 s=7 b=292
+2026-12-20T08:01:19Z INFO sched hb ok seq=950 w=3 rows=319
+2026-12-20T08:01:19Z INFO worker metrics ok seq=951 sh=1 ms=143
+2026-12-20T08:01:19Z INFO shipper ckpt saved seq=952 s=1 b=776
+2026-12-20T08:01:19Z INFO sched ckpt saved seq=953 s=6 b=24
+2026-12-20T08:01:19Z INFO worker ckpt saved seq=954 s=1 b=722
+2026-12-20T08:01:19Z INFO shipper hb ok seq=955 w=9 rows=760
+2026-12-20T08:01:19Z INFO sched metrics ok seq=956 sh=1 ms=784
+2026-12-20T08:01:19Z INFO worker ckpt saved seq=957 s=2 b=589
+2026-12-20T08:01:19Z INFO shipper ckpt saved seq=958 s=1 b=60
+2026-12-20T08:01:19Z INFO sched metrics ok seq=959 sh=9 ms=267
+2026-12-20T08:01:20Z INFO worker metrics ok seq=960 sh=7 ms=885
+2026-12-20T08:01:20Z INFO shipper ckpt saved seq=961 s=2 b=410
+2026-12-20T08:01:20Z INFO sched hb ok seq=962 w=2 rows=120
+2026-12-20T08:01:20Z INFO worker ckpt saved seq=963 s=6 b=229
+2026-12-20T08:01:20Z INFO shipper poll empty seq=964 n=3 r=313
+2026-12-20T08:01:20Z INFO sched hb ok seq=965 w=7 rows=875
+2026-12-20T08:01:20Z INFO worker poll empty seq=966 n=5 r=603
+2026-12-20T08:01:20Z INFO shipper ckpt saved seq=967 s=8 b=708
+2026-12-20T08:01:20Z INFO sched hb ok seq=968 w=6 rows=484
+2026-12-20T08:01:20Z INFO worker poll empty seq=969 n=6 r=750
+2026-12-20T08:01:20Z INFO shipper ckpt saved seq=970 s=7 b=406
+2026-12-20T08:01:20Z INFO sched ckpt saved seq=971 s=8 b=908
+2026-12-20T08:01:21Z INFO worker poll empty seq=972 n=3 r=193
+2026-12-20T08:01:21Z INFO shipper poll empty seq=973 n=2 r=923
+2026-12-20T08:01:21Z INFO sched metrics ok seq=974 sh=4 ms=87
+2026-12-20T08:01:21Z INFO worker hb ok seq=975 w=7 rows=355
+2026-12-20T08:01:21Z INFO shipper hb ok seq=976 w=4 rows=639
+2026-12-20T08:01:21Z INFO sched hb ok seq=977 w=8 rows=736
+2026-12-20T08:01:21Z INFO worker hb ok seq=978 w=7 rows=897
+2026-12-20T08:01:21Z INFO shipper metrics ok seq=979 sh=8 ms=13
+2026-12-20T08:01:21Z INFO sched ckpt saved seq=980 s=4 b=537
+2026-12-20T08:01:21Z INFO worker hb ok seq=981 w=4 rows=321
+2026-12-20T08:01:21Z INFO shipper metrics ok seq=982 sh=4 ms=960
+2026-12-20T08:01:21Z INFO sched ckpt saved seq=983 s=7 b=735
+2026-12-20T08:01:22Z INFO worker metrics ok seq=984 sh=8 ms=648
+2026-12-20T08:01:22Z INFO shipper poll empty seq=985 n=1 r=740
+2026-12-20T08:01:22Z INFO sched metrics ok seq=986 sh=5 ms=597
+2026-12-20T08:01:22Z INFO worker poll empty seq=987 n=3 r=521
+2026-12-20T08:01:22Z INFO shipper metrics ok seq=988 sh=3 ms=806
+2026-12-20T08:01:22Z INFO sched metrics ok seq=989 sh=3 ms=207
+2026-12-20T08:01:22Z INFO worker poll empty seq=990 n=8 r=829
+2026-12-20T08:01:22Z INFO shipper ckpt saved seq=991 s=4 b=174
+2026-12-20T08:01:22Z INFO sched poll empty seq=992 n=4 r=81
+2026-12-20T08:01:22Z INFO worker hb ok seq=993 w=4 rows=730
+2026-12-20T08:01:22Z INFO shipper hb ok seq=994 w=2 rows=383
+2026-12-20T08:01:22Z INFO sched hb ok seq=995 w=3 rows=608
+2026-12-20T08:01:23Z INFO worker poll empty seq=996 n=6 r=479</pre>
+        </div>
+        <div class="ev-item" id="ev-E-028">
+          <div>
+            <strong class="mono">E-028</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_chunk</span>
+          </div>
+          <div class="mono">
+            ref: logs/etl_worker.log [bytes 0..65536] [lines 1001-1050]
+            | time: 2026-12-20T08:01:23+00:00          </div>
+          <pre>2026-12-20T08:01:23Z INFO shipper hb ok seq=997 w=4 rows=340
+2026-12-20T08:01:23Z INFO sched ckpt saved seq=998 s=5 b=947
+2026-12-20T08:01:23Z INFO worker metrics ok seq=999 sh=7 ms=772
+2026-12-20T08:01:23Z INFO shipper hb ok seq=1000 w=8 rows=515
+2026-12-20T08:01:23Z INFO sched hb ok seq=1001 w=3 rows=811
+2026-12-20T08:01:23Z INFO worker ckpt saved seq=1002 s=5 b=747
+2026-12-20T08:01:23Z INFO shipper metrics ok seq=1003 sh=9 ms=634
+2026-12-20T08:01:23Z INFO sched poll empty seq=1004 n=4 r=352
+2026-12-20T08:01:23Z INFO worker metrics ok seq=1005 sh=8 ms=593
+2026-12-20T08:01:23Z INFO shipper metrics ok seq=1006 sh=5 ms=875
+2026-12-20T08:01:23Z INFO sched ckpt saved seq=1007 s=7 b=764
+2026-12-20T08:01:24Z INFO worker hb ok seq=1008 w=2 rows=197
+2026-12-20T08:01:24Z INFO shipper ckpt saved seq=1009 s=2 b=801
+2026-12-20T08:01:24Z INFO sched metrics ok seq=1010 sh=4 ms=657
+2026-12-20T08:01:24Z INFO worker metrics ok seq=1011 sh=9 ms=734
+2026-12-20T08:01:24Z INFO shipper hb ok seq=1012 w=8 rows=584
+2026-12-20T08:01:24Z INFO sched hb ok seq=1013 w=5 rows=836
+2026-12-20T08:01:24Z INFO worker poll empty seq=1014 n=1 r=538
+2026-12-20T08:01:24Z INFO shipper metrics ok seq=1015 sh=5 ms=75
+2026-12-20T08:01:24Z INFO sched metrics ok seq=1016 sh=1 ms=943
+2026-12-20T08:01:24Z INFO worker metrics ok seq=1017 sh=5 ms=368
+2026-12-20T08:01:24Z INFO shipper ckpt saved seq=1018 s=8 b=298
+2026-12-20T08:01:24Z INFO sched ckpt saved seq=1019 s=8 b=993
+2026-12-20T08:01:25Z INFO worker metrics ok seq=1020 sh=5 ms=828
+2026-12-20T08:01:25Z INFO shipper metrics ok seq=1021 sh=7 ms=834
+2026-12-20T08:01:25Z INFO sched metrics ok seq=1022 sh=8 ms=408
+2026-12-20T08:01:25Z INFO worker poll empty seq=1023 n=9 r=13
+2026-12-20T08:01:25Z INFO shipper hb ok seq=1024 w=1 rows=521
+2026-12-20T08:01:25Z INFO sched ckpt saved seq=1025 s=7 b=768
+2026-12-20T08:01:25Z INFO worker ckpt saved seq=1026 s=7 b=301
+2026-12-20T08:01:25Z INFO shipper metrics ok seq=1027 sh=3 ms=503
+2026-12-20T08:01:25Z INFO sched poll empty seq=1028 n=6 r=904
+2026-12-20T08:01:25Z INFO worker hb ok seq=1029 w=1 rows=304
+2026-12-20T08:01:25Z INFO shipper ckpt saved seq=1030 s=8 b=671
+2026-12-20T08:01:25Z INFO sched hb ok seq=1031 w=3 rows=776
+2026-12-20T08:01:26Z INFO worker metrics ok seq=1032 sh=7 ms=48
+2026-12-20T08:01:26Z INFO shipper ckpt saved seq=1033 s=1 b=409
+2026-12-20T08:01:26Z INFO sched ckpt saved seq=1034 s=7 b=971
+2026-12-20T08:01:26Z INFO worker hb ok seq=1035 w=9 rows=936
+2026-12-20T08:01:26Z INFO shipper metrics ok seq=1036 sh=2 ms=437
+2026-12-20T08:01:26Z INFO sched ckpt saved seq=1037 s=7 b=707
+2026-12-20T08:01:26Z INFO worker ckpt saved seq=1038 s=4 b=83
+2026-12-20T08:01:26Z INFO shipper metrics ok seq=1039 sh=5 ms=709
+2026-12-20T08:01:26Z INFO sched hb ok seq=1040 w=6 rows=72
+2026-12-20T08:01:26Z INFO worker metrics ok seq=1041 sh=2 ms=33
+2026-12-20T08:01:26Z INFO shipper ckpt saved seq=1042 s=5 b=730
+2026-12-20T08:01:26Z INFO sched poll empty seq=1043 n=3 r=578
+2026-12-20T08:01:27Z INFO worker poll empty seq=1044 n=3 r=71
+2026-12-20T08:01:27Z INFO shipper ckpt saved seq=1045 s=4 b=912
+2026-12-20T08:01:27Z INFO sched poll empty seq=1046 n=9 r=147</pre>
+        </div>
+        <div class="ev-item" id="ev-E-029">
+          <div>
+            <strong class="mono">E-029</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_chunk</span>
+          </div>
+          <div class="mono">
+            ref: logs/etl_worker.log [bytes 0..65536] [lines 1051-1059]
+            | time: 2026-12-20T08:01:27+00:00          </div>
+          <pre>2026-12-20T08:01:27Z INFO worker hb ok seq=1047 w=3 rows=536
+2026-12-20T08:01:27Z INFO shipper poll empty seq=1048 n=8 r=251
+2026-12-20T08:01:27Z INFO sched ckpt saved seq=1049 s=4 b=358
+2026-12-20T08:01:27Z INFO worker ckpt saved seq=1050 s=4 b=534
+2026-12-20T08:01:27Z INFO shipper hb ok seq=1051 w=3 rows=422
+2026-12-20T08:01:27Z INFO sched ckpt saved seq=1052 s=7 b=91
+2026-12-20T08:01:27Z INFO worker hb ok seq=1053 w=2 rows=123
+2026-12-20T08:01:27Z INFO shipper hb ok seq=1054 w=7 rows=291
+2026-12-20T08:01:27Z INFO sched metri</pre>
+        </div>
+        <div class="ev-item" id="ev-E-030">
+          <div>
+            <strong class="mono">E-030</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_search_excerpt</span>
+          </div>
+          <div class="mono">
+            ref: audit/iam_events.json [lines 15-19]
+            | time: none          </div>
+          <pre>15        },
+16        &#34;methodName&#34;: &#34;SetIamPolicy&#34;,
+17&gt;       &#34;resourceName&#34;: &#34;projects/demo-proj/datasets/finance_ledger&#34;
+18      },
+19      &#34;severity&#34;: &#34;NOTICE&#34;,</pre>
+        </div>
+        <div class="ev-item" id="ev-E-031">
+          <div>
+            <strong class="mono">E-031</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_search_excerpt</span>
+          </div>
+          <div class="mono">
+            ref: logs/etl_worker.log [lines 40002-40005]
+            | time: 2026-12-20T08:55:33+00:00          </div>
+          <pre>40002  2026-12-20T08:55:33Z INFO sched ckpt saved seq=39998 s=3 b=69
+40003  2026-12-20T08:55:33Z INFO worker metrics ok seq=39999 sh=8 ms=896
+40004&gt; 2026-12-20T09:35:01Z ERROR billing_exporter Access denied: HTTP 403 on dataset finance_ledger
+40005  2026-12-20T09:35:05Z WARN notify_relay Downstream report export skipped</pre>
+        </div>
+  </details>
+
+  <details>
+    <summary>Confidence Rubric</summary>
+    <ul>
+        <li>Base 0.15</li>
+        <li>+0.15 1 verified claim(s) grounded in evidence</li>
+        <li>+0.15 change or audit event found in plausible window before first failure</li>
+        <li>-0.15 1 ordering or timezone risk(s) in root-cause chain</li>
+        <li>-0.30 4 missing evidence item(s)</li>
+        <li>-0.15 triage fell back to undetermined</li>
+        <li>capped at low: triage fallback</li>
+        <li>Final 0.00 (low)</li>
+    </ul>
+  </details>
+
+  <details>
+    <summary>Security (0 flag(s), 1 masked)</summary>
+    <p><strong>Masked count:</strong> 1</p>
+      <p>No injection flags raised.</p>
+  </details>
+
+  <details>
+    <summary>Investigation Loops (1)</summary>
+      <table>
+        <thead>
+          <tr><th>From</th><th>To</th><th>Reason</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+              <td>evaluate_hypotheses</td>
+              <td>widen_retrieval</td>
+              <td>multiple supported hypotheses; widening for disambiguation</td>
+            </tr>
+        </tbody>
+      </table>
+  </details>
+
+  <details>
+    <summary>Usage &amp; Run Manifest</summary>
+    <div class="summary-grid">
+      <div class="label">Model tag</div>
+      <div class="mono">qwen3.5:4b</div>
+      <div class="label">Model version / digest</div>
+      <div class="mono">qwen3.5:4b@7f3251fa6878a78a</div>
+      <div class="label">Tokens (in / out)</div>
+      <div class="mono">4150 / 353</div>
+      <div class="label">Tool calls (total)</div>
+      <div class="mono">25</div>
+      <div class="label">Intake broker calls</div>
+      <div class="mono">24</div>
+      <div class="label">Investigation broker calls</div>
+      <div class="mono">1</div>
+      <div class="label">Model calls</div>
+      <div class="mono">2</div>
+      <div class="label">Wall clock (s)</div>
+      <div class="mono">49.106</div>
+      <div class="label">Seed</div>
+      <div class="mono">0</div>
+      <div class="label">Prompt hashes</div>
+      <div class="mono">edb02b0083eb21c9f041ba207bd134a4eb8b0b381199eda025a47a833824b17b, 85b117d53bbb8386f8a352a27efebdac36e13379f122f1735e7c51b85d146187, eaa7e131cb9615936a5f962a52e6e315242d305d4298a11c74823a540c66fc03</div>
+    </div>
+  </details>
+
+  <section class="placeholder" id="level2">
+    <h2>Level 2 Approval (Placeholder)</h2>
+    <p>No recommendation was generated for this Level 1 package. No change was applied.</p>
+    <p>Decision options for a future human reviewer (plain text, not interactive): <strong>approve</strong> | <strong>reject</strong> | <strong>request more investigation</strong>.</p>
+  </section>
+</body>
+</html>

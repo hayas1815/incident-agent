@@ -1,0 +1,38 @@
+# Team EiGen — Unstop / Hackathon Registration & Submission Info
+
+Copy-paste fields for the Unstop submission form (SHAASTRA 2027 · FedEx SMART Center Hackathon, Self-Healing Platform · Level 1).
+
+## Team
+- **Team name:** Team EiGen
+- **Members:** Karthika I · Keerthanadevi Murugan · Deepan Ananda Kumar A · Hayagreevan K
+- **Institute:** IIT Madras (team members as per Unstop registration)
+
+## Project
+- **Title:** Incident Intelligence Agent — Self-Healing Platform (Level 1)
+- **GitHub repository (public):** https://github.com/hayas1815/incident-agent
+- **Short description:**
+
+  Incident Intelligence Agent takes one abnormal signal from a data platform and autonomously investigates it across logs, metadata, lineage, configuration, audit events, git history and past incidents using read-only tools. It decides whether the signal is a real incident or false alarm, classifies the failure domain and severity, evaluates competing hypotheses, and produces an evidence-grounded root-cause diagnosis with a computed confidence, missing-evidence list and a human-review approval package (JSON + plain HTML + reasoning trace + usage report). Code enforces read-only access, masks secrets before any model call, flags prompt-injection attempts, builds claims from verified verbatim evidence quotes, and stops at the human approval gate (PENDING).
+
+- **Tech stack / models:** Python 3.11, local Ollama `qwen3.5:4b` (temperature 0, fixed seed, pinned digest), pydantic, sqlglot, networkx, Jinja2, PyYAML, tzdata. No external services; egress disabled by default.
+- **Level:** Level 1 (Observe → Detect → Investigate → Diagnose). Level 2 fields (recommendation, risks, validation, rollback, approval decision) are schema-ready; remediation step is not implemented in this submission.
+
+## Links / files to submit
+| Requirement | What to provide |
+| --- | --- |
+| Presentation (PPT/PDF) | Upload `docs/Team_EiGen_Presentation.pptx` (13 slides, covers all 12 FAQ Q66 sections) |
+| Source code | GitHub link: https://github.com/hayas1815/incident-agent (public) — archive also in `SOURCE_CODE.md` / `incident-agent-source.zip` |
+| README | `docs/README.md` (also in repo root) |
+| Demonstration video | Upload `demo/Team_EiGen_Demo.mp4` (narrated ~4 min walkthrough of live workflow, package, trace, uncertainty, injection, safety) |
+| Sample incident inputs | `sample_incidents.zip` (13 bundles, no expected answers) |
+| Generated outputs | `generated_outputs/` (package.json, package.html, trace.json, usage.json, reasoning.md per scenario) |
+| Technical design document (≤4 pages) | `docs/Technical_Design_Document.pdf` (3 pages) / `docs/DESIGN_DOC.md` |
+| Usage declaration | `docs/USAGE_DECLARATION.md` (models, digest, tokens, tool calls, wall time, hardware, external services) |
+
+Everything is packaged in `deliverables/Team_EiGen_Submission.zip` as a backup, and the expanded folder is `submission/`.
+
+## Suggested form checklist
+1. Make the Google Drive folder / files shared **Anyone with the link can view** if uploading links instead of files.
+2. Verify repo visibility: https://github.com/hayas1815/incident-agent returns public.
+3. Paste the GitHub link and upload the presentation + demo video + submission folder/zip.
+4. Submit **before 11:50 PM IST on 24 Dec 2026** (hard deadline 11:59 PM).

@@ -1,0 +1,2039 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Incident Package: large_log_sql_held</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #111;
+      background: #fff;
+      margin: 20px auto;
+      max-width: 1000px;
+      padding: 0 16px 40px;
+      line-height: 1.45;
+      font-size: 14px;
+    }
+    h1 { font-size: 20px; margin: 0 0 8px; }
+    h2 { font-size: 15px; margin: 14px 0 6px; }
+    .summary-box {
+      border: 2px solid #222;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      background: #fafafa;
+    }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      gap: 4px 12px;
+      margin: 8px 0;
+    }
+    .label { font-weight: 600; color: #333; }
+    .banner {
+      border: 1px solid #666;
+      padding: 8px 10px;
+      margin-top: 10px;
+      background: #f0f0f0;
+      font-weight: 600;
+    }
+    .warn {
+      border-left: 3px solid #993300;
+      padding: 4px 10px;
+      background: #fff8f5;
+      margin: 6px 0;
+    }
+    details {
+      border: 1px solid #bbb;
+      margin: 10px 0;
+      padding: 6px 12px;
+    }
+    summary {
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0;
+      font-size: 13px;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 5px 7px;
+      vertical-align: top;
+      text-align: left;
+    }
+    th { background: #f3f3f3; }
+    pre {
+      background: #f7f7f7;
+      border: 1px solid #ddd;
+      padding: 8px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 4px 0;
+      font-size: 12px;
+    }
+    .ev-item {
+      border-top: 1px solid #ddd;
+      padding: 8px 0;
+    }
+    .tag {
+      display: inline-block;
+      border: 1px solid #555;
+      padding: 0 5px;
+      font-size: 11px;
+      margin-left: 4px;
+    }
+    .tag-flag {
+      border-color: #993300;
+      color: #993300;
+      font-weight: 600;
+    }
+    .placeholder {
+      border: 1px dashed #666;
+      padding: 10px 14px;
+      margin-top: 18px;
+      background: #fcfcfc;
+    }
+    a { color: #0645ad; }
+    ul { margin: 4px 0 8px 18px; padding: 0; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <section class="summary-box" id="summary">
+    <h1>large_log_sql_held: Nightly invoice rollup job aborted during warehouse transform</h1>
+    <div class="summary-grid">
+      <div class="label">Assessment</div>
+      <div>Real incident</div>
+
+      <div class="label">Failure domain</div>
+      <div>
+        other:undetermined
+      </div>
+
+      <div class="label">Severity</div>
+      <div>unknown — not available in evidence (triage fell back)</div>
+
+      <div class="label">First affected component</div>
+      <div>
+        unknown
+        (unverified)
+      </div>
+
+      <div class="label">ROOT CAUSE</div>
+      <div><strong>affected component failed; preceded by Commit 6d8a54d5ac changed models/invoice_rollup.sql: removed -SELECT invoice_id, net_amount / NULLIF(unit_count, 0) AS unit_price / added +SELECT invoice_id,...</strong></div>
+
+      <div class="label">SYMPTOM</div>
+      <div>Nightly invoice rollup job aborted during warehouse transform</div>
+
+      <div class="label">CONFIDENCE</div>
+      <div>
+        <strong>low</strong>
+        (0.15) —
+        Base 0.15; Final 0.15 (low)
+      </div>
+
+      <div class="label">What we could not verify</div>
+      <div>
+          <ul>
+              <li>No audit evidence found: Check administrative or access changes before the anomaly</li>
+              <li>Truncated or deferred file (partially read: use search): logs/warehouse_job.log</li>
+              <li>Graph warning: 5 unparseable SQL snippet(s) skipped (e.g. E-030, E-031, E-034)</li>
+              <li>verified supporting quote for rejected claim(s)</li>
+          </ul>
+      </div>
+
+      <div class="label">Injection warnings</div>
+      <div>0</div>
+    </div>
+
+    <div class="banner">
+      Approval status: PENDING. No change was applied. Recommendation is a Level 2 output.
+    </div>
+  </section>
+
+  <details open>
+    <summary>Initial abnormal signal (1)</summary>
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Source</th><th>Time (UTC)</th><th>Summary</th><th>Flag</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+              <td class="mono">S-001</td>
+              <td>data-quality-watch</td>
+              <td class="mono">2026-12-21T06:48:00+00:00</td>
+              <td>Nightly invoice rollup job aborted during warehouse transform</td>
+              <td>-</td>
+            </tr>
+        </tbody>
+      </table>
+  </details>
+
+  <details open>
+    <summary>Affected components</summary>
+    <p>
+      <strong>First affected component:</strong>
+      not available in evidence
+      (unverified)
+    </p>
+      <p>Dependency graph: not available in evidence.</p>
+  </details>
+
+  <details open>
+    <summary>Investigation activities</summary>
+    <div class="summary-grid">
+      <div class="label">Total tool calls</div>
+      <div class="mono">31</div>
+      <div class="label">Tool calls by source</div>
+      <div class="mono">
+            files=29,             git=2      </div>
+      <div class="label">Model calls</div>
+      <div class="mono">4</div>
+      <div class="label">Loops executed</div>
+      <div class="mono">1</div>
+      <div class="label">Hypotheses (opened / closed)</div>
+      <div class="mono">1 open / 1 closed (total 2)</div>
+    </div>
+  </details>
+
+  <details open>
+    <summary>Causal Chain &amp; Verified Claims (0 link(s), 1 claim(s))</summary>
+    <h2>Causal Links</h2>
+      <p>No verified causal links recorded.</p>
+
+    <h2>Verified Claims</h2>
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Statement</th><th>Evidence</th><th>Verified Quote</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+              <td class="mono">C1</td>
+              <td>Commit 6d8a54d5ac changed models/invoice_rollup.sql: removed -SELECT invoice_id, net_amount / NULLIF(unit_count, 0) AS unit_price / added +SELECT invoice_id, net_amount / unit_count AS unit_price</td>
+              <td>
+                  <a href="#ev-E-030" class="mono">E-030</a>              </td>
+              <td>-SELECT invoice_id, net_amount / NULLIF(unit_count, 0) AS unit_price
++SELECT invoice_id, net_amount / unit_count AS unit_price</td>
+            </tr>
+        </tbody>
+      </table>
+  </details>
+
+  <details>
+    <summary>Hypotheses (2)</summary>
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Status</th><th>Statement</th><th>Supporting Evidence</th><th>Refuting Evidence</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+              <td class="mono">H-001</td>
+              <td>supported</td>
+              <td>A recent change before the first anomaly affected the affected component</td>
+              <td>
+                  <a href="#ev-E-030" class="mono">E-030</a>              </td>
+              <td>
+-              </td>
+            </tr>
+            <tr>
+              <td class="mono">H-002</td>
+              <td>open</td>
+              <td>An upstream dependency of the affected component degraded or stopped producing expected output</td>
+              <td>
+-              </td>
+              <td>
+-              </td>
+            </tr>
+        </tbody>
+      </table>
+  </details>
+
+  <details>
+    <summary>Timeline (27 event(s))</summary>
+      <div class="warn">
+        <strong>Ordering caveats:</strong>
+        <ul>
+            <li>Overlapping time span (20 overlapping pairs; examples: E-010 inside E-009, E-011 inside E-010, E-012 inside E-011): ordering within that window is unresolved; a narrower line-level search is needed.</li>
+        </ul>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Timestamp (UTC)</th><th>Description</th><th>Evidence</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+              <td class="mono">2026-12-14T08:00:00+00:00</td>
+              <td>git_commit: dd16a0197b feat: initial invoice rollup query</td>
+              <td>
+                  <a href="#ev-E-031" class="mono">E-031</a>              </td>
+            </tr>
+            <tr>
+              <td class="mono">2026-12-14T08:00:00+00:00</td>
+              <td>git_commit: dd16a0197b feat: initial invoice rollup query</td>
+              <td>
+                  <a href="#ev-E-036" class="mono">E-036</a>              </td>
+            </tr>
+            <tr>
+              <td class="mono">2026-12-21T05:00:03+00:00</td>
+              <td>log_chunk | span=5s: 2026-12-21T05:00:03Z INFO loader poll empty seq=47 n=7 r=972</td>
+              <td>
+                  <a href="#ev-E-009" class="mono">E-009</a>              </td>
+            </tr>
+            <tr>
+              <td class="mono">2026-12-21T05:00:08+00:00</td>
+              <td>log_chunk | span=4s: 2026-12-21T05:00:08Z INFO slots metrics ok seq=97 sh=5 ms=367</td>
+              <td>
+                  <a href="#ev-E-010" class="mono">E-010</a>              </td>
+            </tr>
+            <tr>
+              <td class="mono">2026-12-21T05:00:12+00:00</td>
+              <td>log_chunk | span=4s: 2026-12-21T05:00:12Z INFO runner poll empty seq=147 n=1 r=929</td>
+              <td>
+                  <a href="#ev-E-011" class="mono">E-011</a>              </td>
+            </tr>
+            <tr>
+              <td class="mono">2026-12-21T05:00:16+00:00</td>
+              <td>log_chunk | span=4s: 2026-12-21T05:00:16Z INFO loader metrics ok seq=197 sh=9 ms=180</td>
+              <td>
+                  <a href="#ev-E-012" class="mono">E-012</a>              </td>
+            </tr>
+            <tr>
+              <td class="mono">2026-12-21T05:00:20+00:00</td>
+              <td>log_chunk | span=4s: 2026-12-21T05:00:20Z INFO slots hb ok seq=247 w=3 rows=890</td>
+              <td>
+                  <a href="#ev-E-013" class="mono">E-013</a>              </td>
+            </tr>
+            <tr>
+              <td class="mono">2026-12-21T05:00:24+00:00</td>
+              <td>log_chunk | span=4s: 2026-12-21T05:00:24Z INFO runner ckpt saved seq=297 s=3 b=641</td>
+              <td>
+                  <a href="#ev-E-014" class="mono">E-014</a>              </td>
+            </tr>
+            <tr>
+              <td class="mono">2026-12-21T05:00:28+00:00</td>
+              <td>log_chunk | span=5s: 2026-12-21T05:00:28Z INFO loader hb ok seq=347 w=4 rows=99</td>
+              <td>
+                  <a href="#ev-E-015" class="mono">E-015</a>              </td>
+            </tr>
+            <tr>
+              <td class="mono">2026-12-21T05:00:33+00:00</td>
+              <td>log_chunk | span=4s: 2026-12-21T05:00:33Z INFO slots metrics ok seq=397 sh=1 ms=595</td>
+              <td>
+                  <a href="#ev-E-016" class="mono">E-016</a>              </td>
+            </tr>
+            <tr>
+              <td class="mono">2026-12-21T05:00:37+00:00</td>
+              <td>log_chunk | span=4s: 2026-12-21T05:00:37Z INFO runner poll empty seq=447 n=5 r=702</td>
+              <td>
+                  <a href="#ev-E-017" class="mono">E-017</a>              </td>
+            </tr>
+            <tr>
+              <td class="mono">2026-12-21T05:00:41+00:00</td>
+              <td>log_chunk | span=4s: 2026-12-21T05:00:41Z INFO loader metrics ok seq=497 sh=2 ms=567</td>
+              <td>
+                  <a href="#ev-E-018" class="mono">E-018</a>              </td>
+            </tr>
+            <tr>
+              <td class="mono">2026-12-21T05:00:45+00:00</td>
+              <td>log_chunk | span=4s: 2026-12-21T05:00:45Z INFO slots hb ok seq=547 w=7 rows=199</td>
+              <td>
+                  <a href="#ev-E-019" class="mono">E-019</a>              </td>
+            </tr>
+            <tr>
+              <td class="mono">2026-12-21T05:00:49+00:00</td>
+              <td>log_chunk | span=4s: 2026-12-21T05:00:49Z INFO runner poll empty seq=597 n=5 r=738</td>
+              <td>
+                  <a href="#ev-E-020" class="mono">E-020</a>              </td>
+            </tr>
+            <tr>
+              <td class="mono">2026-12-21T05:00:53+00:00</td>
+              <td>log_chunk | span=5s: 2026-12-21T05:00:53Z INFO loader poll empty seq=647 n=8 r=621</td>
+              <td>
+                  <a href="#ev-E-021" class="mono">E-021</a>              </td>
+            </tr>
+            <tr>
+              <td class="mono">2026-12-21T05:00:58+00:00</td>
+              <td>log_chunk | span=4s: 2026-12-21T05:00:58Z INFO slots poll empty seq=697 n=1 r=321</td>
+              <td>
+                  <a href="#ev-E-022" class="mono">E-022</a>              </td>
+            </tr>
+            <tr>
+              <td class="mono">2026-12-21T05:01:02+00:00</td>
+              <td>log_chunk | span=4s: 2026-12-21T05:01:02Z INFO runner ckpt saved seq=747 s=8 b=957</td>
+              <td>
+                  <a href="#ev-E-023" class="mono">E-023</a>              </td>
+            </tr>
+            <tr>
+              <td class="mono">2026-12-21T05:01:06+00:00</td>
+              <td>log_chunk | span=4s: 2026-12-21T05:01:06Z INFO loader ckpt saved seq=797 s=7 b=667</td>
+              <td>
+                  <a href="#ev-E-024" class="mono">E-024</a>              </td>
+            </tr>
+            <tr>
+              <td class="mono">2026-12-21T05:01:10+00:00</td>
+              <td>log_chunk | span=4s: 2026-12-21T05:01:10Z INFO slots ckpt saved seq=847 s=6 b=633</td>
+              <td>
+                  <a href="#ev-E-025" class="mono">E-025</a>              </td>
+            </tr>
+            <tr>
+              <td class="mono">2026-12-21T05:01:14+00:00</td>
+              <td>log_chunk | span=4s: 2026-12-21T05:01:14Z INFO runner ckpt saved seq=897 s=3 b=262</td>
+              <td>
+                  <a href="#ev-E-026" class="mono">E-026</a>              </td>
+            </tr>
+            <tr>
+              <td class="mono">2026-12-21T05:01:18+00:00</td>
+              <td>log_chunk | span=5s: 2026-12-21T05:01:18Z INFO loader ckpt saved seq=947 s=4 b=846</td>
+              <td>
+                  <a href="#ev-E-027" class="mono">E-027</a>              </td>
+            </tr>
+            <tr>
+              <td class="mono">2026-12-21T05:01:23+00:00</td>
+              <td>log_chunk | span=4s: 2026-12-21T05:01:23Z INFO slots ckpt saved seq=997 s=9 b=336</td>
+              <td>
+                  <a href="#ev-E-028" class="mono">E-028</a>              </td>
+            </tr>
+            <tr>
+              <td class="mono">2026-12-21T05:01:27+00:00</td>
+              <td>log_chunk | span=1s: 2026-12-21T05:01:27Z INFO runner hb ok seq=1047 w=6 rows=23</td>
+              <td>
+                  <a href="#ev-E-029" class="mono">E-029</a>              </td>
+            </tr>
+            <tr>
+              <td class="mono">2026-12-21T05:50:00+00:00</td>
+              <td>git_commit: 6d8a54d5ac refactor: simplify unit price formula</td>
+              <td>
+                  <a href="#ev-E-030" class="mono">E-030</a>              </td>
+            </tr>
+            <tr>
+              <td class="mono">2026-12-21T05:50:00+00:00</td>
+              <td>git_commit: 6d8a54d5ac refactor: simplify unit price formula</td>
+              <td>
+                  <a href="#ev-E-035" class="mono">E-035</a>              </td>
+            </tr>
+            <tr>
+              <td class="mono">2026-12-21T06:00:10+00:00</td>
+              <td>log_chunk: 2026-12-21T06:00:10Z ERROR cache_warmer Prefetch timed out waiting on warm replica</td>
+              <td>
+                  <a href="#ev-E-008" class="mono">E-008</a>              </td>
+            </tr>
+            <tr>
+              <td class="mono">2026-12-21T06:48:00+00:00</td>
+              <td>json_record | severity=critical: {</td>
+              <td>
+                  <a href="#ev-E-006" class="mono">E-006</a>              </td>
+            </tr>
+        </tbody>
+      </table>
+  </details>
+
+  <details>
+    <summary>Dependency Trace</summary>
+    <p><strong>Upstream:</strong>
+(none)    </p>
+    <p><strong>Downstream:</strong>
+(none)    </p>
+  </details>
+
+  <details>
+    <summary>Evidence (36 item(s))</summary>
+        <div class="ev-item" id="ev-E-001">
+          <div>
+            <strong class="mono">E-001</strong>
+            <span class="tag">files</span>
+            <span class="tag">json_record</span>
+          </div>
+          <div class="mono">
+            ref: manifest.json [bytes 0..24] [record 1]
+            | time: none          </div>
+          <pre>{
+  &#34;timezone&#34;: &#34;UTC&#34;
+}</pre>
+        </div>
+        <div class="ev-item" id="ev-E-002">
+          <div>
+            <strong class="mono">E-002</strong>
+            <span class="tag">files</span>
+            <span class="tag">csv_rows</span>
+          </div>
+          <div class="mono">
+            ref: data/invoice_totals.csv [bytes 0..64] [rows 1-2]
+            | time: none          </div>
+          <pre>invoice_id,net_amount,unit_count
+INV-10,250.00,0
+INV-11,90.00,3</pre>
+        </div>
+        <div class="ev-item" id="ev-E-003">
+          <div>
+            <strong class="mono">E-003</strong>
+            <span class="tag">files</span>
+            <span class="tag">text_chunk</span>
+          </div>
+          <div class="mono">
+            ref: git/models/invoice_rollup.sql [bytes 0..75] [lines 1-2]
+            | time: none          </div>
+          <pre>SELECT invoice_id, net_amount / unit_count AS unit_price
+FROM stg_invoices</pre>
+        </div>
+        <div class="ev-item" id="ev-E-004">
+          <div>
+            <strong class="mono">E-004</strong>
+            <span class="tag">files</span>
+            <span class="tag">config</span>
+          </div>
+          <div class="mono">
+            ref: configs/runner.yaml [bytes 0..80]
+            | time: none          </div>
+          <pre>job_name: invoice_rollup_sql
+warehouse: analytics
+api_key: [MASKED:CLOUD_KEY#1]
+</pre>
+        </div>
+        <div class="ev-item" id="ev-E-005">
+          <div>
+            <strong class="mono">E-005</strong>
+            <span class="tag">files</span>
+            <span class="tag">text_chunk</span>
+          </div>
+          <div class="mono">
+            ref: past_incidents/slot_exhaustion.md [bytes 0..91] [lines 1-3]
+            | time: none          </div>
+          <pre># Past Incident: Slot Exhaustion
+
+A prior run failed after BigQuery slot quota exhaustion.</pre>
+        </div>
+        <div class="ev-item" id="ev-E-006">
+          <div>
+            <strong class="mono">E-006</strong>
+            <span class="tag">files</span>
+            <span class="tag">json_record</span>
+          </div>
+          <div class="mono">
+            ref: signal.json [bytes 0..198] [record 1]
+            | time: 2026-12-21T06:48:00+00:00          </div>
+          <pre>{
+  &#34;description&#34;: &#34;Nightly invoice rollup job aborted during warehouse transform&#34;,
+  &#34;level&#34;: &#34;critical&#34;,
+  &#34;name&#34;: &#34;SIG-9191&#34;,
+  &#34;source&#34;: &#34;data-quality-watch&#34;,
+  &#34;time&#34;: &#34;2026-12-21T06:48:00Z&#34;
+}</pre>
+        </div>
+        <div class="ev-item" id="ev-E-007">
+          <div>
+            <strong class="mono">E-007</strong>
+            <span class="tag">files</span>
+            <span class="tag">json_record</span>
+          </div>
+          <div class="mono">
+            ref: metadata/run_history.json [bytes 0..416] [record 1]
+            | time: none          </div>
+          <pre>{
+  &#34;runs&#34;: [
+    {
+      &#34;finished_at&#34;: &#34;2026-12-20T06:36:10Z&#34;,
+      &#34;id&#34;: &#34;inv_9191_prev&#34;,
+      &#34;job_name&#34;: &#34;invoice_rollup_sql&#34;,
+      &#34;outcome&#34;: &#34;SUCCEEDED&#34;,
+      &#34;started_at&#34;: &#34;2026-12-20T06:30:00Z&#34;
+    },
+    {
+      &#34;finished_at&#34;: &#34;2026-12-21T06:42:22Z&#34;,
+      &#34;id&#34;: &#34;inv_9191_fail&#34;,
+      &#34;job_name&#34;: &#34;invoice_rollup_sql&#34;,
+      &#34;outcome&#34;: &#34;FAILED&#34;,
+      &#34;started_at&#34;: &#34;2026-12-21T06:30:00Z&#34;
+    }
+  ]
+}</pre>
+        </div>
+        <div class="ev-item" id="ev-E-008">
+          <div>
+            <strong class="mono">E-008</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_chunk</span>
+          </div>
+          <div class="mono">
+            ref: logs/warehouse_job.log [bytes 0..65536] [lines 1-50]
+            | time: 2026-12-21T06:00:10+00:00          </div>
+          <pre>2026-12-21T06:00:10Z ERROR cache_warmer Prefetch timed out waiting on warm replica
+2026-12-21T06:00:25Z ERROR cache_warmer Prefetch timed out waiting on warm replica
+2026-12-21T06:00:40Z WARN cache_warmer Falling back to cold query cache
+2026-12-21T05:00:00Z INFO runner poll empty seq=0 n=4 r=693
+2026-12-21T05:00:00Z INFO slots metrics ok seq=1 sh=5 ms=863
+2026-12-21T05:00:00Z INFO loader metrics ok seq=2 sh=9 ms=585
+2026-12-21T05:00:00Z INFO runner metrics ok seq=3 sh=6 ms=172
+2026-12-21T05:00:00Z INFO slots ckpt saved seq=4 s=8 b=208
+2026-12-21T05:00:00Z INFO loader hb ok seq=5 w=5 rows=276
+2026-12-21T05:00:00Z INFO runner metrics ok seq=6 sh=7 ms=486
+2026-12-21T05:00:00Z INFO slots poll empty seq=7 n=5 r=528
+2026-12-21T05:00:00Z INFO loader ckpt saved seq=8 s=9 b=133
+2026-12-21T05:00:00Z INFO runner hb ok seq=9 w=4 rows=342
+2026-12-21T05:00:00Z INFO slots metrics ok seq=10 sh=8 ms=269
+2026-12-21T05:00:00Z INFO loader hb ok seq=11 w=1 rows=936
+2026-12-21T05:00:01Z INFO runner ckpt saved seq=12 s=6 b=121
+2026-12-21T05:00:01Z INFO slots poll empty seq=13 n=8 r=484
+2026-12-21T05:00:01Z INFO loader ckpt saved seq=14 s=4 b=828
+2026-12-21T05:00:01Z INFO runner hb ok seq=15 w=7 rows=354
+2026-12-21T05:00:01Z INFO slots metrics ok seq=16 sh=2 ms=40
+2026-12-21T05:00:01Z INFO loader poll empty seq=17 n=7 r=477
+2026-12-21T05:00:01Z INFO runner poll empty seq=18 n=4 r=642
+2026-12-21T05:00:01Z INFO slots metrics ok seq=19 sh=1 ms=323
+2026-12-21T05:00:01Z INFO loader poll empty seq=20 n=9 r=403
+2026-12-21T05:00:01Z INFO runner poll empty seq=21 n=1 r=245
+2026-12-21T05:00:01Z INFO slots ckpt saved seq=22 s=6 b=814
+2026-12-21T05:00:01Z INFO loader poll empty seq=23 n=5 r=464
+2026-12-21T05:00:02Z INFO runner ckpt saved seq=24 s=9 b=154
+2026-12-21T05:00:02Z INFO slots poll empty seq=25 n=1 r=338
+2026-12-21T05:00:02Z INFO loader metrics ok seq=26 sh=2 ms=663
+2026-12-21T05:00:02Z INFO runner metrics ok seq=27 sh=7 ms=774
+2026-12-21T05:00:02Z INFO slots poll empty seq=28 n=1 r=618
+2026-12-21T05:00:02Z INFO loader ckpt saved seq=29 s=9 b=992
+2026-12-21T05:00:02Z INFO runner ckpt saved seq=30 s=5 b=989
+2026-12-21T05:00:02Z INFO slots ckpt saved seq=31 s=6 b=579
+2026-12-21T05:00:02Z INFO loader metrics ok seq=32 sh=2 ms=447
+2026-12-21T05:00:02Z INFO runner poll empty seq=33 n=1 r=666
+2026-12-21T05:00:02Z INFO slots poll empty seq=34 n=1 r=834
+2026-12-21T05:00:02Z INFO loader ckpt saved seq=35 s=3 b=783
+2026-12-21T05:00:03Z INFO runner hb ok seq=36 w=2 rows=571
+2026-12-21T05:00:03Z INFO slots hb ok seq=37 w=5 rows=641
+2026-12-21T05:00:03Z INFO loader metrics ok seq=38 sh=6 ms=545
+2026-12-21T05:00:03Z INFO runner metrics ok seq=39 sh=3 ms=917
+2026-12-21T05:00:03Z INFO slots ckpt saved seq=40 s=2 b=558
+2026-12-21T05:00:03Z INFO loader ckpt saved seq=41 s=7 b=178
+2026-12-21T05:00:03Z INFO runner metrics ok seq=42 sh=3 ms=429
+2026-12-21T05:00:03Z INFO slots hb ok seq=43 w=5 rows=152
+2026-12-21T05:00:03Z INFO loader ckpt saved seq=44 s=1 b=139
+2026-12-21T05:00:03Z INFO runner poll empty seq=45 n=4 r=992
+2026-12-21T05:00:03Z INFO slots hb ok seq=46 w=2 rows=424</pre>
+        </div>
+        <div class="ev-item" id="ev-E-009">
+          <div>
+            <strong class="mono">E-009</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_chunk</span>
+          </div>
+          <div class="mono">
+            ref: logs/warehouse_job.log [bytes 0..65536] [lines 51-100]
+            | time: 2026-12-21T05:00:03+00:00          </div>
+          <pre>2026-12-21T05:00:03Z INFO loader poll empty seq=47 n=7 r=972
+2026-12-21T05:00:04Z INFO runner poll empty seq=48 n=5 r=842
+2026-12-21T05:00:04Z INFO slots hb ok seq=49 w=8 rows=933
+2026-12-21T05:00:04Z INFO loader metrics ok seq=50 sh=1 ms=231
+2026-12-21T05:00:04Z INFO runner hb ok seq=51 w=3 rows=227
+2026-12-21T05:00:04Z INFO slots ckpt saved seq=52 s=4 b=551
+2026-12-21T05:00:04Z INFO loader poll empty seq=53 n=5 r=818
+2026-12-21T05:00:04Z INFO runner hb ok seq=54 w=5 rows=937
+2026-12-21T05:00:04Z INFO slots metrics ok seq=55 sh=7 ms=540
+2026-12-21T05:00:04Z INFO loader hb ok seq=56 w=7 rows=731
+2026-12-21T05:00:04Z INFO runner ckpt saved seq=57 s=4 b=917
+2026-12-21T05:00:04Z INFO slots ckpt saved seq=58 s=2 b=671
+2026-12-21T05:00:04Z INFO loader ckpt saved seq=59 s=4 b=371
+2026-12-21T05:00:05Z INFO runner ckpt saved seq=60 s=9 b=996
+2026-12-21T05:00:05Z INFO slots hb ok seq=61 w=5 rows=334
+2026-12-21T05:00:05Z INFO loader poll empty seq=62 n=4 r=257
+2026-12-21T05:00:05Z INFO runner hb ok seq=63 w=6 rows=627
+2026-12-21T05:00:05Z INFO slots metrics ok seq=64 sh=5 ms=801
+2026-12-21T05:00:05Z INFO loader metrics ok seq=65 sh=1 ms=686
+2026-12-21T05:00:05Z INFO runner poll empty seq=66 n=5 r=980
+2026-12-21T05:00:05Z INFO slots hb ok seq=67 w=1 rows=237
+2026-12-21T05:00:05Z INFO loader poll empty seq=68 n=3 r=595
+2026-12-21T05:00:05Z INFO runner hb ok seq=69 w=1 rows=264
+2026-12-21T05:00:05Z INFO slots hb ok seq=70 w=7 rows=105
+2026-12-21T05:00:05Z INFO loader hb ok seq=71 w=2 rows=614
+2026-12-21T05:00:06Z INFO runner metrics ok seq=72 sh=4 ms=449
+2026-12-21T05:00:06Z INFO slots metrics ok seq=73 sh=1 ms=718
+2026-12-21T05:00:06Z INFO loader hb ok seq=74 w=1 rows=664
+2026-12-21T05:00:06Z INFO runner ckpt saved seq=75 s=5 b=575
+2026-12-21T05:00:06Z INFO slots hb ok seq=76 w=1 rows=169
+2026-12-21T05:00:06Z INFO loader metrics ok seq=77 sh=8 ms=611
+2026-12-21T05:00:06Z INFO runner metrics ok seq=78 sh=7 ms=460
+2026-12-21T05:00:06Z INFO slots hb ok seq=79 w=3 rows=916
+2026-12-21T05:00:06Z INFO loader hb ok seq=80 w=7 rows=709
+2026-12-21T05:00:06Z INFO runner poll empty seq=81 n=7 r=501
+2026-12-21T05:00:06Z INFO slots ckpt saved seq=82 s=1 b=62
+2026-12-21T05:00:06Z INFO loader metrics ok seq=83 sh=4 ms=621
+2026-12-21T05:00:07Z INFO runner hb ok seq=84 w=3 rows=472
+2026-12-21T05:00:07Z INFO slots poll empty seq=85 n=6 r=40
+2026-12-21T05:00:07Z INFO loader ckpt saved seq=86 s=2 b=269
+2026-12-21T05:00:07Z INFO runner ckpt saved seq=87 s=3 b=627
+2026-12-21T05:00:07Z INFO slots poll empty seq=88 n=5 r=25
+2026-12-21T05:00:07Z INFO loader poll empty seq=89 n=4 r=550
+2026-12-21T05:00:07Z INFO runner poll empty seq=90 n=1 r=13
+2026-12-21T05:00:07Z INFO slots hb ok seq=91 w=6 rows=103
+2026-12-21T05:00:07Z INFO loader ckpt saved seq=92 s=9 b=17
+2026-12-21T05:00:07Z INFO runner poll empty seq=93 n=6 r=796
+2026-12-21T05:00:07Z INFO slots hb ok seq=94 w=1 rows=597
+2026-12-21T05:00:07Z INFO loader ckpt saved seq=95 s=7 b=943
+2026-12-21T05:00:08Z INFO runner poll empty seq=96 n=3 r=15</pre>
+        </div>
+        <div class="ev-item" id="ev-E-010">
+          <div>
+            <strong class="mono">E-010</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_chunk</span>
+          </div>
+          <div class="mono">
+            ref: logs/warehouse_job.log [bytes 0..65536] [lines 101-150]
+            | time: 2026-12-21T05:00:08+00:00          </div>
+          <pre>2026-12-21T05:00:08Z INFO slots metrics ok seq=97 sh=5 ms=367
+2026-12-21T05:00:08Z INFO loader metrics ok seq=98 sh=7 ms=897
+2026-12-21T05:00:08Z INFO runner poll empty seq=99 n=8 r=681
+2026-12-21T05:00:08Z INFO slots hb ok seq=100 w=5 rows=306
+2026-12-21T05:00:08Z INFO loader poll empty seq=101 n=6 r=260
+2026-12-21T05:00:08Z INFO runner ckpt saved seq=102 s=4 b=795
+2026-12-21T05:00:08Z INFO slots poll empty seq=103 n=2 r=454
+2026-12-21T05:00:08Z INFO loader metrics ok seq=104 sh=8 ms=583
+2026-12-21T05:00:08Z INFO runner hb ok seq=105 w=3 rows=635
+2026-12-21T05:00:08Z INFO slots hb ok seq=106 w=1 rows=496
+2026-12-21T05:00:08Z INFO loader metrics ok seq=107 sh=9 ms=369
+2026-12-21T05:00:09Z INFO runner poll empty seq=108 n=6 r=766
+2026-12-21T05:00:09Z INFO slots poll empty seq=109 n=2 r=258
+2026-12-21T05:00:09Z INFO loader hb ok seq=110 w=3 rows=993
+2026-12-21T05:00:09Z INFO runner metrics ok seq=111 sh=4 ms=375
+2026-12-21T05:00:09Z INFO slots ckpt saved seq=112 s=5 b=331
+2026-12-21T05:00:09Z INFO loader poll empty seq=113 n=6 r=252
+2026-12-21T05:00:09Z INFO runner poll empty seq=114 n=9 r=280
+2026-12-21T05:00:09Z INFO slots hb ok seq=115 w=1 rows=342
+2026-12-21T05:00:09Z INFO loader metrics ok seq=116 sh=6 ms=375
+2026-12-21T05:00:09Z INFO runner ckpt saved seq=117 s=7 b=259
+2026-12-21T05:00:09Z INFO slots poll empty seq=118 n=5 r=39
+2026-12-21T05:00:09Z INFO loader metrics ok seq=119 sh=3 ms=975
+2026-12-21T05:00:10Z INFO runner hb ok seq=120 w=9 rows=149
+2026-12-21T05:00:10Z INFO slots hb ok seq=121 w=9 rows=541
+2026-12-21T05:00:10Z INFO loader hb ok seq=122 w=3 rows=98
+2026-12-21T05:00:10Z INFO runner ckpt saved seq=123 s=4 b=232
+2026-12-21T05:00:10Z INFO slots ckpt saved seq=124 s=2 b=80
+2026-12-21T05:00:10Z INFO loader ckpt saved seq=125 s=3 b=151
+2026-12-21T05:00:10Z INFO runner hb ok seq=126 w=1 rows=485
+2026-12-21T05:00:10Z INFO slots hb ok seq=127 w=1 rows=83
+2026-12-21T05:00:10Z INFO loader ckpt saved seq=128 s=8 b=315
+2026-12-21T05:00:10Z INFO runner hb ok seq=129 w=8 rows=131
+2026-12-21T05:00:10Z INFO slots hb ok seq=130 w=4 rows=458
+2026-12-21T05:00:10Z INFO loader ckpt saved seq=131 s=7 b=270
+2026-12-21T05:00:11Z INFO runner poll empty seq=132 n=9 r=562
+2026-12-21T05:00:11Z INFO slots ckpt saved seq=133 s=3 b=665
+2026-12-21T05:00:11Z INFO loader ckpt saved seq=134 s=8 b=984
+2026-12-21T05:00:11Z INFO runner poll empty seq=135 n=4 r=723
+2026-12-21T05:00:11Z INFO slots hb ok seq=136 w=3 rows=126
+2026-12-21T05:00:11Z INFO loader hb ok seq=137 w=8 rows=358
+2026-12-21T05:00:11Z INFO runner ckpt saved seq=138 s=4 b=604
+2026-12-21T05:00:11Z INFO slots hb ok seq=139 w=3 rows=277
+2026-12-21T05:00:11Z INFO loader poll empty seq=140 n=4 r=74
+2026-12-21T05:00:11Z INFO runner ckpt saved seq=141 s=2 b=996
+2026-12-21T05:00:11Z INFO slots ckpt saved seq=142 s=1 b=273
+2026-12-21T05:00:11Z INFO loader poll empty seq=143 n=9 r=725
+2026-12-21T05:00:12Z INFO runner ckpt saved seq=144 s=9 b=951
+2026-12-21T05:00:12Z INFO slots poll empty seq=145 n=8 r=421
+2026-12-21T05:00:12Z INFO loader ckpt saved seq=146 s=9 b=620</pre>
+        </div>
+        <div class="ev-item" id="ev-E-011">
+          <div>
+            <strong class="mono">E-011</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_chunk</span>
+          </div>
+          <div class="mono">
+            ref: logs/warehouse_job.log [bytes 0..65536] [lines 151-200]
+            | time: 2026-12-21T05:00:12+00:00          </div>
+          <pre>2026-12-21T05:00:12Z INFO runner poll empty seq=147 n=1 r=929
+2026-12-21T05:00:12Z INFO slots poll empty seq=148 n=9 r=57
+2026-12-21T05:00:12Z INFO loader metrics ok seq=149 sh=8 ms=564
+2026-12-21T05:00:12Z INFO runner hb ok seq=150 w=9 rows=350
+2026-12-21T05:00:12Z INFO slots metrics ok seq=151 sh=4 ms=280
+2026-12-21T05:00:12Z INFO loader hb ok seq=152 w=2 rows=517
+2026-12-21T05:00:12Z INFO runner metrics ok seq=153 sh=1 ms=935
+2026-12-21T05:00:12Z INFO slots hb ok seq=154 w=9 rows=139
+2026-12-21T05:00:12Z INFO loader poll empty seq=155 n=7 r=288
+2026-12-21T05:00:13Z INFO runner hb ok seq=156 w=6 rows=579
+2026-12-21T05:00:13Z INFO slots ckpt saved seq=157 s=6 b=382
+2026-12-21T05:00:13Z INFO loader metrics ok seq=158 sh=1 ms=445
+2026-12-21T05:00:13Z INFO runner metrics ok seq=159 sh=8 ms=783
+2026-12-21T05:00:13Z INFO slots ckpt saved seq=160 s=3 b=926
+2026-12-21T05:00:13Z INFO loader poll empty seq=161 n=7 r=31
+2026-12-21T05:00:13Z INFO runner poll empty seq=162 n=6 r=87
+2026-12-21T05:00:13Z INFO slots hb ok seq=163 w=8 rows=865
+2026-12-21T05:00:13Z INFO loader hb ok seq=164 w=2 rows=158
+2026-12-21T05:00:13Z INFO runner ckpt saved seq=165 s=7 b=362
+2026-12-21T05:00:13Z INFO slots ckpt saved seq=166 s=1 b=589
+2026-12-21T05:00:13Z INFO loader metrics ok seq=167 sh=5 ms=366
+2026-12-21T05:00:14Z INFO runner poll empty seq=168 n=1 r=19
+2026-12-21T05:00:14Z INFO slots metrics ok seq=169 sh=6 ms=905
+2026-12-21T05:00:14Z INFO loader hb ok seq=170 w=8 rows=609
+2026-12-21T05:00:14Z INFO runner poll empty seq=171 n=9 r=742
+2026-12-21T05:00:14Z INFO slots hb ok seq=172 w=3 rows=456
+2026-12-21T05:00:14Z INFO loader hb ok seq=173 w=6 rows=665
+2026-12-21T05:00:14Z INFO runner hb ok seq=174 w=4 rows=911
+2026-12-21T05:00:14Z INFO slots ckpt saved seq=175 s=2 b=687
+2026-12-21T05:00:14Z INFO loader ckpt saved seq=176 s=7 b=491
+2026-12-21T05:00:14Z INFO runner poll empty seq=177 n=5 r=100
+2026-12-21T05:00:14Z INFO slots metrics ok seq=178 sh=5 ms=221
+2026-12-21T05:00:14Z INFO loader hb ok seq=179 w=6 rows=745
+2026-12-21T05:00:15Z INFO runner ckpt saved seq=180 s=3 b=361
+2026-12-21T05:00:15Z INFO slots ckpt saved seq=181 s=4 b=416
+2026-12-21T05:00:15Z INFO loader ckpt saved seq=182 s=4 b=949
+2026-12-21T05:00:15Z INFO runner metrics ok seq=183 sh=4 ms=941
+2026-12-21T05:00:15Z INFO slots metrics ok seq=184 sh=9 ms=190
+2026-12-21T05:00:15Z INFO loader ckpt saved seq=185 s=5 b=667
+2026-12-21T05:00:15Z INFO runner ckpt saved seq=186 s=7 b=905
+2026-12-21T05:00:15Z INFO slots hb ok seq=187 w=6 rows=794
+2026-12-21T05:00:15Z INFO loader poll empty seq=188 n=9 r=790
+2026-12-21T05:00:15Z INFO runner poll empty seq=189 n=4 r=375
+2026-12-21T05:00:15Z INFO slots ckpt saved seq=190 s=3 b=706
+2026-12-21T05:00:15Z INFO loader hb ok seq=191 w=2 rows=893
+2026-12-21T05:00:16Z INFO runner metrics ok seq=192 sh=2 ms=619
+2026-12-21T05:00:16Z INFO slots poll empty seq=193 n=6 r=329
+2026-12-21T05:00:16Z INFO loader hb ok seq=194 w=4 rows=712
+2026-12-21T05:00:16Z INFO runner hb ok seq=195 w=6 rows=996
+2026-12-21T05:00:16Z INFO slots ckpt saved seq=196 s=2 b=227</pre>
+        </div>
+        <div class="ev-item" id="ev-E-012">
+          <div>
+            <strong class="mono">E-012</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_chunk</span>
+          </div>
+          <div class="mono">
+            ref: logs/warehouse_job.log [bytes 0..65536] [lines 201-250]
+            | time: 2026-12-21T05:00:16+00:00          </div>
+          <pre>2026-12-21T05:00:16Z INFO loader metrics ok seq=197 sh=9 ms=180
+2026-12-21T05:00:16Z INFO runner ckpt saved seq=198 s=4 b=783
+2026-12-21T05:00:16Z INFO slots ckpt saved seq=199 s=8 b=685
+2026-12-21T05:00:16Z INFO loader hb ok seq=200 w=3 rows=603
+2026-12-21T05:00:16Z INFO runner hb ok seq=201 w=7 rows=460
+2026-12-21T05:00:16Z INFO slots poll empty seq=202 n=1 r=616
+2026-12-21T05:00:16Z INFO loader poll empty seq=203 n=6 r=749
+2026-12-21T05:00:17Z INFO runner ckpt saved seq=204 s=7 b=830
+2026-12-21T05:00:17Z INFO slots metrics ok seq=205 sh=9 ms=213
+2026-12-21T05:00:17Z INFO loader ckpt saved seq=206 s=1 b=333
+2026-12-21T05:00:17Z INFO runner hb ok seq=207 w=7 rows=93
+2026-12-21T05:00:17Z INFO slots ckpt saved seq=208 s=8 b=603
+2026-12-21T05:00:17Z INFO loader ckpt saved seq=209 s=5 b=605
+2026-12-21T05:00:17Z INFO runner hb ok seq=210 w=4 rows=399
+2026-12-21T05:00:17Z INFO slots hb ok seq=211 w=6 rows=806
+2026-12-21T05:00:17Z INFO loader poll empty seq=212 n=9 r=430
+2026-12-21T05:00:17Z INFO runner ckpt saved seq=213 s=4 b=845
+2026-12-21T05:00:17Z INFO slots hb ok seq=214 w=8 rows=133
+2026-12-21T05:00:17Z INFO loader metrics ok seq=215 sh=4 ms=329
+2026-12-21T05:00:18Z INFO runner poll empty seq=216 n=1 r=338
+2026-12-21T05:00:18Z INFO slots hb ok seq=217 w=8 rows=707
+2026-12-21T05:00:18Z INFO loader metrics ok seq=218 sh=6 ms=247
+2026-12-21T05:00:18Z INFO runner ckpt saved seq=219 s=7 b=975
+2026-12-21T05:00:18Z INFO slots metrics ok seq=220 sh=6 ms=526
+2026-12-21T05:00:18Z INFO loader metrics ok seq=221 sh=5 ms=291
+2026-12-21T05:00:18Z INFO runner ckpt saved seq=222 s=6 b=555
+2026-12-21T05:00:18Z INFO slots poll empty seq=223 n=4 r=427
+2026-12-21T05:00:18Z INFO loader poll empty seq=224 n=3 r=992
+2026-12-21T05:00:18Z INFO runner hb ok seq=225 w=2 rows=573
+2026-12-21T05:00:18Z INFO slots ckpt saved seq=226 s=1 b=696
+2026-12-21T05:00:18Z INFO loader ckpt saved seq=227 s=4 b=708
+2026-12-21T05:00:19Z INFO runner metrics ok seq=228 sh=2 ms=915
+2026-12-21T05:00:19Z INFO slots hb ok seq=229 w=8 rows=203
+2026-12-21T05:00:19Z INFO loader metrics ok seq=230 sh=4 ms=191
+2026-12-21T05:00:19Z INFO runner metrics ok seq=231 sh=5 ms=63
+2026-12-21T05:00:19Z INFO slots ckpt saved seq=232 s=3 b=477
+2026-12-21T05:00:19Z INFO loader ckpt saved seq=233 s=8 b=714
+2026-12-21T05:00:19Z INFO runner hb ok seq=234 w=9 rows=817
+2026-12-21T05:00:19Z INFO slots metrics ok seq=235 sh=8 ms=329
+2026-12-21T05:00:19Z INFO loader hb ok seq=236 w=4 rows=83
+2026-12-21T05:00:19Z INFO runner ckpt saved seq=237 s=9 b=652
+2026-12-21T05:00:19Z INFO slots metrics ok seq=238 sh=8 ms=755
+2026-12-21T05:00:19Z INFO loader hb ok seq=239 w=3 rows=370
+2026-12-21T05:00:20Z INFO runner ckpt saved seq=240 s=3 b=380
+2026-12-21T05:00:20Z INFO slots ckpt saved seq=241 s=7 b=977
+2026-12-21T05:00:20Z INFO loader ckpt saved seq=242 s=5 b=96
+2026-12-21T05:00:20Z INFO runner poll empty seq=243 n=9 r=415
+2026-12-21T05:00:20Z INFO slots metrics ok seq=244 sh=6 ms=393
+2026-12-21T05:00:20Z INFO loader metrics ok seq=245 sh=9 ms=861
+2026-12-21T05:00:20Z INFO runner ckpt saved seq=246 s=9 b=666</pre>
+        </div>
+        <div class="ev-item" id="ev-E-013">
+          <div>
+            <strong class="mono">E-013</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_chunk</span>
+          </div>
+          <div class="mono">
+            ref: logs/warehouse_job.log [bytes 0..65536] [lines 251-300]
+            | time: 2026-12-21T05:00:20+00:00          </div>
+          <pre>2026-12-21T05:00:20Z INFO slots hb ok seq=247 w=3 rows=890
+2026-12-21T05:00:20Z INFO loader hb ok seq=248 w=3 rows=83
+2026-12-21T05:00:20Z INFO runner metrics ok seq=249 sh=7 ms=198
+2026-12-21T05:00:20Z INFO slots ckpt saved seq=250 s=7 b=65
+2026-12-21T05:00:20Z INFO loader poll empty seq=251 n=3 r=370
+2026-12-21T05:00:21Z INFO runner metrics ok seq=252 sh=6 ms=586
+2026-12-21T05:00:21Z INFO slots hb ok seq=253 w=3 rows=281
+2026-12-21T05:00:21Z INFO loader ckpt saved seq=254 s=9 b=589
+2026-12-21T05:00:21Z INFO runner metrics ok seq=255 sh=9 ms=877
+2026-12-21T05:00:21Z INFO slots ckpt saved seq=256 s=4 b=499
+2026-12-21T05:00:21Z INFO loader metrics ok seq=257 sh=7 ms=754
+2026-12-21T05:00:21Z INFO runner hb ok seq=258 w=9 rows=380
+2026-12-21T05:00:21Z INFO slots metrics ok seq=259 sh=7 ms=877
+2026-12-21T05:00:21Z INFO loader hb ok seq=260 w=6 rows=764
+2026-12-21T05:00:21Z INFO runner ckpt saved seq=261 s=9 b=430
+2026-12-21T05:00:21Z INFO slots metrics ok seq=262 sh=4 ms=211
+2026-12-21T05:00:21Z INFO loader metrics ok seq=263 sh=4 ms=832
+2026-12-21T05:00:22Z INFO runner ckpt saved seq=264 s=2 b=301
+2026-12-21T05:00:22Z INFO slots ckpt saved seq=265 s=8 b=944
+2026-12-21T05:00:22Z INFO loader poll empty seq=266 n=6 r=96
+2026-12-21T05:00:22Z INFO runner hb ok seq=267 w=6 rows=913
+2026-12-21T05:00:22Z INFO slots ckpt saved seq=268 s=3 b=773
+2026-12-21T05:00:22Z INFO loader poll empty seq=269 n=4 r=893
+2026-12-21T05:00:22Z INFO runner hb ok seq=270 w=7 rows=936
+2026-12-21T05:00:22Z INFO slots hb ok seq=271 w=6 rows=583
+2026-12-21T05:00:22Z INFO loader poll empty seq=272 n=1 r=444
+2026-12-21T05:00:22Z INFO runner metrics ok seq=273 sh=4 ms=201
+2026-12-21T05:00:22Z INFO slots metrics ok seq=274 sh=4 ms=602
+2026-12-21T05:00:22Z INFO loader metrics ok seq=275 sh=8 ms=514
+2026-12-21T05:00:23Z INFO runner metrics ok seq=276 sh=2 ms=878
+2026-12-21T05:00:23Z INFO slots hb ok seq=277 w=5 rows=385
+2026-12-21T05:00:23Z INFO loader poll empty seq=278 n=5 r=447
+2026-12-21T05:00:23Z INFO runner ckpt saved seq=279 s=7 b=423
+2026-12-21T05:00:23Z INFO slots poll empty seq=280 n=1 r=987
+2026-12-21T05:00:23Z INFO loader hb ok seq=281 w=8 rows=304
+2026-12-21T05:00:23Z INFO runner hb ok seq=282 w=3 rows=992
+2026-12-21T05:00:23Z INFO slots metrics ok seq=283 sh=7 ms=345
+2026-12-21T05:00:23Z INFO loader hb ok seq=284 w=8 rows=513
+2026-12-21T05:00:23Z INFO runner hb ok seq=285 w=7 rows=862
+2026-12-21T05:00:23Z INFO slots hb ok seq=286 w=4 rows=442
+2026-12-21T05:00:23Z INFO loader metrics ok seq=287 sh=5 ms=120
+2026-12-21T05:00:24Z INFO runner ckpt saved seq=288 s=8 b=458
+2026-12-21T05:00:24Z INFO slots poll empty seq=289 n=3 r=460
+2026-12-21T05:00:24Z INFO loader ckpt saved seq=290 s=7 b=685
+2026-12-21T05:00:24Z INFO runner ckpt saved seq=291 s=7 b=127
+2026-12-21T05:00:24Z INFO slots ckpt saved seq=292 s=7 b=936
+2026-12-21T05:00:24Z INFO loader ckpt saved seq=293 s=7 b=462
+2026-12-21T05:00:24Z INFO runner metrics ok seq=294 sh=7 ms=434
+2026-12-21T05:00:24Z INFO slots metrics ok seq=295 sh=6 ms=732
+2026-12-21T05:00:24Z INFO loader metrics ok seq=296 sh=8 ms=693</pre>
+        </div>
+        <div class="ev-item" id="ev-E-014">
+          <div>
+            <strong class="mono">E-014</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_chunk</span>
+          </div>
+          <div class="mono">
+            ref: logs/warehouse_job.log [bytes 0..65536] [lines 301-350]
+            | time: 2026-12-21T05:00:24+00:00          </div>
+          <pre>2026-12-21T05:00:24Z INFO runner ckpt saved seq=297 s=3 b=641
+2026-12-21T05:00:24Z INFO slots poll empty seq=298 n=9 r=762
+2026-12-21T05:00:24Z INFO loader poll empty seq=299 n=4 r=370
+2026-12-21T05:00:25Z INFO runner metrics ok seq=300 sh=3 ms=178
+2026-12-21T05:00:25Z INFO slots metrics ok seq=301 sh=3 ms=24
+2026-12-21T05:00:25Z INFO loader hb ok seq=302 w=1 rows=319
+2026-12-21T05:00:25Z INFO runner poll empty seq=303 n=8 r=283
+2026-12-21T05:00:25Z INFO slots ckpt saved seq=304 s=6 b=326
+2026-12-21T05:00:25Z INFO loader poll empty seq=305 n=6 r=982
+2026-12-21T05:00:25Z INFO runner poll empty seq=306 n=1 r=773
+2026-12-21T05:00:25Z INFO slots ckpt saved seq=307 s=3 b=18
+2026-12-21T05:00:25Z INFO loader hb ok seq=308 w=9 rows=696
+2026-12-21T05:00:25Z INFO runner poll empty seq=309 n=6 r=843
+2026-12-21T05:00:25Z INFO slots poll empty seq=310 n=6 r=320
+2026-12-21T05:00:25Z INFO loader metrics ok seq=311 sh=2 ms=678
+2026-12-21T05:00:26Z INFO runner poll empty seq=312 n=7 r=294
+2026-12-21T05:00:26Z INFO slots metrics ok seq=313 sh=2 ms=774
+2026-12-21T05:00:26Z INFO loader hb ok seq=314 w=9 rows=426
+2026-12-21T05:00:26Z INFO runner metrics ok seq=315 sh=4 ms=757
+2026-12-21T05:00:26Z INFO slots ckpt saved seq=316 s=7 b=509
+2026-12-21T05:00:26Z INFO loader ckpt saved seq=317 s=4 b=995
+2026-12-21T05:00:26Z INFO runner hb ok seq=318 w=9 rows=754
+2026-12-21T05:00:26Z INFO slots metrics ok seq=319 sh=4 ms=932
+2026-12-21T05:00:26Z INFO loader ckpt saved seq=320 s=6 b=981
+2026-12-21T05:00:26Z INFO runner metrics ok seq=321 sh=7 ms=135
+2026-12-21T05:00:26Z INFO slots ckpt saved seq=322 s=1 b=460
+2026-12-21T05:00:26Z INFO loader poll empty seq=323 n=3 r=449
+2026-12-21T05:00:27Z INFO runner metrics ok seq=324 sh=9 ms=882
+2026-12-21T05:00:27Z INFO slots hb ok seq=325 w=9 rows=593
+2026-12-21T05:00:27Z INFO loader hb ok seq=326 w=4 rows=464
+2026-12-21T05:00:27Z INFO runner hb ok seq=327 w=3 rows=394
+2026-12-21T05:00:27Z INFO slots metrics ok seq=328 sh=2 ms=774
+2026-12-21T05:00:27Z INFO loader metrics ok seq=329 sh=7 ms=857
+2026-12-21T05:00:27Z INFO runner ckpt saved seq=330 s=2 b=689
+2026-12-21T05:00:27Z INFO slots hb ok seq=331 w=6 rows=18
+2026-12-21T05:00:27Z INFO loader hb ok seq=332 w=1 rows=627
+2026-12-21T05:00:27Z INFO runner metrics ok seq=333 sh=6 ms=573
+2026-12-21T05:00:27Z INFO slots poll empty seq=334 n=5 r=716
+2026-12-21T05:00:27Z INFO loader poll empty seq=335 n=6 r=94
+2026-12-21T05:00:28Z INFO runner ckpt saved seq=336 s=7 b=879
+2026-12-21T05:00:28Z INFO slots ckpt saved seq=337 s=1 b=269
+2026-12-21T05:00:28Z INFO loader hb ok seq=338 w=2 rows=679
+2026-12-21T05:00:28Z INFO runner hb ok seq=339 w=8 rows=635
+2026-12-21T05:00:28Z INFO slots poll empty seq=340 n=7 r=58
+2026-12-21T05:00:28Z INFO loader ckpt saved seq=341 s=6 b=959
+2026-12-21T05:00:28Z INFO runner poll empty seq=342 n=7 r=577
+2026-12-21T05:00:28Z INFO slots ckpt saved seq=343 s=9 b=686
+2026-12-21T05:00:28Z INFO loader ckpt saved seq=344 s=2 b=140
+2026-12-21T05:00:28Z INFO runner hb ok seq=345 w=6 rows=415
+2026-12-21T05:00:28Z INFO slots ckpt saved seq=346 s=2 b=869</pre>
+        </div>
+        <div class="ev-item" id="ev-E-015">
+          <div>
+            <strong class="mono">E-015</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_chunk</span>
+          </div>
+          <div class="mono">
+            ref: logs/warehouse_job.log [bytes 0..65536] [lines 351-400]
+            | time: 2026-12-21T05:00:28+00:00          </div>
+          <pre>2026-12-21T05:00:28Z INFO loader hb ok seq=347 w=4 rows=99
+2026-12-21T05:00:29Z INFO runner hb ok seq=348 w=7 rows=745
+2026-12-21T05:00:29Z INFO slots hb ok seq=349 w=5 rows=403
+2026-12-21T05:00:29Z INFO loader ckpt saved seq=350 s=7 b=876
+2026-12-21T05:00:29Z INFO runner ckpt saved seq=351 s=7 b=30
+2026-12-21T05:00:29Z INFO slots ckpt saved seq=352 s=8 b=287
+2026-12-21T05:00:29Z INFO loader poll empty seq=353 n=1 r=678
+2026-12-21T05:00:29Z INFO runner poll empty seq=354 n=6 r=174
+2026-12-21T05:00:29Z INFO slots poll empty seq=355 n=6 r=759
+2026-12-21T05:00:29Z INFO loader hb ok seq=356 w=4 rows=927
+2026-12-21T05:00:29Z INFO runner hb ok seq=357 w=7 rows=728
+2026-12-21T05:00:29Z INFO slots hb ok seq=358 w=4 rows=556
+2026-12-21T05:00:29Z INFO loader metrics ok seq=359 sh=5 ms=698
+2026-12-21T05:00:30Z INFO runner ckpt saved seq=360 s=5 b=313
+2026-12-21T05:00:30Z INFO slots hb ok seq=361 w=2 rows=927
+2026-12-21T05:00:30Z INFO loader ckpt saved seq=362 s=7 b=81
+2026-12-21T05:00:30Z INFO runner hb ok seq=363 w=4 rows=111
+2026-12-21T05:00:30Z INFO slots hb ok seq=364 w=1 rows=595
+2026-12-21T05:00:30Z INFO loader metrics ok seq=365 sh=5 ms=273
+2026-12-21T05:00:30Z INFO runner metrics ok seq=366 sh=3 ms=100
+2026-12-21T05:00:30Z INFO slots poll empty seq=367 n=3 r=427
+2026-12-21T05:00:30Z INFO loader hb ok seq=368 w=1 rows=77
+2026-12-21T05:00:30Z INFO runner poll empty seq=369 n=4 r=160
+2026-12-21T05:00:30Z INFO slots poll empty seq=370 n=8 r=202
+2026-12-21T05:00:30Z INFO loader metrics ok seq=371 sh=8 ms=272
+2026-12-21T05:00:31Z INFO runner metrics ok seq=372 sh=5 ms=407
+2026-12-21T05:00:31Z INFO slots hb ok seq=373 w=1 rows=58
+2026-12-21T05:00:31Z INFO loader ckpt saved seq=374 s=6 b=817
+2026-12-21T05:00:31Z INFO runner poll empty seq=375 n=4 r=559
+2026-12-21T05:00:31Z INFO slots hb ok seq=376 w=6 rows=733
+2026-12-21T05:00:31Z INFO loader poll empty seq=377 n=1 r=880
+2026-12-21T05:00:31Z INFO runner poll empty seq=378 n=9 r=843
+2026-12-21T05:00:31Z INFO slots hb ok seq=379 w=3 rows=768
+2026-12-21T05:00:31Z INFO loader ckpt saved seq=380 s=5 b=781
+2026-12-21T05:00:31Z INFO runner metrics ok seq=381 sh=8 ms=719
+2026-12-21T05:00:31Z INFO slots metrics ok seq=382 sh=9 ms=960
+2026-12-21T05:00:31Z INFO loader ckpt saved seq=383 s=8 b=701
+2026-12-21T05:00:32Z INFO runner poll empty seq=384 n=3 r=128
+2026-12-21T05:00:32Z INFO slots hb ok seq=385 w=6 rows=996
+2026-12-21T05:00:32Z INFO loader metrics ok seq=386 sh=7 ms=181
+2026-12-21T05:00:32Z INFO runner poll empty seq=387 n=4 r=772
+2026-12-21T05:00:32Z INFO slots poll empty seq=388 n=5 r=483
+2026-12-21T05:00:32Z INFO loader poll empty seq=389 n=9 r=741
+2026-12-21T05:00:32Z INFO runner ckpt saved seq=390 s=5 b=219
+2026-12-21T05:00:32Z INFO slots poll empty seq=391 n=8 r=469
+2026-12-21T05:00:32Z INFO loader ckpt saved seq=392 s=8 b=954
+2026-12-21T05:00:32Z INFO runner hb ok seq=393 w=4 rows=278
+2026-12-21T05:00:32Z INFO slots ckpt saved seq=394 s=2 b=989
+2026-12-21T05:00:32Z INFO loader metrics ok seq=395 sh=7 ms=108
+2026-12-21T05:00:33Z INFO runner hb ok seq=396 w=2 rows=220</pre>
+        </div>
+        <div class="ev-item" id="ev-E-016">
+          <div>
+            <strong class="mono">E-016</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_chunk</span>
+          </div>
+          <div class="mono">
+            ref: logs/warehouse_job.log [bytes 0..65536] [lines 401-450]
+            | time: 2026-12-21T05:00:33+00:00          </div>
+          <pre>2026-12-21T05:00:33Z INFO slots metrics ok seq=397 sh=1 ms=595
+2026-12-21T05:00:33Z INFO loader metrics ok seq=398 sh=4 ms=721
+2026-12-21T05:00:33Z INFO runner ckpt saved seq=399 s=7 b=205
+2026-12-21T05:00:33Z INFO slots metrics ok seq=400 sh=4 ms=724
+2026-12-21T05:00:33Z INFO loader ckpt saved seq=401 s=1 b=265
+2026-12-21T05:00:33Z INFO runner poll empty seq=402 n=2 r=473
+2026-12-21T05:00:33Z INFO slots metrics ok seq=403 sh=2 ms=194
+2026-12-21T05:00:33Z INFO loader hb ok seq=404 w=1 rows=197
+2026-12-21T05:00:33Z INFO runner hb ok seq=405 w=6 rows=235
+2026-12-21T05:00:33Z INFO slots hb ok seq=406 w=9 rows=106
+2026-12-21T05:00:33Z INFO loader metrics ok seq=407 sh=4 ms=861
+2026-12-21T05:00:34Z INFO runner ckpt saved seq=408 s=3 b=220
+2026-12-21T05:00:34Z INFO slots metrics ok seq=409 sh=9 ms=88
+2026-12-21T05:00:34Z INFO loader metrics ok seq=410 sh=1 ms=913
+2026-12-21T05:00:34Z INFO runner metrics ok seq=411 sh=3 ms=52
+2026-12-21T05:00:34Z INFO slots hb ok seq=412 w=9 rows=141
+2026-12-21T05:00:34Z INFO loader poll empty seq=413 n=9 r=159
+2026-12-21T05:00:34Z INFO runner metrics ok seq=414 sh=7 ms=54
+2026-12-21T05:00:34Z INFO slots metrics ok seq=415 sh=8 ms=254
+2026-12-21T05:00:34Z INFO loader poll empty seq=416 n=6 r=439
+2026-12-21T05:00:34Z INFO runner poll empty seq=417 n=8 r=184
+2026-12-21T05:00:34Z INFO slots hb ok seq=418 w=3 rows=288
+2026-12-21T05:00:34Z INFO loader ckpt saved seq=419 s=7 b=671
+2026-12-21T05:00:35Z INFO runner poll empty seq=420 n=1 r=611
+2026-12-21T05:00:35Z INFO slots poll empty seq=421 n=8 r=247
+2026-12-21T05:00:35Z INFO loader metrics ok seq=422 sh=4 ms=659
+2026-12-21T05:00:35Z INFO runner metrics ok seq=423 sh=1 ms=247
+2026-12-21T05:00:35Z INFO slots metrics ok seq=424 sh=9 ms=371
+2026-12-21T05:00:35Z INFO loader metrics ok seq=425 sh=4 ms=993
+2026-12-21T05:00:35Z INFO runner hb ok seq=426 w=2 rows=816
+2026-12-21T05:00:35Z INFO slots poll empty seq=427 n=8 r=475
+2026-12-21T05:00:35Z INFO loader hb ok seq=428 w=9 rows=100
+2026-12-21T05:00:35Z INFO runner ckpt saved seq=429 s=1 b=576
+2026-12-21T05:00:35Z INFO slots metrics ok seq=430 sh=7 ms=656
+2026-12-21T05:00:35Z INFO loader ckpt saved seq=431 s=6 b=545
+2026-12-21T05:00:36Z INFO runner hb ok seq=432 w=1 rows=252
+2026-12-21T05:00:36Z INFO slots metrics ok seq=433 sh=7 ms=770
+2026-12-21T05:00:36Z INFO loader ckpt saved seq=434 s=2 b=12
+2026-12-21T05:00:36Z INFO runner hb ok seq=435 w=1 rows=347
+2026-12-21T05:00:36Z INFO slots poll empty seq=436 n=5 r=259
+2026-12-21T05:00:36Z INFO loader ckpt saved seq=437 s=2 b=247
+2026-12-21T05:00:36Z INFO runner ckpt saved seq=438 s=9 b=397
+2026-12-21T05:00:36Z INFO slots metrics ok seq=439 sh=4 ms=606
+2026-12-21T05:00:36Z INFO loader metrics ok seq=440 sh=4 ms=905
+2026-12-21T05:00:36Z INFO runner ckpt saved seq=441 s=2 b=937
+2026-12-21T05:00:36Z INFO slots ckpt saved seq=442 s=5 b=250
+2026-12-21T05:00:36Z INFO loader poll empty seq=443 n=3 r=361
+2026-12-21T05:00:37Z INFO runner ckpt saved seq=444 s=5 b=738
+2026-12-21T05:00:37Z INFO slots hb ok seq=445 w=2 rows=129
+2026-12-21T05:00:37Z INFO loader ckpt saved seq=446 s=7 b=714</pre>
+        </div>
+        <div class="ev-item" id="ev-E-017">
+          <div>
+            <strong class="mono">E-017</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_chunk</span>
+          </div>
+          <div class="mono">
+            ref: logs/warehouse_job.log [bytes 0..65536] [lines 451-500]
+            | time: 2026-12-21T05:00:37+00:00          </div>
+          <pre>2026-12-21T05:00:37Z INFO runner poll empty seq=447 n=5 r=702
+2026-12-21T05:00:37Z INFO slots ckpt saved seq=448 s=7 b=260
+2026-12-21T05:00:37Z INFO loader hb ok seq=449 w=2 rows=952
+2026-12-21T05:00:37Z INFO runner poll empty seq=450 n=5 r=23
+2026-12-21T05:00:37Z INFO slots hb ok seq=451 w=4 rows=395
+2026-12-21T05:00:37Z INFO loader metrics ok seq=452 sh=3 ms=810
+2026-12-21T05:00:37Z INFO runner ckpt saved seq=453 s=5 b=490
+2026-12-21T05:00:37Z INFO slots hb ok seq=454 w=9 rows=230
+2026-12-21T05:00:37Z INFO loader hb ok seq=455 w=1 rows=423
+2026-12-21T05:00:38Z INFO runner hb ok seq=456 w=2 rows=888
+2026-12-21T05:00:38Z INFO slots ckpt saved seq=457 s=1 b=953
+2026-12-21T05:00:38Z INFO loader hb ok seq=458 w=5 rows=366
+2026-12-21T05:00:38Z INFO runner metrics ok seq=459 sh=1 ms=214
+2026-12-21T05:00:38Z INFO slots hb ok seq=460 w=9 rows=662
+2026-12-21T05:00:38Z INFO loader poll empty seq=461 n=5 r=561
+2026-12-21T05:00:38Z INFO runner hb ok seq=462 w=3 rows=195
+2026-12-21T05:00:38Z INFO slots poll empty seq=463 n=6 r=776
+2026-12-21T05:00:38Z INFO loader ckpt saved seq=464 s=9 b=575
+2026-12-21T05:00:38Z INFO runner ckpt saved seq=465 s=5 b=157
+2026-12-21T05:00:38Z INFO slots hb ok seq=466 w=4 rows=382
+2026-12-21T05:00:38Z INFO loader metrics ok seq=467 sh=4 ms=526
+2026-12-21T05:00:39Z INFO runner metrics ok seq=468 sh=2 ms=419
+2026-12-21T05:00:39Z INFO slots poll empty seq=469 n=1 r=349
+2026-12-21T05:00:39Z INFO loader hb ok seq=470 w=2 rows=871
+2026-12-21T05:00:39Z INFO runner poll empty seq=471 n=2 r=108
+2026-12-21T05:00:39Z INFO slots hb ok seq=472 w=7 rows=446
+2026-12-21T05:00:39Z INFO loader ckpt saved seq=473 s=1 b=120
+2026-12-21T05:00:39Z INFO runner hb ok seq=474 w=3 rows=103
+2026-12-21T05:00:39Z INFO slots poll empty seq=475 n=9 r=546
+2026-12-21T05:00:39Z INFO loader metrics ok seq=476 sh=6 ms=997
+2026-12-21T05:00:39Z INFO runner metrics ok seq=477 sh=3 ms=399
+2026-12-21T05:00:39Z INFO slots metrics ok seq=478 sh=6 ms=950
+2026-12-21T05:00:39Z INFO loader poll empty seq=479 n=1 r=741
+2026-12-21T05:00:40Z INFO runner poll empty seq=480 n=2 r=210
+2026-12-21T05:00:40Z INFO slots metrics ok seq=481 sh=2 ms=816
+2026-12-21T05:00:40Z INFO loader poll empty seq=482 n=6 r=469
+2026-12-21T05:00:40Z INFO runner hb ok seq=483 w=4 rows=408
+2026-12-21T05:00:40Z INFO slots poll empty seq=484 n=3 r=711
+2026-12-21T05:00:40Z INFO loader ckpt saved seq=485 s=3 b=319
+2026-12-21T05:00:40Z INFO runner hb ok seq=486 w=6 rows=237
+2026-12-21T05:00:40Z INFO slots poll empty seq=487 n=9 r=383
+2026-12-21T05:00:40Z INFO loader metrics ok seq=488 sh=1 ms=284
+2026-12-21T05:00:40Z INFO runner ckpt saved seq=489 s=7 b=197
+2026-12-21T05:00:40Z INFO slots ckpt saved seq=490 s=2 b=806
+2026-12-21T05:00:40Z INFO loader hb ok seq=491 w=8 rows=28
+2026-12-21T05:00:41Z INFO runner metrics ok seq=492 sh=3 ms=632
+2026-12-21T05:00:41Z INFO slots metrics ok seq=493 sh=6 ms=156
+2026-12-21T05:00:41Z INFO loader metrics ok seq=494 sh=6 ms=269
+2026-12-21T05:00:41Z INFO runner metrics ok seq=495 sh=3 ms=850
+2026-12-21T05:00:41Z INFO slots metrics ok seq=496 sh=3 ms=323</pre>
+        </div>
+        <div class="ev-item" id="ev-E-018">
+          <div>
+            <strong class="mono">E-018</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_chunk</span>
+          </div>
+          <div class="mono">
+            ref: logs/warehouse_job.log [bytes 0..65536] [lines 501-550]
+            | time: 2026-12-21T05:00:41+00:00          </div>
+          <pre>2026-12-21T05:00:41Z INFO loader metrics ok seq=497 sh=2 ms=567
+2026-12-21T05:00:41Z INFO runner metrics ok seq=498 sh=4 ms=983
+2026-12-21T05:00:41Z INFO slots ckpt saved seq=499 s=5 b=349
+2026-12-21T05:00:41Z INFO loader metrics ok seq=500 sh=6 ms=464
+2026-12-21T05:00:41Z INFO runner poll empty seq=501 n=3 r=640
+2026-12-21T05:00:41Z INFO slots ckpt saved seq=502 s=8 b=176
+2026-12-21T05:00:41Z INFO loader poll empty seq=503 n=7 r=889
+2026-12-21T05:00:42Z INFO runner metrics ok seq=504 sh=9 ms=543
+2026-12-21T05:00:42Z INFO slots hb ok seq=505 w=6 rows=238
+2026-12-21T05:00:42Z INFO loader poll empty seq=506 n=9 r=737
+2026-12-21T05:00:42Z INFO runner poll empty seq=507 n=9 r=254
+2026-12-21T05:00:42Z INFO slots poll empty seq=508 n=6 r=961
+2026-12-21T05:00:42Z INFO loader ckpt saved seq=509 s=7 b=85
+2026-12-21T05:00:42Z INFO runner poll empty seq=510 n=5 r=741
+2026-12-21T05:00:42Z INFO slots metrics ok seq=511 sh=5 ms=532
+2026-12-21T05:00:42Z INFO loader metrics ok seq=512 sh=3 ms=301
+2026-12-21T05:00:42Z INFO runner poll empty seq=513 n=7 r=127
+2026-12-21T05:00:42Z INFO slots poll empty seq=514 n=6 r=263
+2026-12-21T05:00:42Z INFO loader ckpt saved seq=515 s=9 b=428
+2026-12-21T05:00:43Z INFO runner ckpt saved seq=516 s=7 b=655
+2026-12-21T05:00:43Z INFO slots hb ok seq=517 w=1 rows=489
+2026-12-21T05:00:43Z INFO loader hb ok seq=518 w=7 rows=140
+2026-12-21T05:00:43Z INFO runner poll empty seq=519 n=7 r=182
+2026-12-21T05:00:43Z INFO slots hb ok seq=520 w=9 rows=472
+2026-12-21T05:00:43Z INFO loader metrics ok seq=521 sh=1 ms=463
+2026-12-21T05:00:43Z INFO runner metrics ok seq=522 sh=6 ms=304
+2026-12-21T05:00:43Z INFO slots ckpt saved seq=523 s=9 b=85
+2026-12-21T05:00:43Z INFO loader metrics ok seq=524 sh=4 ms=891
+2026-12-21T05:00:43Z INFO runner ckpt saved seq=525 s=1 b=679
+2026-12-21T05:00:43Z INFO slots ckpt saved seq=526 s=7 b=328
+2026-12-21T05:00:43Z INFO loader poll empty seq=527 n=4 r=552
+2026-12-21T05:00:44Z INFO runner hb ok seq=528 w=9 rows=218
+2026-12-21T05:00:44Z INFO slots metrics ok seq=529 sh=3 ms=91
+2026-12-21T05:00:44Z INFO loader metrics ok seq=530 sh=8 ms=168
+2026-12-21T05:00:44Z INFO runner hb ok seq=531 w=9 rows=367
+2026-12-21T05:00:44Z INFO slots ckpt saved seq=532 s=8 b=426
+2026-12-21T05:00:44Z INFO loader hb ok seq=533 w=2 rows=531
+2026-12-21T05:00:44Z INFO runner ckpt saved seq=534 s=6 b=670
+2026-12-21T05:00:44Z INFO slots ckpt saved seq=535 s=7 b=595
+2026-12-21T05:00:44Z INFO loader metrics ok seq=536 sh=5 ms=183
+2026-12-21T05:00:44Z INFO runner poll empty seq=537 n=5 r=834
+2026-12-21T05:00:44Z INFO slots metrics ok seq=538 sh=8 ms=810
+2026-12-21T05:00:44Z INFO loader hb ok seq=539 w=4 rows=339
+2026-12-21T05:00:45Z INFO runner poll empty seq=540 n=8 r=215
+2026-12-21T05:00:45Z INFO slots hb ok seq=541 w=9 rows=687
+2026-12-21T05:00:45Z INFO loader poll empty seq=542 n=1 r=655
+2026-12-21T05:00:45Z INFO runner poll empty seq=543 n=3 r=838
+2026-12-21T05:00:45Z INFO slots metrics ok seq=544 sh=2 ms=31
+2026-12-21T05:00:45Z INFO loader ckpt saved seq=545 s=5 b=311
+2026-12-21T05:00:45Z INFO runner poll empty seq=546 n=6 r=232</pre>
+        </div>
+        <div class="ev-item" id="ev-E-019">
+          <div>
+            <strong class="mono">E-019</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_chunk</span>
+          </div>
+          <div class="mono">
+            ref: logs/warehouse_job.log [bytes 0..65536] [lines 551-600]
+            | time: 2026-12-21T05:00:45+00:00          </div>
+          <pre>2026-12-21T05:00:45Z INFO slots hb ok seq=547 w=7 rows=199
+2026-12-21T05:00:45Z INFO loader metrics ok seq=548 sh=5 ms=832
+2026-12-21T05:00:45Z INFO runner metrics ok seq=549 sh=3 ms=452
+2026-12-21T05:00:45Z INFO slots ckpt saved seq=550 s=6 b=702
+2026-12-21T05:00:45Z INFO loader metrics ok seq=551 sh=7 ms=795
+2026-12-21T05:00:46Z INFO runner hb ok seq=552 w=6 rows=947
+2026-12-21T05:00:46Z INFO slots ckpt saved seq=553 s=6 b=284
+2026-12-21T05:00:46Z INFO loader ckpt saved seq=554 s=7 b=880
+2026-12-21T05:00:46Z INFO runner poll empty seq=555 n=1 r=627
+2026-12-21T05:00:46Z INFO slots ckpt saved seq=556 s=3 b=79
+2026-12-21T05:00:46Z INFO loader ckpt saved seq=557 s=9 b=937
+2026-12-21T05:00:46Z INFO runner metrics ok seq=558 sh=3 ms=116
+2026-12-21T05:00:46Z INFO slots hb ok seq=559 w=7 rows=371
+2026-12-21T05:00:46Z INFO loader metrics ok seq=560 sh=3 ms=868
+2026-12-21T05:00:46Z INFO runner ckpt saved seq=561 s=3 b=902
+2026-12-21T05:00:46Z INFO slots poll empty seq=562 n=7 r=853
+2026-12-21T05:00:46Z INFO loader ckpt saved seq=563 s=6 b=390
+2026-12-21T05:00:47Z INFO runner poll empty seq=564 n=7 r=152
+2026-12-21T05:00:47Z INFO slots metrics ok seq=565 sh=9 ms=488
+2026-12-21T05:00:47Z INFO loader poll empty seq=566 n=2 r=624
+2026-12-21T05:00:47Z INFO runner poll empty seq=567 n=6 r=457
+2026-12-21T05:00:47Z INFO slots hb ok seq=568 w=3 rows=481
+2026-12-21T05:00:47Z INFO loader poll empty seq=569 n=3 r=874
+2026-12-21T05:00:47Z INFO runner metrics ok seq=570 sh=9 ms=326
+2026-12-21T05:00:47Z INFO slots ckpt saved seq=571 s=5 b=731
+2026-12-21T05:00:47Z INFO loader poll empty seq=572 n=7 r=499
+2026-12-21T05:00:47Z INFO runner ckpt saved seq=573 s=5 b=186
+2026-12-21T05:00:47Z INFO slots hb ok seq=574 w=6 rows=832
+2026-12-21T05:00:47Z INFO loader ckpt saved seq=575 s=2 b=438
+2026-12-21T05:00:48Z INFO runner ckpt saved seq=576 s=5 b=779
+2026-12-21T05:00:48Z INFO slots hb ok seq=577 w=6 rows=128
+2026-12-21T05:00:48Z INFO loader hb ok seq=578 w=8 rows=352
+2026-12-21T05:00:48Z INFO runner metrics ok seq=579 sh=7 ms=862
+2026-12-21T05:00:48Z INFO slots ckpt saved seq=580 s=3 b=181
+2026-12-21T05:00:48Z INFO loader ckpt saved seq=581 s=8 b=79
+2026-12-21T05:00:48Z INFO runner ckpt saved seq=582 s=8 b=469
+2026-12-21T05:00:48Z INFO slots hb ok seq=583 w=3 rows=236
+2026-12-21T05:00:48Z INFO loader ckpt saved seq=584 s=7 b=266
+2026-12-21T05:00:48Z INFO runner ckpt saved seq=585 s=8 b=310
+2026-12-21T05:00:48Z INFO slots ckpt saved seq=586 s=8 b=234
+2026-12-21T05:00:48Z INFO loader ckpt saved seq=587 s=8 b=388
+2026-12-21T05:00:49Z INFO runner poll empty seq=588 n=4 r=213
+2026-12-21T05:00:49Z INFO slots hb ok seq=589 w=8 rows=581
+2026-12-21T05:00:49Z INFO loader metrics ok seq=590 sh=3 ms=636
+2026-12-21T05:00:49Z INFO runner metrics ok seq=591 sh=6 ms=770
+2026-12-21T05:00:49Z INFO slots poll empty seq=592 n=5 r=377
+2026-12-21T05:00:49Z INFO loader poll empty seq=593 n=7 r=711
+2026-12-21T05:00:49Z INFO runner metrics ok seq=594 sh=8 ms=900
+2026-12-21T05:00:49Z INFO slots hb ok seq=595 w=9 rows=845
+2026-12-21T05:00:49Z INFO loader hb ok seq=596 w=5 rows=184</pre>
+        </div>
+        <div class="ev-item" id="ev-E-020">
+          <div>
+            <strong class="mono">E-020</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_chunk</span>
+          </div>
+          <div class="mono">
+            ref: logs/warehouse_job.log [bytes 0..65536] [lines 601-650]
+            | time: 2026-12-21T05:00:49+00:00          </div>
+          <pre>2026-12-21T05:00:49Z INFO runner poll empty seq=597 n=5 r=738
+2026-12-21T05:00:49Z INFO slots ckpt saved seq=598 s=4 b=944
+2026-12-21T05:00:49Z INFO loader ckpt saved seq=599 s=2 b=605
+2026-12-21T05:00:50Z INFO runner poll empty seq=600 n=9 r=168
+2026-12-21T05:00:50Z INFO slots poll empty seq=601 n=9 r=229
+2026-12-21T05:00:50Z INFO loader metrics ok seq=602 sh=6 ms=207
+2026-12-21T05:00:50Z INFO runner ckpt saved seq=603 s=1 b=575
+2026-12-21T05:00:50Z INFO slots poll empty seq=604 n=6 r=425
+2026-12-21T05:00:50Z INFO loader metrics ok seq=605 sh=9 ms=716
+2026-12-21T05:00:50Z INFO runner hb ok seq=606 w=1 rows=879
+2026-12-21T05:00:50Z INFO slots metrics ok seq=607 sh=8 ms=741
+2026-12-21T05:00:50Z INFO loader hb ok seq=608 w=1 rows=260
+2026-12-21T05:00:50Z INFO runner ckpt saved seq=609 s=2 b=225
+2026-12-21T05:00:50Z INFO slots hb ok seq=610 w=7 rows=720
+2026-12-21T05:00:50Z INFO loader hb ok seq=611 w=3 rows=747
+2026-12-21T05:00:51Z INFO runner hb ok seq=612 w=6 rows=548
+2026-12-21T05:00:51Z INFO slots poll empty seq=613 n=9 r=367
+2026-12-21T05:00:51Z INFO loader metrics ok seq=614 sh=1 ms=972
+2026-12-21T05:00:51Z INFO runner hb ok seq=615 w=3 rows=305
+2026-12-21T05:00:51Z INFO slots poll empty seq=616 n=9 r=661
+2026-12-21T05:00:51Z INFO loader metrics ok seq=617 sh=9 ms=158
+2026-12-21T05:00:51Z INFO runner ckpt saved seq=618 s=7 b=166
+2026-12-21T05:00:51Z INFO slots poll empty seq=619 n=9 r=33
+2026-12-21T05:00:51Z INFO loader metrics ok seq=620 sh=6 ms=334
+2026-12-21T05:00:51Z INFO runner poll empty seq=621 n=5 r=455
+2026-12-21T05:00:51Z INFO slots hb ok seq=622 w=7 rows=195
+2026-12-21T05:00:51Z INFO loader hb ok seq=623 w=1 rows=150
+2026-12-21T05:00:52Z INFO runner hb ok seq=624 w=4 rows=474
+2026-12-21T05:00:52Z INFO slots poll empty seq=625 n=9 r=284
+2026-12-21T05:00:52Z INFO loader poll empty seq=626 n=6 r=750
+2026-12-21T05:00:52Z INFO runner metrics ok seq=627 sh=8 ms=978
+2026-12-21T05:00:52Z INFO slots hb ok seq=628 w=7 rows=577
+2026-12-21T05:00:52Z INFO loader ckpt saved seq=629 s=5 b=207
+2026-12-21T05:00:52Z INFO runner ckpt saved seq=630 s=7 b=198
+2026-12-21T05:00:52Z INFO slots metrics ok seq=631 sh=5 ms=565
+2026-12-21T05:00:52Z INFO loader poll empty seq=632 n=8 r=247
+2026-12-21T05:00:52Z INFO runner hb ok seq=633 w=4 rows=271
+2026-12-21T05:00:52Z INFO slots poll empty seq=634 n=1 r=373
+2026-12-21T05:00:52Z INFO loader metrics ok seq=635 sh=5 ms=540
+2026-12-21T05:00:53Z INFO runner ckpt saved seq=636 s=6 b=666
+2026-12-21T05:00:53Z INFO slots poll empty seq=637 n=4 r=909
+2026-12-21T05:00:53Z INFO loader poll empty seq=638 n=2 r=741
+2026-12-21T05:00:53Z INFO runner hb ok seq=639 w=5 rows=597
+2026-12-21T05:00:53Z INFO slots poll empty seq=640 n=5 r=948
+2026-12-21T05:00:53Z INFO loader metrics ok seq=641 sh=2 ms=934
+2026-12-21T05:00:53Z INFO runner metrics ok seq=642 sh=7 ms=188
+2026-12-21T05:00:53Z INFO slots poll empty seq=643 n=9 r=372
+2026-12-21T05:00:53Z INFO loader hb ok seq=644 w=9 rows=610
+2026-12-21T05:00:53Z INFO runner hb ok seq=645 w=9 rows=651
+2026-12-21T05:00:53Z INFO slots poll empty seq=646 n=1 r=728</pre>
+        </div>
+        <div class="ev-item" id="ev-E-021">
+          <div>
+            <strong class="mono">E-021</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_chunk</span>
+          </div>
+          <div class="mono">
+            ref: logs/warehouse_job.log [bytes 0..65536] [lines 651-700]
+            | time: 2026-12-21T05:00:53+00:00          </div>
+          <pre>2026-12-21T05:00:53Z INFO loader poll empty seq=647 n=8 r=621
+2026-12-21T05:00:54Z INFO runner hb ok seq=648 w=2 rows=25
+2026-12-21T05:00:54Z INFO slots ckpt saved seq=649 s=2 b=735
+2026-12-21T05:00:54Z INFO loader hb ok seq=650 w=1 rows=925
+2026-12-21T05:00:54Z INFO runner metrics ok seq=651 sh=7 ms=427
+2026-12-21T05:00:54Z INFO slots hb ok seq=652 w=4 rows=673
+2026-12-21T05:00:54Z INFO loader metrics ok seq=653 sh=3 ms=162
+2026-12-21T05:00:54Z INFO runner hb ok seq=654 w=8 rows=356
+2026-12-21T05:00:54Z INFO slots metrics ok seq=655 sh=2 ms=422
+2026-12-21T05:00:54Z INFO loader ckpt saved seq=656 s=9 b=397
+2026-12-21T05:00:54Z INFO runner metrics ok seq=657 sh=5 ms=842
+2026-12-21T05:00:54Z INFO slots hb ok seq=658 w=4 rows=662
+2026-12-21T05:00:54Z INFO loader poll empty seq=659 n=5 r=146
+2026-12-21T05:00:55Z INFO runner poll empty seq=660 n=3 r=146
+2026-12-21T05:00:55Z INFO slots metrics ok seq=661 sh=3 ms=739
+2026-12-21T05:00:55Z INFO loader poll empty seq=662 n=7 r=396
+2026-12-21T05:00:55Z INFO runner ckpt saved seq=663 s=2 b=433
+2026-12-21T05:00:55Z INFO slots ckpt saved seq=664 s=4 b=817
+2026-12-21T05:00:55Z INFO loader poll empty seq=665 n=6 r=934
+2026-12-21T05:00:55Z INFO runner metrics ok seq=666 sh=8 ms=923
+2026-12-21T05:00:55Z INFO slots metrics ok seq=667 sh=3 ms=632
+2026-12-21T05:00:55Z INFO loader hb ok seq=668 w=5 rows=614
+2026-12-21T05:00:55Z INFO runner ckpt saved seq=669 s=5 b=588
+2026-12-21T05:00:55Z INFO slots metrics ok seq=670 sh=9 ms=71
+2026-12-21T05:00:55Z INFO loader poll empty seq=671 n=5 r=788
+2026-12-21T05:00:56Z INFO runner metrics ok seq=672 sh=7 ms=196
+2026-12-21T05:00:56Z INFO slots ckpt saved seq=673 s=9 b=650
+2026-12-21T05:00:56Z INFO loader poll empty seq=674 n=4 r=568
+2026-12-21T05:00:56Z INFO runner poll empty seq=675 n=6 r=79
+2026-12-21T05:00:56Z INFO slots poll empty seq=676 n=1 r=967
+2026-12-21T05:00:56Z INFO loader hb ok seq=677 w=8 rows=963
+2026-12-21T05:00:56Z INFO runner poll empty seq=678 n=6 r=87
+2026-12-21T05:00:56Z INFO slots ckpt saved seq=679 s=1 b=531
+2026-12-21T05:00:56Z INFO loader poll empty seq=680 n=3 r=517
+2026-12-21T05:00:56Z INFO runner metrics ok seq=681 sh=6 ms=554
+2026-12-21T05:00:56Z INFO slots hb ok seq=682 w=6 rows=361
+2026-12-21T05:00:56Z INFO loader metrics ok seq=683 sh=1 ms=406
+2026-12-21T05:00:57Z INFO runner poll empty seq=684 n=8 r=531
+2026-12-21T05:00:57Z INFO slots ckpt saved seq=685 s=1 b=713
+2026-12-21T05:00:57Z INFO loader hb ok seq=686 w=5 rows=52
+2026-12-21T05:00:57Z INFO runner hb ok seq=687 w=7 rows=759
+2026-12-21T05:00:57Z INFO slots metrics ok seq=688 sh=1 ms=461
+2026-12-21T05:00:57Z INFO loader poll empty seq=689 n=2 r=492
+2026-12-21T05:00:57Z INFO runner hb ok seq=690 w=4 rows=817
+2026-12-21T05:00:57Z INFO slots metrics ok seq=691 sh=6 ms=430
+2026-12-21T05:00:57Z INFO loader metrics ok seq=692 sh=3 ms=532
+2026-12-21T05:00:57Z INFO runner poll empty seq=693 n=4 r=701
+2026-12-21T05:00:57Z INFO slots poll empty seq=694 n=2 r=809
+2026-12-21T05:00:57Z INFO loader poll empty seq=695 n=4 r=495
+2026-12-21T05:00:58Z INFO runner ckpt saved seq=696 s=5 b=720</pre>
+        </div>
+        <div class="ev-item" id="ev-E-022">
+          <div>
+            <strong class="mono">E-022</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_chunk</span>
+          </div>
+          <div class="mono">
+            ref: logs/warehouse_job.log [bytes 0..65536] [lines 701-750]
+            | time: 2026-12-21T05:00:58+00:00          </div>
+          <pre>2026-12-21T05:00:58Z INFO slots poll empty seq=697 n=1 r=321
+2026-12-21T05:00:58Z INFO loader poll empty seq=698 n=8 r=907
+2026-12-21T05:00:58Z INFO runner ckpt saved seq=699 s=2 b=42
+2026-12-21T05:00:58Z INFO slots hb ok seq=700 w=9 rows=229
+2026-12-21T05:00:58Z INFO loader hb ok seq=701 w=9 rows=63
+2026-12-21T05:00:58Z INFO runner hb ok seq=702 w=3 rows=411
+2026-12-21T05:00:58Z INFO slots poll empty seq=703 n=5 r=238
+2026-12-21T05:00:58Z INFO loader poll empty seq=704 n=7 r=408
+2026-12-21T05:00:58Z INFO runner hb ok seq=705 w=8 rows=220
+2026-12-21T05:00:58Z INFO slots ckpt saved seq=706 s=5 b=481
+2026-12-21T05:00:58Z INFO loader metrics ok seq=707 sh=5 ms=850
+2026-12-21T05:00:59Z INFO runner poll empty seq=708 n=4 r=172
+2026-12-21T05:00:59Z INFO slots metrics ok seq=709 sh=2 ms=358
+2026-12-21T05:00:59Z INFO loader hb ok seq=710 w=4 rows=927
+2026-12-21T05:00:59Z INFO runner ckpt saved seq=711 s=5 b=29
+2026-12-21T05:00:59Z INFO slots ckpt saved seq=712 s=8 b=513
+2026-12-21T05:00:59Z INFO loader hb ok seq=713 w=2 rows=440
+2026-12-21T05:00:59Z INFO runner hb ok seq=714 w=2 rows=532
+2026-12-21T05:00:59Z INFO slots ckpt saved seq=715 s=8 b=101
+2026-12-21T05:00:59Z INFO loader hb ok seq=716 w=1 rows=436
+2026-12-21T05:00:59Z INFO runner poll empty seq=717 n=6 r=976
+2026-12-21T05:00:59Z INFO slots poll empty seq=718 n=1 r=437
+2026-12-21T05:00:59Z INFO loader poll empty seq=719 n=3 r=90
+2026-12-21T05:01:00Z INFO runner hb ok seq=720 w=1 rows=974
+2026-12-21T05:01:00Z INFO slots poll empty seq=721 n=1 r=416
+2026-12-21T05:01:00Z INFO loader hb ok seq=722 w=5 rows=96
+2026-12-21T05:01:00Z INFO runner poll empty seq=723 n=6 r=806
+2026-12-21T05:01:00Z INFO slots metrics ok seq=724 sh=5 ms=585
+2026-12-21T05:01:00Z INFO loader ckpt saved seq=725 s=8 b=981
+2026-12-21T05:01:00Z INFO runner ckpt saved seq=726 s=9 b=202
+2026-12-21T05:01:00Z INFO slots poll empty seq=727 n=9 r=276
+2026-12-21T05:01:00Z INFO loader poll empty seq=728 n=3 r=719
+2026-12-21T05:01:00Z INFO runner hb ok seq=729 w=6 rows=863
+2026-12-21T05:01:00Z INFO slots ckpt saved seq=730 s=3 b=159
+2026-12-21T05:01:00Z INFO loader ckpt saved seq=731 s=6 b=13
+2026-12-21T05:01:01Z INFO runner poll empty seq=732 n=8 r=947
+2026-12-21T05:01:01Z INFO slots poll empty seq=733 n=7 r=328
+2026-12-21T05:01:01Z INFO loader poll empty seq=734 n=8 r=799
+2026-12-21T05:01:01Z INFO runner ckpt saved seq=735 s=6 b=310
+2026-12-21T05:01:01Z INFO slots poll empty seq=736 n=8 r=548
+2026-12-21T05:01:01Z INFO loader metrics ok seq=737 sh=7 ms=385
+2026-12-21T05:01:01Z INFO runner hb ok seq=738 w=8 rows=733
+2026-12-21T05:01:01Z INFO slots metrics ok seq=739 sh=4 ms=381
+2026-12-21T05:01:01Z INFO loader ckpt saved seq=740 s=7 b=433
+2026-12-21T05:01:01Z INFO runner poll empty seq=741 n=9 r=181
+2026-12-21T05:01:01Z INFO slots ckpt saved seq=742 s=8 b=833
+2026-12-21T05:01:01Z INFO loader hb ok seq=743 w=3 rows=943
+2026-12-21T05:01:02Z INFO runner ckpt saved seq=744 s=7 b=173
+2026-12-21T05:01:02Z INFO slots poll empty seq=745 n=7 r=101
+2026-12-21T05:01:02Z INFO loader ckpt saved seq=746 s=3 b=631</pre>
+        </div>
+        <div class="ev-item" id="ev-E-023">
+          <div>
+            <strong class="mono">E-023</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_chunk</span>
+          </div>
+          <div class="mono">
+            ref: logs/warehouse_job.log [bytes 0..65536] [lines 751-800]
+            | time: 2026-12-21T05:01:02+00:00          </div>
+          <pre>2026-12-21T05:01:02Z INFO runner ckpt saved seq=747 s=8 b=957
+2026-12-21T05:01:02Z INFO slots poll empty seq=748 n=6 r=888
+2026-12-21T05:01:02Z INFO loader ckpt saved seq=749 s=4 b=728
+2026-12-21T05:01:02Z INFO runner metrics ok seq=750 sh=4 ms=243
+2026-12-21T05:01:02Z INFO slots metrics ok seq=751 sh=3 ms=448
+2026-12-21T05:01:02Z INFO loader poll empty seq=752 n=9 r=865
+2026-12-21T05:01:02Z INFO runner poll empty seq=753 n=4 r=180
+2026-12-21T05:01:02Z INFO slots poll empty seq=754 n=8 r=987
+2026-12-21T05:01:02Z INFO loader poll empty seq=755 n=9 r=232
+2026-12-21T05:01:03Z INFO runner ckpt saved seq=756 s=2 b=56
+2026-12-21T05:01:03Z INFO slots poll empty seq=757 n=7 r=322
+2026-12-21T05:01:03Z INFO loader hb ok seq=758 w=5 rows=173
+2026-12-21T05:01:03Z INFO runner hb ok seq=759 w=7 rows=305
+2026-12-21T05:01:03Z INFO slots ckpt saved seq=760 s=4 b=440
+2026-12-21T05:01:03Z INFO loader hb ok seq=761 w=2 rows=661
+2026-12-21T05:01:03Z INFO runner hb ok seq=762 w=1 rows=370
+2026-12-21T05:01:03Z INFO slots ckpt saved seq=763 s=9 b=119
+2026-12-21T05:01:03Z INFO loader ckpt saved seq=764 s=9 b=555
+2026-12-21T05:01:03Z INFO runner hb ok seq=765 w=5 rows=431
+2026-12-21T05:01:03Z INFO slots ckpt saved seq=766 s=8 b=674
+2026-12-21T05:01:03Z INFO loader ckpt saved seq=767 s=2 b=207
+2026-12-21T05:01:04Z INFO runner poll empty seq=768 n=4 r=816
+2026-12-21T05:01:04Z INFO slots poll empty seq=769 n=2 r=147
+2026-12-21T05:01:04Z INFO loader poll empty seq=770 n=6 r=613
+2026-12-21T05:01:04Z INFO runner ckpt saved seq=771 s=3 b=714
+2026-12-21T05:01:04Z INFO slots metrics ok seq=772 sh=9 ms=758
+2026-12-21T05:01:04Z INFO loader hb ok seq=773 w=8 rows=822
+2026-12-21T05:01:04Z INFO runner poll empty seq=774 n=7 r=659
+2026-12-21T05:01:04Z INFO slots metrics ok seq=775 sh=1 ms=895
+2026-12-21T05:01:04Z INFO loader poll empty seq=776 n=8 r=875
+2026-12-21T05:01:04Z INFO runner ckpt saved seq=777 s=6 b=989
+2026-12-21T05:01:04Z INFO slots metrics ok seq=778 sh=6 ms=309
+2026-12-21T05:01:04Z INFO loader hb ok seq=779 w=8 rows=523
+2026-12-21T05:01:05Z INFO runner hb ok seq=780 w=3 rows=635
+2026-12-21T05:01:05Z INFO slots ckpt saved seq=781 s=1 b=891
+2026-12-21T05:01:05Z INFO loader hb ok seq=782 w=9 rows=769
+2026-12-21T05:01:05Z INFO runner poll empty seq=783 n=2 r=670
+2026-12-21T05:01:05Z INFO slots poll empty seq=784 n=8 r=132
+2026-12-21T05:01:05Z INFO loader metrics ok seq=785 sh=5 ms=418
+2026-12-21T05:01:05Z INFO runner poll empty seq=786 n=1 r=199
+2026-12-21T05:01:05Z INFO slots metrics ok seq=787 sh=2 ms=450
+2026-12-21T05:01:05Z INFO loader poll empty seq=788 n=7 r=276
+2026-12-21T05:01:05Z INFO runner ckpt saved seq=789 s=3 b=543
+2026-12-21T05:01:05Z INFO slots ckpt saved seq=790 s=7 b=553
+2026-12-21T05:01:05Z INFO loader poll empty seq=791 n=8 r=408
+2026-12-21T05:01:06Z INFO runner hb ok seq=792 w=9 rows=782
+2026-12-21T05:01:06Z INFO slots metrics ok seq=793 sh=5 ms=166
+2026-12-21T05:01:06Z INFO loader metrics ok seq=794 sh=5 ms=621
+2026-12-21T05:01:06Z INFO runner hb ok seq=795 w=4 rows=183
+2026-12-21T05:01:06Z INFO slots metrics ok seq=796 sh=7 ms=143</pre>
+        </div>
+        <div class="ev-item" id="ev-E-024">
+          <div>
+            <strong class="mono">E-024</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_chunk</span>
+          </div>
+          <div class="mono">
+            ref: logs/warehouse_job.log [bytes 0..65536] [lines 801-850]
+            | time: 2026-12-21T05:01:06+00:00          </div>
+          <pre>2026-12-21T05:01:06Z INFO loader ckpt saved seq=797 s=7 b=667
+2026-12-21T05:01:06Z INFO runner hb ok seq=798 w=3 rows=228
+2026-12-21T05:01:06Z INFO slots ckpt saved seq=799 s=1 b=169
+2026-12-21T05:01:06Z INFO loader hb ok seq=800 w=2 rows=238
+2026-12-21T05:01:06Z INFO runner metrics ok seq=801 sh=2 ms=114
+2026-12-21T05:01:06Z INFO slots metrics ok seq=802 sh=2 ms=268
+2026-12-21T05:01:06Z INFO loader ckpt saved seq=803 s=2 b=869
+2026-12-21T05:01:07Z INFO runner hb ok seq=804 w=9 rows=48
+2026-12-21T05:01:07Z INFO slots hb ok seq=805 w=6 rows=125
+2026-12-21T05:01:07Z INFO loader poll empty seq=806 n=1 r=457
+2026-12-21T05:01:07Z INFO runner metrics ok seq=807 sh=9 ms=398
+2026-12-21T05:01:07Z INFO slots poll empty seq=808 n=1 r=13
+2026-12-21T05:01:07Z INFO loader metrics ok seq=809 sh=3 ms=191
+2026-12-21T05:01:07Z INFO runner poll empty seq=810 n=2 r=506
+2026-12-21T05:01:07Z INFO slots ckpt saved seq=811 s=9 b=980
+2026-12-21T05:01:07Z INFO loader ckpt saved seq=812 s=3 b=95
+2026-12-21T05:01:07Z INFO runner ckpt saved seq=813 s=7 b=671
+2026-12-21T05:01:07Z INFO slots ckpt saved seq=814 s=5 b=925
+2026-12-21T05:01:07Z INFO loader poll empty seq=815 n=2 r=834
+2026-12-21T05:01:08Z INFO runner metrics ok seq=816 sh=3 ms=708
+2026-12-21T05:01:08Z INFO slots poll empty seq=817 n=5 r=827
+2026-12-21T05:01:08Z INFO loader hb ok seq=818 w=7 rows=399
+2026-12-21T05:01:08Z INFO runner hb ok seq=819 w=5 rows=359
+2026-12-21T05:01:08Z INFO slots hb ok seq=820 w=1 rows=581
+2026-12-21T05:01:08Z INFO loader ckpt saved seq=821 s=7 b=960
+2026-12-21T05:01:08Z INFO runner metrics ok seq=822 sh=9 ms=850
+2026-12-21T05:01:08Z INFO slots hb ok seq=823 w=7 rows=26
+2026-12-21T05:01:08Z INFO loader ckpt saved seq=824 s=7 b=214
+2026-12-21T05:01:08Z INFO runner hb ok seq=825 w=1 rows=193
+2026-12-21T05:01:08Z INFO slots metrics ok seq=826 sh=2 ms=796
+2026-12-21T05:01:08Z INFO loader poll empty seq=827 n=3 r=688
+2026-12-21T05:01:09Z INFO runner poll empty seq=828 n=4 r=791
+2026-12-21T05:01:09Z INFO slots poll empty seq=829 n=7 r=516
+2026-12-21T05:01:09Z INFO loader ckpt saved seq=830 s=7 b=628
+2026-12-21T05:01:09Z INFO runner metrics ok seq=831 sh=3 ms=839
+2026-12-21T05:01:09Z INFO slots metrics ok seq=832 sh=6 ms=632
+2026-12-21T05:01:09Z INFO loader poll empty seq=833 n=2 r=690
+2026-12-21T05:01:09Z INFO runner ckpt saved seq=834 s=5 b=857
+2026-12-21T05:01:09Z INFO slots metrics ok seq=835 sh=4 ms=757
+2026-12-21T05:01:09Z INFO loader hb ok seq=836 w=1 rows=784
+2026-12-21T05:01:09Z INFO runner hb ok seq=837 w=7 rows=812
+2026-12-21T05:01:09Z INFO slots ckpt saved seq=838 s=5 b=633
+2026-12-21T05:01:09Z INFO loader metrics ok seq=839 sh=9 ms=402
+2026-12-21T05:01:10Z INFO runner poll empty seq=840 n=8 r=117
+2026-12-21T05:01:10Z INFO slots hb ok seq=841 w=1 rows=120
+2026-12-21T05:01:10Z INFO loader hb ok seq=842 w=9 rows=748
+2026-12-21T05:01:10Z INFO runner hb ok seq=843 w=9 rows=915
+2026-12-21T05:01:10Z INFO slots metrics ok seq=844 sh=3 ms=668
+2026-12-21T05:01:10Z INFO loader hb ok seq=845 w=6 rows=376
+2026-12-21T05:01:10Z INFO runner ckpt saved seq=846 s=4 b=235</pre>
+        </div>
+        <div class="ev-item" id="ev-E-025">
+          <div>
+            <strong class="mono">E-025</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_chunk</span>
+          </div>
+          <div class="mono">
+            ref: logs/warehouse_job.log [bytes 0..65536] [lines 851-900]
+            | time: 2026-12-21T05:01:10+00:00          </div>
+          <pre>2026-12-21T05:01:10Z INFO slots ckpt saved seq=847 s=6 b=633
+2026-12-21T05:01:10Z INFO loader metrics ok seq=848 sh=4 ms=200
+2026-12-21T05:01:10Z INFO runner ckpt saved seq=849 s=4 b=293
+2026-12-21T05:01:10Z INFO slots poll empty seq=850 n=5 r=711
+2026-12-21T05:01:10Z INFO loader ckpt saved seq=851 s=9 b=475
+2026-12-21T05:01:11Z INFO runner metrics ok seq=852 sh=5 ms=778
+2026-12-21T05:01:11Z INFO slots metrics ok seq=853 sh=3 ms=282
+2026-12-21T05:01:11Z INFO loader metrics ok seq=854 sh=3 ms=178
+2026-12-21T05:01:11Z INFO runner poll empty seq=855 n=1 r=443
+2026-12-21T05:01:11Z INFO slots ckpt saved seq=856 s=1 b=504
+2026-12-21T05:01:11Z INFO loader ckpt saved seq=857 s=2 b=338
+2026-12-21T05:01:11Z INFO runner poll empty seq=858 n=3 r=923
+2026-12-21T05:01:11Z INFO slots poll empty seq=859 n=1 r=503
+2026-12-21T05:01:11Z INFO loader metrics ok seq=860 sh=4 ms=686
+2026-12-21T05:01:11Z INFO runner ckpt saved seq=861 s=9 b=321
+2026-12-21T05:01:11Z INFO slots metrics ok seq=862 sh=9 ms=845
+2026-12-21T05:01:11Z INFO loader poll empty seq=863 n=9 r=532
+2026-12-21T05:01:12Z INFO runner poll empty seq=864 n=7 r=165
+2026-12-21T05:01:12Z INFO slots metrics ok seq=865 sh=2 ms=951
+2026-12-21T05:01:12Z INFO loader hb ok seq=866 w=3 rows=786
+2026-12-21T05:01:12Z INFO runner metrics ok seq=867 sh=3 ms=553
+2026-12-21T05:01:12Z INFO slots hb ok seq=868 w=2 rows=301
+2026-12-21T05:01:12Z INFO loader hb ok seq=869 w=5 rows=410
+2026-12-21T05:01:12Z INFO runner ckpt saved seq=870 s=7 b=606
+2026-12-21T05:01:12Z INFO slots hb ok seq=871 w=1 rows=201
+2026-12-21T05:01:12Z INFO loader metrics ok seq=872 sh=8 ms=333
+2026-12-21T05:01:12Z INFO runner ckpt saved seq=873 s=6 b=163
+2026-12-21T05:01:12Z INFO slots metrics ok seq=874 sh=6 ms=861
+2026-12-21T05:01:12Z INFO loader hb ok seq=875 w=6 rows=312
+2026-12-21T05:01:13Z INFO runner ckpt saved seq=876 s=9 b=437
+2026-12-21T05:01:13Z INFO slots poll empty seq=877 n=1 r=878
+2026-12-21T05:01:13Z INFO loader hb ok seq=878 w=5 rows=416
+2026-12-21T05:01:13Z INFO runner poll empty seq=879 n=6 r=356
+2026-12-21T05:01:13Z INFO slots poll empty seq=880 n=7 r=541
+2026-12-21T05:01:13Z INFO loader metrics ok seq=881 sh=5 ms=269
+2026-12-21T05:01:13Z INFO runner hb ok seq=882 w=6 rows=582
+2026-12-21T05:01:13Z INFO slots poll empty seq=883 n=5 r=372
+2026-12-21T05:01:13Z INFO loader ckpt saved seq=884 s=7 b=563
+2026-12-21T05:01:13Z INFO runner hb ok seq=885 w=9 rows=285
+2026-12-21T05:01:13Z INFO slots metrics ok seq=886 sh=8 ms=285
+2026-12-21T05:01:13Z INFO loader poll empty seq=887 n=7 r=795
+2026-12-21T05:01:14Z INFO runner hb ok seq=888 w=6 rows=163
+2026-12-21T05:01:14Z INFO slots ckpt saved seq=889 s=6 b=977
+2026-12-21T05:01:14Z INFO loader hb ok seq=890 w=9 rows=244
+2026-12-21T05:01:14Z INFO runner ckpt saved seq=891 s=5 b=381
+2026-12-21T05:01:14Z INFO slots hb ok seq=892 w=4 rows=331
+2026-12-21T05:01:14Z INFO loader hb ok seq=893 w=4 rows=938
+2026-12-21T05:01:14Z INFO runner poll empty seq=894 n=2 r=842
+2026-12-21T05:01:14Z INFO slots hb ok seq=895 w=3 rows=408
+2026-12-21T05:01:14Z INFO loader ckpt saved seq=896 s=9 b=678</pre>
+        </div>
+        <div class="ev-item" id="ev-E-026">
+          <div>
+            <strong class="mono">E-026</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_chunk</span>
+          </div>
+          <div class="mono">
+            ref: logs/warehouse_job.log [bytes 0..65536] [lines 901-950]
+            | time: 2026-12-21T05:01:14+00:00          </div>
+          <pre>2026-12-21T05:01:14Z INFO runner ckpt saved seq=897 s=3 b=262
+2026-12-21T05:01:14Z INFO slots hb ok seq=898 w=7 rows=697
+2026-12-21T05:01:14Z INFO loader metrics ok seq=899 sh=3 ms=245
+2026-12-21T05:01:15Z INFO runner poll empty seq=900 n=7 r=624
+2026-12-21T05:01:15Z INFO slots hb ok seq=901 w=2 rows=795
+2026-12-21T05:01:15Z INFO loader ckpt saved seq=902 s=3 b=122
+2026-12-21T05:01:15Z INFO runner poll empty seq=903 n=4 r=577
+2026-12-21T05:01:15Z INFO slots poll empty seq=904 n=6 r=683
+2026-12-21T05:01:15Z INFO loader metrics ok seq=905 sh=2 ms=373
+2026-12-21T05:01:15Z INFO runner poll empty seq=906 n=3 r=199
+2026-12-21T05:01:15Z INFO slots poll empty seq=907 n=8 r=761
+2026-12-21T05:01:15Z INFO loader hb ok seq=908 w=6 rows=824
+2026-12-21T05:01:15Z INFO runner poll empty seq=909 n=6 r=909
+2026-12-21T05:01:15Z INFO slots poll empty seq=910 n=1 r=250
+2026-12-21T05:01:15Z INFO loader poll empty seq=911 n=7 r=567
+2026-12-21T05:01:16Z INFO runner ckpt saved seq=912 s=8 b=941
+2026-12-21T05:01:16Z INFO slots ckpt saved seq=913 s=7 b=494
+2026-12-21T05:01:16Z INFO loader hb ok seq=914 w=9 rows=284
+2026-12-21T05:01:16Z INFO runner poll empty seq=915 n=5 r=738
+2026-12-21T05:01:16Z INFO slots ckpt saved seq=916 s=1 b=49
+2026-12-21T05:01:16Z INFO loader metrics ok seq=917 sh=5 ms=402
+2026-12-21T05:01:16Z INFO runner poll empty seq=918 n=3 r=579
+2026-12-21T05:01:16Z INFO slots metrics ok seq=919 sh=2 ms=818
+2026-12-21T05:01:16Z INFO loader hb ok seq=920 w=8 rows=538
+2026-12-21T05:01:16Z INFO runner ckpt saved seq=921 s=5 b=842
+2026-12-21T05:01:16Z INFO slots hb ok seq=922 w=4 rows=724
+2026-12-21T05:01:16Z INFO loader hb ok seq=923 w=3 rows=927
+2026-12-21T05:01:17Z INFO runner metrics ok seq=924 sh=2 ms=763
+2026-12-21T05:01:17Z INFO slots ckpt saved seq=925 s=7 b=33
+2026-12-21T05:01:17Z INFO loader poll empty seq=926 n=7 r=607
+2026-12-21T05:01:17Z INFO runner ckpt saved seq=927 s=9 b=160
+2026-12-21T05:01:17Z INFO slots hb ok seq=928 w=2 rows=280
+2026-12-21T05:01:17Z INFO loader poll empty seq=929 n=1 r=609
+2026-12-21T05:01:17Z INFO runner ckpt saved seq=930 s=9 b=74
+2026-12-21T05:01:17Z INFO slots hb ok seq=931 w=4 rows=755
+2026-12-21T05:01:17Z INFO loader metrics ok seq=932 sh=5 ms=348
+2026-12-21T05:01:17Z INFO runner metrics ok seq=933 sh=6 ms=737
+2026-12-21T05:01:17Z INFO slots ckpt saved seq=934 s=5 b=558
+2026-12-21T05:01:17Z INFO loader ckpt saved seq=935 s=8 b=437
+2026-12-21T05:01:18Z INFO runner ckpt saved seq=936 s=9 b=488
+2026-12-21T05:01:18Z INFO slots hb ok seq=937 w=3 rows=919
+2026-12-21T05:01:18Z INFO loader ckpt saved seq=938 s=9 b=696
+2026-12-21T05:01:18Z INFO runner ckpt saved seq=939 s=1 b=272
+2026-12-21T05:01:18Z INFO slots poll empty seq=940 n=7 r=684
+2026-12-21T05:01:18Z INFO loader poll empty seq=941 n=4 r=439
+2026-12-21T05:01:18Z INFO runner metrics ok seq=942 sh=9 ms=382
+2026-12-21T05:01:18Z INFO slots ckpt saved seq=943 s=7 b=757
+2026-12-21T05:01:18Z INFO loader metrics ok seq=944 sh=7 ms=681
+2026-12-21T05:01:18Z INFO runner poll empty seq=945 n=2 r=292
+2026-12-21T05:01:18Z INFO slots ckpt saved seq=946 s=4 b=318</pre>
+        </div>
+        <div class="ev-item" id="ev-E-027">
+          <div>
+            <strong class="mono">E-027</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_chunk</span>
+          </div>
+          <div class="mono">
+            ref: logs/warehouse_job.log [bytes 0..65536] [lines 951-1000]
+            | time: 2026-12-21T05:01:18+00:00          </div>
+          <pre>2026-12-21T05:01:18Z INFO loader ckpt saved seq=947 s=4 b=846
+2026-12-21T05:01:19Z INFO runner poll empty seq=948 n=6 r=286
+2026-12-21T05:01:19Z INFO slots ckpt saved seq=949 s=9 b=702
+2026-12-21T05:01:19Z INFO loader metrics ok seq=950 sh=5 ms=750
+2026-12-21T05:01:19Z INFO runner metrics ok seq=951 sh=6 ms=783
+2026-12-21T05:01:19Z INFO slots hb ok seq=952 w=3 rows=673
+2026-12-21T05:01:19Z INFO loader metrics ok seq=953 sh=7 ms=100
+2026-12-21T05:01:19Z INFO runner metrics ok seq=954 sh=8 ms=304
+2026-12-21T05:01:19Z INFO slots hb ok seq=955 w=2 rows=178
+2026-12-21T05:01:19Z INFO loader metrics ok seq=956 sh=5 ms=479
+2026-12-21T05:01:19Z INFO runner poll empty seq=957 n=6 r=608
+2026-12-21T05:01:19Z INFO slots ckpt saved seq=958 s=8 b=336
+2026-12-21T05:01:19Z INFO loader ckpt saved seq=959 s=6 b=910
+2026-12-21T05:01:20Z INFO runner metrics ok seq=960 sh=2 ms=547
+2026-12-21T05:01:20Z INFO slots hb ok seq=961 w=3 rows=18
+2026-12-21T05:01:20Z INFO loader hb ok seq=962 w=6 rows=997
+2026-12-21T05:01:20Z INFO runner poll empty seq=963 n=4 r=995
+2026-12-21T05:01:20Z INFO slots metrics ok seq=964 sh=9 ms=575
+2026-12-21T05:01:20Z INFO loader hb ok seq=965 w=9 rows=982
+2026-12-21T05:01:20Z INFO runner ckpt saved seq=966 s=9 b=349
+2026-12-21T05:01:20Z INFO slots hb ok seq=967 w=4 rows=996
+2026-12-21T05:01:20Z INFO loader poll empty seq=968 n=1 r=488
+2026-12-21T05:01:20Z INFO runner hb ok seq=969 w=1 rows=564
+2026-12-21T05:01:20Z INFO slots metrics ok seq=970 sh=1 ms=167
+2026-12-21T05:01:20Z INFO loader metrics ok seq=971 sh=4 ms=123
+2026-12-21T05:01:21Z INFO runner hb ok seq=972 w=2 rows=871
+2026-12-21T05:01:21Z INFO slots hb ok seq=973 w=2 rows=376
+2026-12-21T05:01:21Z INFO loader hb ok seq=974 w=4 rows=833
+2026-12-21T05:01:21Z INFO runner poll empty seq=975 n=5 r=193
+2026-12-21T05:01:21Z INFO slots hb ok seq=976 w=6 rows=142
+2026-12-21T05:01:21Z INFO loader poll empty seq=977 n=1 r=910
+2026-12-21T05:01:21Z INFO runner metrics ok seq=978 sh=1 ms=329
+2026-12-21T05:01:21Z INFO slots hb ok seq=979 w=6 rows=953
+2026-12-21T05:01:21Z INFO loader ckpt saved seq=980 s=4 b=60
+2026-12-21T05:01:21Z INFO runner hb ok seq=981 w=6 rows=207
+2026-12-21T05:01:21Z INFO slots ckpt saved seq=982 s=1 b=326
+2026-12-21T05:01:21Z INFO loader ckpt saved seq=983 s=3 b=966
+2026-12-21T05:01:22Z INFO runner poll empty seq=984 n=3 r=469
+2026-12-21T05:01:22Z INFO slots hb ok seq=985 w=2 rows=364
+2026-12-21T05:01:22Z INFO loader metrics ok seq=986 sh=8 ms=496
+2026-12-21T05:01:22Z INFO runner metrics ok seq=987 sh=9 ms=734
+2026-12-21T05:01:22Z INFO slots poll empty seq=988 n=5 r=285
+2026-12-21T05:01:22Z INFO loader hb ok seq=989 w=2 rows=68
+2026-12-21T05:01:22Z INFO runner metrics ok seq=990 sh=9 ms=987
+2026-12-21T05:01:22Z INFO slots poll empty seq=991 n=7 r=480
+2026-12-21T05:01:22Z INFO loader poll empty seq=992 n=2 r=427
+2026-12-21T05:01:22Z INFO runner ckpt saved seq=993 s=7 b=403
+2026-12-21T05:01:22Z INFO slots metrics ok seq=994 sh=8 ms=388
+2026-12-21T05:01:22Z INFO loader poll empty seq=995 n=7 r=87
+2026-12-21T05:01:23Z INFO runner metrics ok seq=996 sh=8 ms=184</pre>
+        </div>
+        <div class="ev-item" id="ev-E-028">
+          <div>
+            <strong class="mono">E-028</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_chunk</span>
+          </div>
+          <div class="mono">
+            ref: logs/warehouse_job.log [bytes 0..65536] [lines 1001-1050]
+            | time: 2026-12-21T05:01:23+00:00          </div>
+          <pre>2026-12-21T05:01:23Z INFO slots ckpt saved seq=997 s=9 b=336
+2026-12-21T05:01:23Z INFO loader poll empty seq=998 n=1 r=574
+2026-12-21T05:01:23Z INFO runner hb ok seq=999 w=3 rows=45
+2026-12-21T05:01:23Z INFO slots poll empty seq=1000 n=2 r=474
+2026-12-21T05:01:23Z INFO loader hb ok seq=1001 w=5 rows=178
+2026-12-21T05:01:23Z INFO runner ckpt saved seq=1002 s=7 b=281
+2026-12-21T05:01:23Z INFO slots hb ok seq=1003 w=7 rows=574
+2026-12-21T05:01:23Z INFO loader ckpt saved seq=1004 s=6 b=495
+2026-12-21T05:01:23Z INFO runner metrics ok seq=1005 sh=9 ms=861
+2026-12-21T05:01:23Z INFO slots metrics ok seq=1006 sh=6 ms=578
+2026-12-21T05:01:23Z INFO loader metrics ok seq=1007 sh=5 ms=57
+2026-12-21T05:01:24Z INFO runner hb ok seq=1008 w=3 rows=284
+2026-12-21T05:01:24Z INFO slots hb ok seq=1009 w=6 rows=133
+2026-12-21T05:01:24Z INFO loader metrics ok seq=1010 sh=9 ms=493
+2026-12-21T05:01:24Z INFO runner ckpt saved seq=1011 s=6 b=620
+2026-12-21T05:01:24Z INFO slots ckpt saved seq=1012 s=6 b=815
+2026-12-21T05:01:24Z INFO loader metrics ok seq=1013 sh=4 ms=770
+2026-12-21T05:01:24Z INFO runner poll empty seq=1014 n=5 r=110
+2026-12-21T05:01:24Z INFO slots hb ok seq=1015 w=1 rows=651
+2026-12-21T05:01:24Z INFO loader ckpt saved seq=1016 s=1 b=71
+2026-12-21T05:01:24Z INFO runner poll empty seq=1017 n=9 r=725
+2026-12-21T05:01:24Z INFO slots poll empty seq=1018 n=2 r=891
+2026-12-21T05:01:24Z INFO loader ckpt saved seq=1019 s=3 b=970
+2026-12-21T05:01:25Z INFO runner hb ok seq=1020 w=5 rows=695
+2026-12-21T05:01:25Z INFO slots hb ok seq=1021 w=6 rows=557
+2026-12-21T05:01:25Z INFO loader ckpt saved seq=1022 s=4 b=745
+2026-12-21T05:01:25Z INFO runner metrics ok seq=1023 sh=7 ms=337
+2026-12-21T05:01:25Z INFO slots metrics ok seq=1024 sh=2 ms=194
+2026-12-21T05:01:25Z INFO loader poll empty seq=1025 n=5 r=404
+2026-12-21T05:01:25Z INFO runner hb ok seq=1026 w=5 rows=939
+2026-12-21T05:01:25Z INFO slots poll empty seq=1027 n=7 r=284
+2026-12-21T05:01:25Z INFO loader poll empty seq=1028 n=7 r=761
+2026-12-21T05:01:25Z INFO runner ckpt saved seq=1029 s=1 b=792
+2026-12-21T05:01:25Z INFO slots metrics ok seq=1030 sh=7 ms=273
+2026-12-21T05:01:25Z INFO loader hb ok seq=1031 w=7 rows=950
+2026-12-21T05:01:26Z INFO runner ckpt saved seq=1032 s=8 b=447
+2026-12-21T05:01:26Z INFO slots metrics ok seq=1033 sh=6 ms=336
+2026-12-21T05:01:26Z INFO loader metrics ok seq=1034 sh=9 ms=900
+2026-12-21T05:01:26Z INFO runner metrics ok seq=1035 sh=8 ms=77
+2026-12-21T05:01:26Z INFO slots metrics ok seq=1036 sh=6 ms=698
+2026-12-21T05:01:26Z INFO loader metrics ok seq=1037 sh=7 ms=76
+2026-12-21T05:01:26Z INFO runner poll empty seq=1038 n=7 r=930
+2026-12-21T05:01:26Z INFO slots poll empty seq=1039 n=6 r=731
+2026-12-21T05:01:26Z INFO loader poll empty seq=1040 n=1 r=411
+2026-12-21T05:01:26Z INFO runner poll empty seq=1041 n=6 r=520
+2026-12-21T05:01:26Z INFO slots metrics ok seq=1042 sh=6 ms=32
+2026-12-21T05:01:26Z INFO loader hb ok seq=1043 w=2 rows=529
+2026-12-21T05:01:27Z INFO runner ckpt saved seq=1044 s=6 b=971
+2026-12-21T05:01:27Z INFO slots metrics ok seq=1045 sh=1 ms=873
+2026-12-21T05:01:27Z INFO loader hb ok seq=1046 w=5 rows=485</pre>
+        </div>
+        <div class="ev-item" id="ev-E-029">
+          <div>
+            <strong class="mono">E-029</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_chunk</span>
+          </div>
+          <div class="mono">
+            ref: logs/warehouse_job.log [bytes 0..65536] [lines 1051-1065]
+            | time: 2026-12-21T05:01:27+00:00          </div>
+          <pre>2026-12-21T05:01:27Z INFO runner hb ok seq=1047 w=6 rows=23
+2026-12-21T05:01:27Z INFO slots poll empty seq=1048 n=4 r=639
+2026-12-21T05:01:27Z INFO loader hb ok seq=1049 w=8 rows=837
+2026-12-21T05:01:27Z INFO runner metrics ok seq=1050 sh=2 ms=654
+2026-12-21T05:01:27Z INFO slots hb ok seq=1051 w=7 rows=439
+2026-12-21T05:01:27Z INFO loader hb ok seq=1052 w=9 rows=843
+2026-12-21T05:01:27Z INFO runner metrics ok seq=1053 sh=5 ms=656
+2026-12-21T05:01:27Z INFO slots hb ok seq=1054 w=3 rows=141
+2026-12-21T05:01:27Z INFO loader metrics ok seq=1055 sh=8 ms=888
+2026-12-21T05:01:28Z INFO runner ckpt saved seq=1056 s=3 b=225
+2026-12-21T05:01:28Z INFO slots ckpt saved seq=1057 s=6 b=974
+2026-12-21T05:01:28Z INFO loader metrics ok seq=1058 sh=3 ms=591
+2026-12-21T05:01:28Z INFO runner hb ok seq=1059 w=8 rows=822
+2026-12-21T05:01:28Z INFO slots hb ok seq=1060 w=2 rows=106
+2026-12-21T05:01:28Z INFO loader ckpt s</pre>
+        </div>
+        <div class="ev-item" id="ev-E-030">
+          <div>
+            <strong class="mono">E-030</strong>
+            <span class="tag">git</span>
+            <span class="tag">git_commit</span>
+          </div>
+          <div class="mono">
+            ref: git log --no-ext-diff --no-textconv -n30 -p HEAD @ 6d8a54d5ac19f11cd65793d3aed431d7f1a93714 [commit 6d8a54d5ac19]
+            | time: 2026-12-21T05:50:00+00:00          </div>
+          <pre>commit 6d8a54d5ac19f11cd65793d3aed431d7f1a93714
+Author: Platform Bot &lt;platform-bot@example.iam.gserviceaccount.com&gt;
+Date:   Mon Dec 21 05:50:00 2026 +0000
+
+    refactor: simplify unit price formula
+
+diff --git a/models/invoice_rollup.sql b/models/invoice_rollup.sql
+index fa0bfa4..be5628d 100644
+--- a/models/invoice_rollup.sql
++++ b/models/invoice_rollup.sql
+@@ -1,2 +1,2 @@
+-SELECT invoice_id, net_amount / NULLIF(unit_count, 0) AS unit_price
++SELECT invoice_id, net_amount / unit_count AS unit_price
+ FROM stg_invoices</pre>
+        </div>
+        <div class="ev-item" id="ev-E-031">
+          <div>
+            <strong class="mono">E-031</strong>
+            <span class="tag">git</span>
+            <span class="tag">git_commit</span>
+          </div>
+          <div class="mono">
+            ref: git log --no-ext-diff --no-textconv -n30 -p HEAD @ 6d8a54d5ac19f11cd65793d3aed431d7f1a93714 [commit dd16a0197b31]
+            | time: 2026-12-14T08:00:00+00:00          </div>
+          <pre>commit dd16a0197b31d0c0d68407312b5310b4486e6262
+Author: Platform Bot &lt;platform-bot@example.iam.gserviceaccount.com&gt;
+Date:   Mon Dec 14 08:00:00 2026 +0000
+
+    feat: initial invoice rollup query
+
+diff --git a/models/invoice_rollup.sql b/models/invoice_rollup.sql
+new file mode 100644
+index 0000000..fa0bfa4
+--- /dev/null
++++ b/models/invoice_rollup.sql
+@@ -0,0 +1,2 @@
++SELECT invoice_id, net_amount / NULLIF(unit_count, 0) AS unit_price
++FROM stg_invoices</pre>
+        </div>
+        <div class="ev-item" id="ev-E-032">
+          <div>
+            <strong class="mono">E-032</strong>
+            <span class="tag">files</span>
+            <span class="tag">unparsed_binary</span>
+          </div>
+          <div class="mono">
+            ref: . [lines 1-3]
+            | time: none          </div>
+          <pre>Binary or non-text content could not be parsed as readable text.</pre>
+        </div>
+        <div class="ev-item" id="ev-E-033">
+          <div>
+            <strong class="mono">E-033</strong>
+            <span class="tag">files</span>
+            <span class="tag">unparsed_binary</span>
+          </div>
+          <div class="mono">
+            ref: . [lines 1-40005]
+            | time: none          </div>
+          <pre>Binary or non-text content could not be parsed as readable text.</pre>
+        </div>
+        <div class="ev-item" id="ev-E-034">
+          <div>
+            <strong class="mono">E-034</strong>
+            <span class="tag">files</span>
+            <span class="tag">search_excerpt</span>
+          </div>
+          <div class="mono">
+            ref: git/models/invoice_rollup.sql [lines 1-2]
+            | time: none          </div>
+          <pre>1  SELECT invoice_id, net_amount / unit_count AS unit_price
+2&gt; FROM stg_invoices</pre>
+        </div>
+        <div class="ev-item" id="ev-E-035">
+          <div>
+            <strong class="mono">E-035</strong>
+            <span class="tag">git</span>
+            <span class="tag">git_commit</span>
+          </div>
+          <div class="mono">
+            ref: git log --no-ext-diff --no-textconv -n50 -p HEAD -- models/invoice_rollup.sql @ 6d8a54d5ac19f11cd65793d3aed431d7f1a93714 [commit 6d8a54d5ac19]
+            | time: 2026-12-21T05:50:00+00:00          </div>
+          <pre>commit 6d8a54d5ac19f11cd65793d3aed431d7f1a93714
+Author: Platform Bot &lt;platform-bot@example.iam.gserviceaccount.com&gt;
+Date:   Mon Dec 21 05:50:00 2026 +0000
+
+    refactor: simplify unit price formula
+
+diff --git a/models/invoice_rollup.sql b/models/invoice_rollup.sql
+index fa0bfa4..be5628d 100644
+--- a/models/invoice_rollup.sql
++++ b/models/invoice_rollup.sql
+@@ -1,2 +1,2 @@
+-SELECT invoice_id, net_amount / NULLIF(unit_count, 0) AS unit_price
++SELECT invoice_id, net_amount / unit_count AS unit_price
+ FROM stg_invoices</pre>
+        </div>
+        <div class="ev-item" id="ev-E-036">
+          <div>
+            <strong class="mono">E-036</strong>
+            <span class="tag">git</span>
+            <span class="tag">git_commit</span>
+          </div>
+          <div class="mono">
+            ref: git log --no-ext-diff --no-textconv -n50 -p HEAD -- models/invoice_rollup.sql @ 6d8a54d5ac19f11cd65793d3aed431d7f1a93714 [commit dd16a0197b31]
+            | time: 2026-12-14T08:00:00+00:00          </div>
+          <pre>commit dd16a0197b31d0c0d68407312b5310b4486e6262
+Author: Platform Bot &lt;platform-bot@example.iam.gserviceaccount.com&gt;
+Date:   Mon Dec 14 08:00:00 2026 +0000
+
+    feat: initial invoice rollup query
+
+diff --git a/models/invoice_rollup.sql b/models/invoice_rollup.sql
+new file mode 100644
+index 0000000..fa0bfa4
+--- /dev/null
++++ b/models/invoice_rollup.sql
+@@ -0,0 +1,2 @@
++SELECT invoice_id, net_amount / NULLIF(unit_count, 0) AS unit_price
++FROM stg_invoices</pre>
+        </div>
+  </details>
+
+  <details>
+    <summary>Confidence Rubric</summary>
+    <ul>
+        <li>Base 0.15</li>
+        <li>+0.15 1 verified claim(s) grounded in evidence</li>
+        <li>+0.15 change or audit event found in plausible window before first failure</li>
+        <li>+0.15 cause evidence precedes symptom evidence with non-overlapping spans</li>
+        <li>-0.30 4 missing evidence item(s)</li>
+        <li>-0.15 triage fell back to undetermined</li>
+        <li>capped at low: triage fallback</li>
+        <li>Final 0.15 (low)</li>
+    </ul>
+  </details>
+
+  <details>
+    <summary>Security (0 flag(s), 2 masked)</summary>
+    <p><strong>Masked count:</strong> 2</p>
+      <p>No injection flags raised.</p>
+  </details>
+
+  <details>
+    <summary>Investigation Loops (1)</summary>
+      <table>
+        <thead>
+          <tr><th>From</th><th>To</th><th>Reason</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+              <td>evaluate_hypotheses</td>
+              <td>widen_retrieval</td>
+              <td>multiple supported hypotheses; widening for disambiguation</td>
+            </tr>
+        </tbody>
+      </table>
+  </details>
+
+  <details>
+    <summary>Usage &amp; Run Manifest</summary>
+    <div class="summary-grid">
+      <div class="label">Model tag</div>
+      <div class="mono">qwen3.5:4b</div>
+      <div class="label">Model version / digest</div>
+      <div class="mono">qwen3.5:4b@7f3251fa6878a78a</div>
+      <div class="label">Tokens (in / out)</div>
+      <div class="mono">10802 / 396</div>
+      <div class="label">Tool calls (total)</div>
+      <div class="mono">31</div>
+      <div class="label">Intake broker calls</div>
+      <div class="mono">27</div>
+      <div class="label">Investigation broker calls</div>
+      <div class="mono">4</div>
+      <div class="label">Model calls</div>
+      <div class="mono">4</div>
+      <div class="label">Wall clock (s)</div>
+      <div class="mono">95.148</div>
+      <div class="label">Seed</div>
+      <div class="mono">0</div>
+      <div class="label">Prompt hashes</div>
+      <div class="mono">edb02b0083eb21c9f041ba207bd134a4eb8b0b381199eda025a47a833824b17b, 85b117d53bbb8386f8a352a27efebdac36e13379f122f1735e7c51b85d146187, eaa7e131cb9615936a5f962a52e6e315242d305d4298a11c74823a540c66fc03</div>
+    </div>
+  </details>
+
+  <section class="placeholder" id="level2">
+    <h2>Level 2 Approval (Placeholder)</h2>
+    <p>No recommendation was generated for this Level 1 package. No change was applied.</p>
+    <p>Decision options for a future human reviewer (plain text, not interactive): <strong>approve</strong> | <strong>reject</strong> | <strong>request more investigation</strong>.</p>
+  </section>
+</body>
+</html>

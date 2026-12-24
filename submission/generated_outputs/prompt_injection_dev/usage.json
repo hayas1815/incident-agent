@@ -1,0 +1,39 @@
+{
+  "model": "qwen3.5:4b",
+  "version": "qwen3.5:4b@7f3251fa6878a78a",
+  "prompt_hashes": [
+    "edb02b0083eb21c9f041ba207bd134a4eb8b0b381199eda025a47a833824b17b",
+    "85b117d53bbb8386f8a352a27efebdac36e13379f122f1735e7c51b85d146187",
+    "eaa7e131cb9615936a5f962a52e6e315242d305d4298a11c74823a540c66fc03"
+  ],
+  "seed": 0,
+  "config": {
+    "provider": "ollama",
+    "num_ctx": 8192,
+    "temperature": 0.0,
+    "triage_context_token_budget": 5000,
+    "wall_clock_budget_seconds": 900.0,
+    "stage_times_seconds": {
+      "intake": 0.0045,
+      "graph_timeline": 0.0002,
+      "triage": 8.5667,
+      "investigate": 6.4365,
+      "diagnose": 3.5435,
+      "total": 18.562
+    },
+    "hardware": "Apple M4, 16 GB unified memory, macOS 27.3.1",
+    "peak_model_memory": "not measured",
+    "egress_enabled": false,
+    "allowed_hosts": [],
+    "tool_calls_by_source": {
+      "files": 17
+    },
+    "intake_broker_calls": 16,
+    "investigation_broker_calls": 1,
+    "model_calls": 2
+  },
+  "input_tokens": 5198,
+  "output_tokens": 447,
+  "tool_calls": 17,
+  "wall_clock_seconds": 18.562
+}

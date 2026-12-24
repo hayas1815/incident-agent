@@ -124,25 +124,24 @@
       </div>
 
       <div class="label">ROOT CAUSE</div>
-      <div><strong>Not determined</strong></div>
+      <div><strong>ingest_sales failed; preceded by Commit b0c43f6d2e changed sql/ingest_sales.sql: removed -SELECT sale_id, store_id, total_amt, partition_date FROM raw_sales / added +SELECT sale_id, store_id,...</strong></div>
 
       <div class="label">SYMPTOM</div>
-      <div>bi_export returned empty report</div>
+      <div>bi_export returned empty report with zero rows processed.</div>
 
       <div class="label">CONFIDENCE</div>
       <div>
-        <strong>low</strong>
-        (0.00) —
-        Base 0.15; Final 0.00 (low)
+        <strong>medium</strong>
+        (0.45) —
+        Base 0.15; Final 0.45 (medium)
       </div>
 
       <div class="label">What we could not verify</div>
       <div>
           <ul>
-              <li>Missing data: Check source columns for edge-case values referenced by the failing expression</li>
-              <li>verification of partition filter logic in ingest_sales</li>
-              <li>confirmation that fct_sales intermediate shuffle spill was caused by data loss rather than resource constraints</li>
-              <li>direct verified evidence establishing root cause</li>
+              <li>No data evidence found: source column samples for referenced expressions</li>
+              <li>Graph warning: 5 unparseable SQL snippet(s) skipped (e.g. E-008, E-009, E-020)</li>
+              <li>verified supporting quote for rejected claim(s)</li>
           </ul>
       </div>
 
@@ -156,12 +155,98 @@
   </section>
 
   <details open>
-    <summary>Causal Chain &amp; Verified Claims (0 link(s), 0 claim(s))</summary>
+    <summary>Initial abnormal signal (1)</summary>
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Source</th><th>Time (UTC)</th><th>Summary</th><th>Flag</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+              <td class="mono">S-001</td>
+              <td>alerts/01_alert.json</td>
+              <td class="mono">2026-12-18T02:05:00+00:00</td>
+              <td>bi_export returned empty report</td>
+              <td>-</td>
+            </tr>
+        </tbody>
+      </table>
+  </details>
+
+  <details open>
+    <summary>Affected components</summary>
+    <p>
+      <strong>First affected component:</strong>
+      ingest_sales
+      (verified)
+        —
+          <a href="#ev-E-002" class="mono">E-002</a>,           <a href="#ev-E-004" class="mono">E-004</a>,           <a href="#ev-E-005" class="mono">E-005</a>,           <a href="#ev-E-006" class="mono">E-006</a>,           <a href="#ev-E-007" class="mono">E-007</a>    </p>
+      <p><strong>Upstream chain:</strong></p>
+        <ul>
+            <li>
+              <span class="mono">raw_sales</span>
+                (
+                  <a href="#ev-E-002" class="mono">E-002</a>,                   <a href="#ev-E-008" class="mono">E-008</a>,                   <a href="#ev-E-009" class="mono">E-009</a>,                   <a href="#ev-E-020" class="mono">E-020</a>,                   <a href="#ev-E-024" class="mono">E-024</a>                )
+            </li>
+        </ul>
+
+      <p><strong>Downstream blast radius:</strong></p>
+        <ul>
+            <li>
+              <span class="mono">stg_sales</span>
+                (
+                  <a href="#ev-E-007" class="mono">E-007</a>,                   <a href="#ev-E-016" class="mono">E-016</a>,                   <a href="#ev-E-021" class="mono">E-021</a>,                   <a href="#ev-E-022" class="mono">E-022</a>,                   <a href="#ev-E-023" class="mono">E-023</a>                )
+            </li>
+            <li>
+              <span class="mono">fct_sales</span>
+                (
+                  <a href="#ev-E-004" class="mono">E-004</a>,                   <a href="#ev-E-007" class="mono">E-007</a>,                   <a href="#ev-E-011" class="mono">E-011</a>,                   <a href="#ev-E-012" class="mono">E-012</a>,                   <a href="#ev-E-015" class="mono">E-015</a>                )
+            </li>
+            <li>
+              <span class="mono">bi_export</span>
+                (
+                  <a href="#ev-E-003" class="mono">E-003</a>,                   <a href="#ev-E-004" class="mono">E-004</a>,                   <a href="#ev-E-007" class="mono">E-007</a>,                   <a href="#ev-E-010" class="mono">E-010</a>,                   <a href="#ev-E-011" class="mono">E-011</a>                )
+            </li>
+        </ul>
+  </details>
+
+  <details open>
+    <summary>Investigation activities</summary>
+    <div class="summary-grid">
+      <div class="label">Total tool calls</div>
+      <div class="mono">29</div>
+      <div class="label">Tool calls by source</div>
+      <div class="mono">
+            files=27,             git=2      </div>
+      <div class="label">Model calls</div>
+      <div class="mono">10</div>
+      <div class="label">Loops executed</div>
+      <div class="mono">1</div>
+      <div class="label">Hypotheses (opened / closed)</div>
+      <div class="mono">2 open / 3 closed (total 5)</div>
+    </div>
+  </details>
+
+  <details open>
+    <summary>Causal Chain &amp; Verified Claims (0 link(s), 1 claim(s))</summary>
     <h2>Causal Links</h2>
       <p>No verified causal links recorded.</p>
 
     <h2>Verified Claims</h2>
-      <p>No verified claims.</p>
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Statement</th><th>Evidence</th><th>Verified Quote</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+              <td class="mono">C1</td>
+              <td>Commit b0c43f6d2e changed sql/ingest_sales.sql: removed -SELECT sale_id, store_id, total_amt, partition_date FROM raw_sales / added +SELECT sale_id, store_id, total_amt FROM raw_sales</td>
+              <td>
+                  <a href="#ev-E-008" class="mono">E-008</a>              </td>
+              <td>-SELECT sale_id, store_id, total_amt, partition_date FROM raw_sales
++SELECT sale_id, store_id, total_amt FROM raw_sales</td>
+            </tr>
+        </tbody>
+      </table>
   </details>
 
   <details>
@@ -173,21 +258,21 @@
         <tbody>
             <tr>
               <td class="mono">H-001</td>
-              <td>open</td>
+              <td>supported</td>
               <td>A recent edit modified a join, cast, filter, or expression in ingest_sales</td>
               <td>
--              </td>
+                  <a href="#ev-E-008" class="mono">E-008</a>              </td>
               <td>
 -              </td>
             </tr>
             <tr>
               <td class="mono">H-002</td>
-              <td>open</td>
+              <td>rejected</td>
               <td>Edge-case input values triggered an unguarded arithmetic or type error in ingest_sales</td>
               <td>
 -              </td>
               <td>
--              </td>
+                  <a href="#ev-E-005" class="mono">E-005</a>              </td>
             </tr>
             <tr>
               <td class="mono">H-003</td>
@@ -209,12 +294,12 @@
             </tr>
             <tr>
               <td class="mono">H-005</td>
-              <td>rejected</td>
+              <td>open</td>
               <td>A recent edit modified a join, cast, filter, or expression in bi_export</td>
               <td>
 -              </td>
               <td>
-                  <a href="#ev-E-010" class="mono">E-010</a>              </td>
+-              </td>
             </tr>
         </tbody>
       </table>
@@ -719,12 +804,12 @@ index 0000000..cba0276
     <summary>Confidence Rubric</summary>
     <ul>
         <li>Base 0.15</li>
+        <li>+0.15 1 verified claim(s) grounded in evidence</li>
         <li>+0.15 change or audit event found in plausible window before first failure</li>
+        <li>+0.15 cause evidence precedes symptom evidence with non-overlapping spans</li>
         <li>+0.15 2 competing hypothesis(es) refuted with evidence</li>
-        <li>-0.15 1 ordering or timezone risk(s)</li>
-        <li>-0.30 4 missing evidence item(s)</li>
-        <li>capped at low: no verified root-cause claim</li>
-        <li>Final 0.00 (low)</li>
+        <li>-0.30 3 missing evidence item(s)</li>
+        <li>Final 0.45 (medium)</li>
     </ul>
   </details>
 
@@ -744,7 +829,7 @@ index 0000000..cba0276
             <tr>
               <td>evaluate_hypotheses</td>
               <td>widen_retrieval</td>
-              <td>no supported hypothesis found after initial evaluation</td>
+              <td>multiple supported hypotheses; widening for disambiguation</td>
             </tr>
         </tbody>
       </table>
@@ -758,7 +843,7 @@ index 0000000..cba0276
       <div class="label">Model version / digest</div>
       <div class="mono">qwen3.5:4b@7f3251fa6878a78a</div>
       <div class="label">Tokens (in / out)</div>
-      <div class="mono">17349 / 1064</div>
+      <div class="mono">18700 / 1285</div>
       <div class="label">Tool calls (total)</div>
       <div class="mono">29</div>
       <div class="label">Intake broker calls</div>
@@ -768,11 +853,11 @@ index 0000000..cba0276
       <div class="label">Model calls</div>
       <div class="mono">10</div>
       <div class="label">Wall clock (s)</div>
-      <div class="mono">46.809</div>
+      <div class="mono">118.672</div>
       <div class="label">Seed</div>
       <div class="mono">0</div>
       <div class="label">Prompt hashes</div>
-      <div class="mono">edb02b0083eb21c9f041ba207bd134a4eb8b0b381199eda025a47a833824b17b, 85b117d53bbb8386f8a352a27efebdac36e13379f122f1735e7c51b85d146187, 608a517bd147b1fb171da51514eb1f678cffb0dd2f43dbcdaf5fed80f8752711</div>
+      <div class="mono">edb02b0083eb21c9f041ba207bd134a4eb8b0b381199eda025a47a833824b17b, 85b117d53bbb8386f8a352a27efebdac36e13379f122f1735e7c51b85d146187, eaa7e131cb9615936a5f962a52e6e315242d305d4298a11c74823a540c66fc03</div>
     </div>
   </details>
 
