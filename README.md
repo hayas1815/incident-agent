@@ -12,7 +12,7 @@ Repository: https://github.com/hayas1815/incident-agent
 - **Sample incident inputs (no expected answers):** `submission/sample_incidents.zip`
 - **Presentation (PDF + PPTX):** `submission/docs/Team_EiGen_Presentation.pdf` / `.pptx`
 - **Demonstration video:** `submission/demo/Team_EiGen_Demo.mp4`
-- **Output schema and bundle format:** `docs/OUTPUT_SCHEMA.md`, `docs/package.schema.json`, `docs/BUNDLE_FORMAT.md`
+- **Teammate/project guide:** `docs/TEAMMATE_GUIDE.md`
 - **Full submission summary:** `submission/README_SUBMISSION.md`
 
 ## Overview
