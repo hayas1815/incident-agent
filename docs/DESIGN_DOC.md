@@ -1,6 +1,6 @@
 # Incident Intelligence Agent: Technical Design Document
 
-**Team EiGen · IITM FedEx SMART Center Hackathon (SHAASTRA 2027, Self-Healing Platform) · Level 1 submission**  
+**Team EiGen · IITM FedEx SMART Center Hackathon (SHAASTRA 2027, Self-Healing Platform) · Level 1 + Level 2 submission**  
 Karthika I, Keerthanadevi Murugan, Deepan Ananda Kumar A, Hayagreevan K · github.com/hayas1815/incident-agent
 
 *(A PDF version of this document, `Technical_Design_Document.pdf`, is included in `docs/`.)*
@@ -12,8 +12,7 @@ audit events, lineage, git history, past incidents). It decides whether the sign
 classifies it, investigates competing hypotheses with read-only tools, and emits a diagnosis with a causal
 chain, a computed confidence and a list of missing evidence, as JSON, a plain HTML page and a reasoning
 trace. Level 1 (Observe, Detect, Investigate, Diagnose) is implemented. The output schema already contains
-the Level 2 fields (recommendation, risks, validation, rollback, approval gate), but no remediation step is
-implemented in this submission and the gate is always PENDING.
+The project implements both levels: Level 1 detection/diagnosis and Level 2 recommendation/human approval. The recommendation is deterministic and evidence-grounded, but it is never applied. The approval gate remains PENDING and review decisions are stored separately.
 
 Design principle: **code decides what is looked at and what is accepted; the model judges and words.**
 Concretely: (a) the model never chooses a tool, path, query or commit; (b) every claim passes a deterministic
@@ -149,7 +148,7 @@ SQLite and git sources; live cloud connectors are future work.
 - Test bundles are small, so intake usually captures everything. The gather and widening machinery is
   exercised by tests and traces, but we have not yet demonstrated its benefit on very large logs
   (multi-megabyte files whose key line sits deep inside).
-- Level 2 (recommendation, validation plan, rollback, approval decision handling) is not implemented. The
+- Level 2 recommendation generation is implemented deterministically and evidence-grounded. The package schema requires PROPOSED_NOT_APPLIED and the gate remains PENDING; approval decisions are stored separately and never apply changes.
   approval gate is a fixed PENDING field.
 
 ## 10. Reproducibility and attribution

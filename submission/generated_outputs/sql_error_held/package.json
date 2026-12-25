@@ -496,7 +496,7 @@
   "diagnosis": {
     "symptom": "Weekly ledger summary job failed with a division by zero error in the warehouse step.",
     "root_cause": "ledger_rollup_model (ledger_rollup.sql) root cause: -SELECT account_id, gross_amt / NULLIF(discount_cnt, 0) AS avg_disc / +SELECT account_id, gross_amt / discount_cnt AS avg_disc (removed/omitted); Division by zero: 100 / 0\", \"severity\": \"ERROR\", \"timestamp\": \"2026-12",
-    "summary": "A recent code change removed NULLIF protection for discount_cnt, causing a division by zero error when processing records with zero discounts.",
+    "summary": "A recent code change removed NULLIF protection for discount_cnt, causing a division by zero error when processing accounts with zero discounts.",
     "claims": [
       {
         "id": "C1",
@@ -546,7 +546,29 @@
     "injection_flags": [],
     "masked_count": 0
   },
-  "recommendation": null,
+  "recommendation": {
+    "id": "R-001",
+    "action_type": "code",
+    "target": "ledger_rollup_model",
+    "proposed_change": "Restore the last verified expression/contract for ledger_rollup_model, or add an explicit guard, then deploy through a bounded review.",
+    "rationale": "The verified diagnosis links ledger_rollup_model to sql_or_transformation_error; the playbook guideline is: Revert the offending query change or restore explicit type/value guards; Validate transformation output on a bounded test slice before rollout",
+    "risks": [
+      "Restoring an older expression can reintroduce another historical defect.",
+      "Changing the contract can affect downstream consumers."
+    ],
+    "impacted_components": [
+      "ledger_rollup_model"
+    ],
+    "validation_plan": "Run the failing ledger_rollup_model job on a bounded copy of the last known-good and failing input slices; compare rows, nulls, types, and downstream totals.",
+    "rollback": "Restore the exact prior ledger_rollup_model revision or contract and rerun the bounded validation slice before any broader rollout.",
+    "evidence_ids": [
+      "E-012",
+      "E-014",
+      "E-006",
+      "E-023"
+    ],
+    "status": "PROPOSED_NOT_APPLIED"
+  },
   "approval_gate": {
     "decision": "PENDING",
     "reviewer": null,
@@ -569,12 +591,12 @@
       "triage_context_token_budget": 5000,
       "wall_clock_budget_seconds": 900.0,
       "stage_times_seconds": {
-        "intake": 0.0318,
+        "intake": 0.0311,
         "graph_timeline": 0.0012,
-        "triage": 11.993,
-        "investigate": 28.6894,
-        "diagnose": 13.0147,
-        "total": 53.7412
+        "triage": 11.2397,
+        "investigate": 14.3933,
+        "diagnose": 4.8043,
+        "total": 30.4806
       },
       "hardware": "Apple M4, 16 GB unified memory, macOS 27.3.1",
       "peak_model_memory": "not measured",
@@ -589,8 +611,8 @@
       "model_calls": 4
     },
     "input_tokens": 12553,
-    "output_tokens": 677,
+    "output_tokens": 683,
     "tool_calls": 31,
-    "wall_clock_seconds": 53.7412
+    "wall_clock_seconds": 30.4806
   }
 }

@@ -210,12 +210,12 @@
       "triage_context_token_budget": 5000,
       "wall_clock_budget_seconds": 900.0,
       "stage_times_seconds": {
-        "intake": 0.003,
+        "intake": 0.0031,
         "graph_timeline": 0.0002,
-        "triage": 11.4933,
-        "investigate": 11.7931,
-        "diagnose": 5.3899,
-        "total": 28.6901
+        "triage": 13.2358,
+        "investigate": 5.2052,
+        "diagnose": 4.3638,
+        "total": 22.8187
       },
       "hardware": "Apple M4, 16 GB unified memory, macOS 27.3.1",
       "peak_model_memory": "not measured",
@@ -231,6 +231,6 @@
     "input_tokens": 4488,
     "output_tokens": 465,
     "tool_calls": 16,
-    "wall_clock_seconds": 28.6901
+    "wall_clock_seconds": 22.8187
   }
 }

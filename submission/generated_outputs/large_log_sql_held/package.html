@@ -2038,7 +2038,7 @@ index 0000000..fa0bfa4
       <div class="label">Model calls</div>
       <div class="mono">4</div>
       <div class="label">Wall clock (s)</div>
-      <div class="mono">30.770</div>
+      <div class="mono">29.663</div>
       <div class="label">Seed</div>
       <div class="mono">0</div>
       <div class="label">Prompt hashes</div>
@@ -2047,9 +2047,19 @@ index 0000000..fa0bfa4
   </details>
 
   <section class="placeholder" id="level2">
-    <h2>Level 2 Approval (Placeholder)</h2>
-    <p>No recommendation was generated for this Level 1 package. No change was applied.</p>
-    <p>Decision options for a future human reviewer (plain text, not interactive): <strong>approve</strong> | <strong>reject</strong> | <strong>request more investigation</strong>.</p>
+    <h2>Level 2 Recommendation</h2>
+      <div class="grid2">
+        <div><h3>Proposed action — NOT APPLIED</h3><p><strong>Restore the last verified expression/contract for sql_or_transformation_error, or add an explicit guard, then deploy through a bounded review.</strong></p>
+        <p><strong>Target:</strong> sql_or_transformation_error · <strong>Type:</strong> code</p>
+        <p><strong>Rationale:</strong> The verified diagnosis links sql_or_transformation_error to sql_or_transformation_error; the playbook guideline is: Revert the offending query change or restore explicit type/value guards; Validate transformation output on a bounded test slice before rollout</p></div>
+        <div><h3>Impact & risks</h3><ul><li>Restoring an older expression can reintroduce another historical defect.</li><li>Changing the contract can affect downstream consumers.</li></ul>
+        <p><strong>Impacted components:</strong> sql_or_transformation_error</p></div>
+      </div>
+      <h3>Validation plan</h3><p>Run the failing sql_or_transformation_error job on a bounded copy of the last known-good and failing input slices; compare rows, nulls, types, and downstream totals.</p>
+      <h3>Rollback</h3><p>Restore the exact prior sql_or_transformation_error revision or contract and rerun the bounded validation slice before any broader rollout.</p>
+      <h3>Evidence IDs</h3><p>E-030, E-004, E-038, E-006, E-005, E-007</p>
+      <p><strong>Status:</strong> PROPOSED_NOT_APPLIED — no system or data change was applied.</p>
+    <div class="gate"><strong>Human approval gate:</strong> PENDING — decision options are approve | reject | request more investigation.</div>
   </section>
 </body>
 </html>

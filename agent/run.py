@@ -234,6 +234,12 @@ def run_pipeline(
         else f"Incident {resolved.name}"
     )
     manifest = gov.run_manifest()
+    selected_playbook = None
+    for pid in triage_res.playbook_ids:
+        if pid in playbooks:
+            selected_playbook = playbooks[pid]
+            break
+
     pkg = build_package(
         incident_id=resolved.name,
         title=title,
@@ -265,6 +271,7 @@ def run_pipeline(
             "allowed_hosts": list(cfg.get("allowed_hosts") or []),
             "tool_calls_by_source": _count_calls_by_source(inv_res, intake_report.audit_log),
         },
+        playbook=selected_playbook,
         input_tokens=gov.usage.input_tokens,
         output_tokens=gov.usage.output_tokens,
         wall_clock_seconds=total_wall,

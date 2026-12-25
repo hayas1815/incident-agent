@@ -102,10 +102,8 @@
     },
     {
       "step": "evaluate_hypothesis",
-      "detail": "H-004 -> refutes (E-004)",
-      "evidence_ids": [
-        "E-004"
-      ],
+      "detail": "H-004 -> inconclusive",
+      "evidence_ids": [],
       "loop": 0
     },
     {
@@ -222,7 +220,7 @@
   "audit_log": [
     {
       "seq": 1,
-      "timestamp": "2026-12-25T03:09:52.678055Z",
+      "timestamp": "2026-12-25T14:37:02.300995Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -233,7 +231,7 @@
     },
     {
       "seq": 2,
-      "timestamp": "2026-12-25T03:09:52.683122Z",
+      "timestamp": "2026-12-25T14:37:02.310025Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -244,7 +242,7 @@
     },
     {
       "seq": 3,
-      "timestamp": "2026-12-25T03:09:52.687672Z",
+      "timestamp": "2026-12-25T14:37:02.317081Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -255,7 +253,7 @@
     },
     {
       "seq": 4,
-      "timestamp": "2026-12-25T03:09:52.691955Z",
+      "timestamp": "2026-12-25T14:37:02.323393Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -266,7 +264,7 @@
     },
     {
       "seq": 5,
-      "timestamp": "2026-12-25T03:09:52.696900Z",
+      "timestamp": "2026-12-25T14:37:02.328050Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -277,7 +275,7 @@
     },
     {
       "seq": 6,
-      "timestamp": "2026-12-25T03:09:52.700777Z",
+      "timestamp": "2026-12-25T14:37:02.332661Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -288,7 +286,7 @@
     },
     {
       "seq": 7,
-      "timestamp": "2026-12-25T03:10:34.242008Z",
+      "timestamp": "2026-12-25T14:37:29.399174Z",
       "verb": "list",
       "source": "git",
       "arguments": {

@@ -250,8 +250,8 @@
         "content": "Binary or non-text content could not be parsed as readable text.",
         "timestamp": null,
         "metadata": {
-          "byte_length": 375,
-          "reference": ". [lines 1-4]"
+          "byte_length": 340,
+          "reference": ". [lines 2-6]"
         }
       },
       {
@@ -417,7 +417,30 @@
     "injection_flags": [],
     "masked_count": 0
   },
-  "recommendation": null,
+  "recommendation": {
+    "id": "R-001",
+    "action_type": "data_correction",
+    "target": "customers_bq_load",
+    "proposed_change": "Restore the last verified expression/contract for customers_bq_load, or add an explicit guard, then deploy through a bounded review.",
+    "rationale": "The verified diagnosis links customers_bq_load to schema_or_data_contract_change; the playbook guideline is: Align producer contract or loader schema mapping after review; Add contract compatibility checks before ingestion",
+    "risks": [
+      "Restoring an older expression can reintroduce another historical defect.",
+      "Changing the contract can affect downstream consumers."
+    ],
+    "impacted_components": [
+      "customers_bq_load"
+    ],
+    "validation_plan": "Run the failing customers_bq_load job on a bounded copy of the last known-good and failing input slices; compare rows, nulls, types, and downstream totals.",
+    "rollback": "Restore the exact prior customers_bq_load revision or contract and rerun the bounded validation slice before any broader rollout.",
+    "evidence_ids": [
+      "E-006",
+      "E-009",
+      "E-004",
+      "E-001",
+      "E-011"
+    ],
+    "status": "PROPOSED_NOT_APPLIED"
+  },
   "approval_gate": {
     "decision": "PENDING",
     "reviewer": null,
@@ -440,12 +463,12 @@
       "triage_context_token_budget": 5000,
       "wall_clock_budget_seconds": 900.0,
       "stage_times_seconds": {
-        "intake": 0.0458,
-        "graph_timeline": 0.0007,
-        "triage": 13.0463,
-        "investigate": 12.7665,
-        "diagnose": 5.1668,
-        "total": 31.042
+        "intake": 0.0318,
+        "graph_timeline": 0.0005,
+        "triage": 13.5258,
+        "investigate": 13.0211,
+        "diagnose": 4.9331,
+        "total": 31.5221
       },
       "hardware": "Apple M4, 16 GB unified memory, macOS 27.3.1",
       "peak_model_memory": "not measured",
@@ -462,6 +485,6 @@
     "input_tokens": 8912,
     "output_tokens": 716,
     "tool_calls": 31,
-    "wall_clock_seconds": 31.042
+    "wall_clock_seconds": 31.5221
   }
 }

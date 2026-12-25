@@ -43,10 +43,10 @@
 ## Verification Notes
 
 ## Stage Timing (seconds)
-- intake: 0.032s
+- intake: 0.036s
 - graph_timeline: 0.001s
-- triage: 16.132s
-- investigate: 14.874s
-- diagnose: 12.381s
-- total: 43.429s
+- triage: 14.982s
+- investigate: 6.217s
+- diagnose: 6.386s
+- total: 27.634s
 - Investigation status: COMPLETE (supported hypothesis found with others refuted or inconclusive)

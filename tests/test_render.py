@@ -22,6 +22,7 @@ from agent.schemas import (
     InvestigationSummary,
     LoopRecord,
     Package,
+    Recommendation,
     SecuritySummary,
     Signal,
     TimelineEvent,
@@ -175,8 +176,19 @@ def _sample_package(
             missing_evidence=[] if root_cause else ["upstream runtime log"],
         ),
         security=SecuritySummary(injection_flags=flags, masked_count=2),
-        recommendation=None,
-        approval_gate=ApprovalGate(decision="PENDING"),
+        recommendation=(Recommendation(
+            id="R-001",
+            action_type="code",
+            target="transform_orders",
+            proposed_change="Restore the prior verified SQL expression and validate it on a bounded input slice.",
+            rationale="The verified change is linked to the failing SQL expression.",
+            risks=["May reintroduce another historical defect.", "May affect downstream totals."],
+            impacted_components=["transform_orders", "revenue_mart"],
+            validation_plan="Run a bounded replay and compare rows, types, and totals.",
+            rollback="Restore the prior revision and rerun the bounded replay.",
+            evidence_ids=["E-001", "E-002"],
+            status="PROPOSED_NOT_APPLIED",
+        ) if is_real and root_cause else None),        approval_gate=ApprovalGate(decision="PENDING"),
         usage=UsageRecord(
             model="qwen3.5:4b",
             version="sha256:abc",
@@ -222,8 +234,9 @@ def test_render_valid_html_anchors_summary_order_and_determinism() -> None:
 
     # No http(s) resource URLs.
     assert not re.search(r"https?://", html1, re.IGNORECASE)
-    assert "No change was applied. Recommendation is a Level 2 output." in html1
-    assert "request more investigation" in html1
+    assert "Level 2 Recommendation" in html1
+    assert "NOT APPLIED" in html1
+    assert "PENDING" in html1
 
 
 def test_render_escapes_xss_and_html_encoded_injection() -> None:

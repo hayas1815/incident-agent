@@ -498,7 +498,7 @@
         "content": "Binary or non-text content could not be parsed as readable text.",
         "timestamp": null,
         "metadata": {
-          "byte_length": 324,
+          "byte_length": 313,
           "reference": ". [lines 1-4]"
         }
       },
@@ -748,7 +748,30 @@
     "injection_flags": [],
     "masked_count": 0
   },
-  "recommendation": null,
+  "recommendation": {
+    "id": "R-001",
+    "action_type": "config",
+    "target": "svc_checkout",
+    "proposed_change": "Revert or stage the limiting configuration change for svc_checkout and retain a bounded increase only after review.",
+    "rationale": "The verified diagnosis links svc_checkout to infrastructure_or_configuration_change; the playbook guideline is: Propose reverting the changed parameter to the previous baseline; Roll out configuration changes gradually with automated checks",
+    "risks": [
+      "Reverting configuration can change capacity or performance characteristics.",
+      "A staged increase can overcommit shared infrastructure."
+    ],
+    "impacted_components": [
+      "svc_checkout"
+    ],
+    "validation_plan": "Apply the proposal only in a controlled window; verify svc_checkout latency, queue depth, saturation, and successful reruns against baseline.",
+    "rollback": "Restore the exact prior configuration revision for svc_checkout and confirm the known-good baseline before reopening traffic.",
+    "evidence_ids": [
+      "E-009",
+      "E-014",
+      "E-002",
+      "E-004",
+      "E-011"
+    ],
+    "status": "PROPOSED_NOT_APPLIED"
+  },
   "approval_gate": {
     "decision": "PENDING",
     "reviewer": null,
@@ -771,12 +794,12 @@
       "triage_context_token_budget": 5000,
       "wall_clock_budget_seconds": 900.0,
       "stage_times_seconds": {
-        "intake": 0.0343,
-        "graph_timeline": 0.0006,
-        "triage": 10.9174,
-        "investigate": 31.3452,
-        "diagnose": 10.3712,
-        "total": 52.6796
+        "intake": 0.0398,
+        "graph_timeline": 0.0007,
+        "triage": 10.7464,
+        "investigate": 31.7201,
+        "diagnose": 4.9551,
+        "total": 47.4748
       },
       "hardware": "Apple M4, 16 GB unified memory, macOS 27.3.1",
       "peak_model_memory": "not measured",
@@ -793,6 +816,6 @@
     "input_tokens": 19071,
     "output_tokens": 1078,
     "tool_calls": 47,
-    "wall_clock_seconds": 52.6796
+    "wall_clock_seconds": 47.4748
   }
 }

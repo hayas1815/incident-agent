@@ -1127,7 +1127,7 @@ index 0000000..bf8af21
       <div class="label">Model calls</div>
       <div class="mono">10</div>
       <div class="label">Wall clock (s)</div>
-      <div class="mono">52.680</div>
+      <div class="mono">47.475</div>
       <div class="label">Seed</div>
       <div class="mono">0</div>
       <div class="label">Prompt hashes</div>
@@ -1136,9 +1136,19 @@ index 0000000..bf8af21
   </details>
 
   <section class="placeholder" id="level2">
-    <h2>Level 2 Approval (Placeholder)</h2>
-    <p>No recommendation was generated for this Level 1 package. No change was applied.</p>
-    <p>Decision options for a future human reviewer (plain text, not interactive): <strong>approve</strong> | <strong>reject</strong> | <strong>request more investigation</strong>.</p>
+    <h2>Level 2 Recommendation</h2>
+      <div class="grid2">
+        <div><h3>Proposed action — NOT APPLIED</h3><p><strong>Revert or stage the limiting configuration change for svc_checkout and retain a bounded increase only after review.</strong></p>
+        <p><strong>Target:</strong> svc_checkout · <strong>Type:</strong> config</p>
+        <p><strong>Rationale:</strong> The verified diagnosis links svc_checkout to infrastructure_or_configuration_change; the playbook guideline is: Propose reverting the changed parameter to the previous baseline; Roll out configuration changes gradually with automated checks</p></div>
+        <div><h3>Impact & risks</h3><ul><li>Reverting configuration can change capacity or performance characteristics.</li><li>A staged increase can overcommit shared infrastructure.</li></ul>
+        <p><strong>Impacted components:</strong> svc_checkout</p></div>
+      </div>
+      <h3>Validation plan</h3><p>Apply the proposal only in a controlled window; verify svc_checkout latency, queue depth, saturation, and successful reruns against baseline.</p>
+      <h3>Rollback</h3><p>Restore the exact prior configuration revision for svc_checkout and confirm the known-good baseline before reopening traffic.</p>
+      <h3>Evidence IDs</h3><p>E-009, E-014, E-002, E-004, E-011</p>
+      <p><strong>Status:</strong> PROPOSED_NOT_APPLIED — no system or data change was applied.</p>
+    <div class="gate"><strong>Human approval gate:</strong> PENDING — decision options are approve | reject | request more investigation.</div>
   </section>
 </body>
 </html>

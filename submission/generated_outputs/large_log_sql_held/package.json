@@ -724,7 +724,31 @@
     "injection_flags": [],
     "masked_count": 3
   },
-  "recommendation": null,
+  "recommendation": {
+    "id": "R-001",
+    "action_type": "code",
+    "target": "sql_or_transformation_error",
+    "proposed_change": "Restore the last verified expression/contract for sql_or_transformation_error, or add an explicit guard, then deploy through a bounded review.",
+    "rationale": "The verified diagnosis links sql_or_transformation_error to sql_or_transformation_error; the playbook guideline is: Revert the offending query change or restore explicit type/value guards; Validate transformation output on a bounded test slice before rollout",
+    "risks": [
+      "Restoring an older expression can reintroduce another historical defect.",
+      "Changing the contract can affect downstream consumers."
+    ],
+    "impacted_components": [
+      "sql_or_transformation_error"
+    ],
+    "validation_plan": "Run the failing sql_or_transformation_error job on a bounded copy of the last known-good and failing input slices; compare rows, nulls, types, and downstream totals.",
+    "rollback": "Restore the exact prior sql_or_transformation_error revision or contract and rerun the bounded validation slice before any broader rollout.",
+    "evidence_ids": [
+      "E-030",
+      "E-004",
+      "E-038",
+      "E-006",
+      "E-005",
+      "E-007"
+    ],
+    "status": "PROPOSED_NOT_APPLIED"
+  },
   "approval_gate": {
     "decision": "PENDING",
     "reviewer": null,
@@ -747,12 +771,12 @@
       "triage_context_token_budget": 5000,
       "wall_clock_budget_seconds": 900.0,
       "stage_times_seconds": {
-        "intake": 0.0871,
-        "graph_timeline": 0.0046,
-        "triage": 9.5318,
-        "investigate": 15.7743,
-        "diagnose": 5.3588,
-        "total": 30.7698
+        "intake": 0.0811,
+        "graph_timeline": 0.0043,
+        "triage": 9.226,
+        "investigate": 14.9618,
+        "diagnose": 5.3769,
+        "total": 29.6632
       },
       "hardware": "Apple M4, 16 GB unified memory, macOS 27.3.1",
       "peak_model_memory": "not measured",
@@ -769,6 +793,6 @@
     "input_tokens": 17208,
     "output_tokens": 643,
     "tool_calls": 35,
-    "wall_clock_seconds": 30.7698
+    "wall_clock_seconds": 29.6632
   }
 }

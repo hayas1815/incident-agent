@@ -514,9 +514,23 @@
   </details>
 
   <section class="placeholder" id="level2">
-    <h2>Level 2 Approval (Placeholder)</h2>
-    <p>No recommendation was generated for this Level 1 package. No change was applied.</p>
-    <p>Decision options for a future human reviewer (plain text, not interactive): <strong>approve</strong> | <strong>reject</strong> | <strong>request more investigation</strong>.</p>
+    <h2>Level 2 Recommendation</h2>
+    {% if pkg.recommendation is none %}
+      <p>No recommendation was generated because the incident is false alarm or the root cause remains unverified.</p>
+    {% else %}
+      <div class="grid2">
+        <div><h3>Proposed action — NOT APPLIED</h3><p><strong>{{ pkg.recommendation.proposed_change }}</strong></p>
+        <p><strong>Target:</strong> {{ pkg.recommendation.target }} · <strong>Type:</strong> {{ pkg.recommendation.action_type }}</p>
+        <p><strong>Rationale:</strong> {{ pkg.recommendation.rationale }}</p></div>
+        <div><h3>Impact & risks</h3><ul>{% for risk in pkg.recommendation.risks %}<li>{{ risk }}</li>{% endfor %}</ul>
+        <p><strong>Impacted components:</strong> {{ pkg.recommendation.impacted_components | join(', ') }}</p></div>
+      </div>
+      <h3>Validation plan</h3><p>{{ pkg.recommendation.validation_plan }}</p>
+      <h3>Rollback</h3><p>{{ pkg.recommendation.rollback }}</p>
+      <h3>Evidence IDs</h3><p>{{ pkg.recommendation.evidence_ids | join(', ') }}</p>
+      <p><strong>Status:</strong> {{ pkg.recommendation.status }} — no system or data change was applied.</p>
+    {% endif %}
+    <div class="gate"><strong>Human approval gate:</strong> PENDING — decision options are approve | reject | request more investigation.</div>
   </section>
 </body>
 </html>

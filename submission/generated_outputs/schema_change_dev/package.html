@@ -624,7 +624,7 @@ index 0000000..f863b76
             <span class="tag">unparsed_binary</span>
           </div>
           <div class="mono">
-            ref: . [lines 1-4]
+            ref: . [lines 2-6]
             | time: none          </div>
           <pre>Binary or non-text content could not be parsed as readable text.</pre>
         </div>
@@ -751,7 +751,7 @@ index 0000000..f863b76
       <div class="label">Model calls</div>
       <div class="mono">4</div>
       <div class="label">Wall clock (s)</div>
-      <div class="mono">31.042</div>
+      <div class="mono">31.522</div>
       <div class="label">Seed</div>
       <div class="mono">0</div>
       <div class="label">Prompt hashes</div>
@@ -760,9 +760,19 @@ index 0000000..f863b76
   </details>
 
   <section class="placeholder" id="level2">
-    <h2>Level 2 Approval (Placeholder)</h2>
-    <p>No recommendation was generated for this Level 1 package. No change was applied.</p>
-    <p>Decision options for a future human reviewer (plain text, not interactive): <strong>approve</strong> | <strong>reject</strong> | <strong>request more investigation</strong>.</p>
+    <h2>Level 2 Recommendation</h2>
+      <div class="grid2">
+        <div><h3>Proposed action — NOT APPLIED</h3><p><strong>Restore the last verified expression/contract for customers_bq_load, or add an explicit guard, then deploy through a bounded review.</strong></p>
+        <p><strong>Target:</strong> customers_bq_load · <strong>Type:</strong> data_correction</p>
+        <p><strong>Rationale:</strong> The verified diagnosis links customers_bq_load to schema_or_data_contract_change; the playbook guideline is: Align producer contract or loader schema mapping after review; Add contract compatibility checks before ingestion</p></div>
+        <div><h3>Impact & risks</h3><ul><li>Restoring an older expression can reintroduce another historical defect.</li><li>Changing the contract can affect downstream consumers.</li></ul>
+        <p><strong>Impacted components:</strong> customers_bq_load</p></div>
+      </div>
+      <h3>Validation plan</h3><p>Run the failing customers_bq_load job on a bounded copy of the last known-good and failing input slices; compare rows, nulls, types, and downstream totals.</p>
+      <h3>Rollback</h3><p>Restore the exact prior customers_bq_load revision or contract and rerun the bounded validation slice before any broader rollout.</p>
+      <h3>Evidence IDs</h3><p>E-006, E-009, E-004, E-001, E-011</p>
+      <p><strong>Status:</strong> PROPOSED_NOT_APPLIED — no system or data change was applied.</p>
+    <div class="gate"><strong>Human approval gate:</strong> PENDING — decision options are approve | reject | request more investigation.</div>
   </section>
 </body>
 </html>

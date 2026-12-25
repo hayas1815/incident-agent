@@ -24,7 +24,7 @@
 ## Diagnosis
 - **Symptom**: bi_export returned empty report with 0 rows after a recent code change removed partition_date from the raw_sales projection.
 - **Root cause**: ingest_sales (ingest_sales.sql) root cause: -SELECT sale_id, store_id, total_amt, partition_date FROM raw_sales (removed/omitted); partition filter matched 0 partitions 2026-12-18T01:55:00Z ERROR fct_s
-- **Summary**: A high-severity failure occurred in bi_export due to missing data caused by a recent SQL modification that omitted the partition_date column, resulting in zero matching partitions and subsequent empty export output.
+- **Summary**: A high-severity failure occurred where bi_export produced an empty report following a commit that omitted partition_date from the SELECT statement in ingest_sales.sql. This modification caused the downstream fct_sales table to fail due to intermediate shuffle spilling, resulting in zero rows...
 - **Confidence rationale**: Base 0.15; +0.15 5 verified claim(s) grounded in evidence; +0.15 change or audit event found in plausible window before first failure; +0.15 cause evidence precedes symptom evidence with non-overlapping spans; +0.15 independent evidence kinds corroborate claims (git_commit, log_chunk, log_search_excerpt, text_chunk); -0.30 4 missing evidence item(s); Final 0.45 (medium)
 
 ## Verified Claims
@@ -45,10 +45,10 @@
 - Removed claim `C3`
 
 ## Stage Timing (seconds)
-- intake: 0.047s
-- graph_timeline: 0.002s
-- triage: 11.311s
-- investigate: 58.881s
-- diagnose: 11.740s
-- total: 81.999s
+- intake: 0.043s
+- graph_timeline: 0.001s
+- triage: 10.495s
+- investigate: 42.985s
+- diagnose: 6.002s
+- total: 59.536s
 - Investigation status: COMPLETE (max widening iterations (1) reached)

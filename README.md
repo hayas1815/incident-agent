@@ -1,7 +1,7 @@
 # incident-agent
 
 **Team EiGen** — Karthika I, Keerthanadevi Murugan, Deepan Ananda Kumar A, Hayagreevan K  
-IITM FedEx SMART Center Hackathon · SHAASTRA 2027 Self-Healing Platform · Level 1 submission  
+IITM FedEx SMART Center Hackathon · SHAASTRA 2027 Self-Healing Platform · Level 1 + Level 2 submission  
 Repository: https://github.com/hayas1815/incident-agent
 
 ## Submission Deliverables
@@ -107,9 +107,32 @@ See `docs/ADD_A_FAILURE_CLASS.md`. Add a YAML file under `playbooks/` (under 40 
 generic guidance only); triage picks up the new `class_id` dynamically at load time with
 no code changes.
 
-## Known Limitations
+## Round 2 / Level 2 Review
+
+Run an incident and get a recommendation package:
+
+```sh
+make run INCIDENT=outputs/incidents/sql_error_dev
+.venv/bin/python -m agent.level2_cli explain outputs/runs/sql_error_dev/package.json
+```
+
+Open the local browser review UI:
+
+```sh
+make level2-ui
+# Open http://127.0.0.1:8787
+```
+
+Record a human review without applying changes:
+
+```sh
+.venv/bin/python -m agent.level2_cli review outputs/runs/sql_error_dev/package.json approve --reviewer "Your Name" --notes "Validated in staging"
+```
+
+The CLI records `approval.json` beside the package. The live pipeline always writes
+`approval_gate.decision = "PENDING"`; the project never executes a proposed change.
 
 - The deterministic claim verifier (`agent/verifier.py`) checks **evidence grounding** (ID existence, verbatim quote match, quote specificity, distinctive token overlap, injection flags, span ordering, and graph path direction), **not logical entailment**.
 - Development (`dev`) scenario results are partly tuned during engineering; the `held-out` split is small (2 scenarios) and is reported separately without tuning.
 - Small local models (4B class) can conservatively return `inconclusive` on multi-hop investigations; code-built claims and wording guards ensure outputs never invent evidence or quotes.
-- Level 1 outputs contain no automated remediation recommendation (`recommendation: null`, `approval_gate.decision: "PENDING"`).
+- Real incidents receive deterministic, evidence-grounded remediation proposals (`PROPOSED_NOT_APPLIED`) with risks, validation and rollback. False alarms and weak evidence receive `recommendation: null`. No package leaves the human approval gate (`PENDING`).

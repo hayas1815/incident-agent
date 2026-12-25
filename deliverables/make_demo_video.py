@@ -267,14 +267,14 @@ def main() -> None:
         <li>Grounding verified, logical entailment is not</li>
         <li>Small local 4B model limits open-ended reasoning</li>
         <li>Held-out set is small; results are developmental</li>
-        <li>Level 2 remediation is schema-only for now</li>
+        <li>Level 2 recommendations include risks, validation, rollback and PENDING approval</li>
       </ul></div>
     </div>
     <div class="card" style="margin-top:16px; font-size:21px"><b>Repo:</b> github.com/hayas1815/incident-agent<br>
     <span style="font-size:17px; color:#555">One-command setup · runs on any incident bundle · team Eigen: Karthika I, Keerthanadevi Murugan, Deepan Ananda Kumar A, Hayagreevan A</span></div>"""
     # fix member name
     body = body.replace("Hayagreevan A", "Hayagreevan K")
-    scenes_data.append((html_page("Closing", body), "To summarise: we deliver a working read-only investigation framework with evidence grounding, computed confidence, prompt injection handling, and honest uncertainty. We are clear about limitations: the verifier checks grounding rather than logical entailment, and the local model is small. Next, Level 2 adds remediation recommendations with risks, validation, rollback and human approval handling. Thank you."))
+    scenes_data.append((html_page("Closing", body), "To summarise: we deliver a working read-only investigation framework with evidence grounding, computed confidence, prompt injection handling, and honest uncertainty. We are clear about limitations: the verifier checks grounding rather than logical entailment, and the local model is small. Next, Level 2 adds verified remediation recommendations with risks, validation, rollback and human approval handling; no change is applied automatically."))
 
     scenes = []
     for i, (img_src, narration) in enumerate(scenes_data):

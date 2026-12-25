@@ -2,7 +2,7 @@
 
 - **GitHub repository:** https://github.com/hayas1815/incident-agent (public)
 - **Team:** Team EiGen — Karthika I, Keerthanadevi Murugan, Deepan Ananda Kumar A, Hayagreevan K
-- **Hackathon:** IITM FedEx SMART Center Hackathon — SHAASTRA 2027 Self-Healing Platform (Level 1 submission)
+- **Hackathon:** IITM FedEx SMART Center Hackathon — SHAASTRA 2027 Self-Healing Platform (Level 1 + Level 2 submission)
 
 A downloadable archive of the repository (`incident-agent-source.zip`) is also included in this folder.
 

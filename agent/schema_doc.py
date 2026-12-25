@@ -17,7 +17,7 @@ _FIELD_DESCRIPTIONS: dict[str, str] = {
     "investigation": "Hypotheses, retrieved masked evidence, causal links, timeline, dependency trace, and loops.",
     "diagnosis": "Symptom, verified root cause (or null), summary, grounded claims, confidence, and missing evidence.",
     "security": "Prompt-injection flags and total masked secret/PII replacements.",
-    "recommendation": "Level 2 recommendation (always null in Level 1; status can only be PROPOSED_NOT_APPLIED).",
+    "recommendation": "Level 2 recommendation for verified real incidents (status must be PROPOSED_NOT_APPLIED); null for false alarms and weak evidence.",
     "approval_gate": "Human approval gate (always PENDING with empty reviewer fields in Package).",
     "usage": "Model metadata, prompt hashes, seed, config, token counts, tool calls, and wall-clock time.",
 }

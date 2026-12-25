@@ -45,10 +45,10 @@
 - Ordering risk: cause and symptom evidence time spans overlap; ordering is unresolved
 
 ## Stage Timing (seconds)
-- intake: 0.087s
-- graph_timeline: 0.005s
-- triage: 9.532s
-- investigate: 15.774s
-- diagnose: 5.359s
-- total: 30.770s
+- intake: 0.081s
+- graph_timeline: 0.004s
+- triage: 9.226s
+- investigate: 14.962s
+- diagnose: 5.377s
+- total: 29.663s
 - Investigation status: COMPLETE (max widening iterations (1) reached)

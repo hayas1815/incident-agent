@@ -1,9 +1,9 @@
-"""Level 1 Package builder (Step 10a).
+"""Package builder for Level 1 diagnosis plus Level 2 recommendations.
 
 Assembles a validated ``agent.schemas.Package`` from triage, investigation,
-ledger evidence, verification report, and confidence assessment. Level 1 sets
-``recommendation=None`` and ``approval_gate.decision='PENDING'``.
-No model calls and no file/network I/O.
+ledger evidence, verification, confidence, and deterministic remediation
+recommendations. Recommendation is only present for verified real incidents;
+no change is applied and the approval gate remains PENDING.
 """
 
 from __future__ import annotations
@@ -25,7 +25,8 @@ from agent.schemas import (
     Signal,
     UsageRecord,
 )
-from agent.triage import TriageResult
+from agent.recommend import build_recommendation
+from agent.playbooks import Playbook
 from agent.verifier import VerificationReport
 
 _ABSENCE_PREFIX = "[absence claim] "
@@ -62,11 +63,12 @@ def build_package(
     prompt_hashes: Sequence[str] = (),
     seed: int | None = None,
     usage_config: dict[str, Any] | None = None,
+    playbook: Playbook | None = None,
     input_tokens: int = 0,
     output_tokens: int = 0,
     wall_clock_seconds: float = 0.0,
 ) -> Package:
-    """Assemble and validate a Level 1 ``Package`` (recommendation=None, PENDING)."""
+    """Assemble and validate a Package (recommendation when verified, PENDING)."""
     all_evidence = ledger.to_investigation_evidence()
     absence_ids = set(verification.absence_claim_ids)
     claims = [
@@ -118,6 +120,14 @@ def build_package(
         wall_clock_seconds=max(0.0, wall_clock_seconds),
     )
 
+    recommendation = build_recommendation(
+        triage_res,
+        verification,
+        playbook,
+        evidence_ids=[eid for claim in verification.verified_claims for eid in claim.evidence_ids],
+        root_cause_verified_override=root_cause is not None,
+    )
+
     return Package(
         incident=IncidentSummary(
             id=incident_id,
@@ -151,7 +161,7 @@ def build_package(
             injection_flags=all_flags,
             masked_count=ledger.masked_count,
         ),
-        recommendation=None,
+        recommendation=recommendation,
         approval_gate=ApprovalGate(decision="PENDING"),
         usage=usage,
     )

@@ -113,7 +113,7 @@ slides.append(f"""<!doctype html><html><head><meta charset="utf-8"><style>{BASE_
   <div class="t2">“A code change introduced a wrong data type in a join. That broke the midnight export.”</div>
   <div class="t3">Evidence E-012 · Confidence: medium · Status: PENDING</div>
 </div>
-<div class="team">Level 1 submission · Observe → Detect → Investigate → Diagnose<br>Karthika I · Keerthanadevi Murugan · Deepan Ananda Kumar A · Hayagreevan K<br>github.com/hayas1815/incident-agent</div>
+<div class="team">Level 1 + Level 2 submission · Detect → Diagnose → Recommend → Human Approval<br>Karthika I · Keerthanadevi Murugan · Deepan Ananda Kumar A · Hayagreevan K<br>github.com/hayas1815/incident-agent</div>
 </div></body></html>""")
 
 # 2 — Problem
@@ -439,7 +439,7 @@ h2.sub {{ color:#e9defa; }}
 .repo {{ background:#ffb37a; color:#3a0b00; border-radius:14px; padding:14px 22px; font-size:22px; font-weight:800; display:inline-block; margin-top:14px; }}
 </style></head><body><div class="slide">
 <div class="topbar"></div>
-<div class="kicker">Team EiGen · Level 1 submission</div>
+<div class="kicker">Team EiGen · Level 1 + Level 2 submission</div>
 <h1>Why this stands out</h1>
 <h2 class="sub">An AI investigator the judges can check, trust and extend — not just a chatty answer.</h2>
 <div style="display:flex; gap:18px; margin-top:22px">

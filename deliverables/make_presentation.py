@@ -390,7 +390,7 @@ def main() -> None:
         "recommendation = null and approval_gate.decision = PENDING: the agent stops at the human gate.",
     ], size=14.5)
     card(s, 7.35, 1.55, 5.3, 2.25, "Level 2-ready schema",
-         "Fields for recommendation, risks, impacted components, validation plan, rollback and human decision are already in the schema; the Level 1 submission implements detection, investigation and diagnosis only.", body_size=13.5)
+         "Level 2 is implemented deterministically: evidence-grounded recommendation, risks, impacted components, validation and rollback are proposed; no change is applied and a separate human decision record is written.", body_size=13.5)
     card(s, 7.35, 4.0, 5.3, 2.35, "Reproducible runs",
          "Temperature 0, fixed seed, pinned model tag & digest, prompt-template hashes recorded per run. Runs can be recorded and replayed; deterministic scenarios regenerate identically.", body_size=13.5, fill=RGBColor(0xFF, 0xF2, 0xE6), title_color=ORANGE)
 

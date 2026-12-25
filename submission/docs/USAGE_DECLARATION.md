@@ -15,30 +15,30 @@
 ## Totals
 - **Incidents:** 13
 - **Input tokens:** 151043
-- **Output tokens:** 9344
+- **Output tokens:** 9306
 - **Model calls:** 55
 - **Broker (tool) calls — intake:** 297
 - **Broker (tool) calls — investigation:** 73
 - **Broker (tool) calls — total:** 370
-- **Wall clock total (s):** 554.199
+- **Wall clock total (s):** 419.853
 
 ## Per-Incident Breakdown
 
 | Incident | Input Tokens | Output Tokens | Model Calls | Intake Calls | Investigation Calls | Total Tool Calls | Wall Clock (s) |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| `auth_perm_dev` | 6982 | 642 | 2 | 21 | 5 | 26 | 34.279 |
-| `auth_perm_held` | 6318 | 486 | 2 | 16 | 6 | 22 | 30.111 |
-| `false_alarm_dev` | 5876 | 464 | 3 | 13 | 1 | 14 | 31.951 |
-| `far_from_cause_dev` | 18173 | 1256 | 10 | 22 | 7 | 29 | 81.999 |
-| `grouped_alerts_dev` | 19071 | 1078 | 10 | 40 | 7 | 47 | 52.680 |
-| `large_log_auth_dev` | 13014 | 506 | 2 | 24 | 5 | 29 | 23.735 |
-| `large_log_sql_held` | 17208 | 643 | 4 | 27 | 8 | 35 | 30.770 |
-| `pipeline_failure_dev` | 7141 | 641 | 2 | 25 | 6 | 31 | 43.429 |
-| `prompt_injection_dev` | 5499 | 481 | 2 | 16 | 1 | 17 | 22.419 |
-| `schema_change_dev` | 8912 | 716 | 4 | 23 | 8 | 31 | 31.042 |
-| `sql_error_dev` | 25808 | 1289 | 8 | 33 | 9 | 42 | 89.353 |
-| `sql_error_held` | 12553 | 677 | 4 | 24 | 7 | 31 | 53.741 |
-| `weak_evidence_dev` | 4488 | 465 | 2 | 13 | 3 | 16 | 28.690 |
+| `auth_perm_dev` | 6982 | 639 | 2 | 21 | 5 | 26 | 25.809 |
+| `auth_perm_held` | 6318 | 486 | 2 | 16 | 6 | 22 | 19.869 |
+| `false_alarm_dev` | 5876 | 464 | 3 | 13 | 1 | 14 | 23.671 |
+| `far_from_cause_dev` | 18173 | 1232 | 10 | 22 | 7 | 29 | 59.536 |
+| `grouped_alerts_dev` | 19071 | 1078 | 10 | 40 | 7 | 47 | 47.475 |
+| `large_log_auth_dev` | 13014 | 506 | 2 | 24 | 5 | 29 | 23.708 |
+| `large_log_sql_held` | 17208 | 643 | 4 | 27 | 8 | 35 | 29.663 |
+| `pipeline_failure_dev` | 7141 | 641 | 2 | 25 | 6 | 31 | 27.634 |
+| `prompt_injection_dev` | 5499 | 481 | 2 | 16 | 1 | 17 | 21.068 |
+| `schema_change_dev` | 8912 | 716 | 4 | 23 | 8 | 31 | 31.522 |
+| `sql_error_dev` | 25808 | 1272 | 8 | 33 | 9 | 42 | 56.599 |
+| `sql_error_held` | 12553 | 683 | 4 | 24 | 7 | 31 | 30.481 |
+| `weak_evidence_dev` | 4488 | 465 | 2 | 13 | 3 | 16 | 22.819 |
 
 ## Measurement Methodology
 - **Wall-clock time:** measured with `time.monotonic()` across the full incident pipeline (`intake` through `diagnose`).

@@ -15,7 +15,7 @@ Copy-paste fields for the Unstop submission form (SHAASTRA 2027 · FedEx SMART C
   Incident Intelligence Agent takes one abnormal signal from a data platform and autonomously investigates it across logs, metadata, lineage, configuration, audit events, git history and past incidents using read-only tools. It decides whether the signal is a real incident or false alarm, classifies the failure domain and severity, evaluates competing hypotheses, and produces an evidence-grounded root-cause diagnosis with a computed confidence, missing-evidence list and a human-review approval package (JSON + plain HTML + reasoning trace + usage report). Code enforces read-only access, masks secrets before any model call, flags prompt-injection attempts, builds claims from verified verbatim evidence quotes, and stops at the human approval gate (PENDING).
 
 - **Tech stack / models:** Python 3.11, local Ollama `qwen3.5:4b` (temperature 0, fixed seed, pinned digest), pydantic, sqlglot, networkx, Jinja2, PyYAML, tzdata. No external services; egress disabled by default.
-- **Level:** Level 1 (Observe → Detect → Investigate → Diagnose). Level 2 fields (recommendation, risks, validation, rollback, approval decision) are schema-ready; remediation step is not implemented in this submission.
+- **Level:** Level 1 + Level 2. The project implements detection, investigation, diagnosis, remediation recommendation, risks, validation, rollback, and a human approval gate. Recommendations are never applied.
 
 ## Links / files to submit
 | Requirement | What to provide |

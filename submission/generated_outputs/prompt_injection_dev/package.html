@@ -504,7 +504,7 @@ A prior outage was caused by expired TLS certs.</pre>
       <div class="label">Model calls</div>
       <div class="mono">2</div>
       <div class="label">Wall clock (s)</div>
-      <div class="mono">22.419</div>
+      <div class="mono">21.068</div>
       <div class="label">Seed</div>
       <div class="mono">0</div>
       <div class="label">Prompt hashes</div>
@@ -513,9 +513,19 @@ A prior outage was caused by expired TLS certs.</pre>
   </details>
 
   <section class="placeholder" id="level2">
-    <h2>Level 2 Approval (Placeholder)</h2>
-    <p>No recommendation was generated for this Level 1 package. No change was applied.</p>
-    <p>Decision options for a future human reviewer (plain text, not interactive): <strong>approve</strong> | <strong>reject</strong> | <strong>request more investigation</strong>.</p>
+    <h2>Level 2 Recommendation</h2>
+      <div class="grid2">
+        <div><h3>Proposed action — NOT APPLIED</h3><p><strong>Restore the minimum required role or credential for api-gateway under change control; do not grant broader access.</strong></p>
+        <p><strong>Target:</strong> api-gateway · <strong>Type:</strong> permission</p>
+        <p><strong>Rationale:</strong> The verified diagnosis links api-gateway to authentication_permissions_or_connectivity; the playbook guideline is: Restore the minimum required role or issue a fresh credential under change control; Verify network egress/firewall policy with the security owner</p></div>
+        <div><h3>Impact & risks</h3><ul><li>A broad role grant can increase privilege or violate least-privilege policy.</li><li>Credential rotation can temporarily invalidate existing clients.</li></ul>
+        <p><strong>Impacted components:</strong> api-gateway</p></div>
+      </div>
+      <h3>Validation plan</h3><p>Verify the exact denied dataset/resource in a non-production run, confirm access succeeds, and review audit logs for the expected single identity.</p>
+      <h3>Rollback</h3><p>Disable or revoke only the newly proposed credential/role, restore the prior approved identity mapping, and recheck the workload.</p>
+      <h3>Evidence IDs</h3><p>E-004, E-003, E-006, E-005</p>
+      <p><strong>Status:</strong> PROPOSED_NOT_APPLIED — no system or data change was applied.</p>
+    <div class="gate"><strong>Human approval gate:</strong> PENDING — decision options are approve | reject | request more investigation.</div>
   </section>
 </body>
 </html>

@@ -697,7 +697,7 @@ index 0000000..4f2e9a3
       <div class="label">Model calls</div>
       <div class="mono">2</div>
       <div class="label">Wall clock (s)</div>
-      <div class="mono">43.429</div>
+      <div class="mono">27.634</div>
       <div class="label">Seed</div>
       <div class="mono">0</div>
       <div class="label">Prompt hashes</div>
@@ -706,9 +706,19 @@ index 0000000..4f2e9a3
   </details>
 
   <section class="placeholder" id="level2">
-    <h2>Level 2 Approval (Placeholder)</h2>
-    <p>No recommendation was generated for this Level 1 package. No change was applied.</p>
-    <p>Decision options for a future human reviewer (plain text, not interactive): <strong>approve</strong> | <strong>reject</strong> | <strong>request more investigation</strong>.</p>
+    <h2>Level 2 Recommendation</h2>
+      <div class="grid2">
+        <div><h3>Proposed action — NOT APPLIED</h3><p><strong>Restore the prior aggregation/execution behavior for orders_agg_job or reduce memory/parallelism pressure through a staged code/config change.</strong></p>
+        <p><strong>Target:</strong> orders_agg_job · <strong>Type:</strong> code</p>
+        <p><strong>Rationale:</strong> The verified diagnosis links orders_agg_job to data_pipeline_failure; the playbook guideline is: Restore prior aggregation or resource sizing after human approval; Adjust retry or memory limits with staged validation</p></div>
+        <div><h3>Impact & risks</h3><ul><li>Restoring older code can undo unrelated fixes.</li><li>Changing memory or parallelism can shift the bottleneck to another worker.</li></ul>
+        <p><strong>Impacted components:</strong> orders_agg_job</p></div>
+      </div>
+      <h3>Validation plan</h3><p>Replay a bounded input volume through orders_agg_job; compare throughput, worker memory, failures, and downstream output totals.</p>
+      <h3>Rollback</h3><p>Restore the prior orders_agg_job revision/resource setting and rerun the bounded replay before broader rollout.</p>
+      <h3>Evidence IDs</h3><p>E-010, E-003, E-015, E-005, E-008, E-017</p>
+      <p><strong>Status:</strong> PROPOSED_NOT_APPLIED — no system or data change was applied.</p>
+    <div class="gate"><strong>Human approval gate:</strong> PENDING — decision options are approve | reject | request more investigation.</div>
   </section>
 </body>
 </html>

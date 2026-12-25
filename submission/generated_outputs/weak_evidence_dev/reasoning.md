@@ -48,8 +48,8 @@ Downstream publish lagged 42 minutes on 2026-12-18.
 ## Stage Timing (seconds)
 - intake: 0.003s
 - graph_timeline: 0.000s
-- triage: 11.493s
-- investigate: 11.793s
-- diagnose: 5.390s
-- total: 28.690s
+- triage: 13.236s
+- investigate: 5.205s
+- diagnose: 4.364s
+- total: 22.819s
 - Investigation status: COMPLETE (no new evidence found during widening)

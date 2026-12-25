@@ -43,10 +43,10 @@
 - Removed claim `C5`
 
 ## Stage Timing (seconds)
-- intake: 0.004s
+- intake: 0.005s
 - graph_timeline: 0.000s
-- triage: 10.336s
-- investigate: 6.741s
-- diagnose: 5.326s
-- total: 22.419s
+- triage: 9.316s
+- investigate: 6.649s
+- diagnose: 5.086s
+- total: 21.068s
 - Investigation status: COMPLETE (no new evidence found during widening)

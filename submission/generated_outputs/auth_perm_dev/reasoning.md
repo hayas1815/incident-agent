@@ -40,10 +40,10 @@
 - Removed claim `C6`
 
 ## Stage Timing (seconds)
-- intake: 0.005s
+- intake: 0.006s
 - graph_timeline: 0.000s
-- triage: 13.125s
-- investigate: 12.954s
-- diagnose: 8.185s
-- total: 34.279s
+- triage: 13.691s
+- investigate: 7.590s
+- diagnose: 4.511s
+- total: 25.809s
 - Investigation status: COMPLETE (supported hypothesis found with others refuted or inconclusive)

@@ -223,7 +223,7 @@
         "content": "Binary or non-text content could not be parsed as readable text.",
         "timestamp": null,
         "metadata": {
-          "byte_length": 1073,
+          "byte_length": 1071,
           "reference": ". [lines 1-20]"
         }
       },
@@ -278,7 +278,7 @@
         "content": "Binary or non-text content could not be parsed as readable text.",
         "timestamp": null,
         "metadata": {
-          "byte_length": 229,
+          "byte_length": 227,
           "reference": ". [lines 1-3]"
         }
       },
@@ -409,7 +409,7 @@
   "diagnosis": {
     "symptom": "bi_export returned empty report with 0 rows after a recent code change removed partition_date from the raw_sales projection.",
     "root_cause": "ingest_sales (ingest_sales.sql) root cause: -SELECT sale_id, store_id, total_amt, partition_date FROM raw_sales (removed/omitted); partition filter matched 0 partitions 2026-12-18T01:55:00Z ERROR fct_s",
-    "summary": "A high-severity failure occurred in bi_export due to missing data caused by a recent SQL modification that omitted the partition_date column, resulting in zero matching partitions and subsequent empty export output.",
+    "summary": "A high-severity failure occurred where bi_export produced an empty report following a commit that omitted partition_date from the SELECT statement in ingest_sales.sql. This modification caused the downstream fct_sales table to fail due to intermediate shuffle spilling, resulting in zero rows...",
     "claims": [
       {
         "id": "C1",
@@ -468,7 +468,30 @@
     "injection_flags": [],
     "masked_count": 0
   },
-  "recommendation": null,
+  "recommendation": {
+    "id": "R-001",
+    "action_type": "code",
+    "target": "ingest_sales",
+    "proposed_change": "Restore the last verified expression/contract for ingest_sales, or add an explicit guard, then deploy through a bounded review.",
+    "rationale": "The verified diagnosis links ingest_sales to sql_or_transformation_error; the playbook guideline is: Revert the offending query change or restore explicit type/value guards; Validate transformation output on a bounded test slice before rollout",
+    "risks": [
+      "Restoring an older expression can reintroduce another historical defect.",
+      "Changing the contract can affect downstream consumers."
+    ],
+    "impacted_components": [
+      "ingest_sales"
+    ],
+    "validation_plan": "Run the failing ingest_sales job on a bounded copy of the last known-good and failing input slices; compare rows, nulls, types, and downstream totals.",
+    "rollback": "Restore the exact prior ingest_sales revision or contract and rerun the bounded validation slice before any broader rollout.",
+    "evidence_ids": [
+      "E-008",
+      "E-004",
+      "E-011",
+      "E-015",
+      "E-002"
+    ],
+    "status": "PROPOSED_NOT_APPLIED"
+  },
   "approval_gate": {
     "decision": "PENDING",
     "reviewer": null,
@@ -491,12 +514,12 @@
       "triage_context_token_budget": 5000,
       "wall_clock_budget_seconds": 900.0,
       "stage_times_seconds": {
-        "intake": 0.0474,
-        "graph_timeline": 0.0017,
-        "triage": 11.311,
-        "investigate": 58.8814,
-        "diagnose": 11.7403,
-        "total": 81.9985
+        "intake": 0.0434,
+        "graph_timeline": 0.001,
+        "triage": 10.4946,
+        "investigate": 42.9848,
+        "diagnose": 6.0017,
+        "total": 59.5365
       },
       "hardware": "Apple M4, 16 GB unified memory, macOS 27.3.1",
       "peak_model_memory": "not measured",
@@ -511,8 +534,8 @@
       "model_calls": 10
     },
     "input_tokens": 18173,
-    "output_tokens": 1256,
+    "output_tokens": 1232,
     "tool_calls": 29,
-    "wall_clock_seconds": 81.9985
+    "wall_clock_seconds": 59.5365
   }
 }

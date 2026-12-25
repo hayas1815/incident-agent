@@ -394,7 +394,31 @@
     "injection_flags": [],
     "masked_count": 2
   },
-  "recommendation": null,
+  "recommendation": {
+    "id": "R-001",
+    "action_type": "code",
+    "target": "orders_agg_job",
+    "proposed_change": "Restore the prior aggregation/execution behavior for orders_agg_job or reduce memory/parallelism pressure through a staged code/config change.",
+    "rationale": "The verified diagnosis links orders_agg_job to data_pipeline_failure; the playbook guideline is: Restore prior aggregation or resource sizing after human approval; Adjust retry or memory limits with staged validation",
+    "risks": [
+      "Restoring older code can undo unrelated fixes.",
+      "Changing memory or parallelism can shift the bottleneck to another worker."
+    ],
+    "impacted_components": [
+      "orders_agg_job"
+    ],
+    "validation_plan": "Replay a bounded input volume through orders_agg_job; compare throughput, worker memory, failures, and downstream output totals.",
+    "rollback": "Restore the prior orders_agg_job revision/resource setting and rerun the bounded replay before broader rollout.",
+    "evidence_ids": [
+      "E-010",
+      "E-003",
+      "E-015",
+      "E-005",
+      "E-008",
+      "E-017"
+    ],
+    "status": "PROPOSED_NOT_APPLIED"
+  },
   "approval_gate": {
     "decision": "PENDING",
     "reviewer": null,
@@ -417,12 +441,12 @@
       "triage_context_token_budget": 5000,
       "wall_clock_budget_seconds": 900.0,
       "stage_times_seconds": {
-        "intake": 0.0315,
-        "graph_timeline": 0.0006,
-        "triage": 16.1316,
-        "investigate": 14.8737,
-        "diagnose": 12.3806,
-        "total": 43.4291
+        "intake": 0.0363,
+        "graph_timeline": 0.0007,
+        "triage": 14.982,
+        "investigate": 6.2171,
+        "diagnose": 6.3855,
+        "total": 27.6343
       },
       "hardware": "Apple M4, 16 GB unified memory, macOS 27.3.1",
       "peak_model_memory": "not measured",
@@ -439,6 +463,6 @@
     "input_tokens": 7141,
     "output_tokens": 641,
     "tool_calls": 31,
-    "wall_clock_seconds": 43.4291
+    "wall_clock_seconds": 27.6343
   }
 }

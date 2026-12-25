@@ -1101,7 +1101,7 @@ index 0000000..518e3cd
       <div class="label">Model version / digest</div>
       <div class="mono">qwen3.5:4b@7f3251fa6878a78a</div>
       <div class="label">Tokens (in / out)</div>
-      <div class="mono">25808 / 1289</div>
+      <div class="mono">25808 / 1272</div>
       <div class="label">Tool calls (total)</div>
       <div class="mono">42</div>
       <div class="label">Intake broker calls</div>
@@ -1111,7 +1111,7 @@ index 0000000..518e3cd
       <div class="label">Model calls</div>
       <div class="mono">8</div>
       <div class="label">Wall clock (s)</div>
-      <div class="mono">89.353</div>
+      <div class="mono">56.599</div>
       <div class="label">Seed</div>
       <div class="mono">0</div>
       <div class="label">Prompt hashes</div>
@@ -1120,9 +1120,19 @@ index 0000000..518e3cd
   </details>
 
   <section class="placeholder" id="level2">
-    <h2>Level 2 Approval (Placeholder)</h2>
-    <p>No recommendation was generated for this Level 1 package. No change was applied.</p>
-    <p>Decision options for a future human reviewer (plain text, not interactive): <strong>approve</strong> | <strong>reject</strong> | <strong>request more investigation</strong>.</p>
+    <h2>Level 2 Recommendation</h2>
+      <div class="grid2">
+        <div><h3>Proposed action — NOT APPLIED</h3><p><strong>Restore the last verified expression/contract for stg_orders_sql, or add an explicit guard, then deploy through a bounded review.</strong></p>
+        <p><strong>Target:</strong> stg_orders_sql · <strong>Type:</strong> code</p>
+        <p><strong>Rationale:</strong> The verified diagnosis links stg_orders_sql to sql_or_transformation_error; the playbook guideline is: Revert the offending query change or restore explicit type/value guards; Validate transformation output on a bounded test slice before rollout</p></div>
+        <div><h3>Impact & risks</h3><ul><li>Restoring an older expression can reintroduce another historical defect.</li><li>Changing the contract can affect downstream consumers.</li></ul>
+        <p><strong>Impacted components:</strong> stg_orders_sql</p></div>
+      </div>
+      <h3>Validation plan</h3><p>Run the failing stg_orders_sql job on a bounded copy of the last known-good and failing input slices; compare rows, nulls, types, and downstream totals.</p>
+      <h3>Rollback</h3><p>Restore the exact prior stg_orders_sql revision or contract and rerun the bounded validation slice before any broader rollout.</p>
+      <h3>Evidence IDs</h3><p>E-012, E-002, E-011, E-007, E-009</p>
+      <p><strong>Status:</strong> PROPOSED_NOT_APPLIED — no system or data change was applied.</p>
+    <div class="gate"><strong>Human approval gate:</strong> PENDING — decision options are approve | reject | request more investigation.</div>
   </section>
 </body>
 </html>

@@ -46,10 +46,10 @@
 - Ordering risk: Overlapping time span (1 overlapping pairs; examples: E-007 inside E-011): ordering within that window is unresolved; a narrower line-level search is needed.
 
 ## Stage Timing (seconds)
-- intake: 0.035s
+- intake: 0.034s
 - graph_timeline: 0.002s
-- triage: 21.553s
-- investigate: 55.433s
-- diagnose: 12.320s
-- total: 89.353s
+- triage: 18.664s
+- investigate: 32.479s
+- diagnose: 5.409s
+- total: 56.599s
 - Investigation status: COMPLETE (max widening iterations (1) reached)

@@ -30,6 +30,12 @@ demo-all: samples
 		fi; \
 	done
 
+level2-ui:
+	.venv/bin/python -m agent.level2_server
+
+level2-cli:
+	.venv/bin/python -m agent.level2_cli list
+
 submission:
 	$(VENV)/bin/python -m agent.schema_doc
 	$(VENV)/bin/python -m agent.usage_declaration outputs/runs --out docs/USAGE_DECLARATION.md

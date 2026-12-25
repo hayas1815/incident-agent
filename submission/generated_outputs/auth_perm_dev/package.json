@@ -375,7 +375,30 @@
     "injection_flags": [],
     "masked_count": 1
   },
-  "recommendation": null,
+  "recommendation": {
+    "id": "R-001",
+    "action_type": "permission",
+    "target": "orders_extractor",
+    "proposed_change": "Restore the minimum required role or credential for orders_extractor under change control; do not grant broader access.",
+    "rationale": "The verified diagnosis links orders_extractor to authentication_permissions_or_connectivity; the playbook guideline is: Restore the minimum required role or issue a fresh credential under change control; Verify network egress/firewall policy with the security owner",
+    "risks": [
+      "A broad role grant can increase privilege or violate least-privilege policy.",
+      "Credential rotation can temporarily invalidate existing clients."
+    ],
+    "impacted_components": [
+      "orders_extractor"
+    ],
+    "validation_plan": "Verify the exact denied dataset/resource in a non-production run, confirm access succeeds, and review audit logs for the expected single identity.",
+    "rollback": "Disable or revoke only the newly proposed credential/role, restore the prior approved identity mapping, and recheck the workload.",
+    "evidence_ids": [
+      "E-007",
+      "E-002",
+      "E-009",
+      "E-003",
+      "E-005"
+    ],
+    "status": "PROPOSED_NOT_APPLIED"
+  },
   "approval_gate": {
     "decision": "PENDING",
     "reviewer": null,
@@ -398,12 +421,12 @@
       "triage_context_token_budget": 5000,
       "wall_clock_budget_seconds": 900.0,
       "stage_times_seconds": {
-        "intake": 0.0051,
+        "intake": 0.0056,
         "graph_timeline": 0.0002,
-        "triage": 13.1254,
-        "investigate": 12.9545,
-        "diagnose": 8.1846,
-        "total": 34.2793
+        "triage": 13.6912,
+        "investigate": 7.5904,
+        "diagnose": 4.5114,
+        "total": 25.8092
       },
       "hardware": "Apple M4, 16 GB unified memory, macOS 27.3.1",
       "peak_model_memory": "not measured",
@@ -417,8 +440,8 @@
       "model_calls": 2
     },
     "input_tokens": 6982,
-    "output_tokens": 642,
+    "output_tokens": 639,
     "tool_calls": 26,
-    "wall_clock_seconds": 34.2793
+    "wall_clock_seconds": 25.8092
   }
 }

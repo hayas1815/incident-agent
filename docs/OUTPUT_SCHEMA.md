@@ -12,7 +12,7 @@ Do not edit by hand; rerun the command after schema changes.
 | `investigation` | `InvestigationSummary` | yes | Hypotheses, retrieved masked evidence, causal links, timeline, dependency trace, and loops. |
 | `diagnosis` | `Diagnosis` | yes | Symptom, verified root cause (or null), summary, grounded claims, confidence, and missing evidence. |
 | `security` | `SecuritySummary` | yes | Prompt-injection flags and total masked secret/PII replacements. |
-| `recommendation` | `Recommendation | null` | no | Level 2 recommendation (always null in Level 1; status can only be PROPOSED_NOT_APPLIED). |
+| `recommendation` | `Recommendation | null` | no | Level 2 recommendation for verified real incidents (status must be PROPOSED_NOT_APPLIED); null for false alarms and weak evidence. |
 | `approval_gate` | `ApprovalGate` | no | Human approval gate (always PENDING with empty reviewer fields in Package). |
 | `usage` | `UsageRecord` | yes | Model metadata, prompt hashes, seed, config, token counts, tool calls, and wall-clock time. |
 
