@@ -78,7 +78,7 @@ def build_submission(
     design_doc = docs_out / "DESIGN_DOC.md"
     if not design_doc.exists():
         design_doc.write_text(
-            "# Design Document (Placeholder)\n\nTo be finalized prior to submission.\n",
+            "# Design Document\n\nSee `docs/DESIGN_DOC.md` and `docs/Technical_Design_Document.pdf` in the repository.\n",
             encoding="utf-8",
         )
 

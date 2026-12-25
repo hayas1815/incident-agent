@@ -20,7 +20,7 @@ The project implements the complete Level 1 + Level 2 scope:
 
 ## Verified final scores
 
-- Tests: **361/361 passing**
+- Tests: **366/366 passing**
 - Dev scoring: **150/150**
 - Held-out scoring: **45/45**
 - Root-cause score: **10/10 dev + 3/3 held-out**

@@ -1,0 +1,42 @@
+from __future__ import annotations
+
+import json
+import threading
+from pathlib import Path
+
+from ui.level2_server import Handler, _page
+
+
+def test_ui_page_shows_plain_language_and_no_mutation_copy() -> None:
+    page = _page()
+    assert "Evidence-grounded proposals" in page
+    assert "PENDING" in page
+    assert "NOT APPLIED" in page or "No recommendation" in page
+
+
+def test_ui_review_record_is_displayed(tmp_path: Path, monkeypatch) -> None:
+    # Test the rendering helper with a package and approval record in a temporary run tree.
+    import ui.level2_server as server
+    tmp_runs = tmp_path / "runs"
+    sid = tmp_runs / "demo"
+    sid.mkdir(parents=True)
+    (sid / "package.json").write_text(json.dumps({
+        "incident": {"id": "demo", "title": "Demo incident", "is_real_incident": True, "failure_domain": "sql"},
+        "diagnosis": {"root_cause": "verified root cause"},
+        "recommendation": {
+            "proposed_change": "restore prior revision",
+            "risks": ["risk one"],
+            "validation_plan": "bounded replay",
+            "rollback": "restore prior revision",
+            "evidence_ids": ["E-001"],
+        },
+        "approval_gate": {"decision": "PENDING"},
+    }), encoding="utf-8")
+    (sid / "approval.json").write_text(json.dumps({
+        "decision": "approve", "reviewer": "Asha", "notes": "validated in staging"
+    }), encoding="utf-8")
+    monkeypatch.setattr(server, "RUNS", tmp_runs)
+    page = server._page()
+    assert "Review record" in page
+    assert "approve" in page
+    assert "Asha" in page

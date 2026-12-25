@@ -149,7 +149,6 @@ SQLite and git sources; live cloud connectors are future work.
   exercised by tests and traces, but we have not yet demonstrated its benefit on very large logs
   (multi-megabyte files whose key line sits deep inside).
 - Level 2 recommendation generation is implemented deterministically and evidence-grounded. The package schema requires PROPOSED_NOT_APPLIED and the gate remains PENDING; approval decisions are stored separately and never apply changes.
-  approval gate is a fixed PENDING field.
 
 ## 10. Reproducibility and attribution
 

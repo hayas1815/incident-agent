@@ -43,11 +43,19 @@ def _page() -> str:
             </div>"""
         else:
             rec_html = "<div class='recommend none'><b>No recommendation</b><p>False alarm or root cause remains unverified.</p></div>"
+        approval = ""
+        approval_path = path.with_name("approval.json")
+        if approval_path.is_file():
+            try:
+                ar = json.loads(approval_path.read_text(encoding="utf-8"))
+                approval = f"<div class='approval'><b>Review record</b><p>{_escape(ar.get('decision'))} by {_escape(ar.get('reviewer'))}</p><p>{_escape(ar.get('notes') or '')}</p></div>"
+            except Exception:
+                approval = "<div class='approval'><b>Review record</b><p>Unreadable approval.json</p></div>"
         cards.append(f"""
         <article><h2>{sid}</h2><p class="title">{title}</p>
         <div class="grid"><div><b>Failure domain</b><p>{domain}</p></div>
         <div><b>Root cause</b><p>{rc}</p></div></div>{rec_html}
-        <div class="gate">Approval gate: <b>PENDING</b> — no change applied</div>
+        <div class="gate">Approval gate: <b>PENDING</b> - no change applied</div>{approval}
         <details><summary>Human review</summary>
           <form method="POST" action="/review">
             <input type="hidden" name="package" value="{_escape(str(path))}">
@@ -68,7 +76,30 @@ def _page() -> str:
 
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
-        if urlparse(self.path).path != "/":
+        parsed = urlparse(self.path)
+        if parsed.path == "/health":
+            body = b'{"status":"ok","mode":"review_only","mutation_enabled":false}'
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        if parsed.path.startswith("/explain/"):
+            sid = parsed.path.split("/", 2)[-1]
+            path = RUNS / sid / "package.json"
+            if not path.is_file():
+                self.send_error(404)
+                return
+            data = json.loads(path.read_text(encoding="utf-8"))
+            body = json.dumps(data, ensure_ascii=False, indent=2).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        if parsed.path != "/":
             self.send_error(404)
             return
         body = _page().encode("utf-8")
