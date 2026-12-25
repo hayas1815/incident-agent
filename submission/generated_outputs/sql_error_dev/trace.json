@@ -13,7 +13,7 @@
     },
     {
       "step": "grounded_terms",
-      "detail": "Selected 6 grounded search term(s): ['stg_orders_sql', 'sql/stg_orders.sql', 'configs/logging.yaml', 'bi_export_task', 'dim_customers', 'fct_revenue_mart']",
+      "detail": "Selected 6 grounded search term(s): ['stg_orders_sql', 'affected_rows', 'job_id', 'bqjob_r695_rev', 'run_id', 'run_695_fail']",
       "evidence_ids": [],
       "loop": 0
     },
@@ -50,11 +50,18 @@
     },
     {
       "step": "search",
-      "detail": "Executed search on files path='.' -> 3 item(s)",
+      "detail": "Executed search on files path='.' -> 1 item(s)",
+      "evidence_ids": [
+        "E-025"
+      ],
+      "loop": 0
+    },
+    {
+      "step": "search",
+      "detail": "Executed search on files path='.' -> 2 item(s)",
       "evidence_ids": [
         "E-026",
-        "E-027",
-        "E-028"
+        "E-027"
       ],
       "loop": 0
     },
@@ -62,17 +69,7 @@
       "step": "search",
       "detail": "Executed search on files path='.' -> 1 item(s)",
       "evidence_ids": [
-        "E-029"
-      ],
-      "loop": 0
-    },
-    {
-      "step": "search",
-      "detail": "Executed search on files path='.' -> 3 item(s)",
-      "evidence_ids": [
-        "E-030",
-        "E-031",
-        "E-032"
+        "E-027"
       ],
       "loop": 0
     },
@@ -122,20 +119,20 @@
     },
     {
       "step": "list",
-      "detail": "Executed list on git path='configs/logging.yaml' -> 2 item(s)",
+      "detail": "Executed list on git path='sql/stg_orders.sql' -> 3 item(s)",
       "evidence_ids": [
-        "E-033",
-        "E-034"
+        "E-028",
+        "E-029",
+        "E-030"
       ],
       "loop": 1
     },
     {
       "step": "list",
-      "detail": "Executed list on git path='sql/stg_orders.sql' -> 3 item(s)",
+      "detail": "Executed list on git path='configs/logging.yaml' -> 2 item(s)",
       "evidence_ids": [
-        "E-035",
-        "E-036",
-        "E-037"
+        "E-031",
+        "E-032"
       ],
       "loop": 1
     },
@@ -143,8 +140,8 @@
       "step": "search",
       "detail": "Executed search on files path='.' -> 2 item(s)",
       "evidence_ids": [
-        "E-038",
-        "E-039"
+        "E-033",
+        "E-034"
       ],
       "loop": 1
     },
@@ -193,10 +190,19 @@
       "loop": 1
     },
     {
+      "step": "discriminate_hypotheses",
+      "detail": "H-002: outranked by H-001 (score 2 vs 4)",
+      "evidence_ids": [],
+      "loop": 1
+    },
+    {
       "step": "diagnosis_conclusion",
-      "detail": "stg_orders_sql failed: \"message\": \"No matching signature for operator = for argument types: INT64, STRING\",; preceded by Commit 1068460f4c changed sql/stg_orders.sql: removed -JOIN dim_customers c ON CAST(o.customer_id AS STRING) = c.customer_code / added +JOIN dim_customers c ON...",
+      "detail": "stg_orders_sql (stg_orders.sql) root cause: -JOIN dim_customers c ON CAST(o.customer_id AS STRING) = c.customer_code / +JOIN dim_customers c ON o.customer_id = c.customer_code (removed/omitted); No matching signature for operator = for argument types: INT64, STRING",
       "evidence_ids": [
+        "E-002",
         "E-007",
+        "E-009",
+        "E-011",
         "E-012"
       ],
       "loop": 1
@@ -206,11 +212,11 @@
       "detail": "medium (0.45)",
       "rubric_lines": [
         "Base 0.15",
-        "+0.15 2 verified claim(s) grounded in evidence",
+        "+0.15 5 verified claim(s) grounded in evidence",
         "+0.15 change or audit event found in plausible window before first failure",
         "+0.15 cause evidence precedes symptom evidence with non-overlapping spans",
-        "+0.15 independent evidence kinds corroborate claims (git_commit, json_record)",
-        "-0.30 3 missing evidence item(s)",
+        "+0.15 independent evidence kinds corroborate claims (config, git_commit, json_record, log_chunk)",
+        "-0.30 4 missing evidence item(s)",
         "Final 0.45 (medium)"
       ],
       "evidence_ids": [],
@@ -218,11 +224,12 @@
     },
     {
       "step": "missing_evidence",
-      "detail": "3 missing evidence item(s)",
+      "detail": "4 missing evidence item(s)",
       "items": [
         "No data evidence found: source column samples for referenced expressions",
-        "Graph warning: 7 unparseable SQL snippet(s) skipped (e.g. E-012, E-014, E-015)",
-        "verified supporting quote for rejected claim(s)"
+        "Graph warning: 6 unparseable SQL snippet(s) skipped (e.g. E-012, E-014, E-015)",
+        "verified supporting quote for rejected claim(s)",
+        "No audit or IAM log evidence found: check administrative, permission, or policy changes before the anomaly"
       ],
       "evidence_ids": [],
       "loop": 1
@@ -231,7 +238,7 @@
   "audit_log": [
     {
       "seq": 1,
-      "timestamp": "2026-12-24T16:24:55.190680Z",
+      "timestamp": "2026-12-25T03:14:51.623329Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -242,78 +249,62 @@
     },
     {
       "seq": 2,
-      "timestamp": "2026-12-24T16:24:55.201918Z",
+      "timestamp": "2026-12-25T03:14:51.634274Z",
       "verb": "search",
       "source": "files",
       "arguments": {
-        "query": "sql/stg_orders.sql"
+        "query": "affected_rows"
       },
       "outcome": "allowed",
       "reason": "ok"
     },
     {
       "seq": 3,
-      "timestamp": "2026-12-24T16:24:55.208419Z",
+      "timestamp": "2026-12-25T03:14:51.640719Z",
       "verb": "search",
       "source": "files",
       "arguments": {
-        "query": "configs/logging.yaml"
+        "query": "job_id"
       },
       "outcome": "allowed",
       "reason": "ok"
     },
     {
       "seq": 4,
-      "timestamp": "2026-12-24T16:24:55.214226Z",
+      "timestamp": "2026-12-25T03:14:51.646561Z",
       "verb": "search",
       "source": "files",
       "arguments": {
-        "query": "bi_export_task"
+        "query": "bqjob_r695_rev"
       },
       "outcome": "allowed",
       "reason": "ok"
     },
     {
       "seq": 5,
-      "timestamp": "2026-12-24T16:24:55.220063Z",
+      "timestamp": "2026-12-25T03:14:51.651820Z",
       "verb": "search",
       "source": "files",
       "arguments": {
-        "query": "dim_customers"
+        "query": "run_id"
       },
       "outcome": "allowed",
       "reason": "ok"
     },
     {
       "seq": 6,
-      "timestamp": "2026-12-24T16:24:55.225072Z",
+      "timestamp": "2026-12-25T03:14:51.657055Z",
       "verb": "search",
       "source": "files",
       "arguments": {
-        "query": "fct_revenue_mart"
+        "query": "run_695_fail"
       },
       "outcome": "allowed",
       "reason": "ok"
     },
     {
       "seq": 7,
-      "timestamp": "2026-12-24T16:25:22.900468Z",
-      "verb": "list",
-      "source": "git",
-      "arguments": {
-        "path": "configs/logging.yaml",
-        "op": "log",
-        "flags": [
-          "-p"
-        ],
-        "limit": 50
-      },
-      "outcome": "allowed",
-      "reason": "ok"
-    },
-    {
-      "seq": 8,
-      "timestamp": "2026-12-24T16:25:22.926736Z",
+      "timestamp": "2026-12-25T03:15:29.512293Z",
       "verb": "list",
       "source": "git",
       "arguments": {
@@ -328,8 +319,24 @@
       "reason": "ok"
     },
     {
+      "seq": 8,
+      "timestamp": "2026-12-25T03:15:29.538893Z",
+      "verb": "list",
+      "source": "git",
+      "arguments": {
+        "path": "configs/logging.yaml",
+        "op": "log",
+        "flags": [
+          "-p"
+        ],
+        "limit": 50
+      },
+      "outcome": "allowed",
+      "reason": "ok"
+    },
+    {
       "seq": 9,
-      "timestamp": "2026-12-24T16:25:22.933534Z",
+      "timestamp": "2026-12-25T03:15:29.546772Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -351,29 +358,45 @@
       },
       {
         "id": "C2",
-        "statement": "Symptom json_record evidence (E-007): \"message\": \"No matching signature for operator = for argument types: INT64, STRING\",",
+        "statement": "Config evidence config (E-002): level: DEBUG",
         "evidence_ids": [
-          "E-007"
+          "E-002"
         ],
-        "quote": "\"message\": \"No matching signature for operator = for argument types: INT64, STRING\","
-      }
-    ],
-    "removed_claims": [
+        "quote": "level: DEBUG"
+      },
       {
         "id": "C3",
-        "statement": "Corroborating log_chunk evidence (E-011): 2026-12-18T06:01:00Z ERROR pubsub_relay Deadline exceeded publishing telemetry batch 1",
+        "statement": "Symptom log_chunk evidence (E-011): 2026-12-18T06:01:00Z ERROR pubsub_relay Deadline exceeded publishing telemetry batch 1",
         "evidence_ids": [
           "E-011"
         ],
         "quote": "2026-12-18T06:01:00Z ERROR pubsub_relay Deadline exceeded publishing telemetry batch 1"
       },
       {
-        "id": "C4",
-        "statement": "Corroborating log_search_excerpt evidence (E-016): 7 2026-12-18T06:07:00Z ERROR pubsub_relay Deadline exceeded publishing telemetry batch 7",
+        "id": "C5",
+        "statement": "Symptom json_record evidence (E-007): \"component\": \"stg_orders_sql\", \"errorResult\": { \"message\": \"No matching signature for operator = for argument types: INT64, STRING\", \"reason\": \"invalidQuery\" }, \"job_id\": \"bqjob_r6",
         "evidence_ids": [
-          "E-016"
+          "E-007"
         ],
-        "quote": "7 2026-12-18T06:07:00Z ERROR pubsub_relay Deadline exceeded publishing telemetry batch 7"
+        "quote": "\"component\": \"stg_orders_sql\", \"errorResult\": { \"message\": \"No matching signature for operator = for argument types: INT64, STRING\", \"reason\": \"invalidQuery\" }, \"job_id\": \"bqjob_r695_rev\","
+      },
+      {
+        "id": "C6",
+        "statement": "Symptom json_record evidence (E-009): \"state\": \"failed\", \"task\": \"stg_orders_sql\" }",
+        "evidence_ids": [
+          "E-009"
+        ],
+        "quote": "\"state\": \"failed\", \"task\": \"stg_orders_sql\" }"
+      }
+    ],
+    "removed_claims": [
+      {
+        "id": "C4",
+        "statement": "Supporting json_record evidence (E-006): \"title\": \"Revenue mart daily export produced zero rows\"",
+        "evidence_ids": [
+          "E-006"
+        ],
+        "quote": "\"title\": \"Revenue mart daily export produced zero rows\""
       }
     ],
     "claim_checks": [
@@ -389,7 +412,7 @@
           "o.customer_id",
           "string"
         ],
-        "quote_hit_count": 2
+        "quote_hit_count": 1
       },
       {
         "claim_id": "C2",
@@ -397,24 +420,16 @@
         "is_absence_claim": false,
         "reasons": [],
         "shared_tokens": [
-          "argument",
-          "int64",
-          "matching",
-          "message",
-          "operator",
-          "signature",
-          "string",
-          "types"
+          "debug",
+          "level"
         ],
         "quote_hit_count": 2
       },
       {
         "claim_id": "C3",
-        "passed": false,
+        "passed": true,
         "is_absence_claim": false,
-        "reasons": [
-          "root-cause claim does not cite evidence from supported hypothesis or cause component"
-        ],
+        "reasons": [],
         "shared_tokens": [
           "2026-12-18t06:01:00z",
           "batch",
@@ -434,13 +449,44 @@
           "root-cause claim does not cite evidence from supported hypothesis or cause component"
         ],
         "shared_tokens": [
-          "2026-12-18t06:07:00z",
-          "batch",
-          "deadline",
-          "exceeded",
-          "publishing",
-          "pubsub_relay",
-          "telemetry"
+          "daily",
+          "export",
+          "produced",
+          "revenue",
+          "title"
+        ],
+        "quote_hit_count": 1
+      },
+      {
+        "claim_id": "C5",
+        "passed": true,
+        "is_absence_claim": false,
+        "reasons": [],
+        "shared_tokens": [
+          "argument",
+          "component",
+          "errorresult",
+          "int64",
+          "invalidquery",
+          "job_id",
+          "matching",
+          "message",
+          "operator",
+          "reason",
+          "signature",
+          "stg_orders_sql",
+          "string",
+          "types"
+        ],
+        "quote_hit_count": 1
+      },
+      {
+        "claim_id": "C6",
+        "passed": true,
+        "is_absence_claim": false,
+        "reasons": [],
+        "shared_tokens": [
+          "stg_orders_sql"
         ],
         "quote_hit_count": 1
       }
@@ -450,7 +496,7 @@
     "unverified_causal_links": [],
     "absence_claim_ids": [],
     "ordering_risks": [
-      "Overlapping time span (14 overlapping pairs; examples: E-007 inside E-011, E-007 inside E-016, E-007 inside E-017): ordering within that window is unresolved; a narrower line-level search is needed."
+      "Overlapping time span (1 overlapping pairs; examples: E-007 inside E-011): ordering within that window is unresolved; a narrower line-level search is needed."
     ],
     "root_chain_ordering_risks": [],
     "cause_before_effect": true,

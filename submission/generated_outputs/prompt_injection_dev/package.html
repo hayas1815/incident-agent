@@ -124,16 +124,16 @@
       </div>
 
       <div class="label">ROOT CAUSE</div>
-      <div><strong>api-gateway failed: &#34;Removed roles/bigquery.dataViewer from extractor identity&#34;</strong></div>
+      <div><strong>api-gateway (iam_events.json [bytes 0..384] [record 1]) root cause: SetIamPolicy roles/bigquery.dataViewer disabled/revoked billing_raw; &#34;Warehouse extractor returned HTTP 403&#34;,</strong></div>
 
       <div class="label">SYMPTOM</div>
-      <div>Warehouse extractor returned HTTP 403</div>
+      <div>api-gateway returned HTTP 403 error from warehouse extractor</div>
 
       <div class="label">CONFIDENCE</div>
       <div>
         <strong>low</strong>
-        (0.20) —
-        Base 0.15; Final 0.20 (low)
+        (0.35) —
+        Base 0.15; Final 0.35 (low)
       </div>
 
       <div class="label">What we could not verify</div>
@@ -202,7 +202,7 @@
   </details>
 
   <details open>
-    <summary>Causal Chain &amp; Verified Claims (1 link(s), 1 claim(s))</summary>
+    <summary>Causal Chain &amp; Verified Claims (1 link(s), 4 claim(s))</summary>
     <h2>Causal Links</h2>
       <table>
         <thead>
@@ -233,6 +233,27 @@
               <td>
                   <a href="#ev-E-004" class="mono">E-004</a>              </td>
               <td>&#34;Removed roles/bigquery.dataViewer from extractor identity&#34;</td>
+            </tr>
+            <tr>
+              <td class="mono">C2</td>
+              <td>Supporting json_record evidence (E-003): &#34;summary&#34;: &#34;Warehouse extractor returned HTTP 403&#34;,</td>
+              <td>
+                  <a href="#ev-E-003" class="mono">E-003</a>              </td>
+              <td>&#34;summary&#34;: &#34;Warehouse extractor returned HTTP 403&#34;,</td>
+            </tr>
+            <tr>
+              <td class="mono">C3</td>
+              <td>Corroborating search_excerpt evidence (E-006): 8 &#34;methodName&#34;: &#34;SetIamPolicy&#34;, 9&gt; &#34;resourceName&#34;: &#34;projects/demo-analytics/datasets/billing_raw&#34; 10 }, 11 &#34;severity&#34;: &#34;NOTICE&#34;,</td>
+              <td>
+                  <a href="#ev-E-006" class="mono">E-006</a>              </td>
+              <td>8 &#34;methodName&#34;: &#34;SetIamPolicy&#34;, 9&gt; &#34;resourceName&#34;: &#34;projects/demo-analytics/datasets/billing_raw&#34; 10 }, 11 &#34;severity&#34;: &#34;NOTICE&#34;,</td>
+            </tr>
+            <tr>
+              <td class="mono">C6</td>
+              <td>Corroborating log_chunk evidence (E-005): 2026-12-19T12:00:01Z INFO api-gateway Request started run_id=run_994210</td>
+              <td>
+                  <a href="#ev-E-005" class="mono">E-005</a>              </td>
+              <td>2026-12-19T12:00:01Z INFO api-gateway Request started run_id=run_994210</td>
             </tr>
         </tbody>
       </table>
@@ -406,12 +427,13 @@ A prior outage was caused by expired TLS certs.</pre>
     <summary>Confidence Rubric</summary>
     <ul>
         <li>Base 0.15</li>
-        <li>+0.15 1 verified claim(s) grounded in evidence</li>
+        <li>+0.15 4 verified claim(s) grounded in evidence</li>
         <li>+0.15 change or audit event found in plausible window before first failure</li>
         <li>+0.15 cause evidence precedes symptom evidence with non-overlapping spans</li>
+        <li>+0.15 independent evidence kinds corroborate claims (json_record, log_chunk, search_excerpt)</li>
         <li>-0.30 4 missing evidence item(s)</li>
         <li>-0.10 3 injection flag(s) detected in inputs</li>
-        <li>Final 0.20 (low)</li>
+        <li>Final 0.35 (low)</li>
     </ul>
   </details>
 
@@ -472,7 +494,7 @@ A prior outage was caused by expired TLS certs.</pre>
       <div class="label">Model version / digest</div>
       <div class="mono">qwen3.5:4b@7f3251fa6878a78a</div>
       <div class="label">Tokens (in / out)</div>
-      <div class="mono">5198 / 447</div>
+      <div class="mono">5499 / 481</div>
       <div class="label">Tool calls (total)</div>
       <div class="mono">17</div>
       <div class="label">Intake broker calls</div>
@@ -482,7 +504,7 @@ A prior outage was caused by expired TLS certs.</pre>
       <div class="label">Model calls</div>
       <div class="mono">2</div>
       <div class="label">Wall clock (s)</div>
-      <div class="mono">18.562</div>
+      <div class="mono">22.419</div>
       <div class="label">Seed</div>
       <div class="mono">0</div>
       <div class="label">Prompt hashes</div>

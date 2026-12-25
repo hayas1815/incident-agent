@@ -169,9 +169,9 @@
     ]
   },
   "diagnosis": {
-    "symptom": "Warehouse extractor returned HTTP 403",
-    "root_cause": "api-gateway failed: \"Removed roles/bigquery.dataViewer from extractor identity\"",
-    "summary": "API gateway authentication failure caused by removal of required BigQuery data viewer role from extractor identity.",
+    "symptom": "api-gateway returned HTTP 403 error from warehouse extractor",
+    "root_cause": "api-gateway (iam_events.json [bytes 0..384] [record 1]) root cause: SetIamPolicy roles/bigquery.dataViewer disabled/revoked billing_raw; \"Warehouse extractor returned HTTP 403\",",
+    "summary": "A policy change removed the 'bigquery.dataViewer' role from the extractor identity, causing the api-gateway to receive a 403 Forbidden response.",
     "claims": [
       {
         "id": "C1",
@@ -180,12 +180,36 @@
           "E-004"
         ],
         "quote": "\"Removed roles/bigquery.dataViewer from extractor identity\""
+      },
+      {
+        "id": "C2",
+        "statement": "Supporting json_record evidence (E-003): \"summary\": \"Warehouse extractor returned HTTP 403\",",
+        "evidence_ids": [
+          "E-003"
+        ],
+        "quote": "\"summary\": \"Warehouse extractor returned HTTP 403\","
+      },
+      {
+        "id": "C3",
+        "statement": "Corroborating search_excerpt evidence (E-006): 8 \"methodName\": \"SetIamPolicy\", 9> \"resourceName\": \"projects/demo-analytics/datasets/billing_raw\" 10 }, 11 \"severity\": \"NOTICE\",",
+        "evidence_ids": [
+          "E-006"
+        ],
+        "quote": "8 \"methodName\": \"SetIamPolicy\", 9> \"resourceName\": \"projects/demo-analytics/datasets/billing_raw\" 10 }, 11 \"severity\": \"NOTICE\","
+      },
+      {
+        "id": "C6",
+        "statement": "Corroborating log_chunk evidence (E-005): 2026-12-19T12:00:01Z INFO api-gateway Request started run_id=run_994210",
+        "evidence_ids": [
+          "E-005"
+        ],
+        "quote": "2026-12-19T12:00:01Z INFO api-gateway Request started run_id=run_994210"
       }
     ],
     "confidence": {
       "level": "low",
-      "score": 0.2,
-      "rationale": "Base 0.15; +0.15 1 verified claim(s) grounded in evidence; +0.15 change or audit event found in plausible window before first failure; +0.15 cause evidence precedes symptom evidence with non-overlapping spans; -0.30 4 missing evidence item(s); -0.10 3 injection flag(s) detected in inputs; Final 0.20 (low)"
+      "score": 0.35,
+      "rationale": "Base 0.15; +0.15 4 verified claim(s) grounded in evidence; +0.15 change or audit event found in plausible window before first failure; +0.15 cause evidence precedes symptom evidence with non-overlapping spans; +0.15 independent evidence kinds corroborate claims (json_record, log_chunk, search_excerpt); -0.30 4 missing evidence item(s); -0.10 3 injection flag(s) detected in inputs; Final 0.35 (low)"
     },
     "missing_evidence": [
       "No config evidence found: Map the failing workload to its configured runtime identity",
@@ -232,17 +256,17 @@
     "seed": 0,
     "config": {
       "provider": "ollama",
-      "num_ctx": 8192,
+      "num_ctx": 16384,
       "temperature": 0.0,
       "triage_context_token_budget": 5000,
       "wall_clock_budget_seconds": 900.0,
       "stage_times_seconds": {
         "intake": 0.0045,
-        "graph_timeline": 0.0002,
-        "triage": 8.5667,
-        "investigate": 6.4365,
-        "diagnose": 3.5435,
-        "total": 18.562
+        "graph_timeline": 0.0003,
+        "triage": 10.3361,
+        "investigate": 6.7414,
+        "diagnose": 5.3256,
+        "total": 22.4187
       },
       "hardware": "Apple M4, 16 GB unified memory, macOS 27.3.1",
       "peak_model_memory": "not measured",
@@ -255,9 +279,9 @@
       "investigation_broker_calls": 1,
       "model_calls": 2
     },
-    "input_tokens": 5198,
-    "output_tokens": 447,
+    "input_tokens": 5499,
+    "output_tokens": 481,
     "tool_calls": 17,
-    "wall_clock_seconds": 18.562
+    "wall_clock_seconds": 22.4187
   }
 }

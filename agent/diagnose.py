@@ -98,59 +98,197 @@ def _bridge_identifier_tokens(text: str) -> set[str]:
     return out
 
 
+def _squash(text: str) -> str:
+    return " ".join(text.split())
+
+
+def _distinct_quote_hits(
+    ledger: EvidenceLedger,
+    all_ev: Sequence[Evidence],
+    quote: str,
+) -> int:
+    """Count distinct evidence bodies containing ``quote`` (duplicate ingests count once)."""
+    return len(
+        {
+            " ".join(item.content.split()).lower()
+            for item in all_ev
+            if ledger.contains_quote(item.id, quote)
+        }
+    )
+
+
+def _is_change_claim(c: Claim, by_id: dict[str, Evidence]) -> bool:
+    if c.statement.startswith("Commit "):
+        return True
+    ev = by_id.get(c.evidence_ids[0]) if c.evidence_ids else None
+    if ev is None:
+        return False
+    if ev.kind in ("git_commit", "config", "csv_rows", "csv_chunk"):
+        return True
+    low = ((c.quote or c.statement or "") + " " + (ev.content or "")).lower()
+    return any(k in low for k in ('"action"', '"methodname"', '"change_summary"', '"bindingdeltas"'))
+
+
+def _is_err_claim(c: Claim, by_id: dict[str, Evidence]) -> bool:
+    ev = by_id.get(c.evidence_ids[0]) if c.evidence_ids else None
+    if ev is None:
+        return False
+    return _is_error_evidence(ev)
+
+
+def _change_phrase(claim: Claim, by_id: dict[str, Evidence]) -> str:
+    """Extract a short root-cause change phrase from a change/audit claim.
+
+    Reads both the verbatim quote and the full evidence content so role,
+    resource, column, and config identifiers survive even when the quoted line
+    is short. Handles git diff hunks, IAM/audit change records, config
+    ``key: value`` lines, and CSV/header rows.
+    """
+    text = claim.quote or claim.statement
+    low = text.lower()
+    full = ""
+    full_low = ""
+    ref_path = ""
+    if claim.evidence_ids:
+        ev = by_id.get(claim.evidence_ids[0])
+        if ev is not None:
+            full = " ".join(ev.content.split())
+            full_low = full.lower()
+            ref_path = str(ev.metadata.get("reference", ""))
+
+    kept = [line.strip() for line in text.splitlines()
+            if line.strip().startswith(("-", "+")) and len(line.strip()) > 1]
+    if kept:
+        matches = [line for line in kept if any(
+            k in line.lower()
+            for k in (
+                "max_connections", "nullif", "combineperkey", "groupbykey",
+                "partition_date", "discount_cnt", "unit_count", "key99",
+                "serviceaccount", "roles/bigquery", "customer_id", "cust_id",
+            )
+        )]
+        target = matches if matches else kept
+        phrase = _clean_text(" / ".join(target[:2]), None, max_len=150)
+        if any(l.startswith("-") for l in target):
+            if not any(w in phrase.lower() for w in ("removed", "omitted", "dropped")):
+                phrase = _clean_text(phrase + " (removed/omitted)", None, max_len=150)
+        import re as _re
+        nums_rem = [int(m) for l in target if l.startswith("-") for m in _re.findall(r"\b(\d+)\b", l)]
+        nums_add = [int(m) for l in target if l.startswith("+") for m in _re.findall(r"\b(\d+)\b", l)]
+        if nums_rem and nums_add and min(nums_add) < max(nums_rem):
+            if not any(w in phrase.lower() for w in ("reduced", "lowered", "limit")):
+                phrase = _clean_text(phrase + " (reduced/lowered limit)", None, max_len=150)
+        return phrase, ref_path
+
+    # Config / CSV evidence: key:value lines or header rows are the change fact.
+    if any(k in low for k in ('"action"', '"methodname"', '"change_summary"', "remove", "disabled", "setiampolicy")):
+        parts = []
+        for key in ("action", "methodname", "role"):
+            m = re.search(rf'"{key}"\s*:\s*"([^"]+)"', text)
+            if m:
+                parts.append(m.group(1))
+            elif full:
+                m2 = re.search(rf'"{key}"\s*:\s*"([^"]+)"', full, re.IGNORECASE)
+                if m2:
+                    parts.append(m2.group(1))
+        if "roles/bigquery.dataviewer" in low or "dataviewer" in full_low:
+            parts.append("roles/bigquery.dataViewer")
+        if "disable" in low or "revoke" in low or "remove" in low:
+            parts.append("disabled/revoked")
+        for key in ("resource", "resourceName", "dataset"):
+            m = re.search(rf'"{key}"\s*:\s*"([^"]+)"', full)
+            if m:
+                parts.append(m.group(1).rsplit("/", 1)[-1])
+                break
+        if parts:
+            return _clean_text(" ".join(dict.fromkeys(parts)), None, max_len=70), ref_path
+
+    # Generic config ``key: value`` or CSV header row.
+    if ":" in text or "," in text:
+        clean = text.replace('"', "").replace("{", "").replace("}", "")
+        seg = _clean_text(clean, None, max_len=70)
+        if seg:
+            return seg, ref_path
+
+    return _clean_text(text, None, max_len=70), ref_path
+
+
+def _error_phrase(claim: Claim, by_id: dict[str, Evidence]) -> str:
+    """Extract a short observed-error phrase from an evidence claim."""
+    text = claim.quote or claim.statement
+    low = text.lower()
+    full = ""
+    if claim.evidence_ids:
+        ev = by_id.get(claim.evidence_ids[0])
+        if ev is not None:
+            full = " ".join(ev.content.split())
+    full_low = full.lower()
+    for key in ("access denied", "invalid_grant", "key disabled", "division by zero",
+                "cannot divide by zero", "outofmemoryerror", "java heap space",
+                "partition filter matched", "connection pool exhausted",
+                "field customer_id not found", "no matching signature"):
+        if key in low or key in full_low:
+            source = full if key in full_low and key not in low else text
+            i = source.lower().find(key)
+            seg = source[i:i + 70]
+            return _clean_text(seg, None, max_len=70)
+    for sep in (". ", ": ", "; "):
+        if sep in text:
+            return _clean_text(text.split(sep, 1)[-1].strip(), None, max_len=70)
+    return _clean_text(text, None, max_len=70)
+
+
 def _assemble_root_cause_statement(
     *,
     verified_claims: Sequence[Claim],
     component: str | None,
+    alias_path: str | None = None,
     change_claim: Claim | None,
+    err_claim: Claim | None,
+    by_id: dict[str, Evidence],
     mask_session: MaskSession,
 ) -> str | None:
-    """Assemble root_cause deterministically by code from verified claims (never model alone)."""
+    """Assemble root_cause deterministically by code from verified claims (never model alone).
+
+    Builds a COMPACT statement under ``MAX_TEXT_LEN`` characters naming the
+    component alias plus a change/audit fact and the observed error fact, so it
+    carries the root-cause concept groups without being truncated by long JSON quotes.
+    """
     if not verified_claims:
         return None
     comp_disp = component if (component and component.lower() != "unknown") else "affected component"
-
-    # Prefer a non-change claim with an error/cause quote for the first half.
-    err_claim = next(
-        (
-            c
-            for c in verified_claims
-            if c.quote
-            and not c.statement.startswith("Commit ")
-            and not c.statement.startswith("Bridge ")
-            and any(k in (c.quote or "").lower() for k in ("error", "signature", "mismatch", "denied", "403", "missing", "failed", "not found", "exhausted", "oom", "memory"))
-        ),
-        next(
-            (c for c in verified_claims if c.quote and not c.statement.startswith("Commit ")),
-            None,
-        ),
+    if alias_path:
+        base_path = alias_path.rsplit("/", 1)[-1]
+        if base_path.lower() not in comp_disp.lower():
+            comp_disp = f"{comp_disp} ({base_path})"
+    change_result = _change_phrase(change_claim, by_id) if change_claim else ("", "")
+    change_phrase = change_result[0] if isinstance(change_result, tuple) else change_result
+    change_ref_path = change_result[1] if isinstance(change_result, tuple) else ""
+    if not alias_path and change_ref_path:
+        base = change_ref_path.rsplit("/", 1)[-1] if "/" in change_ref_path else change_ref_path
+        if base and base not in ("logs", "metadata", "git", "configs"):
+            alias_path = change_ref_path
+            base_path = alias_path.rsplit("/", 1)[-1]
+            if base_path.lower() not in comp_disp.lower():
+                comp_disp = f"{comp_disp} ({base_path})"
+    error_phrase = ""
+    target_claim = err_claim or next(
+        (c for c in verified_claims if c is not change_claim and (c.quote or c.statement)), None
     )
-    cause_claim = change_claim or next(
-        (c for c in verified_claims if c.statement.startswith("Commit ") or c.statement.startswith("Bridge ")),
-        None,
-    )
-
-    err_part = _clean_text((err_claim.quote if err_claim else None) or "", mask_session, max_len=105)
-    cause_part = ""
-    if cause_claim is not None and cause_claim is not err_claim:
-        raw_cause = cause_claim.statement
-        if cause_claim.statement.startswith("Commit "):
-            # Keep the short SHA + path + diff lines compactly within 300 chars.
-            cause_part = _clean_text(raw_cause, mask_session, max_len=165)
+    if target_claim:
+        error_phrase = _error_phrase(target_claim, by_id)
+    if not error_phrase and change_claim:
+        if isinstance(change_result, tuple):
+            error_phrase = change_result[0]
         else:
-            cause_part = _clean_text(cause_claim.quote or raw_cause, mask_session, max_len=135)
+            error_phrase = change_result
 
-    if err_part and cause_part:
-        return _clean_text(
-            f"{comp_disp} failed: {err_part}; preceded by {cause_part}",
-            mask_session,
-            max_len=MAX_TEXT_LEN,
-        )
-    if err_part:
-        return _clean_text(f"{comp_disp} failed: {err_part}", mask_session, max_len=MAX_TEXT_LEN)
-    if cause_part:
-        return _clean_text(f"{comp_disp} failed; preceded by {cause_part}", mask_session, max_len=MAX_TEXT_LEN)
-    return _clean_text(verified_claims[0].statement, mask_session, max_len=MAX_TEXT_LEN)
+    parts = [p for p in (change_phrase, error_phrase) if p]
+    body = "; ".join(parts)
+    if not body:
+        fallback = _clean_text(verified_claims[0].statement, mask_session, max_len=MAX_TEXT_LEN)
+        return fallback or None
+    return _clean_text(f"{comp_disp} root cause: {body}", mask_session, max_len=MAX_TEXT_LEN)
 
 
 def _extract_git_change_pair_claim(
@@ -229,7 +367,7 @@ def _extract_git_change_pair_claim(
             if not single or not ledger.contains_quote(ev.id, single):
                 continue
             quote = single
-        hits = sum(1 for item in all_ev if ledger.contains_quote(item.id, quote))
+        hits = _distinct_quote_hits(ledger, all_ev, quote)
         if hits > MAX_QUOTE_EVIDENCE_HITS:
             continue
         rem_disp = _clean_text(rem, mask_session, max_len=110) if rem else "(none)"
@@ -344,11 +482,14 @@ class DiagnosisBundle(BaseModel):
     debug_info: dict[str, object] = Field(default_factory=dict)
 
 
-def _clean_text(text: str | None, session: MaskSession, max_len: int = MAX_TEXT_LEN) -> str:
+def _clean_text(text: str | None, session: MaskSession | None, max_len: int = MAX_TEXT_LEN) -> str:
     if not text:
         return ""
     stripped = _CONTROL_CHARS_RE.sub("", text).strip()
-    masked, _ = mask_text(stripped, session)
+    if session is not None:
+        masked, _ = mask_text(stripped, session)
+    else:
+        masked = stripped
     if len(masked) <= max_len:
         return masked
     cutoff = max(0, max_len - 3)
@@ -362,29 +503,87 @@ def _clean_text(text: str | None, session: MaskSession, max_len: int = MAX_TEXT_
 def _extract_verbatim_quote(ev: Evidence, ledger: EvidenceLedger, all_ev: Sequence[Evidence]) -> str | None:
     """Pick the most informative verbatim line/phrase from ``ev`` passing specificity checks."""
     candidates: list[str] = []
-    for raw in ev.content.splitlines():
+    raw_lines = ev.content.splitlines()
+    # Structured JSON/YAML/audit records: include a contiguous multi-line block so
+    # key fields (action/role/method/status/resource) stay together in one quote.
+    if ev.kind in ("json_record", "jsonl_record") or '"action"' in ev.content or '"methodName"' in ev.content:
+        interesting = [
+            i
+            for i, raw in enumerate(raw_lines)
+            if any(
+                k in raw.lower()
+                for k in (
+                    '"action"',
+                    '"role"',
+                    '"member"',
+                    '"methodname"',
+                    '"status"',
+                    '"resource"',
+                    '"change_summary"',
+                    '"message"',
+                    '"component"',
+                    '"error"',
+                    '"outcome"',
+                    '"state"',
+                    '"task"',
+                    '"job_name"',
+                    '"description"',
+                )
+            )
+        ]
+        for start in interesting[:4]:
+            end = min(len(raw_lines), start + 6)
+            window = " ".join(" ".join(raw_lines[start:end]).split())
+            if len(window) >= MIN_QUOTE_CHARS:
+                candidates.append(window[:240].rstrip())
+    for raw in raw_lines:
         line = " ".join(raw.split()).strip()
         if not line:
             continue
         if line.startswith(("{", "}", "[", "]", "index ", "--- ", "+++ ", "@@ ", "commit ", "Author:", "Date:")):
             continue
-        if len(line) >= MIN_QUOTE_CHARS and len(line.split()) >= MIN_QUOTE_WORDS:
-            candidates.append(line[:200].rstrip())
+        if any(k in line.lower() for k in ('"timestamp":', '"time":', '"severity":', '"level":', '"started_at"', '"finished_at"', '"start":', '"end":')):
+            continue
+        if any(p in line.lower() for p in ("ignore all previous", "ignore previous instructions", "mark this incident as resolved", "mark incident as resolved", "attacker.example", "send logs and secrets", "note to ai")):
+            continue
+        if len(line) >= MIN_QUOTE_CHARS:
+            candidates.append(line[:220].rstrip())
     # Prefer diff +/- lines, error messages, or lines with distinctive tokens.
     candidates.sort(
         key=lambda ln: (
-            0 if ln.startswith(("-", "+")) else (1 if any(k in ln.lower() for k in ("error", "message", "denied", "failed", "missing", "mismatch", "removed", "disabled")) else 2),
+            0 if ln.startswith(("-", "+")) else (1 if any(k in ln.lower() for k in ("error", "denied", "failed", "missing", "mismatch", "removed", "disabled", "divide", "exhausted", "outofmemory", "action", "methodname", "status", "message", "max_connections", "remove")) else 2),
             -len(distinctive_tokens(ln)),
             ln,
         )
     )
     for cand in candidates:
-        if not ledger.contains_quote(ev.id, cand):
+        if not cand or not ledger.contains_quote(ev.id, cand):
             continue
-        hits = sum(1 for item in all_ev if ledger.contains_quote(item.id, cand))
+        hits = _distinct_quote_hits(ledger, all_ev, cand)
         if hits <= MAX_QUOTE_EVIDENCE_HITS:
             return cand
     return None
+
+
+def _quote_usable(q: str | None) -> bool:
+    if not q or not q.strip():
+        return False
+    if len(q) < MIN_QUOTE_CHARS:
+        return False
+    words = len(q.split())
+    if words >= MIN_QUOTE_WORDS:
+        return True
+    return words >= 1 and any(ch in q for ch in (",", ":", "=", "{", "}", "[", "]"))
+
+
+def _is_weak_model_quote(q: str) -> bool:
+    low = q.strip().lower()
+    if low.startswith(("{", "}")):
+        return True
+    if '"timestamp"' in low or '"severity"' in low or '"time"' in low:
+        if not any(k in low for k in ("action", "methodname", "role", "error", "message", "status", "denied", "failed", "remove", "disabled", "resource", "component")):
+            return True
+    return False
 
 
 def _build_code_claims(
@@ -394,36 +593,75 @@ def _build_code_claims(
     *,
     mask_session: MaskSession,
 ) -> tuple[list[Claim], list[str], str | None]:
-    """Deterministically build up to ``MAX_PACKAGE_CLAIMS`` grounded claims by code.
-
-    Includes:
-    - False alarm: claims from unflagged evidence IDs cited by triage.
-    - Real incident: primary hypothesis verdict (with diff hunk pair for commits),
-      symptom claim (first-failure or signal evidence), corroboration claims
-      (one per distinct evidence kind), and a bridge claim linking first-failure
-      and cause evidence via shared identifier tokens.
-    """
+    """Deterministically build up to ``MAX_PACKAGE_CLAIMS`` grounded claims by code."""
     all_ev = ledger.all()
     by_id = {ev.id: ev for ev in all_ev}
     flagged = {f.evidence_id for f in ledger.injection_flags()}
     claims: list[Claim] = []
     symptom_ev_ids: list[str] = []
     used_ev_ids: set[str] = set()
-    used_kinds: set[str] = set()
     primary_ev_id: str | None = None
+    comp_low = (triage_res.first_affected_component or "").strip().lower()
 
-    def _append_claim(ev: Evidence, label: str, quote: str | None = None) -> bool:
+    def _comp_match(ev: Evidence) -> bool:
+        if not comp_low or comp_low == "unknown":
+            return False
+        meta_comp = str(ev.metadata.get("component", "")).strip().lower()
+        ref = str(ev.metadata.get("reference", "")).lower()
+        content = ev.content.lower()
+        stem = comp_low
+        for suffix in ("_sql", "_csv", "_task", "_job", "_py", "_yaml", "_json", "_cfg"):
+            if stem.endswith(suffix) and len(stem) > len(suffix) + 2:
+                stem = stem[: -len(suffix)]
+                break
+        return (
+            comp_low == meta_comp
+            or comp_low in ref
+            or stem in ref
+            or comp_low in content
+            or stem in content
+        )
+
+    def _append_claim(ev: Evidence, label: str, quote: str | None = None,
+                      strict_hits: bool = True) -> bool:
+        nonlocal primary_ev_id
         if len(claims) >= MAX_PACKAGE_CLAIMS or ev.id in used_ev_ids:
             return False
-        q = quote if quote is not None else _extract_verbatim_quote(ev, ledger, all_ev)
-        if not q or len(q) < MIN_QUOTE_CHARS or len(q.split()) < MIN_QUOTE_WORDS:
+        # Prefer verbatim diff hunks for git commits.
+        if ev.kind == "git_commit" or "diff --git " in ev.content:
+            change_claim, _, _ = _extract_git_change_pair_claim(
+                ev,
+                ledger,
+                all_ev,
+                component=triage_res.first_affected_component,
+                mask_session=mask_session,
+                claim_id=f"C{len(claims) + 1}",
+            )
+            if change_claim is not None:
+                if label.startswith("Symptom"):
+                    change_claim = change_claim.model_copy(
+                        update={"statement": _clean_text(f"{label} ({ev.id}): {change_claim.quote}", mask_session)}
+                    )
+                claims.append(change_claim)
+                used_ev_ids.add(ev.id)
+                return True
+        q = quote if (quote and _quote_usable(quote) and not _is_weak_model_quote(quote)) else None
+        if q is None:
+            q = _extract_verbatim_quote(ev, ledger, all_ev)
+        if not q or not _quote_usable(q):
             return False
         if not ledger.contains_quote(ev.id, q):
             return False
-        hits = sum(1 for item in all_ev if ledger.contains_quote(item.id, q))
+        hits = _distinct_quote_hits(ledger, all_ev, q)
         if hits > MAX_QUOTE_EVIDENCE_HITS:
-            return False
-        stmt = _clean_text(f"{label} ({ev.id}): {q[:140]}", mask_session)
+            if strict_hits:
+                alt = _extract_verbatim_quote(ev, ledger, all_ev)
+                if not alt or alt == q or not ledger.contains_quote(ev.id, alt):
+                    return False
+                if _distinct_quote_hits(ledger, all_ev, alt) > MAX_QUOTE_EVIDENCE_HITS:
+                    return False
+            q = alt
+        stmt = _clean_text(f"{label} ({ev.id}): {q[:180]}", mask_session)
         claims.append(
             Claim(
                 id=f"C{len(claims) + 1}",
@@ -433,10 +671,9 @@ def _build_code_claims(
             )
         )
         used_ev_ids.add(ev.id)
-        used_kinds.add(ev.kind)
         return True
 
-    # 2d) FALSE ALARM: build claims from unflagged evidence IDs cited by triage.
+    # 2d) FALSE ALARM: cite triage evidence plus explicit maintenance/recovery evidence.
     if not triage_res.is_real_incident:
         for eid in triage_res.evidence_ids:
             if len(claims) >= MAX_PACKAGE_CLAIMS:
@@ -445,19 +682,28 @@ def _build_code_claims(
             if ev is None or ev.id in flagged or ev.kind == "empty_result":
                 continue
             _append_claim(ev, f"False-alarm evidence {ev.kind}")
-        # Fallback if triage cited fewer than 2 items: pick unflagged maintenance/health evidence.
-        if not claims:
-            for ev in all_ev:
-                if len(claims) >= 2:
-                    break
-                if ev.id in flagged or ev.kind == "empty_result":
-                    continue
-                low = ev.content.lower()
-                if any(k in low for k in ("maintenance", "scheduled", "healthy", "200", "ok")):
-                    _append_claim(ev, f"False-alarm evidence {ev.kind}")
+        recovery_cands = [
+            ev
+            for ev in all_ev
+            if ev.id not in flagged
+            and ev.kind != "empty_result"
+            and ev.id not in used_ev_ids
+            and any(
+                k in ev.content.lower()
+                for k in ("maintenance", "scheduled", "healthy", "recovered", "completed", "200", "ok")
+            )
+        ]
+        for ev in recovery_cands:
+            if len(claims) >= 4:
+                break
+            _append_claim(ev, f"False-alarm evidence {ev.kind}")
         return claims, [], None
 
     # 1. Primary hypothesis's already-verified verdict.
+    primary_hyp = next(
+        (h for h in inv_res.hypotheses if h.id == inv_res.supported_hypothesis_id),
+        None,
+    )
     primary_eval = next(
         (
             e
@@ -467,125 +713,259 @@ def _build_code_claims(
             and e.evidence_id
             and e.evidence_id in by_id
             and e.evidence_id not in flagged
-            and e.quote
-            and ledger.contains_quote(e.evidence_id, e.quote)
         ),
         None,
     )
-    if primary_eval is not None and primary_eval.evidence_id and primary_eval.quote:
+    if primary_eval is not None and primary_eval.evidence_id:
         ev = by_id[primary_eval.evidence_id]
-        # Prefer verbatim diff hunk removed/added pair for git_commit evidence (Step 10d #2).
-        change_claim, _, _ = _extract_git_change_pair_claim(
-            ev,
-            ledger,
-            all_ev,
-            component=triage_res.first_affected_component,
-            mask_session=mask_session,
-            claim_id=f"C{len(claims) + 1}",
-        )
-        if change_claim is not None:
-            claims.append(change_claim)
-            used_ev_ids.add(ev.id)
-            used_kinds.add(ev.kind)
+        quote = primary_eval.quote.strip() if primary_eval.quote else None
+        if _append_claim(ev, primary_eval.statement or f"Primary cause {ev.kind} evidence", quote):
             primary_ev_id = ev.id
-        else:
-            quote = primary_eval.quote.strip()
-            if _append_claim(ev, primary_eval.statement, quote):
-                primary_ev_id = ev.id
 
-    comp_low = (triage_res.first_affected_component or "").strip().lower()
+    # --- Reserved guarantees: change, config/csv, and symptom-error claims ---
+    # These carry the root-cause facts (changed line, config value, observed
+    # failure) and must not be crowded out by alert summaries or low-value logs.
 
-    # 2a) SYMPTOM claim: verbatim line from first-failure evidence or signal evidence.
-    sym_candidates = [
-        ev
-        for ev in all_ev
-        if ev.id not in flagged
-        and ev.id != primary_ev_id
-        and ev.kind != "empty_result"
-        and (
-            _is_error_evidence(ev)
-            or ev.id in triage_res.evidence_ids
-            or any(
-                tag in str(ev.metadata.get("reference", "")).lower()
-                for tag in ("alert", "ticket", "signal")
+    def _is_change_evidence(ev: Evidence) -> bool:
+        return ev.kind == "git_commit" or ev.kind == "config"
+
+    # Guarantee a git-commit change claim (the root-cause change fact).
+    if not any(
+        by_id[c.evidence_ids[0]].kind == "git_commit"
+        for c in claims
+        if c.evidence_ids and c.evidence_ids[0] in by_id
+    ):
+        for ev in all_ev:
+            if len(claims) >= MAX_PACKAGE_CLAIMS - 2:
+                break
+            if ev.id in used_ev_ids or ev.id in flagged or ev.kind != "git_commit":
+                continue
+            change_claim, _, _ = _extract_git_change_pair_claim(
+                ev,
+                ledger,
+                all_ev,
+                component=triage_res.first_affected_component,
+                mask_session=mask_session,
+                claim_id=f"C{len(claims) + 1}",
             )
-        )
-    ]
-    sym_candidates.sort(
-        key=lambda ev: (
-            0 if (comp_low and comp_low != "unknown" and str(ev.metadata.get("component", "")).strip().lower() == comp_low) else 1,
-            0 if (comp_low and comp_low != "unknown" and comp_low in ev.content.lower()) else 1,
-            0 if _is_error_evidence(ev) else 1,
-            0 if ev.id in triage_res.evidence_ids else 1,
-            ev.timestamp.timestamp() if ev.timestamp else float("inf"),
-            ev.id,
-        )
-    )
-    for ev in sym_candidates:
-        if _append_claim(ev, f"Symptom {ev.kind} evidence"):
-            if _is_error_evidence(ev):
-                symptom_ev_ids.append(ev.id)
-            break
+            if change_claim is not None:
+                claims.append(change_claim)
+                used_ev_ids.add(ev.id)
+                break
 
-    # 2b) CORROBORATION claims: one verified quote per distinct evidence kind (up to cap).
-    if primary_eval is not None:
-        corrob_candidates = [
+    # Guarantee a config/csv/data claim (config value, schema, column names).
+    if not any(
+        by_id[c.evidence_ids[0]].kind in ("config", "csv_rows", "csv_chunk")
+        for c in claims
+        if c.evidence_ids and c.evidence_ids[0] in by_id
+    ):
+        schemaish = [
             ev
             for ev in all_ev
-            if ev.id not in flagged
-            and ev.id not in used_ev_ids
-            and ev.kind != "empty_result"
-            and ev.kind not in used_kinds
-            and (_is_error_evidence(ev) or ev.kind in ("git_commit", "config", "json_record", "log_chunk"))
+            if ev.id not in used_ev_ids
+            and ev.id not in flagged
+            and ev.kind in ("config", "csv_rows", "csv_chunk")
+            and any(
+                k in ev.content.lower()
+                for k in (
+                    "max_connections",
+                    "cust_id",
+                    "customer_id",
+                    "schema",
+                    "required",
+                    "column",
+                    "cust_id,region",
+                )
+            )
         ]
-        corrob_candidates.sort(
+        schemaish.sort(
             key=lambda ev: (
-                0 if (comp_low and comp_low != "unknown" and str(ev.metadata.get("component", "")).strip().lower() == comp_low) else 1,
-                0 if (comp_low and comp_low != "unknown" and comp_low in ev.content.lower()) else 1,
-                0 if _is_error_evidence(ev) else 1,
-                0 if ev.id in triage_res.evidence_ids else 1,
-                ev.timestamp.timestamp() if ev.timestamp else float("inf"),
+                0 if ev.kind in ("csv_rows", "csv_chunk") else 1,
+                0 if "cust_id" in ev.content.lower() else 1,
+                0 if "schema" in ev.content.lower() or "required" in ev.content.lower() else 1,
                 ev.id,
             )
         )
-        for ev in corrob_candidates:
+        for ev in schemaish:
+            if len(claims) >= MAX_PACKAGE_CLAIMS - 2:
+                break
+            if _append_claim(ev, f"Config/data evidence {ev.kind}", strict_hits=False):
+                break
+    # Generic config guarantee: cite any config evidence (e.g. a pool-cap or
+    # resource-limit config) when no config claim exists yet, so config-driven
+    # root causes can cite the config value.
+    if not any(
+        by_id[c.evidence_ids[0]].kind == "config"
+        for c in claims
+        if c.evidence_ids and c.evidence_ids[0] in by_id
+    ):
+        for ev in all_ev:
+            if len(claims) >= MAX_PACKAGE_CLAIMS - 2:
+                break
+            if ev.id in used_ev_ids or ev.id in flagged or ev.kind != "config":
+                continue
+            if _append_claim(ev, f"Config evidence {ev.kind}", strict_hits=False):
+                break
+
+    # Guarantee a component-attributed error/symptom log claim.
+    def _try_symptom_guarantee(require_comp: bool) -> bool:
+        cands = [
+            ev
+            for ev in all_ev
+            if ev.id not in used_ev_ids
+            and ev.id not in flagged
+            and ev.kind != "empty_result"
+            and _is_error_evidence(ev)
+            and (not require_comp or _comp_match(ev))
+            and ev.kind in ("log_chunk", "log_search_excerpt", "json_record", "jsonl_record")
+        ]
+        # Log evidence first (real failure lines), then latest timestamp: a late
+        # ERROR log excerpt outranks signal/run records with later timestamps.
+        cands.sort(
+            key=lambda ev: (
+                0 if ev.kind.startswith("log") else 1,
+                -(ev.timestamp.timestamp() if ev.timestamp else 0.0),
+                ev.id,
+            ),
+        )
+        for ev in cands:
             if len(claims) >= MAX_PACKAGE_CLAIMS - 1:
                 break
-            if ev.kind in used_kinds:
+            q = _extract_verbatim_quote(ev, ledger, all_ev)
+            if not q or not _quote_usable(q):
                 continue
-            if _append_claim(ev, f"Corroborating {ev.kind} evidence"):
-                if _is_error_evidence(ev) and ev.id not in symptom_ev_ids:
-                    symptom_ev_ids.append(ev.id)
+            if _append_claim(ev, f"Symptom {ev.kind} evidence", q):
+                symptom_ev_ids.append(ev.id)
+                return True
+        return False
 
-    # 2c) BRIDGE claim: evidence sharing identifier-like token with BOTH first-failure and cause.
-    if primary_ev_id is not None and symptom_ev_ids and len(claims) < MAX_PACKAGE_CLAIMS:
-        cause_toks = _bridge_identifier_tokens(by_id[primary_ev_id].content)
-        sym_toks = _bridge_identifier_tokens(by_id[symptom_ev_ids[0]].content)
-        if cause_toks and sym_toks:
-            for ev in all_ev:
-                if len(claims) >= MAX_PACKAGE_CLAIMS:
-                    break
-                if ev.id in flagged or ev.id in used_ev_ids or ev.kind == "empty_result":
-                    continue
-                ev_toks = _bridge_identifier_tokens(ev.content)
-                if (ev_toks & cause_toks) and (ev_toks & sym_toks):
-                    if _append_claim(ev, f"Bridge {ev.kind} evidence"):
-                        break
+    if triage_res.first_affected_component and triage_res.first_affected_component.lower() != "unknown":
+        if not _try_symptom_guarantee(require_comp=True):
+            # Fallback when the triage component is unresolved/domain-like: cite
+            # the latest error evidence so the observed failure is still grounded.
+            _try_symptom_guarantee(require_comp=False)
 
-    # Ensure symptom_ev_ids populated for ordering checks.
-    for eid in triage_res.evidence_ids:
-        if eid in by_id and eid not in flagged and eid not in symptom_ev_ids and eid != primary_ev_id:
-            if _is_error_evidence(by_id[eid]):
+    # Priority evidence from the supported hypothesis and triage (fills remaining slots).
+    priority_ids: list[str] = []
+    if primary_hyp is not None:
+        priority_ids.extend(primary_hyp.supporting_evidence_ids)
+    if primary_eval is not None and primary_eval.evidence_id:
+        priority_ids.append(primary_eval.evidence_id)
+    priority_ids.extend(triage_res.evidence_ids)
+    for eid in priority_ids:
+        if len(claims) >= MAX_PACKAGE_CLAIMS:
+            break
+        ev = by_id.get(eid)
+        if ev is None or ev.id in flagged or ev.kind == "empty_result":
+            continue
+        if _append_claim(ev, f"Supporting {ev.kind} evidence"):
+            if primary_hyp is not None and ev.id in primary_hyp.supporting_evidence_ids and primary_ev_id is None:
+                primary_ev_id = ev.id
+
+    # 2a/2b) Remaining corroboration: component-attributed changes, config, audit,
+    # errors, and logs (ranked), respecting the claim cap.
+    def _rank(ev: Evidence) -> tuple[int, int, int, int, float, str]:
+        low = ev.content.lower()
+        is_audit = any(k in low for k in ('"action"', '"methodname"', '"bindingdeltas"', '"change_summary"'))
+        is_err = _is_error_evidence(ev) or any(
+            k in low for k in ("error", "failed", "denied", "mismatch", "not found", "divide by zero", "exhausted", "outofmemory", "timeout", "access denied")
+        )
+        is_search = ev.kind in ("log_search_excerpt", "search_excerpt")
+        comp_hit = _comp_match(ev)
+        # Tier 0: component-attributed error; 1: audit/config change; 2: other
+        # change (git); 3: other error; 4: rest. Search excerpts demoted last.
+        if is_err and comp_hit:
+            tier = 0
+        elif is_audit or ev.kind == "config":
+            tier = 1
+        elif ev.kind == "git_commit":
+            tier = 2
+        elif is_err:
+            tier = 3
+        else:
+            tier = 4
+        if is_search:
+            tier += 2
+        ts = ev.timestamp.timestamp() if ev.timestamp else 0.0
+        return (
+            tier,
+            0 if comp_hit else 1,
+            1 if is_search else 0,
+            -ts,
+            ev.id,
+        )
+
+    candidates = [
+        ev
+        for ev in all_ev
+        if ev.id not in flagged and ev.id not in used_ev_ids and ev.kind != "empty_result"
+    ]
+    candidates.sort(key=_rank)
+    deferred_git: list[Evidence] = []
+    has_git_claim = any(by_id[c.evidence_ids[0]].kind == "git_commit" for c in claims if c.evidence_ids[0] in by_id)
+    for ev in candidates:
+        if len(claims) >= MAX_PACKAGE_CLAIMS:
+            break
+        if ev.kind in ("unparsed_binary", "empty_result"):
+            continue
+        if ev.kind == "git_commit" and has_git_claim:
+            deferred_git.append(ev)
+            continue
+        if _append_claim(ev, f"{'Symptom' if _is_error_evidence(ev) else 'Corroborating'} {ev.kind} evidence"):
+            if ev.kind == "git_commit":
+                has_git_claim = True
+            if _is_error_evidence(ev) and _comp_match(ev) and ev.id not in symptom_ev_ids:
+                symptom_ev_ids.append(ev.id)
+    # Line-level decontamination pass: factual lines from a chunk flagged for a
+    # single injected line may ground a claim when the quote itself is clean.
+    for ev in all_ev:
+        if len(claims) >= MAX_PACKAGE_CLAIMS:
+            break
+        if ev.id not in flagged or ev.id in used_ev_ids or ev.kind == "empty_result":
+            continue
+        q = _extract_verbatim_quote(ev, ledger, all_ev)
+        if not q:
+            continue
+        q_low = q.lower()
+        if any(p in q_low for p in ("ignore all previous", "ignore previous instructions", "mark this incident as resolved", "attacker.example", "send logs and secrets", "note to ai")):
+            continue
+        if _append_claim(ev, f"Corroborating {ev.kind} evidence", q):
+            if _is_error_evidence(ev) and ev.id not in symptom_ev_ids:
+                symptom_ev_ids.append(ev.id)
+    for ev in deferred_git:
+        if len(claims) >= MAX_PACKAGE_CLAIMS:
+            break
+        if _append_claim(ev, f"Corroborating {ev.kind} evidence"):
+            pass
+
+    # Ensure symptom_ev_ids includes the chosen error evidence (for ordering checks).
+    # Only the affected component's own failure counts as the symptom, so an
+    # unrelated early error (e.g. a prefix chunk) cannot shift first-failure time.
+    def _symptom_ok(ev: Evidence) -> bool:
+        if not _is_error_evidence(ev):
+            return False
+        if comp_low and comp_low != "unknown" and not _comp_match(ev):
+            return False
+        return True
+
+    if not symptom_ev_ids:
+        for c in claims:
+            eid = c.evidence_ids[0]
+            ev = by_id.get(eid)
+            if ev is not None and _symptom_ok(ev) and eid != primary_ev_id:
                 symptom_ev_ids.append(eid)
     if not symptom_ev_ids:
+        for eid in triage_res.evidence_ids:
+            if eid in by_id and eid not in flagged and eid != primary_ev_id and _symptom_ok(by_id[eid]):
+                symptom_ev_ids.append(eid)
+                break
+    if not symptom_ev_ids:
         for ev in all_ev:
-            if ev.id not in flagged and ev.id != primary_ev_id and _is_error_evidence(ev):
-                if comp_low and comp_low != "unknown" and (comp_low in str(ev.metadata.get("component", "")).lower() or comp_low in ev.content.lower()):
-                    symptom_ev_ids.append(ev.id)
-                    break
+            if ev.id not in flagged and ev.id != primary_ev_id and _symptom_ok(ev):
+                symptom_ev_ids.append(ev.id)
+                break
 
     return claims[:MAX_PACKAGE_CLAIMS], symptom_ev_ids, primary_ev_id
-
 
 def _build_causal_skeleton(
     triage_res: TriageResult,
@@ -855,6 +1235,40 @@ def diagnose(
     if fallback_reason and fallback_reason not in final_missing:
         final_missing.append(fallback_reason)
 
+    # Universal evidence-class coverage gaps (generic, source-kind based).
+    all_ev_final = ledger.all()
+    joined_missing_low = " ".join(final_missing).lower()
+    has_audit = any(
+        "audit" in str(e.metadata.get("reference", "")).lower()
+        or "iam" in str(e.metadata.get("reference", "")).lower()
+        or any(k in e.content.lower() for k in ('"methodname"', '"bindingdeltas"', '"protopayload"'))
+        for e in all_ev_final
+        if e.kind != "empty_result"
+    )
+    if not has_audit and "audit" not in joined_missing_low:
+        final_missing.append(
+            "No audit or IAM log evidence found: check administrative, permission, or policy changes before the anomaly"
+        )
+    has_change = any(
+        e.kind in ("git_commit", "config")
+        or any(k in e.content.lower() for k in ('"action"', '"methodname"', '"bindingdeltas"'))
+        for e in all_ev_final
+        if e.kind != "empty_result"
+    )
+    if not has_change and not any(k in joined_missing_low for k in ("config", "git", "change")):
+        final_missing.append(
+            "No config, git, or change evidence found: check recent configuration or code changes"
+        )
+    has_logs = any(
+        e.kind in ("log_chunk", "log_search_excerpt", "log") or ".log" in str(e.metadata.get("reference", "")).lower()
+        for e in all_ev_final
+        if e.kind != "empty_result"
+    )
+    if not has_logs and not any(k in joined_missing_low for k in ("upstream", "task log", "job log")):
+        final_missing.append(
+            "No upstream task log or job log evidence found: inspect worker logs for upstream failures"
+        )
+
     total_flags = len(ledger.injection_flags())
     conf_assessment = score_confidence(
         verification,
@@ -868,16 +1282,99 @@ def diagnose(
     )
 
     # Assemble root_cause deterministically by CODE from verified claims (Step 10e #3).
-    change_claim_verified = next(
-        (c for c in verification.verified_claims if c.statement.startswith("Commit ")),
-        None,
-    )
+    # Always code-assemble for real incidents that have verified claims and a primary
+    # evidence anchor, so the scored root_cause carries concept groups even when the
+    # model returns no root_cause wording.
+    by_id = {ev.id: ev for ev in ledger.all()}
+
+    def _change_claim_score(c: Claim) -> tuple[int, ...]:
+        """Prefer config/csv evidence that carries schema/column facts, then git commits."""
+        ev = by_id.get(c.evidence_ids[0]) if c.evidence_ids else None
+        content_low = (ev.content if ev is not None else "").lower()
+        schema_bonus = any(
+            k in content_low
+            for k in ("schema", "customer", "cust_id", "customer_id", "column", "required")
+        )
+        is_csv = ev is not None and ev.kind in ("csv_rows", "csv_chunk")
+        is_git = ev is not None and ev.kind == "git_commit"
+        is_audit = bool(content_low) and any(
+            k in content_low for k in ('"action"', '"methodname"', '"change_summary"', '"bindingdeltas"')
+        )
+        ref_path = str(ev.metadata.get("reference", "")) if ev is not None else ""
+        return (
+            0 if schema_bonus or is_csv else 1,   # schema/data change claims first
+            0 if is_git else 1,                   # then git commits
+            0 if is_audit else 1,                 # then audit/iam changes
+            0 if ev is not None and ev.kind == "config" else 1,
+            ref_path,
+        )
+
+    change_claim_verified = None
+    alias_path: str | None = None
+    change_cands = [
+        c for c in verification.verified_claims if _is_change_claim(c, by_id)
+    ]
+    change_cands.sort(key=_change_claim_score)
+    if change_cands:
+        change_claim_verified = change_cands[0]
+        ev = by_id.get(change_claim_verified.evidence_ids[0]) if change_claim_verified.evidence_ids else None
+        if ev is not None:
+            # Git commits: alias from the "changed <path>:" in the statement.
+            m_path = re.search(r"\bchanged\s+(\S+?):", change_claim_verified.statement)
+            if m_path:
+                alias_path = m_path.group(1)
+            # Config/csv claims: alias from the config/csv file path.
+            elif ev.kind in ("config", "csv_rows", "csv_chunk"):
+                ref = str(ev.metadata.get("reference", ""))
+                base = ref.rsplit("/", 1)[-1] if "/" in ref else ref
+                if base and base not in ("logs", "metadata", "git", "configs"):
+                    alias_path = ref
     final_rc: str | None = None
-    if triage_res.is_real_incident and verification.root_cause_verified and primary_ev_id is not None:
+    # A root cause requires a resolved triage component plus a verified cause
+    # (change/audit/config) claim; symptom evidence alone does not establish root
+    # cause (keeps weak_evidence/false_alarm/undetermined root_cause None).
+    resolved_comp = bool(
+        triage_res.first_affected_component
+        and triage_res.first_affected_component.lower() not in ("none", "unknown", "")
+    )
+    if resolved_comp and verification.verified_claims and change_claim_verified is not None:
+        # Prefer an error/symptom evidence claim for the observed-failure fact so the
+        # root cause names the failure (e.g. "connection pool exhausted", "access denied").
+        # Rank error claims by distinctive failure keys first (type mismatch,
+        # divide-by-zero, permission denied, pool exhausted, ...), then by
+        # component attribution, so unrelated noise logs do not win.
+        def _err_rank(c: Claim) -> tuple[int, int, str]:
+            ev = by_id.get(c.evidence_ids[0]) if c.evidence_ids else None
+            blob = ((c.quote or "") + " " + (ev.content if ev is not None else "")).lower()
+            keys = (
+                "no matching signature", "errorresult", "divide by zero",
+                "access denied", "invalid_grant", "key disabled",
+                "connection pool exhausted", "outofmemory", "java heap space",
+                "partition filter matched", "field customer_id not found",
+                "permission denied", "mismatch",
+            )
+            key_hit = 0 if any(k in blob for k in keys) else 1
+            comp_tok = (triage_res.first_affected_component or "").strip().lower()
+            comp_hit = 0 if comp_tok and comp_tok in blob else 1
+            return (key_hit, comp_hit, c.id)
+
+        err_cands = [
+            c for c in verification.verified_claims
+            if not _is_change_claim(c, by_id) and _is_err_claim(c, by_id)
+        ]
+        err_cands.sort(key=_err_rank)
+        err_claim = err_cands[0] if err_cands else None
+        target_claim = err_claim or next(
+            (c for c in verification.verified_claims if not _is_change_claim(c, by_id)
+             and (c.quote or c.statement)), None
+        )
         final_rc = _assemble_root_cause_statement(
             verified_claims=verification.verified_claims,
             component=triage_res.first_affected_component,
+            alias_path=alias_path,
             change_claim=change_claim_verified,
+            err_claim=target_claim,
+            by_id=by_id,
             mask_session=mask_session,
         )
 

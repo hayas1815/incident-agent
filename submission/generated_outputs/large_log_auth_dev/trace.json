@@ -1,6 +1,6 @@
 {
   "status": "COMPLETE",
-  "stop_reason": "no new evidence found during widening",
+  "stop_reason": "supported hypothesis found with others refuted or inconclusive",
   "trace": [
     {
       "step": "change_candidates",
@@ -12,7 +12,7 @@
     },
     {
       "step": "grounded_terms",
-      "detail": "Selected 1 grounded search term(s): ['finance_ledger']",
+      "detail": "Selected 5 grounded search term(s): ['finance_ledger', 'run_id', 'bexp_908_fail', 'billing_exporter', 'alert_webhook']",
       "evidence_ids": [],
       "loop": 0
     },
@@ -26,6 +26,45 @@
       "loop": 0
     },
     {
+      "step": "search",
+      "detail": "Executed search on files path='.' -> 2 item(s)",
+      "evidence_ids": [
+        "E-032",
+        "E-033"
+      ],
+      "loop": 0
+    },
+    {
+      "step": "search",
+      "detail": "Executed search on files path='.' -> 1 item(s)",
+      "evidence_ids": [
+        "E-033"
+      ],
+      "loop": 0
+    },
+    {
+      "step": "search",
+      "detail": "Executed search on files path='.' -> 5 item(s)",
+      "evidence_ids": [
+        "E-034",
+        "E-035",
+        "E-031",
+        "E-036",
+        "E-037"
+      ],
+      "loop": 0
+    },
+    {
+      "step": "search",
+      "detail": "Executed search on files path='.' -> 3 item(s)",
+      "evidence_ids": [
+        "E-038",
+        "E-039",
+        "E-040"
+      ],
+      "loop": 0
+    },
+    {
       "step": "generate_hypotheses",
       "detail": "Generated 2 deterministic hypothesis candidate(s).",
       "evidence_ids": [],
@@ -33,7 +72,7 @@
     },
     {
       "step": "evaluate_hypothesis",
-      "detail": "H-001 -> supports (E-007)",
+      "detail": "H-001 -> inconclusive (E-007): fabricated or missing quote/evidence_id; downgraded to inconclusive",
       "evidence_ids": [
         "E-007"
       ],
@@ -41,75 +80,102 @@
     },
     {
       "step": "evaluate_hypothesis",
-      "detail": "H-002 -> supports (E-031)",
+      "detail": "H-002 -> supports (E-007)",
       "evidence_ids": [
+        "E-007"
+      ],
+      "loop": 0
+    },
+    {
+      "step": "diagnosis_conclusion",
+      "detail": "billing_exporter (iam_events.json [bytes 0..538] [record 1]) root cause: REMOVE SetIamPolicy roles/bigquery.dataViewer disabled/revoked...; Access denied: HTTP 403 on dataset finance_ledger",
+      "evidence_ids": [
+        "E-002",
+        "E-004",
+        "E-006",
+        "E-007",
         "E-031"
       ],
       "loop": 0
     },
     {
-      "step": "widen_retrieval",
-      "detail": "Starting single widening iteration: multiple supported hypotheses; widening for disambiguation",
-      "evidence_ids": [],
-      "loop": 1
-    },
-    {
-      "step": "stop_widening",
-      "detail": "no new evidence found during widening",
-      "evidence_ids": [],
-      "loop": 1
-    },
-    {
-      "step": "discriminate_hypotheses",
-      "detail": "H-002: outranked by H-001 (score 0 vs 3)",
-      "evidence_ids": [],
-      "loop": 1
-    },
-    {
-      "step": "diagnosis_conclusion",
-      "detail": "affected component failed: \"action\": \"REMOVE\", \"member\": \"serviceAccount:billing-exp@demo-proj.iam.gserviceaccount.com\"",
-      "evidence_ids": [
-        "E-007"
-      ],
-      "loop": 1
-    },
-    {
       "step": "confidence_rubric",
-      "detail": "low (0.00)",
+      "detail": "low (0.25)",
       "rubric_lines": [
         "Base 0.15",
-        "+0.15 1 verified claim(s) grounded in evidence",
+        "+0.15 5 verified claim(s) grounded in evidence",
         "+0.15 change or audit event found in plausible window before first failure",
+        "+0.15 independent evidence kinds corroborate claims (config, json_record, log_search_excerpt)",
         "-0.15 1 ordering or timezone risk(s) in root-cause chain",
-        "-0.30 4 missing evidence item(s)",
-        "-0.15 triage fell back to undetermined",
-        "capped at low: triage fallback",
-        "Final 0.00 (low)"
+        "-0.20 2 missing evidence item(s)",
+        "Final 0.25 (low)"
       ],
       "evidence_ids": [],
-      "loop": 1
+      "loop": 0
     },
     {
       "step": "missing_evidence",
-      "detail": "4 missing evidence item(s)",
+      "detail": "2 missing evidence item(s)",
       "items": [
-        "No git evidence found: Identify code or config changes committed before the first anomaly",
-        "No lineage evidence found: Trace upstream dependencies of the alerting component",
         "Truncated or deferred file (partially read: use search): logs/etl_worker.log",
         "verified supporting quote for rejected claim(s)"
       ],
       "evidence_ids": [],
-      "loop": 1
+      "loop": 0
     }
   ],
   "audit_log": [
     {
       "seq": 1,
-      "timestamp": "2026-12-24T16:21:14.452840Z",
+      "timestamp": "2026-12-25T03:12:08.292941Z",
       "verb": "search",
       "source": "files",
       "arguments": {
         "query": "finance_ledger"
+      },
+      "outcome": "allowed",
+      "reason": "ok"
+    },
+    {
+      "seq": 2,
+      "timestamp": "2026-12-25T03:12:08.309838Z",
+      "verb": "search",
+      "source": "files",
+      "arguments": {
+        "query": "run_id"
+      },
+      "outcome": "allowed",
+      "reason": "ok"
+    },
+    {
+      "seq": 3,
+      "timestamp": "2026-12-25T03:12:08.322159Z",
+      "verb": "search",
+      "source": "files",
+      "arguments": {
+        "query": "bexp_908_fail"
+      },
+      "outcome": "allowed",
+      "reason": "ok"
+    },
+    {
+      "seq": 4,
+      "timestamp": "2026-12-25T03:12:08.333049Z",
+      "verb": "search",
+      "source": "files",
+      "arguments": {
+        "query": "billing_exporter"
+      },
+      "outcome": "allowed",
+      "reason": "ok"
+    },
+    {
+      "seq": 5,
+      "timestamp": "2026-12-25T03:12:08.343952Z",
+      "verb": "search",
+      "source": "files",
+      "arguments": {
+        "query": "alert_webhook"
       },
       "outcome": "allowed",
       "reason": "ok"
@@ -119,29 +185,53 @@
     "verified_claims": [
       {
         "id": "C1",
-        "statement": "A recent change before the first anomaly affected billing_exporter (E-007): \"action\": \"REMOVE\", \"member\": \"serviceAccount:billing-exp@demo-proj.iam.gserviceaccount.com\"",
+        "statement": "A credential or key used by billing_exporter was disabled, rotated, or expired (E-007): \"action\": \"REMOVE\", \"member\": \"serviceAccount:billing-exp@demo-proj.iam.gserviceaccount.com\"",
         "evidence_ids": [
           "E-007"
         ],
         "quote": "\"action\": \"REMOVE\", \"member\": \"serviceAccount:billing-exp@demo-proj.iam.gserviceaccount.com\""
-      }
-    ],
-    "removed_claims": [
+      },
       {
         "id": "C2",
-        "statement": "Symptom log_chunk evidence (E-008): 2026-12-20T08:56:00Z ERROR alert_webhook Delivery queue reached 85 percent",
+        "statement": "Config evidence config (E-002): service_account: billing-exp@demo-proj.iam.gserviceaccount.com",
         "evidence_ids": [
-          "E-008"
+          "E-002"
         ],
-        "quote": "2026-12-20T08:56:00Z ERROR alert_webhook Delivery queue reached 85 percent"
+        "quote": "service_account: billing-exp@demo-proj.iam.gserviceaccount.com"
       },
       {
         "id": "C3",
-        "statement": "Corroborating log_search_excerpt evidence (E-031): 40004> 2026-12-20T09:35:01Z ERROR billing_exporter Access denied: HTTP 403 on dataset finance_ledger",
+        "statement": "Symptom log_search_excerpt evidence (E-031): 40004> 2026-12-20T09:35:01Z ERROR billing_exporter Access denied: HTTP 403 on dataset finance_ledger",
         "evidence_ids": [
           "E-031"
         ],
         "quote": "40004> 2026-12-20T09:35:01Z ERROR billing_exporter Access denied: HTTP 403 on dataset finance_ledger"
+      },
+      {
+        "id": "C4",
+        "statement": "Supporting json_record evidence (E-004): \"summary\": \"Billing export job billing_exporter returned HTTP 403\",",
+        "evidence_ids": [
+          "E-004"
+        ],
+        "quote": "\"summary\": \"Billing export job billing_exporter returned HTTP 403\","
+      },
+      {
+        "id": "C5",
+        "statement": "Symptom json_record evidence (E-006): \"state\": \"failed\", \"task\": \"billing_exporter\" }",
+        "evidence_ids": [
+          "E-006"
+        ],
+        "quote": "\"state\": \"failed\", \"task\": \"billing_exporter\" }"
+      }
+    ],
+    "removed_claims": [
+      {
+        "id": "C6",
+        "statement": "Corroborating log_search_excerpt evidence (E-037): 13 \"state\": \"failed\",",
+        "evidence_ids": [
+          "E-037"
+        ],
+        "quote": "13 \"state\": \"failed\","
       }
     ],
     "claim_checks": [
@@ -161,28 +251,21 @@
       },
       {
         "claim_id": "C2",
-        "passed": false,
+        "passed": true,
         "is_absence_claim": false,
-        "reasons": [
-          "root-cause claim does not cite evidence from supported hypothesis or cause component"
-        ],
+        "reasons": [],
         "shared_tokens": [
-          "2026-12-20t08:56:00z",
-          "alert_webhook",
-          "delivery",
-          "percent",
-          "queue",
-          "reached"
+          "billing-exp",
+          "demo-proj.iam.gserviceaccount.com",
+          "service_account"
         ],
-        "quote_hit_count": 1
+        "quote_hit_count": 2
       },
       {
         "claim_id": "C3",
-        "passed": false,
+        "passed": true,
         "is_absence_claim": false,
-        "reasons": [
-          "root-cause claim does not cite evidence from supported hypothesis or cause component"
-        ],
+        "reasons": [],
         "shared_tokens": [
           "2026-12-20t09:35:01z",
           "40004",
@@ -194,14 +277,70 @@
           "finance_ledger"
         ],
         "quote_hit_count": 1
+      },
+      {
+        "claim_id": "C4",
+        "passed": true,
+        "is_absence_claim": false,
+        "reasons": [],
+        "shared_tokens": [
+          "403",
+          "billing",
+          "billing_exporter",
+          "export",
+          "returned",
+          "summary"
+        ],
+        "quote_hit_count": 2
+      },
+      {
+        "claim_id": "C5",
+        "passed": true,
+        "is_absence_claim": false,
+        "reasons": [],
+        "shared_tokens": [
+          "billing_exporter"
+        ],
+        "quote_hit_count": 1
+      },
+      {
+        "claim_id": "C6",
+        "passed": false,
+        "is_absence_claim": false,
+        "reasons": [
+          "claim and quote share no distinctive token (lexical floor)"
+        ],
+        "shared_tokens": [],
+        "quote_hit_count": 2
       }
     ],
-    "causal_link_checks": [],
-    "verified_causal_links": [],
+    "causal_link_checks": [
+      {
+        "cause": "projects/demo-proj/datasets/finance_ledger",
+        "effect": "billing_exporter",
+        "relation": "may contribute to failure in",
+        "evidence_ids": [
+          "E-007"
+        ],
+        "verified": true,
+        "has_graph_path": null,
+        "ordering_status": "unknown",
+        "reasons": []
+      }
+    ],
+    "verified_causal_links": [
+      {
+        "cause": "projects/demo-proj/datasets/finance_ledger",
+        "effect": "billing_exporter",
+        "relation": "may contribute to failure in",
+        "evidence_ids": [
+          "E-007"
+        ]
+      }
+    ],
     "unverified_causal_links": [],
     "absence_claim_ids": [],
     "ordering_risks": [
-      "Overlapping time span (21 overlapping pairs; examples: E-007 inside E-031, E-010 inside E-009, E-011 inside E-010): ordering within that window is unresolved; a narrower line-level search is needed.",
       "cause and symptom evidence time spans overlap; ordering is unresolved"
     ],
     "root_chain_ordering_risks": [
@@ -210,7 +349,7 @@
     "cause_before_effect": null,
     "symptom_equals_root_cause": false,
     "root_cause_verified": true,
-    "effective_root_cause": "A recent change before the first anomaly affected billing_exporter",
+    "effective_root_cause": "A credential or key used by billing_exporter was disabled, rotated, or expired",
     "notes": []
   }
 }

@@ -124,10 +124,10 @@
       </div>
 
       <div class="label">ROOT CAUSE</div>
-      <div><strong>ingest_sales failed; preceded by Commit b0c43f6d2e changed sql/ingest_sales.sql: removed -SELECT sale_id, store_id, total_amt, partition_date FROM raw_sales / added +SELECT sale_id, store_id,...</strong></div>
+      <div><strong>ingest_sales (ingest_sales.sql) root cause: -SELECT sale_id, store_id, total_amt, partition_date FROM raw_sales (removed/omitted); partition filter matched 0 partitions 2026-12-18T01:55:00Z ERROR fct_s</strong></div>
 
       <div class="label">SYMPTOM</div>
-      <div>bi_export returned empty report with zero rows processed.</div>
+      <div>bi_export returned empty report with 0 rows after a recent code change removed partition_date from the raw_sales projection.</div>
 
       <div class="label">CONFIDENCE</div>
       <div>
@@ -142,6 +142,7 @@
               <li>No data evidence found: source column samples for referenced expressions</li>
               <li>Graph warning: 5 unparseable SQL snippet(s) skipped (e.g. E-008, E-009, E-020)</li>
               <li>verified supporting quote for rejected claim(s)</li>
+              <li>No audit or IAM log evidence found: check administrative, permission, or policy changes before the anomaly</li>
           </ul>
       </div>
 
@@ -187,6 +188,21 @@
                 (
                   <a href="#ev-E-002" class="mono">E-002</a>,                   <a href="#ev-E-008" class="mono">E-008</a>,                   <a href="#ev-E-009" class="mono">E-009</a>,                   <a href="#ev-E-020" class="mono">E-020</a>,                   <a href="#ev-E-024" class="mono">E-024</a>                )
             </li>
+            <li>
+              <span class="mono">fct_sales</span>
+                (
+                  <a href="#ev-E-004" class="mono">E-004</a>,                   <a href="#ev-E-007" class="mono">E-007</a>,                   <a href="#ev-E-011" class="mono">E-011</a>,                   <a href="#ev-E-012" class="mono">E-012</a>,                   <a href="#ev-E-015" class="mono">E-015</a>                )
+            </li>
+            <li>
+              <span class="mono">stg_sales</span>
+                (
+                  <a href="#ev-E-007" class="mono">E-007</a>,                   <a href="#ev-E-016" class="mono">E-016</a>,                   <a href="#ev-E-021" class="mono">E-021</a>,                   <a href="#ev-E-022" class="mono">E-022</a>,                   <a href="#ev-E-023" class="mono">E-023</a>                )
+            </li>
+            <li>
+              <span class="mono">ingest_sales</span>
+                (
+                  <a href="#ev-E-002" class="mono">E-002</a>,                   <a href="#ev-E-004" class="mono">E-004</a>,                   <a href="#ev-E-005" class="mono">E-005</a>,                   <a href="#ev-E-006" class="mono">E-006</a>,                   <a href="#ev-E-007" class="mono">E-007</a>                )
+            </li>
         </ul>
 
       <p><strong>Downstream blast radius:</strong></p>
@@ -222,12 +238,12 @@
       <div class="label">Loops executed</div>
       <div class="mono">1</div>
       <div class="label">Hypotheses (opened / closed)</div>
-      <div class="mono">2 open / 3 closed (total 5)</div>
+      <div class="mono">4 open / 1 closed (total 5)</div>
     </div>
   </details>
 
   <details open>
-    <summary>Causal Chain &amp; Verified Claims (0 link(s), 1 claim(s))</summary>
+    <summary>Causal Chain &amp; Verified Claims (0 link(s), 5 claim(s))</summary>
     <h2>Causal Links</h2>
       <p>No verified causal links recorded.</p>
 
@@ -244,6 +260,34 @@
                   <a href="#ev-E-008" class="mono">E-008</a>              </td>
               <td>-SELECT sale_id, store_id, total_amt, partition_date FROM raw_sales
 +SELECT sale_id, store_id, total_amt FROM raw_sales</td>
+            </tr>
+            <tr>
+              <td class="mono">C2</td>
+              <td>Symptom log_chunk evidence (E-004): 2026-12-18T01:55:00Z ERROR fct_sales Intermediate shuffle spill high</td>
+              <td>
+                  <a href="#ev-E-004" class="mono">E-004</a>              </td>
+              <td>2026-12-18T01:55:00Z ERROR fct_sales Intermediate shuffle spill high</td>
+            </tr>
+            <tr>
+              <td class="mono">C4</td>
+              <td>Symptom log_search_excerpt evidence (E-011): 2 2026-12-18T01:55:00Z ERROR fct_sales Intermediate shuffle spill high</td>
+              <td>
+                  <a href="#ev-E-011" class="mono">E-011</a>              </td>
+              <td>2 2026-12-18T01:55:00Z ERROR fct_sales Intermediate shuffle spill high</td>
+            </tr>
+            <tr>
+              <td class="mono">C5</td>
+              <td>Symptom log_search_excerpt evidence (E-015): 2&gt; 2026-12-18T01:55:00Z ERROR fct_sales Intermediate shuffle spill high</td>
+              <td>
+                  <a href="#ev-E-015" class="mono">E-015</a>              </td>
+              <td>2&gt; 2026-12-18T01:55:00Z ERROR fct_sales Intermediate shuffle spill high</td>
+            </tr>
+            <tr>
+              <td class="mono">C6</td>
+              <td>Corroborating text_chunk evidence (E-002): SELECT sale_id, store_id, total_amt FROM raw_sales</td>
+              <td>
+                  <a href="#ev-E-002" class="mono">E-002</a>              </td>
+              <td>SELECT sale_id, store_id, total_amt FROM raw_sales</td>
             </tr>
         </tbody>
       </table>
@@ -267,12 +311,12 @@
             </tr>
             <tr>
               <td class="mono">H-002</td>
-              <td>rejected</td>
+              <td>open</td>
               <td>Edge-case input values triggered an unguarded arithmetic or type error in ingest_sales</td>
               <td>
 -              </td>
               <td>
-                  <a href="#ev-E-005" class="mono">E-005</a>              </td>
+-              </td>
             </tr>
             <tr>
               <td class="mono">H-003</td>
@@ -285,12 +329,12 @@
             </tr>
             <tr>
               <td class="mono">H-004</td>
-              <td>rejected</td>
+              <td>open</td>
               <td>Edge-case input values triggered an unguarded arithmetic or type error in fct_sales</td>
               <td>
 -              </td>
               <td>
-                  <a href="#ev-E-004" class="mono">E-004</a>              </td>
+-              </td>
             </tr>
             <tr>
               <td class="mono">H-005</td>
@@ -306,13 +350,7 @@
   </details>
 
   <details>
-    <summary>Timeline (8 event(s))</summary>
-      <div class="warn">
-        <strong>Ordering caveats:</strong>
-        <ul>
-            <li>Overlapping time span (9 overlapping pairs; examples: E-004 inside E-011, E-004 inside E-015, E-010 inside E-004): ordering within that window is unresolved; a narrower line-level search is needed.</li>
-        </ul>
-      </div>
+    <summary>Timeline (5 event(s))</summary>
       <table>
         <thead>
           <tr><th>Timestamp (UTC)</th><th>Description</th><th>Evidence</th></tr>
@@ -348,24 +386,6 @@
               <td>
                   <a href="#ev-E-004" class="mono">E-004</a>              </td>
             </tr>
-            <tr>
-              <td class="mono">2026-12-18T01:40:00+00:00</td>
-              <td>log_search_excerpt | span=1500s: 1  2026-12-18T01:40:00Z WARN ingest_sales partition filter matched 0 partitions</td>
-              <td>
-                  <a href="#ev-E-011" class="mono">E-011</a>              </td>
-            </tr>
-            <tr>
-              <td class="mono">2026-12-18T01:40:00+00:00</td>
-              <td>log_search_excerpt | span=1500s: 1  2026-12-18T01:40:00Z WARN ingest_sales partition filter matched 0 partitions</td>
-              <td>
-                  <a href="#ev-E-015" class="mono">E-015</a>              </td>
-            </tr>
-            <tr>
-              <td class="mono">2026-12-18T02:05:00+00:00</td>
-              <td>log_search_excerpt: 3    &#34;fired_at&#34;: &#34;2026-12-18T02:05:00Z&#34;,</td>
-              <td>
-                  <a href="#ev-E-010" class="mono">E-010</a>              </td>
-            </tr>
         </tbody>
       </table>
   </details>
@@ -373,7 +393,7 @@
   <details>
     <summary>Dependency Trace</summary>
     <p><strong>Upstream:</strong>
-        raw_sales
+        raw_sales, fct_sales, stg_sales, ingest_sales
     </p>
     <p><strong>Downstream:</strong>
         stg_sales, fct_sales, bi_export
@@ -567,7 +587,7 @@ index 0000000..cba0276
           </div>
           <div class="mono">
             ref: alerts/01_alert.json [lines 3-6]
-            | time: 2026-12-18T02:05:00+00:00          </div>
+            | time: none          </div>
           <pre>3    &#34;fired_at&#34;: &#34;2026-12-18T02:05:00Z&#34;,
 4    &#34;severity&#34;: &#34;high&#34;,
 5&gt;   &#34;title&#34;: &#34;bi_export returned empty report&#34;
@@ -581,7 +601,7 @@ index 0000000..cba0276
           </div>
           <div class="mono">
             ref: logs/ingest.log [lines 1-3]
-            | time: 2026-12-18T01:40:00+00:00          </div>
+            | time: none          </div>
           <pre>1  2026-12-18T01:40:00Z WARN ingest_sales partition filter matched 0 partitions
 2  2026-12-18T01:55:00Z ERROR fct_sales Intermediate shuffle spill high
 3&gt; 2026-12-18T02:05:00Z ERROR bi_export Export completed with 0 rows</pre>
@@ -623,7 +643,7 @@ index 0000000..cba0276
             <span class="tag">unparsed_binary</span>
           </div>
           <div class="mono">
-            ref: . [lines 1-3]
+            ref: . [lines 1-20]
             | time: none          </div>
           <pre>Binary or non-text content could not be parsed as readable text.</pre>
         </div>
@@ -635,7 +655,7 @@ index 0000000..cba0276
           </div>
           <div class="mono">
             ref: logs/ingest.log [lines 1-3]
-            | time: 2026-12-18T01:40:00+00:00          </div>
+            | time: none          </div>
           <pre>1  2026-12-18T01:40:00Z WARN ingest_sales partition filter matched 0 partitions
 2&gt; 2026-12-18T01:55:00Z ERROR fct_sales Intermediate shuffle spill high
 3  2026-12-18T02:05:00Z ERROR bi_export Export completed with 0 rows</pre>
@@ -692,7 +712,7 @@ index 0000000..cba0276
             <span class="tag">unparsed_binary</span>
           </div>
           <div class="mono">
-            ref: . [lines 1-20]
+            ref: . [lines 1-3]
             | time: none          </div>
           <pre>Binary or non-text content could not be parsed as readable text.</pre>
         </div>
@@ -804,11 +824,11 @@ index 0000000..cba0276
     <summary>Confidence Rubric</summary>
     <ul>
         <li>Base 0.15</li>
-        <li>+0.15 1 verified claim(s) grounded in evidence</li>
+        <li>+0.15 5 verified claim(s) grounded in evidence</li>
         <li>+0.15 change or audit event found in plausible window before first failure</li>
         <li>+0.15 cause evidence precedes symptom evidence with non-overlapping spans</li>
-        <li>+0.15 2 competing hypothesis(es) refuted with evidence</li>
-        <li>-0.30 3 missing evidence item(s)</li>
+        <li>+0.15 independent evidence kinds corroborate claims (git_commit, log_chunk, log_search_excerpt, text_chunk)</li>
+        <li>-0.30 4 missing evidence item(s)</li>
         <li>Final 0.45 (medium)</li>
     </ul>
   </details>
@@ -843,7 +863,7 @@ index 0000000..cba0276
       <div class="label">Model version / digest</div>
       <div class="mono">qwen3.5:4b@7f3251fa6878a78a</div>
       <div class="label">Tokens (in / out)</div>
-      <div class="mono">18700 / 1285</div>
+      <div class="mono">18173 / 1256</div>
       <div class="label">Tool calls (total)</div>
       <div class="mono">29</div>
       <div class="label">Intake broker calls</div>
@@ -853,7 +873,7 @@ index 0000000..cba0276
       <div class="label">Model calls</div>
       <div class="mono">10</div>
       <div class="label">Wall clock (s)</div>
-      <div class="mono">118.672</div>
+      <div class="mono">81.999</div>
       <div class="label">Seed</div>
       <div class="mono">0</div>
       <div class="label">Prompt hashes</div>

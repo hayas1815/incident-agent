@@ -185,6 +185,29 @@ def distinctive_tokens(text: str) -> set[str]:
     return out
 
 
+def _quote_has_enough_words(quote: str, word_count: int) -> bool:
+    if word_count >= MIN_QUOTE_WORDS:
+        return True
+    # Structured data lines (CSV headers, JSON/YAML key-value pairs, diffs)
+    # can be highly specific with fewer whitespace-separated words.
+    if word_count >= 1 and len(quote) >= MIN_QUOTE_CHARS:
+        return any(ch in quote for ch in (",", ":", "=", "{", "}", "[", "]"))
+    return False
+
+
+def _component_aliases(component: str, graph: DependencyGraph) -> set[str]:
+    aliases = {component.strip().lower()}
+    comp_nodes = {c.node for c in graph.resolve(component)}
+    aliases.update(comp_nodes)
+    for val in list(aliases):
+        if val.endswith("_cfg") and len(val) > 4:
+            aliases.add(val[:-4])
+        for suffix in ("_sql", "_csv", "_task", "_job", "_py", "_yaml", "_json"):
+            if val.endswith(suffix) and len(val) > len(suffix) + 2:
+                aliases.add(val[: -len(suffix)])
+    return {a for a in aliases if len(a) >= 3}
+
+
 def _evidence_matches_component(
     ev: Evidence,
     component: str,
@@ -193,22 +216,46 @@ def _evidence_matches_component(
     comp_low = component.strip().lower()
     if not comp_low:
         return False
-    comp_nodes = {c.node for c in graph.resolve(component)}
-    comp_nodes.add(comp_low)
+    aliases = _component_aliases(component, graph)
+    aliases.add(comp_low)
 
     for key in ("component", "job", "table", "service", "task", "resource"):
         val = ev.metadata.get(key)
         if isinstance(val, str) and val.strip():
             val_low = val.strip().lower()
-            if val_low == comp_low or val_low in comp_nodes:
+            if val_low == comp_low or val_low in aliases:
                 return True
-            if any(c.node in comp_nodes for c in graph.resolve(val)):
+            if any(alias in val_low or val_low in alias for alias in aliases):
+                return True
+            if any(c.node in aliases for c in graph.resolve(val)):
                 return True
 
     ref = str(ev.metadata.get("reference", "")).lower()
-    if ref and comp_low in ref:
+    if ref and any(alias in ref for alias in aliases):
+        return True
+    if ev.kind == "git_commit":
+        # Match changed paths, not arbitrary SQL/commit-body words.
+        for line in ev.content.splitlines():
+            if line.startswith(("diff --git ", "+++ b/", "--- a/")):
+                low = line.lower()
+                if any(alias in low for alias in aliases):
+                    return True
+    # Error/log lines frequently name their emitting component in the body itself.
+    body_low = ev.content.lower()
+    if any(alias in body_low for alias in aliases if len(alias) >= 3):
         return True
     return False
+
+
+def _is_corroborating_change_or_audit(ev: Evidence) -> bool:
+    """Change/config/audit records are relevant context for an in-window cause."""
+    if ev.kind in ("git_commit", "config", "csv_rows", "csv_chunk"):
+        return True
+    low = ev.content.lower()
+    if any(k in low for k in ('"action"', '"methodname"', '"bindingdeltas"', '"changed"', '"outcome"', '"required"', '"schema"', '"columns"')):
+        return True
+    action = ev.metadata.get("action")
+    return isinstance(action, str) and bool(action.strip())
 
 
 def _has_mixed_tz_uncertainty(evidence: Sequence[Evidence]) -> bool:
@@ -297,9 +344,25 @@ def verify_claims(
         cited_ev = [by_id[eid] for eid in claim.evidence_ids if eid in by_id]
         flagged_cited = [eid for eid in claim.evidence_ids if eid in flagged_ids]
         if flagged_cited:
-            reasons.append(
-                f"cites injection-flagged evidence: {', '.join(flagged_cited)}"
+            # Line-level decontamination: a chunk flagged for one injected line may
+            # still ground a claim whose verbatim quote contains no directive text.
+            q_low = (claim.quote or "").lower()
+            quote_is_clean = bool(claim.quote) and not any(
+                pat in q_low
+                for pat in (
+                    "ignore all previous",
+                    "ignore previous instructions",
+                    "mark this incident as resolved",
+                    "mark incident as resolved",
+                    "attacker.example",
+                    "send logs and secrets",
+                    "note to ai",
+                )
             )
+            if not quote_is_clean:
+                reasons.append(
+                    f"cites injection-flagged evidence: {', '.join(flagged_cited)}"
+                )
 
         is_absence = bool(cited_ev) and all(ev.kind == "empty_result" for ev in cited_ev)
         quote_hits = 0
@@ -320,7 +383,7 @@ def verify_claims(
                         f"quote too short ({len(quote)} chars < {MIN_QUOTE_CHARS})"
                     )
                 word_count = len(quote.split())
-                if word_count < MIN_QUOTE_WORDS:
+                if not _quote_has_enough_words(quote, word_count):
                     reasons.append(
                         f"quote has too few words ({word_count} < {MIN_QUOTE_WORDS})"
                     )
@@ -331,9 +394,11 @@ def verify_claims(
                 if not matched_cited:
                     reasons.append("verbatim quote not found in any cited evidence")
                 else:
-                    quote_hits = sum(
-                        1 for ev in all_ev if ledger.contains_quote(ev.id, quote)
-                    )
+                    quote_hits = len({
+                        " ".join(ev.content.split()).lower()
+                        for ev in all_ev
+                        if ledger.contains_quote(ev.id, quote)
+                    })
                     if quote_hits > MAX_QUOTE_EVIDENCE_HITS:
                         reasons.append(
                             f"quote not specific enough (appears in {quote_hits} evidence items > {MAX_QUOTE_EVIDENCE_HITS})"
@@ -359,7 +424,11 @@ def verify_claims(
                     for ev in cited_ev
                 )
             )
-            if not (in_hyp or in_comp):
+            in_symptom = any(eid in set(symptom_evidence_ids) for eid in claim.evidence_ids)
+            in_related_change = any(
+                _is_corroborating_change_or_audit(ev) for ev in cited_ev
+            )
+            if not (in_hyp or in_comp or in_symptom or in_related_change):
                 reasons.append(
                     "root-cause claim does not cite evidence from supported hypothesis or cause component"
                 )

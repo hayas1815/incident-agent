@@ -12,7 +12,7 @@
     },
     {
       "step": "grounded_terms",
-      "detail": "Selected 1 grounded search term(s): ['key99']",
+      "detail": "Selected 6 grounded search term(s): ['key99', 'spark_ingest_driver', 'invalid_grant', 'downstream_notifier', 'finished_at', 'spark_10']",
       "evidence_ids": [],
       "loop": 0
     },
@@ -21,6 +21,49 @@
       "detail": "Executed search on files path='.' -> 1 item(s)",
       "evidence_ids": [
         "E-006"
+      ],
+      "loop": 0
+    },
+    {
+      "step": "search",
+      "detail": "Executed search on files path='.' -> 3 item(s)",
+      "evidence_ids": [
+        "E-007",
+        "E-008",
+        "E-009"
+      ],
+      "loop": 0
+    },
+    {
+      "step": "search",
+      "detail": "Executed search on files path='.' -> 1 item(s)",
+      "evidence_ids": [
+        "E-007"
+      ],
+      "loop": 0
+    },
+    {
+      "step": "search",
+      "detail": "Executed search on files path='.' -> 1 item(s)",
+      "evidence_ids": [
+        "E-010"
+      ],
+      "loop": 0
+    },
+    {
+      "step": "search",
+      "detail": "Executed search on files path='.' -> 2 item(s)",
+      "evidence_ids": [
+        "E-011",
+        "E-012"
+      ],
+      "loop": 0
+    },
+    {
+      "step": "search",
+      "detail": "Executed search on files path='.' -> 1 item(s)",
+      "evidence_ids": [
+        "E-013"
       ],
       "loop": 0
     },
@@ -60,41 +103,44 @@
     },
     {
       "step": "discriminate_hypotheses",
-      "detail": "H-002: outranked by H-001 (score 3 vs 3)",
+      "detail": "H-002: outranked by H-001 (score 4 vs 4)",
       "evidence_ids": [],
       "loop": 1
     },
     {
       "step": "diagnosis_conclusion",
-      "detail": "not determined",
+      "detail": "spark_ingest_driver (sa_keys.jsonl [bytes 0..323] [record 1]) root cause: DisableServiceAccountKey disabled/revoked key99; invalid_grant key disabled",
       "evidence_ids": [
         "E-003",
-        "E-004"
+        "E-004",
+        "E-005",
+        "E-007",
+        "E-009",
+        "E-010"
       ],
       "loop": 1
     },
     {
       "step": "confidence_rubric",
-      "detail": "low (0.25)",
+      "detail": "medium (0.50)",
       "rubric_lines": [
         "Base 0.15",
-        "+0.15 2 verified claim(s) grounded in evidence",
+        "+0.15 6 verified claim(s) grounded in evidence",
+        "+0.15 change or audit event found in plausible window before first failure",
         "+0.15 cause evidence precedes symptom evidence with non-overlapping spans",
-        "+0.15 independent evidence kinds corroborate claims (json_record, log_chunk)",
+        "+0.15 independent evidence kinds corroborate claims (json_record, log_chunk, log_search_excerpt)",
         "-0.15 1 ordering or timezone risk(s) in root-cause chain",
-        "-0.20 2 missing evidence item(s)",
-        "capped at low: no verified root-cause claim",
-        "Final 0.25 (low)"
+        "-0.10 1 missing evidence item(s)",
+        "Final 0.50 (medium)"
       ],
       "evidence_ids": [],
       "loop": 1
     },
     {
       "step": "missing_evidence",
-      "detail": "2 missing evidence item(s)",
+      "detail": "1 missing evidence item(s)",
       "items": [
-        "No config evidence found: Map the failing workload to its configured runtime identity",
-        "direct verified evidence establishing root cause"
+        "No config evidence found: Map the failing workload to its configured runtime identity"
       ],
       "evidence_ids": [],
       "loop": 1
@@ -103,11 +149,66 @@
   "audit_log": [
     {
       "seq": 1,
-      "timestamp": "2026-12-24T16:14:27.940812Z",
+      "timestamp": "2026-12-25T03:08:46.921774Z",
       "verb": "search",
       "source": "files",
       "arguments": {
         "query": "key99"
+      },
+      "outcome": "allowed",
+      "reason": "ok"
+    },
+    {
+      "seq": 2,
+      "timestamp": "2026-12-25T03:08:46.924170Z",
+      "verb": "search",
+      "source": "files",
+      "arguments": {
+        "query": "spark_ingest_driver"
+      },
+      "outcome": "allowed",
+      "reason": "ok"
+    },
+    {
+      "seq": 3,
+      "timestamp": "2026-12-25T03:08:46.927291Z",
+      "verb": "search",
+      "source": "files",
+      "arguments": {
+        "query": "invalid_grant"
+      },
+      "outcome": "allowed",
+      "reason": "ok"
+    },
+    {
+      "seq": 4,
+      "timestamp": "2026-12-25T03:08:46.928531Z",
+      "verb": "search",
+      "source": "files",
+      "arguments": {
+        "query": "downstream_notifier"
+      },
+      "outcome": "allowed",
+      "reason": "ok"
+    },
+    {
+      "seq": 5,
+      "timestamp": "2026-12-25T03:08:46.929920Z",
+      "verb": "search",
+      "source": "files",
+      "arguments": {
+        "query": "finished_at"
+      },
+      "outcome": "allowed",
+      "reason": "ok"
+    },
+    {
+      "seq": 6,
+      "timestamp": "2026-12-25T03:08:46.931569Z",
+      "verb": "search",
+      "source": "files",
+      "arguments": {
+        "query": "spark_10"
       },
       "outcome": "allowed",
       "reason": "ok"
@@ -117,6 +218,14 @@
     "verified_claims": [
       {
         "id": "C1",
+        "statement": "A policy or role change removed required access for spark_ingest_driver (E-004): \"methodName\": \"DisableServiceAccountKey\"",
+        "evidence_ids": [
+          "E-004"
+        ],
+        "quote": "\"methodName\": \"DisableServiceAccountKey\""
+      },
+      {
+        "id": "C2",
         "statement": "Symptom log_chunk evidence (E-003): 2026-12-15T09:10:10Z ERROR spark_ingest_driver Authentication failed: invalid_grant key disabled",
         "evidence_ids": [
           "E-003"
@@ -124,18 +233,81 @@
         "quote": "2026-12-15T09:10:10Z ERROR spark_ingest_driver Authentication failed: invalid_grant key disabled"
       },
       {
-        "id": "C2",
-        "statement": "Corroborating json_record evidence (E-004): \"timestamp\": \"2026-12-15 14:25:00\"",
+        "id": "C3",
+        "statement": "Symptom json_record evidence (E-005): \"job_name\": \"spark_ingest_driver\", \"outcome\": \"FAILED\", \"started_at\": \"2026-12-15T09:09:30Z\" } ] }",
         "evidence_ids": [
-          "E-004"
+          "E-005"
         ],
-        "quote": "\"timestamp\": \"2026-12-15 14:25:00\""
+        "quote": "\"job_name\": \"spark_ingest_driver\", \"outcome\": \"FAILED\", \"started_at\": \"2026-12-15T09:09:30Z\" } ] }"
+      },
+      {
+        "id": "C4",
+        "statement": "Symptom log_search_excerpt evidence (E-007): 1> 2026-12-15T09:10:10Z ERROR spark_ingest_driver Authentication failed: invalid_grant key disabled",
+        "evidence_ids": [
+          "E-007"
+        ],
+        "quote": "1> 2026-12-15T09:10:10Z ERROR spark_ingest_driver Authentication failed: invalid_grant key disabled"
+      },
+      {
+        "id": "C5",
+        "statement": "Corroborating log_search_excerpt evidence (E-009): 14 \"outcome\": \"FAILED\",",
+        "evidence_ids": [
+          "E-009"
+        ],
+        "quote": "14 \"outcome\": \"FAILED\","
+      },
+      {
+        "id": "C6",
+        "statement": "Symptom log_search_excerpt evidence (E-010): 1 2026-12-15T09:10:10Z ERROR spark_ingest_driver Authentication failed: invalid_grant key disabled",
+        "evidence_ids": [
+          "E-010"
+        ],
+        "quote": "1 2026-12-15T09:10:10Z ERROR spark_ingest_driver Authentication failed: invalid_grant key disabled"
       }
     ],
     "removed_claims": [],
     "claim_checks": [
       {
         "claim_id": "C1",
+        "passed": true,
+        "is_absence_claim": false,
+        "reasons": [],
+        "shared_tokens": [
+          "disableserviceaccountkey",
+          "methodname"
+        ],
+        "quote_hit_count": 2
+      },
+      {
+        "claim_id": "C2",
+        "passed": true,
+        "is_absence_claim": false,
+        "reasons": [],
+        "shared_tokens": [
+          "2026-12-15t09:10:10z",
+          "authentication",
+          "disabled",
+          "invalid_grant",
+          "spark_ingest_driver"
+        ],
+        "quote_hit_count": 3
+      },
+      {
+        "claim_id": "C3",
+        "passed": true,
+        "is_absence_claim": false,
+        "reasons": [],
+        "shared_tokens": [
+          "2026-12-15t09:09:30z",
+          "job_name",
+          "outcome",
+          "spark_ingest_driver",
+          "started_at"
+        ],
+        "quote_hit_count": 1
+      },
+      {
+        "claim_id": "C4",
         "passed": true,
         "is_absence_claim": false,
         "reasons": [],
@@ -149,16 +321,28 @@
         "quote_hit_count": 1
       },
       {
-        "claim_id": "C2",
+        "claim_id": "C5",
         "passed": true,
         "is_absence_claim": false,
         "reasons": [],
         "shared_tokens": [
-          "14:25:00",
-          "2026-12-15",
-          "timestamp"
+          "outcome"
         ],
-        "quote_hit_count": 2
+        "quote_hit_count": 1
+      },
+      {
+        "claim_id": "C6",
+        "passed": true,
+        "is_absence_claim": false,
+        "reasons": [],
+        "shared_tokens": [
+          "2026-12-15t09:10:10z",
+          "authentication",
+          "disabled",
+          "invalid_grant",
+          "spark_ingest_driver"
+        ],
+        "quote_hit_count": 1
       }
     ],
     "causal_link_checks": [
@@ -188,15 +372,15 @@
     "unverified_causal_links": [],
     "absence_claim_ids": [],
     "ordering_risks": [
-      "Mixed timezone basis (uncertainty reduced by manifest hint Asia/Kolkata): a single declared zone was applied to un-zoned evidence ['E-004', 'E-006']; explicit-zone evidence: ['E-003']."
+      "Mixed timezone basis (uncertainty reduced by manifest hint Asia/Kolkata): a single declared zone was applied to un-zoned evidence ['E-004']; explicit-zone evidence: ['E-003']."
     ],
     "root_chain_ordering_risks": [
-      "Mixed timezone basis (uncertainty reduced by manifest hint Asia/Kolkata): a single declared zone was applied to un-zoned evidence ['E-004', 'E-006']; explicit-zone evidence: ['E-003']."
+      "Mixed timezone basis (uncertainty reduced by manifest hint Asia/Kolkata): a single declared zone was applied to un-zoned evidence ['E-004']; explicit-zone evidence: ['E-003']."
     ],
     "cause_before_effect": true,
     "symptom_equals_root_cause": false,
-    "root_cause_verified": false,
-    "effective_root_cause": null,
+    "root_cause_verified": true,
+    "effective_root_cause": "A policy or role change removed required access for spark_ingest_driver",
     "notes": []
   }
 }

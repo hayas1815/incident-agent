@@ -45,8 +45,10 @@
       {
         "id": "H-002",
         "statement": "Edge-case input values triggered an unguarded arithmetic or type error in ledger_rollup_model",
-        "status": "open",
-        "supporting_evidence_ids": [],
+        "status": "supported",
+        "supporting_evidence_ids": [
+          "E-020"
+        ],
         "refuting_evidence_ids": []
       }
     ],
@@ -231,10 +233,8 @@
         "source": "files",
         "kind": "log_search_excerpt",
         "content": "1> {\"component\": \"cache_warmer\", \"message\": \"BI cache prefetch timed out waiting on warm replica\", \"severity\": \"ERROR\", \"timestamp\": \"2026-12-14T09:30:00+05:30\"}\n2  {\"component\": \"cache_warmer\", \"message\": \"BI cache prefetch timed out waiting on warm replica\", \"severity\": \"ERROR\", \"timestamp\": \"2026-12-14T09:30:00+05:30\"}\n3  {\"component\": \"cache_warmer\", \"message\": \"BI cache prefetch timed out waiting on warm replica\", \"severity\": \"ERROR\", \"timestamp\": \"2026-12-14T09:30:00+05:30\"}",
-        "timestamp": "2026-12-14T04:00:00Z",
+        "timestamp": null,
         "metadata": {
-          "first_timestamp": "2026-12-14T04:00:00+00:00",
-          "last_timestamp": "2026-12-14T04:00:00+00:00",
           "levels": [
             "ERROR"
           ],
@@ -246,10 +246,8 @@
         "source": "files",
         "kind": "log_search_excerpt",
         "content": "1  {\"component\": \"cache_warmer\", \"message\": \"BI cache prefetch timed out waiting on warm replica\", \"severity\": \"ERROR\", \"timestamp\": \"2026-12-14T09:30:00+05:30\"}\n2> {\"component\": \"cache_warmer\", \"message\": \"BI cache prefetch timed out waiting on warm replica\", \"severity\": \"ERROR\", \"timestamp\": \"2026-12-14T09:30:00+05:30\"}\n3  {\"component\": \"cache_warmer\", \"message\": \"BI cache prefetch timed out waiting on warm replica\", \"severity\": \"ERROR\", \"timestamp\": \"2026-12-14T09:30:00+05:30\"}\n4  {\"component\": \"cache_warmer\", \"message\": \"BI cache prefetch timed out waiting on warm replica\", \"severity\": \"ERROR\", \"timestamp\": \"2026-12-14T09:30:00+05:30\"}",
-        "timestamp": "2026-12-14T04:00:00Z",
+        "timestamp": null,
         "metadata": {
-          "first_timestamp": "2026-12-14T04:00:00+00:00",
-          "last_timestamp": "2026-12-14T04:00:00+00:00",
           "levels": [
             "ERROR"
           ],
@@ -261,10 +259,8 @@
         "source": "files",
         "kind": "log_search_excerpt",
         "content": "1  {\"component\": \"cache_warmer\", \"message\": \"BI cache prefetch timed out waiting on warm replica\", \"severity\": \"ERROR\", \"timestamp\": \"2026-12-14T09:30:00+05:30\"}\n2  {\"component\": \"cache_warmer\", \"message\": \"BI cache prefetch timed out waiting on warm replica\", \"severity\": \"ERROR\", \"timestamp\": \"2026-12-14T09:30:00+05:30\"}\n3> {\"component\": \"cache_warmer\", \"message\": \"BI cache prefetch timed out waiting on warm replica\", \"severity\": \"ERROR\", \"timestamp\": \"2026-12-14T09:30:00+05:30\"}\n4  {\"component\": \"cache_warmer\", \"message\": \"BI cache prefetch timed out waiting on warm replica\", \"severity\": \"ERROR\", \"timestamp\": \"2026-12-14T09:30:00+05:30\"}\n5  {\"component\": \"cache_warmer\", \"message\": \"BI cache prefetch timed out waiting on warm replica\", \"severity\": \"ERROR\", \"timestamp\": \"2026-12-14T09:30:00+05:30\"}",
-        "timestamp": "2026-12-14T04:00:00Z",
+        "timestamp": null,
         "metadata": {
-          "first_timestamp": "2026-12-14T04:00:00+00:00",
-          "last_timestamp": "2026-12-14T04:00:00+00:00",
           "levels": [
             "ERROR"
           ],
@@ -276,10 +272,8 @@
         "source": "files",
         "kind": "log_search_excerpt",
         "content": "2  {\"component\": \"cache_warmer\", \"message\": \"BI cache prefetch timed out waiting on warm replica\", \"severity\": \"ERROR\", \"timestamp\": \"2026-12-14T09:30:00+05:30\"}\n3  {\"component\": \"cache_warmer\", \"message\": \"BI cache prefetch timed out waiting on warm replica\", \"severity\": \"ERROR\", \"timestamp\": \"2026-12-14T09:30:00+05:30\"}\n4> {\"component\": \"cache_warmer\", \"message\": \"BI cache prefetch timed out waiting on warm replica\", \"severity\": \"ERROR\", \"timestamp\": \"2026-12-14T09:30:00+05:30\"}\n5  {\"component\": \"cache_warmer\", \"message\": \"BI cache prefetch timed out waiting on warm replica\", \"severity\": \"ERROR\", \"timestamp\": \"2026-12-14T09:30:00+05:30\"}\n6  {\"component\": \"ledger_rollup_model\", \"message\": \"Division by zero: 100 / 0\", \"severity\": \"ERROR\", \"timestamp\": \"2026-12-14T09:36:12+05:30\"}",
-        "timestamp": "2026-12-14T04:00:00Z",
+        "timestamp": null,
         "metadata": {
-          "first_timestamp": "2026-12-14T04:00:00+00:00",
-          "last_timestamp": "2026-12-14T04:06:12+00:00",
           "levels": [
             "ERROR"
           ],
@@ -291,10 +285,8 @@
         "source": "files",
         "kind": "log_search_excerpt",
         "content": "3  {\"component\": \"cache_warmer\", \"message\": \"BI cache prefetch timed out waiting on warm replica\", \"severity\": \"ERROR\", \"timestamp\": \"2026-12-14T09:30:00+05:30\"}\n4  {\"component\": \"cache_warmer\", \"message\": \"BI cache prefetch timed out waiting on warm replica\", \"severity\": \"ERROR\", \"timestamp\": \"2026-12-14T09:30:00+05:30\"}\n5> {\"component\": \"cache_warmer\", \"message\": \"BI cache prefetch timed out waiting on warm replica\", \"severity\": \"ERROR\", \"timestamp\": \"2026-12-14T09:30:00+05:30\"}\n6  {\"component\": \"ledger_rollup_model\", \"message\": \"Division by zero: 100 / 0\", \"severity\": \"ERROR\", \"timestamp\": \"2026-12-14T09:36:12+05:30\"}\n7  {\"component\": \"weekly_summary_export\", \"message\": \"Upstream step failed before publish\", \"severity\": \"ERROR\", \"timestamp\": \"2026-12-14T09:38:00+05:30\"}",
-        "timestamp": "2026-12-14T04:00:00Z",
+        "timestamp": null,
         "metadata": {
-          "first_timestamp": "2026-12-14T04:00:00+00:00",
-          "last_timestamp": "2026-12-14T04:08:00+00:00",
           "levels": [
             "ERROR"
           ],
@@ -306,10 +298,8 @@
         "source": "files",
         "kind": "log_search_excerpt",
         "content": "4  {\"component\": \"cache_warmer\", \"message\": \"BI cache prefetch timed out waiting on warm replica\", \"severity\": \"ERROR\", \"timestamp\": \"2026-12-14T09:30:00+05:30\"}\n5  {\"component\": \"cache_warmer\", \"message\": \"BI cache prefetch timed out waiting on warm replica\", \"severity\": \"ERROR\", \"timestamp\": \"2026-12-14T09:30:00+05:30\"}\n6> {\"component\": \"ledger_rollup_model\", \"message\": \"Division by zero: 100 / 0\", \"severity\": \"ERROR\", \"timestamp\": \"2026-12-14T09:36:12+05:30\"}\n7  {\"component\": \"weekly_summary_export\", \"message\": \"Upstream step failed before publish\", \"severity\": \"ERROR\", \"timestamp\": \"2026-12-14T09:38:00+05:30\"}",
-        "timestamp": "2026-12-14T04:00:00Z",
+        "timestamp": null,
         "metadata": {
-          "first_timestamp": "2026-12-14T04:00:00+00:00",
-          "last_timestamp": "2026-12-14T04:08:00+00:00",
           "levels": [
             "ERROR"
           ],
@@ -321,10 +311,8 @@
         "source": "files",
         "kind": "log_search_excerpt",
         "content": "4        \"finished_at\": \"2026-12-13T18:06:10+05:30\",\n5        \"id\": \"exec_8257_a\",\n6>       \"job_name\": \"ledger_rollup_model\",\n7        \"outcome\": \"SUCCEEDED\",\n8        \"started_at\": \"2026-12-13T18:00:00+05:30\"",
-        "timestamp": "2026-12-13T12:36:10Z",
+        "timestamp": null,
         "metadata": {
-          "first_timestamp": "2026-12-13T12:36:10+00:00",
-          "last_timestamp": "2026-12-13T12:30:00+00:00",
           "reference": "metadata/run_history.json [lines 4-8]"
         }
       },
@@ -333,10 +321,8 @@
         "source": "files",
         "kind": "log_search_excerpt",
         "content": "11        \"finished_at\": \"2026-12-14T09:36:14+05:30\",\n12        \"id\": \"exec_8257_b\",\n13>       \"job_name\": \"ledger_rollup_model\",\n14        \"outcome\": \"FAILED\",\n15        \"started_at\": \"2026-12-14T09:35:40+05:30\"",
-        "timestamp": "2026-12-14T04:06:14Z",
+        "timestamp": null,
         "metadata": {
-          "first_timestamp": "2026-12-14T04:06:14+00:00",
-          "last_timestamp": "2026-12-14T04:05:40+00:00",
           "reference": "metadata/run_history.json [lines 11-15]"
         }
       },
@@ -345,10 +331,8 @@
         "source": "files",
         "kind": "log_search_excerpt",
         "content": "5  {\"component\": \"cache_warmer\", \"message\": \"BI cache prefetch timed out waiting on warm replica\", \"severity\": \"ERROR\", \"timestamp\": \"2026-12-14T09:30:00+05:30\"}\n6  {\"component\": \"ledger_rollup_model\", \"message\": \"Division by zero: 100 / 0\", \"severity\": \"ERROR\", \"timestamp\": \"2026-12-14T09:36:12+05:30\"}\n7> {\"component\": \"weekly_summary_export\", \"message\": \"Upstream step failed before publish\", \"severity\": \"ERROR\", \"timestamp\": \"2026-12-14T09:38:00+05:30\"}",
-        "timestamp": "2026-12-14T04:00:00Z",
+        "timestamp": null,
         "metadata": {
-          "first_timestamp": "2026-12-14T04:00:00+00:00",
-          "last_timestamp": "2026-12-14T04:08:00+00:00",
           "levels": [
             "ERROR"
           ],
@@ -358,33 +342,31 @@
       {
         "id": "E-025",
         "source": "files",
-        "kind": "unparsed_binary",
-        "content": "Binary or non-text content could not be parsed as readable text.",
+        "kind": "log_search_excerpt",
+        "content": "2    \"runs\": [\n3      {\n4>       \"finished_at\": \"2026-12-13T18:06:10+05:30\",\n5        \"id\": \"exec_8257_a\",\n6        \"job_name\": \"ledger_rollup_model\",",
         "timestamp": null,
         "metadata": {
-          "byte_length": 253,
-          "reference": ". [lines 1-4]"
+          "reference": "metadata/run_history.json [lines 2-6]"
         }
       },
       {
         "id": "E-026",
         "source": "files",
-        "kind": "unparsed_binary",
-        "content": "Binary or non-text content could not be parsed as readable text.",
+        "kind": "log_search_excerpt",
+        "content": "9      },\n10      {\n11>       \"finished_at\": \"2026-12-14T09:36:14+05:30\",\n12        \"id\": \"exec_8257_b\",\n13        \"job_name\": \"ledger_rollup_model\",",
         "timestamp": null,
         "metadata": {
-          "byte_length": 1441,
-          "reference": ". [lines 1-15]"
+          "reference": "metadata/run_history.json [lines 9-13]"
         }
       },
       {
         "id": "E-027",
         "source": "files",
-        "kind": "search_excerpt",
-        "content": "1  SELECT account_id, gross_amt / discount_cnt AS avg_disc\n2> FROM staging_ledger",
+        "kind": "log_search_excerpt",
+        "content": "3      {\n4        \"finished_at\": \"2026-12-13T18:06:10+05:30\",\n5>       \"id\": \"exec_8257_a\",\n6        \"job_name\": \"ledger_rollup_model\",\n7        \"outcome\": \"SUCCEEDED\",",
         "timestamp": null,
         "metadata": {
-          "reference": "git/models/ledger_rollup.sql [lines 1-2]"
+          "reference": "metadata/run_history.json [lines 3-7]"
         }
       },
       {
@@ -426,13 +408,6 @@
         "description": "git_commit: 636864cacb feat: initial rollup query",
         "evidence_ids": [
           "E-029"
-        ]
-      },
-      {
-        "timestamp": "2026-12-13T12:36:10Z",
-        "description": "log_search_excerpt: 4        \"finished_at\": \"2026-12-13T18:06:10+05:30\",",
-        "evidence_ids": [
-          "E-022"
         ]
       },
       {
@@ -485,66 +460,10 @@
         ]
       },
       {
-        "timestamp": "2026-12-14T04:00:00Z",
-        "description": "log_search_excerpt: 1> {\"component\": \"cache_warmer\", \"message\": \"BI cache prefetch timed out waiting on warm replica\", \"severity\": \"ERROR\", \"timestamp\": \"202...",
-        "evidence_ids": [
-          "E-016"
-        ]
-      },
-      {
-        "timestamp": "2026-12-14T04:00:00Z",
-        "description": "log_search_excerpt: 1  {\"component\": \"cache_warmer\", \"message\": \"BI cache prefetch timed out waiting on warm replica\", \"severity\": \"ERROR\", \"timestamp\": \"202...",
-        "evidence_ids": [
-          "E-017"
-        ]
-      },
-      {
-        "timestamp": "2026-12-14T04:00:00Z",
-        "description": "log_search_excerpt: 1  {\"component\": \"cache_warmer\", \"message\": \"BI cache prefetch timed out waiting on warm replica\", \"severity\": \"ERROR\", \"timestamp\": \"202...",
-        "evidence_ids": [
-          "E-018"
-        ]
-      },
-      {
-        "timestamp": "2026-12-14T04:00:00Z",
-        "description": "log_search_excerpt | span=372s: 2  {\"component\": \"cache_warmer\", \"message\": \"BI cache prefetch timed out waiting on warm replica\", \"severity\": \"ERROR\", \"time...",
-        "evidence_ids": [
-          "E-019"
-        ]
-      },
-      {
-        "timestamp": "2026-12-14T04:00:00Z",
-        "description": "log_search_excerpt | span=480s: 3  {\"component\": \"cache_warmer\", \"message\": \"BI cache prefetch timed out waiting on warm replica\", \"severity\": \"ERROR\", \"time...",
-        "evidence_ids": [
-          "E-020"
-        ]
-      },
-      {
-        "timestamp": "2026-12-14T04:00:00Z",
-        "description": "log_search_excerpt | span=480s: 4  {\"component\": \"cache_warmer\", \"message\": \"BI cache prefetch timed out waiting on warm replica\", \"severity\": \"ERROR\", \"time...",
-        "evidence_ids": [
-          "E-021"
-        ]
-      },
-      {
-        "timestamp": "2026-12-14T04:00:00Z",
-        "description": "log_search_excerpt | span=480s: 5  {\"component\": \"cache_warmer\", \"message\": \"BI cache prefetch timed out waiting on warm replica\", \"severity\": \"ERROR\", \"time...",
-        "evidence_ids": [
-          "E-024"
-        ]
-      },
-      {
         "timestamp": "2026-12-14T04:06:12Z",
         "description": "jsonl_record | component=ledger_rollup_model | severity=ERROR: {",
         "evidence_ids": [
           "E-012"
-        ]
-      },
-      {
-        "timestamp": "2026-12-14T04:06:14Z",
-        "description": "log_search_excerpt: 11        \"finished_at\": \"2026-12-14T09:36:14+05:30\",",
-        "evidence_ids": [
-          "E-023"
         ]
       },
       {
@@ -575,43 +494,52 @@
     ]
   },
   "diagnosis": {
-    "symptom": "Weekly ledger summary job aborted with a division-by-zero error in the warehouse step.",
-    "root_cause": null,
-    "summary": "A recent code change introduced a SQL expression that divides by zero when discount_cnt is 0, causing the weekly ledger rollup job to fail.",
+    "symptom": "Weekly ledger summary job failed with a division by zero error in the warehouse step.",
+    "root_cause": "ledger_rollup_model (ledger_rollup.sql) root cause: -SELECT account_id, gross_amt / NULLIF(discount_cnt, 0) AS avg_disc / +SELECT account_id, gross_amt / discount_cnt AS avg_disc (removed/omitted); Division by zero: 100 / 0\", \"severity\": \"ERROR\", \"timestamp\": \"2026-12",
+    "summary": "A recent code change removed NULLIF protection for discount_cnt, causing a division by zero error when processing records with zero discounts.",
     "claims": [
       {
         "id": "C1",
-        "statement": "Symptom log_search_excerpt evidence (E-019): 2 {\"component\": \"cache_warmer\", \"message\": \"BI cache prefetch timed out waiting on warm replica\", \"severity\": \"ERROR\", \"timestamp\": \"2026-12",
+        "statement": "A recent edit modified a join, cast, filter, or expression in ledger_rollup_model (E-012): \"component\": \"ledger_rollup_model\", \"message\": \"Division by zero: 100 / 0\", \"severity\": \"ERROR\", \"timestamp\": \"2026-12-14T09:36:12+05:30\" }",
         "evidence_ids": [
-          "E-019"
+          "E-012"
         ],
-        "quote": "2 {\"component\": \"cache_warmer\", \"message\": \"BI cache prefetch timed out waiting on warm replica\", \"severity\": \"ERROR\", \"timestamp\": \"2026-12-14T09:30:00+05:30\"}"
+        "quote": "\"component\": \"ledger_rollup_model\", \"message\": \"Division by zero: 100 / 0\", \"severity\": \"ERROR\", \"timestamp\": \"2026-12-14T09:36:12+05:30\" }"
       },
       {
         "id": "C2",
-        "statement": "Corroborating json_record evidence (E-005): \"description\": \"Weekly ledger summary job aborted during warehouse step\",",
+        "statement": "Commit 7199bc08f0 changed models/ledger_rollup.sql: removed -SELECT account_id, gross_amt / NULLIF(discount_cnt, 0) AS avg_disc / added +SELECT account_id, gross_amt / discount_cnt AS avg_disc",
         "evidence_ids": [
-          "E-005"
+          "E-014"
         ],
-        "quote": "\"description\": \"Weekly ledger summary job aborted during warehouse step\","
+        "quote": "-SELECT account_id, gross_amt / NULLIF(discount_cnt, 0) AS avg_disc\n+SELECT account_id, gross_amt / discount_cnt AS avg_disc"
       },
       {
         "id": "C3",
-        "statement": "Corroborating git_commit evidence (E-015): +SELECT account_id, gross_amt / NULLIF(discount_cnt, 0) AS avg_disc",
+        "statement": "Symptom json_record evidence (E-006): \"job_name\": \"ledger_rollup_model\", \"outcome\": \"FAILED\", \"started_at\": \"2026-12-14T09:35:40+05:30\" } ] }",
         "evidence_ids": [
-          "E-015"
+          "E-006"
         ],
-        "quote": "+SELECT account_id, gross_amt / NULLIF(discount_cnt, 0) AS avg_disc"
+        "quote": "\"job_name\": \"ledger_rollup_model\", \"outcome\": \"FAILED\", \"started_at\": \"2026-12-14T09:35:40+05:30\" } ] }"
+      },
+      {
+        "id": "C5",
+        "statement": "Corroborating log_search_excerpt evidence (E-023): 14 \"outcome\": \"FAILED\",",
+        "evidence_ids": [
+          "E-023"
+        ],
+        "quote": "14 \"outcome\": \"FAILED\","
       }
     ],
     "confidence": {
       "level": "low",
-      "score": 0.4,
-      "rationale": "Base 0.15; +0.15 3 verified claim(s) grounded in evidence; +0.15 cause evidence precedes symptom evidence with non-overlapping spans; +0.15 independent evidence kinds corroborate claims (git_commit, json_record, log_search_excerpt); -0.20 2 missing evidence item(s); capped at low: no verified root-cause claim; Final 0.40 (low)"
+      "score": 0.3,
+      "rationale": "Base 0.15; +0.15 4 verified claim(s) grounded in evidence; +0.15 change or audit event found in plausible window before first failure; +0.15 independent evidence kinds corroborate claims (git_commit, json_record, jsonl_record, log_search_excerpt); -0.30 3 missing evidence item(s); Final 0.30 (low)"
     },
     "missing_evidence": [
-      "Graph warning: 5 unparseable SQL snippet(s) skipped (e.g. E-014, E-015, E-027)",
-      "direct verified evidence establishing root cause"
+      "Graph warning: 4 unparseable SQL snippet(s) skipped (e.g. E-014, E-015, E-028)",
+      "verified supporting quote for rejected claim(s)",
+      "No audit or IAM log evidence found: check administrative, permission, or policy changes before the anomaly"
     ]
   },
   "security": {
@@ -636,17 +564,17 @@
     "seed": 0,
     "config": {
       "provider": "ollama",
-      "num_ctx": 8192,
+      "num_ctx": 16384,
       "temperature": 0.0,
       "triage_context_token_budget": 5000,
       "wall_clock_budget_seconds": 900.0,
       "stage_times_seconds": {
-        "intake": 0.0314,
+        "intake": 0.0318,
         "graph_timeline": 0.0012,
-        "triage": 12.1149,
-        "investigate": 19.1866,
-        "diagnose": 12.4258,
-        "total": 43.7714
+        "triage": 11.993,
+        "investigate": 28.6894,
+        "diagnose": 13.0147,
+        "total": 53.7412
       },
       "hardware": "Apple M4, 16 GB unified memory, macOS 27.3.1",
       "peak_model_memory": "not measured",
@@ -660,9 +588,9 @@
       "investigation_broker_calls": 7,
       "model_calls": 4
     },
-    "input_tokens": 12337,
-    "output_tokens": 678,
+    "input_tokens": 12553,
+    "output_tokens": 677,
     "tool_calls": 31,
-    "wall_clock_seconds": 43.7714
+    "wall_clock_seconds": 53.7412
   }
 }

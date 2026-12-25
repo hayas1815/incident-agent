@@ -108,6 +108,11 @@ class EvidenceLedger:
 
             ev_id = self._next_id()
             meta = dict(draft.metadata)
+            if extra_metadata and extra_metadata.get("truncated_file"):
+                # A truncated prefix chunk's earliest line must not pose as the
+                # file's first-failure time; deferred search results carry real times.
+                meta.pop("first_timestamp", None)
+                meta.pop("last_timestamp", None)
             if extra_metadata:
                 meta.update(extra_metadata)
             meta["reference"] = draft.reference
@@ -116,7 +121,7 @@ class EvidenceLedger:
                 source=draft.source,
                 kind=draft.kind,
                 content=draft.content,
-                timestamp=draft.timestamp,
+                timestamp=None if (extra_metadata and extra_metadata.get("truncated_file")) else draft.timestamp,
                 metadata=meta,
             )
             sanitized, flags, s_count = sanitize_evidence(provisional, self._mask_session)

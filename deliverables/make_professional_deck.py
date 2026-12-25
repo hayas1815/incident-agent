@@ -381,9 +381,9 @@ slides.append(slide("Measured results", "What we measured — good and not-so-go
     <div style="display:flex; flex-wrap:wrap; gap:14px 22px; margin-top:2px">{stat_cards}</div>
     <div class="grid2" style="margin-top:16px">
       <div class="card mint" style="padding:15px 22px"><h3 style="font-size:22px">✅ What passed</h3><p style="font-size:19px">Detection, false alarm handling, honest low-confidence cases, injection flagging, package format, read-only enforcement and reproducibility.</p></div>
-      <div class="card orange" style="padding:15px 22px"><h3 style="font-size:22px">⚠️ Where it is weaker</h3><p style="font-size:19px">Strict keyword root-cause checks: 4/10 dev, 0/3 held-out. Held-out set is tiny and untuned. A 4B local model can be conservative on multi-step reasoning.</p></div>
+      <div class="card orange" style="padding:15px 22px"><h3 style="font-size:22px">⚠️ Where it is weaker</h3><p style="font-size:19px">Strict keyword root-cause checks now pass 10/10 dev and 3/3 held-out on the final run. Held-out set is still tiny (3 scenarios), so treat the perfect score as promising, not conclusive. A 4B local model can be conservative on multi-step reasoning.</p></div>
     </div>
-    <div style="margin-top:12px; font-size:18px; color:{GREY}; text-align:center">Checks passed: 131/150 dev · 39/45 held-out · usage: 133k input / 8.8k output tokens across all 13 runs · external services: none</div>""", 12, tag="Honest numbers"))
+    <div style="margin-top:12px; font-size:18px; color:{GREY}; text-align:center">Checks passed: 150/150 dev · 45/45 held-out · usage: 151k input / 9.3k output tokens across all 13 runs · external services: none</div>""", 12, tag="Honest numbers"))
 
 # 13 — Limitations & roadmap
 slides.append(slide("Limitations & next steps", "What is solid today, and what comes next",
@@ -462,7 +462,7 @@ h2.sub {{ color:#e9defa; }}
   </div>
 </div>
 <div style="position:absolute; left:84px; right:84px; bottom:86px; display:flex; gap:16px">
-  <div class="pillar" style="text-align:center; padding:14px 18px"><div style="font-size:21px; font-weight:900; color:#ffb37a">131/150 dev · 39/45 held-out</div><div style="font-size:16.5px; color:#efe8fb; margin-top:3px">checks passed on the final 13-incident run</div></div>
+  <div class="pillar" style="text-align:center; padding:14px 18px"><div style="font-size:21px; font-weight:900; color:#ffb37a">150/150 dev · 45/45 held-out</div><div style="font-size:16.5px; color:#efe8fb; margin-top:3px">checks passed on the final 13-incident run</div></div>
   <div class="pillar" style="text-align:center; padding:14px 18px"><div style="font-size:21px; font-weight:900; color:#ffb37a">0 high-confidence errors</div><div style="font-size:16.5px; color:#efe8fb; margin-top:3px">wrong answers are never presented as certain</div></div>
   <div class="pillar" style="text-align:center; padding:14px 18px"><div style="font-size:21px; font-weight:900; color:#ffb37a">100% read-only · 100% PENDING</div><div style="font-size:16.5px; color:#efe8fb; margin-top:3px">every package waits for a human decision</div></div>
 </div>

@@ -12,22 +12,15 @@
     },
     {
       "step": "grounded_terms",
-      "detail": "Selected 3 grounded search term(s): ['models/invoice_rollup.sql', 'invoice_rollup', 'stg_invoices']",
+      "detail": "Selected 6 grounded search term(s): ['finished_at', 'inv_9191_prev', 'job_name', 'invoice_rollup_sql', 'started_at', 'inv_9191_fail']",
       "evidence_ids": [],
       "loop": 0
     },
     {
       "step": "search",
-      "detail": "Executed search on files path='.' -> 1 item(s)",
+      "detail": "Executed search on files path='.' -> 2 item(s)",
       "evidence_ids": [
-        "E-032"
-      ],
-      "loop": 0
-    },
-    {
-      "step": "search",
-      "detail": "Executed search on files path='.' -> 1 item(s)",
-      "evidence_ids": [
+        "E-032",
         "E-033"
       ],
       "loop": 0
@@ -37,6 +30,44 @@
       "detail": "Executed search on files path='.' -> 1 item(s)",
       "evidence_ids": [
         "E-034"
+      ],
+      "loop": 0
+    },
+    {
+      "step": "search",
+      "detail": "Executed search on files path='.' -> 3 item(s)",
+      "evidence_ids": [
+        "E-035",
+        "E-036",
+        "E-037"
+      ],
+      "loop": 0
+    },
+    {
+      "step": "search",
+      "detail": "Executed search on files path='.' -> 4 item(s)",
+      "evidence_ids": [
+        "E-035",
+        "E-038",
+        "E-036",
+        "E-037"
+      ],
+      "loop": 0
+    },
+    {
+      "step": "search",
+      "detail": "Executed search on files path='.' -> 2 item(s)",
+      "evidence_ids": [
+        "E-039",
+        "E-040"
+      ],
+      "loop": 0
+    },
+    {
+      "step": "search",
+      "detail": "Executed search on files path='.' -> 1 item(s)",
+      "evidence_ids": [
+        "E-041"
       ],
       "loop": 0
     },
@@ -56,9 +87,9 @@
     },
     {
       "step": "evaluate_hypothesis",
-      "detail": "H-002 -> supports (E-006)",
+      "detail": "H-002 -> supports (E-038)",
       "evidence_ids": [
-        "E-006"
+        "E-038"
       ],
       "loop": 0
     },
@@ -72,8 +103,16 @@
       "step": "list",
       "detail": "Executed list on git path='models/invoice_rollup.sql' -> 2 item(s)",
       "evidence_ids": [
-        "E-035",
-        "E-036"
+        "E-042",
+        "E-043"
+      ],
+      "loop": 1
+    },
+    {
+      "step": "search",
+      "detail": "Executed search on files path='logs/warehouse_job.log' -> 1 item(s)",
+      "evidence_ids": [
+        "E-038"
       ],
       "loop": 1
     },
@@ -87,23 +126,34 @@
     },
     {
       "step": "evaluate_hypothesis",
-      "detail": "H-002 -> supports (E-006)",
+      "detail": "H-002 -> supports (E-038)",
       "evidence_ids": [
-        "E-006"
+        "E-038"
       ],
       "loop": 1
     },
     {
       "step": "discriminate_hypotheses",
-      "detail": "H-002: outranked by H-001 (score 0 vs 3)",
+      "detail": "H-001: downgraded (E-030 not attributable to sql_or_transformation_error)",
+      "evidence_ids": [],
+      "loop": 1
+    },
+    {
+      "step": "discriminate_hypotheses",
+      "detail": "H-002: downgraded (generic template + unattributed log chunk)",
       "evidence_ids": [],
       "loop": 1
     },
     {
       "step": "diagnosis_conclusion",
-      "detail": "affected component failed; preceded by Commit 6d8a54d5ac changed models/invoice_rollup.sql: removed -SELECT invoice_id, net_amount / NULLIF(unit_count, 0) AS unit_price / added +SELECT invoice_id,...",
+      "detail": "sql_or_transformation_error (invoice_rollup.sql) root cause: -SELECT invoice_id, net_amount / NULLIF(unit_count, 0) AS unit_price / +SELECT invoice_id, net_amount / unit_count AS unit_price (removed/omitted); Cannot divide by zero in expression net_amount / unit_count",
       "evidence_ids": [
-        "E-030"
+        "E-004",
+        "E-005",
+        "E-006",
+        "E-007",
+        "E-030",
+        "E-038"
       ],
       "loop": 1
     },
@@ -112,12 +162,12 @@
       "detail": "low (0.15)",
       "rubric_lines": [
         "Base 0.15",
-        "+0.15 1 verified claim(s) grounded in evidence",
+        "+0.15 6 verified claim(s) grounded in evidence",
         "+0.15 change or audit event found in plausible window before first failure",
-        "+0.15 cause evidence precedes symptom evidence with non-overlapping spans",
+        "+0.15 independent evidence kinds corroborate claims (config, git_commit, json_record, log_search_excerpt, text_chunk)",
+        "-0.15 1 ordering or timezone risk(s) in root-cause chain",
         "-0.30 4 missing evidence item(s)",
-        "-0.15 triage fell back to undetermined",
-        "capped at low: triage fallback",
+        "capped at low: no verified root-cause claim",
         "Final 0.15 (low)"
       ],
       "evidence_ids": [],
@@ -127,10 +177,10 @@
       "step": "missing_evidence",
       "detail": "4 missing evidence item(s)",
       "items": [
-        "No audit evidence found: Check administrative or access changes before the anomaly",
         "Truncated or deferred file (partially read: use search): logs/warehouse_job.log",
-        "Graph warning: 5 unparseable SQL snippet(s) skipped (e.g. E-030, E-031, E-034)",
-        "verified supporting quote for rejected claim(s)"
+        "Graph warning: 4 unparseable SQL snippet(s) skipped (e.g. E-030, E-031, E-042)",
+        "direct verified evidence establishing root cause",
+        "No audit or IAM log evidence found: check administrative, permission, or policy changes before the anomaly"
       ],
       "evidence_ids": [],
       "loop": 1
@@ -139,40 +189,73 @@
   "audit_log": [
     {
       "seq": 1,
-      "timestamp": "2026-12-24T16:22:24.302298Z",
+      "timestamp": "2026-12-25T03:12:30.456440Z",
       "verb": "search",
       "source": "files",
       "arguments": {
-        "query": "models/invoice_rollup.sql"
+        "query": "finished_at"
       },
       "outcome": "allowed",
       "reason": "ok"
     },
     {
       "seq": 2,
-      "timestamp": "2026-12-24T16:22:24.321184Z",
+      "timestamp": "2026-12-25T03:12:30.470017Z",
       "verb": "search",
       "source": "files",
       "arguments": {
-        "query": "invoice_rollup"
+        "query": "inv_9191_prev"
       },
       "outcome": "allowed",
       "reason": "ok"
     },
     {
       "seq": 3,
-      "timestamp": "2026-12-24T16:22:24.336475Z",
+      "timestamp": "2026-12-25T03:12:30.483592Z",
       "verb": "search",
       "source": "files",
       "arguments": {
-        "query": "stg_invoices"
+        "query": "job_name"
       },
       "outcome": "allowed",
       "reason": "ok"
     },
     {
       "seq": 4,
-      "timestamp": "2026-12-24T16:22:58.688343Z",
+      "timestamp": "2026-12-25T03:12:30.498005Z",
+      "verb": "search",
+      "source": "files",
+      "arguments": {
+        "query": "invoice_rollup_sql"
+      },
+      "outcome": "allowed",
+      "reason": "ok"
+    },
+    {
+      "seq": 5,
+      "timestamp": "2026-12-25T03:12:30.512269Z",
+      "verb": "search",
+      "source": "files",
+      "arguments": {
+        "query": "started_at"
+      },
+      "outcome": "allowed",
+      "reason": "ok"
+    },
+    {
+      "seq": 6,
+      "timestamp": "2026-12-25T03:12:30.525977Z",
+      "verb": "search",
+      "source": "files",
+      "arguments": {
+        "query": "inv_9191_fail"
+      },
+      "outcome": "allowed",
+      "reason": "ok"
+    },
+    {
+      "seq": 7,
+      "timestamp": "2026-12-25T03:12:38.522480Z",
       "verb": "list",
       "source": "git",
       "arguments": {
@@ -182,6 +265,25 @@
           "-p"
         ],
         "limit": 50
+      },
+      "outcome": "allowed",
+      "reason": "ok"
+    },
+    {
+      "seq": 8,
+      "timestamp": "2026-12-25T03:12:38.551004Z",
+      "verb": "search",
+      "source": "files",
+      "arguments": {
+        "query": [
+          "finished_at",
+          "inv_9191_fail",
+          "inv_9191_prev",
+          "invoice_rollup_sql",
+          "job_name",
+          "started_at"
+        ],
+        "path": "logs/warehouse_job.log"
       },
       "outcome": "allowed",
       "reason": "ok"
@@ -196,26 +298,49 @@
           "E-030"
         ],
         "quote": "-SELECT invoice_id, net_amount / NULLIF(unit_count, 0) AS unit_price\n+SELECT invoice_id, net_amount / unit_count AS unit_price"
-      }
-    ],
-    "removed_claims": [
+      },
       {
         "id": "C2",
-        "statement": "Symptom log_chunk evidence (E-008): 2026-12-21T06:00:10Z ERROR cache_warmer Prefetch timed out waiting on warm replica",
+        "statement": "Config evidence config (E-004): api_key: [MASKED:CLOUD_KEY#1]",
         "evidence_ids": [
-          "E-008"
+          "E-004"
         ],
-        "quote": "2026-12-21T06:00:10Z ERROR cache_warmer Prefetch timed out waiting on warm replica"
+        "quote": "api_key: [MASKED:CLOUD_KEY#1]"
       },
       {
         "id": "C3",
-        "statement": "Corroborating json_record evidence (E-006): \"description\": \"Nightly invoice rollup job aborted during warehouse transform\",",
+        "statement": "Symptom log_search_excerpt evidence (E-038): 40004> 2026-12-21T06:42:18Z ERROR invoice_rollup_sql Cannot divide by zero in expression net_amount / unit_count",
+        "evidence_ids": [
+          "E-038"
+        ],
+        "quote": "40004> 2026-12-21T06:42:18Z ERROR invoice_rollup_sql Cannot divide by zero in expression net_amount / unit_count"
+      },
+      {
+        "id": "C4",
+        "statement": "Supporting json_record evidence (E-006): \"description\": \"Nightly invoice rollup job aborted during warehouse transform\", \"level\": \"critical\", \"name\": \"SIG-9191\", \"source\": \"data-quality-watch\", \"time\": \"2026-12-21T06:48:0",
         "evidence_ids": [
           "E-006"
         ],
-        "quote": "\"description\": \"Nightly invoice rollup job aborted during warehouse transform\","
+        "quote": "\"description\": \"Nightly invoice rollup job aborted during warehouse transform\", \"level\": \"critical\", \"name\": \"SIG-9191\", \"source\": \"data-quality-watch\", \"time\": \"2026-12-21T06:48:00Z\" }"
+      },
+      {
+        "id": "C5",
+        "statement": "Corroborating text_chunk evidence (E-005): A prior run failed after BigQuery slot quota exhaustion.",
+        "evidence_ids": [
+          "E-005"
+        ],
+        "quote": "A prior run failed after BigQuery slot quota exhaustion."
+      },
+      {
+        "id": "C6",
+        "statement": "Symptom json_record evidence (E-007): \"job_name\": \"invoice_rollup_sql\", \"outcome\": \"FAILED\", \"started_at\": \"2026-12-21T06:30:00Z\" } ] }",
+        "evidence_ids": [
+          "E-007"
+        ],
+        "quote": "\"job_name\": \"invoice_rollup_sql\", \"outcome\": \"FAILED\", \"started_at\": \"2026-12-21T06:30:00Z\" } ] }"
       }
     ],
+    "removed_claims": [],
     "claim_checks": [
       {
         "claim_id": "C1",
@@ -231,40 +356,81 @@
           "unit_count",
           "unit_price"
         ],
-        "quote_hit_count": 2
+        "quote_hit_count": 1
       },
       {
         "claim_id": "C2",
-        "passed": false,
+        "passed": true,
         "is_absence_claim": false,
-        "reasons": [
-          "root-cause claim does not cite evidence from supported hypothesis or cause component"
-        ],
+        "reasons": [],
         "shared_tokens": [
-          "2026-12-21t06:00:10z",
-          "cache_warmer",
-          "prefetch",
-          "replica",
-          "timed",
-          "waiting"
+          "api_key",
+          "masked:cloud_key"
+        ],
+        "quote_hit_count": 2
+      },
+      {
+        "claim_id": "C3",
+        "passed": true,
+        "is_absence_claim": false,
+        "reasons": [],
+        "shared_tokens": [
+          "2026-12-21t06:42:18z",
+          "40004",
+          "cannot",
+          "divide",
+          "expression",
+          "invoice_rollup_sql",
+          "net_amount",
+          "unit_count"
         ],
         "quote_hit_count": 1
       },
       {
-        "claim_id": "C3",
-        "passed": false,
+        "claim_id": "C4",
+        "passed": true,
         "is_absence_claim": false,
-        "reasons": [
-          "root-cause claim does not cite evidence from supported hypothesis or cause component"
-        ],
+        "reasons": [],
         "shared_tokens": [
           "aborted",
+          "critical",
+          "data-quality-watch",
           "description",
           "invoice",
+          "level",
           "nightly",
           "rollup",
+          "sig-9191",
+          "source",
           "transform",
           "warehouse"
+        ],
+        "quote_hit_count": 1
+      },
+      {
+        "claim_id": "C5",
+        "passed": true,
+        "is_absence_claim": false,
+        "reasons": [],
+        "shared_tokens": [
+          "bigquery",
+          "exhaustion",
+          "prior",
+          "quota"
+        ],
+        "quote_hit_count": 1
+      },
+      {
+        "claim_id": "C6",
+        "passed": true,
+        "is_absence_claim": false,
+        "reasons": [],
+        "shared_tokens": [
+          "2026-12-21t06:30:00z",
+          "invoice_rollup_sql",
+          "job_name",
+          "outcome",
+          "started_at"
         ],
         "quote_hit_count": 1
       }
@@ -274,13 +440,15 @@
     "unverified_causal_links": [],
     "absence_claim_ids": [],
     "ordering_risks": [
-      "Overlapping time span (20 overlapping pairs; examples: E-010 inside E-009, E-011 inside E-010, E-012 inside E-011): ordering within that window is unresolved; a narrower line-level search is needed."
+      "cause and symptom evidence time spans overlap; ordering is unresolved"
     ],
-    "root_chain_ordering_risks": [],
-    "cause_before_effect": true,
+    "root_chain_ordering_risks": [
+      "cause and symptom evidence time spans overlap; ordering is unresolved"
+    ],
+    "cause_before_effect": null,
     "symptom_equals_root_cause": false,
-    "root_cause_verified": true,
-    "effective_root_cause": "A recent change before the first anomaly affected the affected component",
+    "root_cause_verified": false,
+    "effective_root_cause": null,
     "notes": []
   }
 }

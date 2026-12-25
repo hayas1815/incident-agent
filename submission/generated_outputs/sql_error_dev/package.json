@@ -45,10 +45,8 @@
       {
         "id": "H-002",
         "statement": "Edge-case input values triggered an unguarded arithmetic or type error in stg_orders_sql",
-        "status": "supported",
-        "supporting_evidence_ids": [
-          "E-007"
-        ],
+        "status": "open",
+        "supporting_evidence_ids": [],
         "refuting_evidence_ids": []
       },
       {
@@ -251,10 +249,8 @@
         "source": "files",
         "kind": "log_search_excerpt",
         "content": "7  2026-12-18T06:07:00Z ERROR pubsub_relay Deadline exceeded publishing telemetry batch 7\n8  2026-12-18T06:08:00Z ERROR pubsub_relay Deadline exceeded publishing telemetry batch 8\n9> 2026-12-18T06:14:55Z INFO composer_runner Triggering task stg_orders_sql\n10  2026-12-18T06:15:13Z ERROR composer_runner Task stg_orders_sql exited with status 1\n11  2026-12-18T06:16:00Z WARN bi_export_task Downstream export detected 0 rows",
-        "timestamp": "2026-12-18T06:07:00Z",
+        "timestamp": null,
         "metadata": {
-          "first_timestamp": "2026-12-18T06:07:00+00:00",
-          "last_timestamp": "2026-12-18T06:16:00+00:00",
           "levels": [
             "ERROR",
             "INFO",
@@ -268,10 +264,8 @@
         "source": "files",
         "kind": "log_search_excerpt",
         "content": "8  2026-12-18T06:08:00Z ERROR pubsub_relay Deadline exceeded publishing telemetry batch 8\n9  2026-12-18T06:14:55Z INFO composer_runner Triggering task stg_orders_sql\n10> 2026-12-18T06:15:13Z ERROR composer_runner Task stg_orders_sql exited with status 1\n11  2026-12-18T06:16:00Z WARN bi_export_task Downstream export detected 0 rows",
-        "timestamp": "2026-12-18T06:08:00Z",
+        "timestamp": null,
         "metadata": {
-          "first_timestamp": "2026-12-18T06:08:00+00:00",
-          "last_timestamp": "2026-12-18T06:16:00+00:00",
           "levels": [
             "ERROR",
             "INFO",
@@ -325,10 +319,8 @@
         "source": "files",
         "kind": "log_search_excerpt",
         "content": "5      \"start\": \"2026-12-18T05:10:00Z\",\n6      \"state\": \"success\",\n7>     \"task\": \"stg_orders_sql\"\n8    },\n9    {",
-        "timestamp": "2026-12-18T05:10:00Z",
+        "timestamp": null,
         "metadata": {
-          "first_timestamp": "2026-12-18T05:10:00+00:00",
-          "last_timestamp": "2026-12-18T05:10:00+00:00",
           "reference": "metadata/run_history.json [lines 5-9]"
         }
       },
@@ -337,138 +329,56 @@
         "source": "files",
         "kind": "log_search_excerpt",
         "content": "12      \"start\": \"2026-12-18T06:14:55Z\",\n13      \"state\": \"failed\",\n14>     \"task\": \"stg_orders_sql\"\n15    }\n16  ]",
-        "timestamp": "2026-12-18T06:14:55Z",
+        "timestamp": null,
         "metadata": {
-          "first_timestamp": "2026-12-18T06:14:55+00:00",
-          "last_timestamp": "2026-12-18T06:14:55+00:00",
           "reference": "metadata/run_history.json [lines 12-16]"
         }
       },
       {
         "id": "E-024",
         "source": "files",
-        "kind": "unparsed_binary",
-        "content": "Binary or non-text content could not be parsed as readable text.",
+        "kind": "search_excerpt",
+        "content": "1  {\n2>   \"affected_rows\": 0,\n3    \"component\": \"stg_orders_sql\",\n4    \"errorResult\": {",
         "timestamp": null,
         "metadata": {
-          "byte_length": 302,
-          "reference": ". [lines 3-7]"
+          "reference": "metadata/bq_job_error.json [lines 1-4]"
         }
       },
       {
         "id": "E-025",
         "source": "files",
-        "kind": "unparsed_binary",
-        "content": "Binary or non-text content could not be parsed as readable text.",
+        "kind": "log_search_excerpt",
+        "content": "6      \"reason\": \"invalidQuery\"\n7    },\n8>   \"job_id\": \"bqjob_r695_rev\",\n9    \"severity\": \"ERROR\",\n10    \"timestamp\": \"2026-12-18T06:15:12Z\"",
         "timestamp": null,
         "metadata": {
-          "byte_length": 322,
-          "reference": ". [lines 1-5]"
+          "levels": [
+            "ERROR"
+          ],
+          "reference": "metadata/bq_job_error.json [lines 6-10]"
         }
       },
       {
         "id": "E-026",
         "source": "files",
         "kind": "log_search_excerpt",
-        "content": "9  2026-12-18T06:14:55Z INFO composer_runner Triggering task stg_orders_sql\n10  2026-12-18T06:15:13Z ERROR composer_runner Task stg_orders_sql exited with status 1\n11> 2026-12-18T06:16:00Z WARN bi_export_task Downstream export detected 0 rows",
-        "timestamp": "2026-12-18T06:14:55Z",
+        "content": "2    {\n3      \"end\": \"2026-12-18T05:14:22Z\",\n4>     \"run_id\": \"run_695_prev\",\n5      \"start\": \"2026-12-18T05:10:00Z\",\n6      \"state\": \"success\",",
+        "timestamp": null,
         "metadata": {
-          "first_timestamp": "2026-12-18T06:14:55+00:00",
-          "last_timestamp": "2026-12-18T06:16:00+00:00",
-          "levels": [
-            "INFO",
-            "ERROR",
-            "WARN"
-          ],
-          "reference": "logs/composer_task.log [lines 9-11]"
+          "reference": "metadata/run_history.json [lines 2-6]"
         }
       },
       {
         "id": "E-027",
         "source": "files",
         "kind": "log_search_excerpt",
-        "content": "11      [\n12        \"fct_revenue_mart\",\n13>       \"bi_export_task\"\n14      ]\n15    ],",
+        "content": "9    {\n10      \"end\": \"2026-12-18T06:15:13Z\",\n11>     \"run_id\": \"run_695_fail\",\n12      \"start\": \"2026-12-18T06:14:55Z\",\n13      \"state\": \"failed\",",
         "timestamp": null,
         "metadata": {
-          "reference": "metadata/lineage.json [lines 11-15]"
+          "reference": "metadata/run_history.json [lines 9-13]"
         }
       },
       {
         "id": "E-028",
-        "source": "files",
-        "kind": "log_search_excerpt",
-        "content": "28      },\n29      {\n30>       \"id\": \"bi_export_task\",\n31        \"type\": \"export\"\n32      }",
-        "timestamp": null,
-        "metadata": {
-          "reference": "metadata/lineage.json [lines 28-32]"
-        }
-      },
-      {
-        "id": "E-029",
-        "source": "files",
-        "kind": "search_excerpt",
-        "content": "1  SELECT o.order_id, c.region, o.amount_usd\n2  FROM raw_orders o\n3> JOIN dim_customers c ON o.customer_id = c.customer_code",
-        "timestamp": null,
-        "metadata": {
-          "reference": "git/sql/stg_orders.sql [lines 1-3]"
-        }
-      },
-      {
-        "id": "E-030",
-        "source": "files",
-        "kind": "search_excerpt",
-        "content": "7      [\n8        \"stg_orders_sql\",\n9>       \"fct_revenue_mart\"\n10      ],\n11      [",
-        "timestamp": null,
-        "metadata": {
-          "reference": "metadata/lineage.json [lines 7-11]"
-        }
-      },
-      {
-        "id": "E-031",
-        "source": "files",
-        "kind": "search_excerpt",
-        "content": "10      ],\n11      [\n12>       \"fct_revenue_mart\",\n13        \"bi_export_task\"\n14      ]",
-        "timestamp": null,
-        "metadata": {
-          "reference": "metadata/lineage.json [lines 10-14]"
-        }
-      },
-      {
-        "id": "E-032",
-        "source": "files",
-        "kind": "search_excerpt",
-        "content": "24      },\n25      {\n26>       \"id\": \"fct_revenue_mart\",\n27        \"type\": \"table\"\n28      },",
-        "timestamp": null,
-        "metadata": {
-          "reference": "metadata/lineage.json [lines 24-28]"
-        }
-      },
-      {
-        "id": "E-033",
-        "source": "git",
-        "kind": "git_commit",
-        "content": "commit ac9d728232440426c9a0a0cd0c05a6a8dcc07899\nAuthor: Platform Bot <platform-bot@example.iam.gserviceaccount.com>\nDate:   Fri Dec 18 05:45:00 2026 +0000\n\n    chore: adjust debug logger verbosity\n\ndiff --git a/configs/logging.yaml b/configs/logging.yaml\nindex 518e3cd..a53e368 100644\n--- a/configs/logging.yaml\n+++ b/configs/logging.yaml\n@@ -1,2 +1,2 @@\n format: plain\n-level: INFO\n+level: DEBUG",
-        "timestamp": "2026-12-18T05:45:00Z",
-        "metadata": {
-          "sha": "ac9d728232440426c9a0a0cd0c05a6a8dcc07899",
-          "author": "Platform Bot <platform-bot@example.iam.gserviceaccount.com>",
-          "reference": "git log --no-ext-diff --no-textconv -n50 -p HEAD -- configs/logging.yaml @ 1068460f4ce827abe8a51f7608a7a7a6830f2168 [commit ac9d72823244]"
-        }
-      },
-      {
-        "id": "E-034",
-        "source": "git",
-        "kind": "git_commit",
-        "content": "commit 328a44ac9905dca00ab32ebd43b6fe750a4170fa\nAuthor: Platform Bot <platform-bot@example.iam.gserviceaccount.com>\nDate:   Thu Dec 10 09:00:00 2026 +0000\n\n    feat: add region column to staging orders\n\ndiff --git a/configs/logging.yaml b/configs/logging.yaml\nnew file mode 100644\nindex 0000000..518e3cd\n--- /dev/null\n+++ b/configs/logging.yaml\n@@ -0,0 +1,2 @@\n+format: plain\n+level: INFO",
-        "timestamp": "2026-12-10T09:00:00Z",
-        "metadata": {
-          "sha": "328a44ac9905dca00ab32ebd43b6fe750a4170fa",
-          "author": "Platform Bot <platform-bot@example.iam.gserviceaccount.com>",
-          "reference": "git log --no-ext-diff --no-textconv -n50 -p HEAD -- configs/logging.yaml @ 1068460f4ce827abe8a51f7608a7a7a6830f2168 [commit 328a44ac9905]"
-        }
-      },
-      {
-        "id": "E-035",
         "source": "git",
         "kind": "git_commit",
         "content": "commit 1068460f4ce827abe8a51f7608a7a7a6830f2168\nAuthor: Platform Bot <platform-bot@example.iam.gserviceaccount.com>\nDate:   Fri Dec 18 05:50:00 2026 +0000\n\n    refactor: simplify join expression\n\ndiff --git a/sql/stg_orders.sql b/sql/stg_orders.sql\nindex a3943a6..64bc709 100644\n--- a/sql/stg_orders.sql\n+++ b/sql/stg_orders.sql\n@@ -1,3 +1,3 @@\n SELECT o.order_id, c.region, o.amount_usd\n FROM raw_orders o\n-JOIN dim_customers c ON CAST(o.customer_id AS STRING) = c.customer_code\n+JOIN dim_customers c ON o.customer_id = c.customer_code",
@@ -480,7 +390,7 @@
         }
       },
       {
-        "id": "E-036",
+        "id": "E-029",
         "source": "git",
         "kind": "git_commit",
         "content": "commit 84fe1652348299e4d93ef3d0a7b954f0ba1a8fcd\nAuthor: Platform Bot <platform-bot@example.iam.gserviceaccount.com>\nDate:   Tue Dec 15 10:00:00 2026 +0000\n\n    feat: include customer region in staging orders\n\ndiff --git a/sql/stg_orders.sql b/sql/stg_orders.sql\nindex be26a57..a3943a6 100644\n--- a/sql/stg_orders.sql\n+++ b/sql/stg_orders.sql\n@@ -1,3 +1,3 @@\n-SELECT o.order_id, o.amount_usd\n+SELECT o.order_id, c.region, o.amount_usd\n FROM raw_orders o\n JOIN dim_customers c ON CAST(o.customer_id AS STRING) = c.customer_code",
@@ -492,7 +402,7 @@
         }
       },
       {
-        "id": "E-037",
+        "id": "E-030",
         "source": "git",
         "kind": "git_commit",
         "content": "commit 328a44ac9905dca00ab32ebd43b6fe750a4170fa\nAuthor: Platform Bot <platform-bot@example.iam.gserviceaccount.com>\nDate:   Thu Dec 10 09:00:00 2026 +0000\n\n    feat: add region column to staging orders\n\ndiff --git a/sql/stg_orders.sql b/sql/stg_orders.sql\nnew file mode 100644\nindex 0000000..be26a57\n--- /dev/null\n+++ b/sql/stg_orders.sql\n@@ -0,0 +1,3 @@\n+SELECT o.order_id, o.amount_usd\n+FROM raw_orders o\n+JOIN dim_customers c ON CAST(o.customer_id AS STRING) = c.customer_code",
@@ -504,7 +414,31 @@
         }
       },
       {
-        "id": "E-038",
+        "id": "E-031",
+        "source": "git",
+        "kind": "git_commit",
+        "content": "commit ac9d728232440426c9a0a0cd0c05a6a8dcc07899\nAuthor: Platform Bot <platform-bot@example.iam.gserviceaccount.com>\nDate:   Fri Dec 18 05:45:00 2026 +0000\n\n    chore: adjust debug logger verbosity\n\ndiff --git a/configs/logging.yaml b/configs/logging.yaml\nindex 518e3cd..a53e368 100644\n--- a/configs/logging.yaml\n+++ b/configs/logging.yaml\n@@ -1,2 +1,2 @@\n format: plain\n-level: INFO\n+level: DEBUG",
+        "timestamp": "2026-12-18T05:45:00Z",
+        "metadata": {
+          "sha": "ac9d728232440426c9a0a0cd0c05a6a8dcc07899",
+          "author": "Platform Bot <platform-bot@example.iam.gserviceaccount.com>",
+          "reference": "git log --no-ext-diff --no-textconv -n50 -p HEAD -- configs/logging.yaml @ 1068460f4ce827abe8a51f7608a7a7a6830f2168 [commit ac9d72823244]"
+        }
+      },
+      {
+        "id": "E-032",
+        "source": "git",
+        "kind": "git_commit",
+        "content": "commit 328a44ac9905dca00ab32ebd43b6fe750a4170fa\nAuthor: Platform Bot <platform-bot@example.iam.gserviceaccount.com>\nDate:   Thu Dec 10 09:00:00 2026 +0000\n\n    feat: add region column to staging orders\n\ndiff --git a/configs/logging.yaml b/configs/logging.yaml\nnew file mode 100644\nindex 0000000..518e3cd\n--- /dev/null\n+++ b/configs/logging.yaml\n@@ -0,0 +1,2 @@\n+format: plain\n+level: INFO",
+        "timestamp": "2026-12-10T09:00:00Z",
+        "metadata": {
+          "sha": "328a44ac9905dca00ab32ebd43b6fe750a4170fa",
+          "author": "Platform Bot <platform-bot@example.iam.gserviceaccount.com>",
+          "reference": "git log --no-ext-diff --no-textconv -n50 -p HEAD -- configs/logging.yaml @ 1068460f4ce827abe8a51f7608a7a7a6830f2168 [commit 328a44ac9905]"
+        }
+      },
+      {
+        "id": "E-033",
         "source": "files",
         "kind": "search_excerpt",
         "content": "2    \"edges\": [\n3      [\n4>       \"raw_orders_csv\",\n5        \"stg_orders_sql\"\n6      ],",
@@ -514,7 +448,7 @@
         }
       },
       {
-        "id": "E-039",
+        "id": "E-034",
         "source": "files",
         "kind": "search_excerpt",
         "content": "16    \"nodes\": [\n17      {\n18>       \"id\": \"raw_orders_csv\",\n19        \"type\": \"source\"\n20      },",
@@ -537,14 +471,14 @@
         "timestamp": "2026-12-10T09:00:00Z",
         "description": "git_commit: 328a44ac99 feat: add region column to staging orders",
         "evidence_ids": [
-          "E-034"
+          "E-030"
         ]
       },
       {
         "timestamp": "2026-12-10T09:00:00Z",
         "description": "git_commit: 328a44ac99 feat: add region column to staging orders",
         "evidence_ids": [
-          "E-037"
+          "E-032"
         ]
       },
       {
@@ -558,14 +492,7 @@
         "timestamp": "2026-12-15T10:00:00Z",
         "description": "git_commit: 84fe165234 feat: include customer region in staging orders",
         "evidence_ids": [
-          "E-036"
-        ]
-      },
-      {
-        "timestamp": "2026-12-18T05:10:00Z",
-        "description": "log_search_excerpt: 5      \"start\": \"2026-12-18T05:10:00Z\",",
-        "evidence_ids": [
-          "E-022"
+          "E-029"
         ]
       },
       {
@@ -579,7 +506,7 @@
         "timestamp": "2026-12-18T05:45:00Z",
         "description": "git_commit: ac9d728232 chore: adjust debug logger verbosity",
         "evidence_ids": [
-          "E-033"
+          "E-031"
         ]
       },
       {
@@ -593,7 +520,7 @@
         "timestamp": "2026-12-18T05:50:00Z",
         "description": "git_commit: 1068460f4c refactor: simplify join expression",
         "evidence_ids": [
-          "E-035"
+          "E-028"
         ]
       },
       {
@@ -601,34 +528,6 @@
         "description": "log_chunk | span=900s: 2026-12-18T06:01:00Z ERROR pubsub_relay Deadline exceeded publishing telemetry batch 1",
         "evidence_ids": [
           "E-011"
-        ]
-      },
-      {
-        "timestamp": "2026-12-18T06:07:00Z",
-        "description": "log_search_excerpt | span=540s: 7  2026-12-18T06:07:00Z ERROR pubsub_relay Deadline exceeded publishing telemetry batch 7",
-        "evidence_ids": [
-          "E-016"
-        ]
-      },
-      {
-        "timestamp": "2026-12-18T06:08:00Z",
-        "description": "log_search_excerpt | span=480s: 8  2026-12-18T06:08:00Z ERROR pubsub_relay Deadline exceeded publishing telemetry batch 8",
-        "evidence_ids": [
-          "E-017"
-        ]
-      },
-      {
-        "timestamp": "2026-12-18T06:14:55Z",
-        "description": "log_search_excerpt: 12      \"start\": \"2026-12-18T06:14:55Z\",",
-        "evidence_ids": [
-          "E-023"
-        ]
-      },
-      {
-        "timestamp": "2026-12-18T06:14:55Z",
-        "description": "log_search_excerpt | span=65s: 9  2026-12-18T06:14:55Z INFO composer_runner Triggering task stg_orders_sql",
-        "evidence_ids": [
-          "E-026"
         ]
       },
       {
@@ -657,9 +556,9 @@
     ]
   },
   "diagnosis": {
-    "symptom": "Revenue mart daily export produced zero rows with a SQL type mismatch error.",
-    "root_cause": "stg_orders_sql failed: \"message\": \"No matching signature for operator = for argument types: INT64, STRING\",; preceded by Commit 1068460f4c changed sql/stg_orders.sql: removed -JOIN dim_customers c ON CAST(o.customer_id AS STRING) = c.customer_code / added +JOIN dim_customers c ON...",
-    "summary": "A recent commit removed a CAST operation in the join condition for stg_orders.sql, causing a type mismatch between INT64 and STRING that resulted in zero rows being exported.",
+    "symptom": "Revenue mart daily export produced zero rows with a type mismatch error in stg_orders_sql",
+    "root_cause": "stg_orders_sql (stg_orders.sql) root cause: -JOIN dim_customers c ON CAST(o.customer_id AS STRING) = c.customer_code / +JOIN dim_customers c ON o.customer_id = c.customer_code (removed/omitted); No matching signature for operator = for argument types: INT64, STRING",
+    "summary": "A recent commit removed a CAST operation around o.customer_id before the join condition, causing a type mismatch between INT64 and STRING that resulted in query failure and zero exported rows.",
     "claims": [
       {
         "id": "C1",
@@ -671,22 +570,47 @@
       },
       {
         "id": "C2",
-        "statement": "Symptom json_record evidence (E-007): \"message\": \"No matching signature for operator = for argument types: INT64, STRING\",",
+        "statement": "Config evidence config (E-002): level: DEBUG",
+        "evidence_ids": [
+          "E-002"
+        ],
+        "quote": "level: DEBUG"
+      },
+      {
+        "id": "C3",
+        "statement": "Symptom log_chunk evidence (E-011): 2026-12-18T06:01:00Z ERROR pubsub_relay Deadline exceeded publishing telemetry batch 1",
+        "evidence_ids": [
+          "E-011"
+        ],
+        "quote": "2026-12-18T06:01:00Z ERROR pubsub_relay Deadline exceeded publishing telemetry batch 1"
+      },
+      {
+        "id": "C5",
+        "statement": "Symptom json_record evidence (E-007): \"component\": \"stg_orders_sql\", \"errorResult\": { \"message\": \"No matching signature for operator = for argument types: INT64, STRING\", \"reason\": \"invalidQuery\" }, \"job_id\": \"bqjob_r6",
         "evidence_ids": [
           "E-007"
         ],
-        "quote": "\"message\": \"No matching signature for operator = for argument types: INT64, STRING\","
+        "quote": "\"component\": \"stg_orders_sql\", \"errorResult\": { \"message\": \"No matching signature for operator = for argument types: INT64, STRING\", \"reason\": \"invalidQuery\" }, \"job_id\": \"bqjob_r695_rev\","
+      },
+      {
+        "id": "C6",
+        "statement": "Symptom json_record evidence (E-009): \"state\": \"failed\", \"task\": \"stg_orders_sql\" }",
+        "evidence_ids": [
+          "E-009"
+        ],
+        "quote": "\"state\": \"failed\", \"task\": \"stg_orders_sql\" }"
       }
     ],
     "confidence": {
       "level": "medium",
       "score": 0.45,
-      "rationale": "Base 0.15; +0.15 2 verified claim(s) grounded in evidence; +0.15 change or audit event found in plausible window before first failure; +0.15 cause evidence precedes symptom evidence with non-overlapping spans; +0.15 independent evidence kinds corroborate claims (git_commit, json_record); -0.30 3 missing evidence item(s); Final 0.45 (medium)"
+      "rationale": "Base 0.15; +0.15 5 verified claim(s) grounded in evidence; +0.15 change or audit event found in plausible window before first failure; +0.15 cause evidence precedes symptom evidence with non-overlapping spans; +0.15 independent evidence kinds corroborate claims (config, git_commit, json_record, log_chunk); -0.30 4 missing evidence item(s); Final 0.45 (medium)"
     },
     "missing_evidence": [
       "No data evidence found: source column samples for referenced expressions",
-      "Graph warning: 7 unparseable SQL snippet(s) skipped (e.g. E-012, E-014, E-015)",
-      "verified supporting quote for rejected claim(s)"
+      "Graph warning: 6 unparseable SQL snippet(s) skipped (e.g. E-012, E-014, E-015)",
+      "verified supporting quote for rejected claim(s)",
+      "No audit or IAM log evidence found: check administrative, permission, or policy changes before the anomaly"
     ]
   },
   "security": {
@@ -711,17 +635,17 @@
     "seed": 0,
     "config": {
       "provider": "ollama",
-      "num_ctx": 8192,
+      "num_ctx": 16384,
       "temperature": 0.0,
       "triage_context_token_budget": 5000,
       "wall_clock_budget_seconds": 900.0,
       "stage_times_seconds": {
-        "intake": 0.0362,
-        "graph_timeline": 0.0016,
-        "triage": 18.0,
-        "investigate": 56.7769,
-        "diagnose": 5.0804,
-        "total": 79.9053
+        "intake": 0.0352,
+        "graph_timeline": 0.0017,
+        "triage": 21.5526,
+        "investigate": 55.4328,
+        "diagnose": 12.3196,
+        "total": 89.353
       },
       "hardware": "Apple M4, 16 GB unified memory, macOS 27.3.1",
       "peak_model_memory": "not measured",
@@ -735,9 +659,9 @@
       "investigation_broker_calls": 9,
       "model_calls": 8
     },
-    "input_tokens": 24351,
-    "output_tokens": 1258,
+    "input_tokens": 25808,
+    "output_tokens": 1289,
     "tool_calls": 42,
-    "wall_clock_seconds": 79.9053
+    "wall_clock_seconds": 89.353
   }
 }

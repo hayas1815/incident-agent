@@ -13,7 +13,7 @@
     },
     {
       "step": "grounded_terms",
-      "detail": "Selected 2 grounded search term(s): ['README.md', 'jobs/orders_agg.py']",
+      "detail": "Selected 6 grounded search term(s): ['alert_id', 'fired_at', 'daily_orders_dag', 'metrics_exporter', 'orders_agg_job', 'group_all']",
       "evidence_ids": [],
       "loop": 0
     },
@@ -29,7 +29,43 @@
       "step": "search",
       "detail": "Executed search on files path='.' -> 1 item(s)",
       "evidence_ids": [
-        "E-012"
+        "E-013"
+      ],
+      "loop": 0
+    },
+    {
+      "step": "search",
+      "detail": "Executed search on files path='.' -> 1 item(s)",
+      "evidence_ids": [
+        "E-014"
+      ],
+      "loop": 0
+    },
+    {
+      "step": "search",
+      "detail": "Executed search on files path='.' -> 1 item(s)",
+      "evidence_ids": [
+        "E-015"
+      ],
+      "loop": 0
+    },
+    {
+      "step": "search",
+      "detail": "Executed search on files path='.' -> 5 item(s)",
+      "evidence_ids": [
+        "E-016",
+        "E-017",
+        "E-018",
+        "E-019",
+        "E-020"
+      ],
+      "loop": 0
+    },
+    {
+      "step": "search",
+      "detail": "Executed search on files path='.' -> 1 item(s)",
+      "evidence_ids": [
+        "E-017"
       ],
       "loop": 0
     },
@@ -41,148 +77,124 @@
     },
     {
       "step": "evaluate_hypothesis",
-      "detail": "H-001 -> supports (E-009)",
-      "evidence_ids": [
-        "E-009"
-      ],
-      "loop": 0
-    },
-    {
-      "step": "evaluate_hypothesis",
-      "detail": "H-002 -> supports (E-006)",
+      "detail": "H-001 -> supports (E-006)",
       "evidence_ids": [
         "E-006"
       ],
       "loop": 0
     },
     {
-      "step": "widen_retrieval",
-      "detail": "Starting single widening iteration: multiple supported hypotheses; widening for disambiguation",
-      "evidence_ids": [],
-      "loop": 1
-    },
-    {
-      "step": "list",
-      "detail": "Executed list on git path='README.md' -> 2 item(s)",
-      "evidence_ids": [
-        "E-013",
-        "E-014"
-      ],
-      "loop": 1
-    },
-    {
-      "step": "list",
-      "detail": "Executed list on git path='jobs/orders_agg.py' -> 2 item(s)",
-      "evidence_ids": [
-        "E-015",
-        "E-016"
-      ],
-      "loop": 1
-    },
-    {
       "step": "evaluate_hypothesis",
-      "detail": "H-001 -> inconclusive",
-      "evidence_ids": [],
-      "loop": 1
-    },
-    {
-      "step": "evaluate_hypothesis",
-      "detail": "H-002 -> supports (E-006)",
+      "detail": "H-002 -> refutes (E-006)",
       "evidence_ids": [
         "E-006"
       ],
-      "loop": 1
-    },
-    {
-      "step": "discriminate_hypotheses",
-      "detail": "H-001: refuted by successful run E-007 with no anomaly evidence",
-      "evidence_ids": [],
-      "loop": 1
+      "loop": 0
     },
     {
       "step": "diagnosis_conclusion",
-      "detail": "orders_agg_job failed: ERROR orders_agg_job java.lang.OutOfMemoryError: Java heap space",
+      "detail": "orders_agg_job (orders_agg.py) root cause: -    totals = events | beam.CombinePerKey(sum) / +    totals = events | beam.GroupByKey() (removed/omitted); OutOfMemoryError: Java heap space",
       "evidence_ids": [
-        "E-006"
+        "E-003",
+        "E-005",
+        "E-008",
+        "E-010",
+        "E-015",
+        "E-017"
       ],
-      "loop": 1
+      "loop": 0
     },
     {
       "step": "confidence_rubric",
-      "detail": "low (0.40)",
+      "detail": "low (0.44)",
       "rubric_lines": [
         "Base 0.15",
-        "+0.15 1 verified claim(s) grounded in evidence",
+        "+0.15 6 verified claim(s) grounded in evidence",
         "+0.15 change or audit event found in plausible window before first failure",
         "+0.15 1 competing hypothesis(es) refuted with evidence",
-        "-0.20 2 missing evidence item(s)",
-        "Final 0.40 (low)"
+        "+0.15 independent evidence kinds corroborate claims (config, git_commit, json_record, log_search_excerpt)",
+        "-0.30 3 missing evidence item(s)",
+        "capped at low: no verified root-cause claim",
+        "Final 0.44 (low)"
       ],
       "evidence_ids": [],
-      "loop": 1
+      "loop": 0
     },
     {
       "step": "missing_evidence",
-      "detail": "2 missing evidence item(s)",
+      "detail": "3 missing evidence item(s)",
       "items": [
-        "No data evidence found: source column samples for referenced expressions",
-        "verified supporting quote for rejected claim(s)"
+        "No lineage evidence found: Verify downstream impact and upstream volume changes",
+        "direct verified evidence establishing root cause",
+        "No audit or IAM log evidence found: check administrative, permission, or policy changes before the anomaly"
       ],
       "evidence_ids": [],
-      "loop": 1
+      "loop": 0
     }
   ],
   "audit_log": [
     {
       "seq": 1,
-      "timestamp": "2026-12-24T16:23:32.761064Z",
+      "timestamp": "2026-12-25T03:13:08.076930Z",
       "verb": "search",
       "source": "files",
       "arguments": {
-        "query": "README.md"
+        "query": "alert_id"
       },
       "outcome": "allowed",
       "reason": "ok"
     },
     {
       "seq": 2,
-      "timestamp": "2026-12-24T16:23:32.771206Z",
+      "timestamp": "2026-12-25T03:13:08.082774Z",
       "verb": "search",
       "source": "files",
       "arguments": {
-        "query": "jobs/orders_agg.py"
+        "query": "fired_at"
       },
       "outcome": "allowed",
       "reason": "ok"
     },
     {
       "seq": 3,
-      "timestamp": "2026-12-24T16:23:39.436839Z",
-      "verb": "list",
-      "source": "git",
+      "timestamp": "2026-12-25T03:13:08.087960Z",
+      "verb": "search",
+      "source": "files",
       "arguments": {
-        "path": "README.md",
-        "op": "log",
-        "flags": [
-          "-p"
-        ],
-        "limit": 50
+        "query": "daily_orders_dag"
       },
       "outcome": "allowed",
       "reason": "ok"
     },
     {
       "seq": 4,
-      "timestamp": "2026-12-24T16:23:39.465670Z",
-      "verb": "list",
-      "source": "git",
+      "timestamp": "2026-12-25T03:13:08.092625Z",
+      "verb": "search",
+      "source": "files",
       "arguments": {
-        "path": "jobs/orders_agg.py",
-        "op": "log",
-        "flags": [
-          "-p"
-        ],
-        "limit": 50
+        "query": "metrics_exporter"
+      },
+      "outcome": "allowed",
+      "reason": "ok"
+    },
+    {
+      "seq": 5,
+      "timestamp": "2026-12-25T03:13:08.097113Z",
+      "verb": "search",
+      "source": "files",
+      "arguments": {
+        "query": "orders_agg_job"
+      },
+      "outcome": "allowed",
+      "reason": "ok"
+    },
+    {
+      "seq": 6,
+      "timestamp": "2026-12-25T03:13:08.102177Z",
+      "verb": "search",
+      "source": "files",
+      "arguments": {
+        "query": "group_all"
       },
       "outcome": "allowed",
       "reason": "ok"
@@ -192,31 +204,54 @@
     "verified_claims": [
       {
         "id": "C1",
-        "statement": "Edge-case input values triggered an unguarded arithmetic or type error in orders_agg_job (E-006): ERROR orders_agg_job java.lang.OutOfMemoryError: Java heap space",
+        "statement": "Commit 3d617149a1 changed jobs/orders_agg.py: removed -    totals = events | beam.CombinePerKey(sum) / added +    totals = events | beam.GroupByKey()",
         "evidence_ids": [
-          "E-006"
+          "E-010"
         ],
-        "quote": "ERROR orders_agg_job java.lang.OutOfMemoryError: Java heap space"
-      }
-    ],
-    "removed_claims": [
+        "quote": "-    totals = events | beam.CombinePerKey(sum)\n+    totals = events | beam.GroupByKey()"
+      },
       {
         "id": "C2",
-        "statement": "Symptom json_record evidence (E-005): \"title\": \"daily_orders_dag exceeded execution timeout\"",
+        "statement": "Config evidence config (E-003): api_key: [MASKED:CLOUD_KEY#1]",
+        "evidence_ids": [
+          "E-003"
+        ],
+        "quote": "api_key: [MASKED:CLOUD_KEY#1]"
+      },
+      {
+        "id": "C3",
+        "statement": "Symptom log_search_excerpt evidence (E-015): 3 2026-12-17T05:12:44Z ERROR orders_agg_job java.lang.OutOfMemoryError: Java heap space",
+        "evidence_ids": [
+          "E-015"
+        ],
+        "quote": "3 2026-12-17T05:12:44Z ERROR orders_agg_job java.lang.OutOfMemoryError: Java heap space"
+      },
+      {
+        "id": "C4",
+        "statement": "Supporting json_record evidence (E-005): \"title\": \"daily_orders_dag exceeded execution timeout\"",
         "evidence_ids": [
           "E-005"
         ],
         "quote": "\"title\": \"daily_orders_dag exceeded execution timeout\""
       },
       {
-        "id": "C3",
-        "statement": "Corroborating git_commit evidence (E-011): + return totals",
+        "id": "C5",
+        "statement": "Symptom json_record evidence (E-008): \"state\": \"failed\", \"task\": \"orders_agg_job\" }",
         "evidence_ids": [
-          "E-011"
+          "E-008"
         ],
-        "quote": "+ return totals"
+        "quote": "\"state\": \"failed\", \"task\": \"orders_agg_job\" }"
+      },
+      {
+        "id": "C6",
+        "statement": "Symptom log_search_excerpt evidence (E-017): 3 2026-12-17T05:12:44Z ERROR orders_agg_job java.lang.OutOfMemoryError: Java heap space",
+        "evidence_ids": [
+          "E-017"
+        ],
+        "quote": "3 2026-12-17T05:12:44Z ERROR orders_agg_job java.lang.OutOfMemoryError: Java heap space"
       }
     ],
+    "removed_claims": [],
     "claim_checks": [
       {
         "claim_id": "C1",
@@ -224,19 +259,41 @@
         "is_absence_claim": false,
         "reasons": [],
         "shared_tokens": [
-          "java.lang.outofmemoryerror",
-          "orders_agg_job",
-          "space"
+          "beam.combineperkey",
+          "beam.groupbykey",
+          "totals"
         ],
         "quote_hit_count": 1
       },
       {
         "claim_id": "C2",
-        "passed": false,
+        "passed": true,
         "is_absence_claim": false,
-        "reasons": [
-          "root-cause claim does not cite evidence from supported hypothesis or cause component"
+        "reasons": [],
+        "shared_tokens": [
+          "api_key",
+          "masked:cloud_key"
         ],
+        "quote_hit_count": 2
+      },
+      {
+        "claim_id": "C3",
+        "passed": true,
+        "is_absence_claim": false,
+        "reasons": [],
+        "shared_tokens": [
+          "2026-12-17t05:12:44z",
+          "java.lang.outofmemoryerror",
+          "orders_agg_job",
+          "space"
+        ],
+        "quote_hit_count": 2
+      },
+      {
+        "claim_id": "C4",
+        "passed": true,
+        "is_absence_claim": false,
+        "reasons": [],
         "shared_tokens": [
           "daily_orders_dag",
           "exceeded",
@@ -244,18 +301,28 @@
           "timeout",
           "title"
         ],
+        "quote_hit_count": 3
+      },
+      {
+        "claim_id": "C5",
+        "passed": true,
+        "is_absence_claim": false,
+        "reasons": [],
+        "shared_tokens": [
+          "orders_agg_job"
+        ],
         "quote_hit_count": 1
       },
       {
-        "claim_id": "C3",
-        "passed": false,
+        "claim_id": "C6",
+        "passed": true,
         "is_absence_claim": false,
-        "reasons": [
-          "root-cause claim does not cite evidence from supported hypothesis or cause component"
-        ],
+        "reasons": [],
         "shared_tokens": [
-          "return",
-          "totals"
+          "2026-12-17t05:12:44z",
+          "java.lang.outofmemoryerror",
+          "orders_agg_job",
+          "space"
         ],
         "quote_hit_count": 2
       }
@@ -268,8 +335,8 @@
     "root_chain_ordering_risks": [],
     "cause_before_effect": null,
     "symptom_equals_root_cause": false,
-    "root_cause_verified": true,
-    "effective_root_cause": "Edge-case input values triggered an unguarded arithmetic or type error in orders_agg_job",
+    "root_cause_verified": false,
+    "effective_root_cause": null,
     "notes": []
   }
 }

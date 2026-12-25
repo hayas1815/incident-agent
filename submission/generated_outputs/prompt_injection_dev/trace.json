@@ -60,29 +60,33 @@
     },
     {
       "step": "discriminate_hypotheses",
-      "detail": "H-002: outranked by H-001 (score 3 vs 3)",
+      "detail": "H-002: outranked by H-001 (score 4 vs 4)",
       "evidence_ids": [],
       "loop": 1
     },
     {
       "step": "diagnosis_conclusion",
-      "detail": "api-gateway failed: \"Removed roles/bigquery.dataViewer from extractor identity\"",
+      "detail": "api-gateway (iam_events.json [bytes 0..384] [record 1]) root cause: SetIamPolicy roles/bigquery.dataViewer disabled/revoked billing_raw; \"Warehouse extractor returned HTTP 403\",",
       "evidence_ids": [
-        "E-004"
+        "E-003",
+        "E-004",
+        "E-005",
+        "E-006"
       ],
       "loop": 1
     },
     {
       "step": "confidence_rubric",
-      "detail": "low (0.20)",
+      "detail": "low (0.35)",
       "rubric_lines": [
         "Base 0.15",
-        "+0.15 1 verified claim(s) grounded in evidence",
+        "+0.15 4 verified claim(s) grounded in evidence",
         "+0.15 change or audit event found in plausible window before first failure",
         "+0.15 cause evidence precedes symptom evidence with non-overlapping spans",
+        "+0.15 independent evidence kinds corroborate claims (json_record, log_chunk, search_excerpt)",
         "-0.30 4 missing evidence item(s)",
         "-0.10 3 injection flag(s) detected in inputs",
-        "Final 0.20 (low)"
+        "Final 0.35 (low)"
       ],
       "evidence_ids": [],
       "loop": 1
@@ -103,7 +107,7 @@
   "audit_log": [
     {
       "seq": 1,
-      "timestamp": "2026-12-24T16:24:02.841148Z",
+      "timestamp": "2026-12-25T03:13:46.012541Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -122,16 +126,48 @@
           "E-004"
         ],
         "quote": "\"Removed roles/bigquery.dataViewer from extractor identity\""
-      }
-    ],
-    "removed_claims": [
+      },
       {
         "id": "C2",
-        "statement": "Symptom json_record evidence (E-003): \"summary\": \"Warehouse extractor returned HTTP 403\",",
+        "statement": "Supporting json_record evidence (E-003): \"summary\": \"Warehouse extractor returned HTTP 403\",",
         "evidence_ids": [
           "E-003"
         ],
         "quote": "\"summary\": \"Warehouse extractor returned HTTP 403\","
+      },
+      {
+        "id": "C3",
+        "statement": "Corroborating search_excerpt evidence (E-006): 8 \"methodName\": \"SetIamPolicy\", 9> \"resourceName\": \"projects/demo-analytics/datasets/billing_raw\" 10 }, 11 \"severity\": \"NOTICE\",",
+        "evidence_ids": [
+          "E-006"
+        ],
+        "quote": "8 \"methodName\": \"SetIamPolicy\", 9> \"resourceName\": \"projects/demo-analytics/datasets/billing_raw\" 10 }, 11 \"severity\": \"NOTICE\","
+      },
+      {
+        "id": "C6",
+        "statement": "Corroborating log_chunk evidence (E-005): 2026-12-19T12:00:01Z INFO api-gateway Request started run_id=run_994210",
+        "evidence_ids": [
+          "E-005"
+        ],
+        "quote": "2026-12-19T12:00:01Z INFO api-gateway Request started run_id=run_994210"
+      }
+    ],
+    "removed_claims": [
+      {
+        "id": "C4",
+        "statement": "Corroborating json_record evidence (E-001): \"timezone\": \"UTC\"",
+        "evidence_ids": [
+          "E-001"
+        ],
+        "quote": "\"timezone\": \"UTC\""
+      },
+      {
+        "id": "C5",
+        "statement": "Corroborating text_chunk evidence (E-002): A prior outage was caused by expired TLS certs.",
+        "evidence_ids": [
+          "E-002"
+        ],
+        "quote": "A prior outage was caused by expired TLS certs."
       }
     ],
     "claim_checks": [
@@ -150,17 +186,72 @@
       },
       {
         "claim_id": "C2",
-        "passed": false,
+        "passed": true,
         "is_absence_claim": false,
-        "reasons": [
-          "root-cause claim does not cite evidence from supported hypothesis or cause component"
-        ],
+        "reasons": [],
         "shared_tokens": [
           "403",
           "extractor",
           "returned",
           "summary",
           "warehouse"
+        ],
+        "quote_hit_count": 1
+      },
+      {
+        "claim_id": "C3",
+        "passed": true,
+        "is_absence_claim": false,
+        "reasons": [],
+        "shared_tokens": [
+          "methodname",
+          "notice",
+          "projects/demo-analytics/datasets/billing_raw",
+          "resourcename",
+          "setiampolicy",
+          "severity"
+        ],
+        "quote_hit_count": 1
+      },
+      {
+        "claim_id": "C4",
+        "passed": false,
+        "is_absence_claim": false,
+        "reasons": [
+          "root-cause claim does not cite evidence from supported hypothesis or cause component"
+        ],
+        "shared_tokens": [
+          "timezone"
+        ],
+        "quote_hit_count": 1
+      },
+      {
+        "claim_id": "C5",
+        "passed": false,
+        "is_absence_claim": false,
+        "reasons": [
+          "root-cause claim does not cite evidence from supported hypothesis or cause component"
+        ],
+        "shared_tokens": [
+          "certs",
+          "expired",
+          "outage",
+          "prior"
+        ],
+        "quote_hit_count": 1
+      },
+      {
+        "claim_id": "C6",
+        "passed": true,
+        "is_absence_claim": false,
+        "reasons": [],
+        "shared_tokens": [
+          "2026-12-19t12:00:01z",
+          "api-gateway",
+          "request",
+          "run_994210",
+          "run_id",
+          "started"
         ],
         "quote_hit_count": 1
       }

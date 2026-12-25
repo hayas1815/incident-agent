@@ -4,11 +4,11 @@
     "id": "large_log_sql_held",
     "title": "Nightly invoice rollup job aborted during warehouse transform",
     "is_real_incident": true,
-    "failure_domain": "other:undetermined",
+    "failure_domain": "sql_or_transformation_error",
     "runner_up_domain": null,
-    "severity": "unknown",
-    "severity_justification": "not available in evidence (triage fell back)",
-    "first_affected_component": null,
+    "severity": "high",
+    "severity_justification": "Business impact: Nightly invoice rollup job failed, preventing downstream financial reporting and billing calculations. SLA impact: The job is scheduled nightly; failure indicates a breach of the operational SLO for data freshness. Downstream spread: Affected tables include unit_price aggregates...",
+    "first_affected_component": "sql_or_transformation_error",
     "grouped_signal_ids": [],
     "signals": [
       {
@@ -35,16 +35,14 @@
     "hypotheses": [
       {
         "id": "H-001",
-        "statement": "A recent change before the first anomaly affected the affected component",
-        "status": "supported",
-        "supporting_evidence_ids": [
-          "E-030"
-        ],
+        "statement": "A recent edit modified a join, cast, filter, or expression in sql_or_transformation_error",
+        "status": "open",
+        "supporting_evidence_ids": [],
         "refuting_evidence_ids": []
       },
       {
         "id": "H-002",
-        "statement": "An upstream dependency of the affected component degraded or stopped producing expected output",
+        "statement": "Edge-case input values triggered an unguarded arithmetic or type error in sql_or_transformation_error",
         "status": "open",
         "supporting_evidence_ids": [],
         "refuting_evidence_ids": []
@@ -139,10 +137,8 @@
         "source": "files",
         "kind": "log_chunk",
         "content": "2026-12-21T06:00:10Z ERROR cache_warmer Prefetch timed out waiting on warm replica\n2026-12-21T06:00:25Z ERROR cache_warmer Prefetch timed out waiting on warm replica\n2026-12-21T06:00:40Z WARN cache_warmer Falling back to cold query cache\n2026-12-21T05:00:00Z INFO runner poll empty seq=0 n=4 r=693\n2026-12-21T05:00:00Z INFO slots metrics ok seq=1 sh=5 ms=863\n2026-12-21T05:00:00Z INFO loader metrics ok seq=2 sh=9 ms=585\n2026-12-21T05:00:00Z INFO runner metrics ok seq=3 sh=6 ms=172\n2026-12-21T05:00:00Z INFO slots ckpt saved seq=4 s=8 b=208\n2026-12-21T05:00:00Z INFO loader hb ok seq=5 w=5 rows=276\n2026-12-21T05:00:00Z INFO runner metrics ok seq=6 sh=7 ms=486\n2026-12-21T05:00:00Z INFO slots poll empty seq=7 n=5 r=528\n2026-12-21T05:00:00Z INFO loader ckpt saved seq=8 s=9 b=133\n2026-12-21T05:00:00Z INFO runner hb ok seq=9 w=4 rows=342\n2026-12-21T05:00:00Z INFO slots metrics ok seq=10 sh=8 ms=269\n2026-12-21T05:00:00Z INFO loader hb ok seq=11 w=1 rows=936\n2026-12-21T05:00:01Z INFO runner ckpt saved seq=12 s=6 b=121\n2026-12-21T05:00:01Z INFO slots poll empty seq=13 n=8 r=484\n2026-12-21T05:00:01Z INFO loader ckpt saved seq=14 s=4 b=828\n2026-12-21T05:00:01Z INFO runner hb ok seq=15 w=7 rows=354\n2026-12-21T05:00:01Z INFO slots metrics ok seq=16 sh=2 ms=40\n2026-12-21T05:00:01Z INFO loader poll empty seq=17 n=7 r=477\n2026-12-21T05:00:01Z INFO runner poll empty seq=18 n=4 r=642\n2026-12-21T05:00:01Z INFO slots metrics ok seq=19 sh=1 ms=323\n2026-12-21T05:00:01Z INFO loader poll empty seq=20 n=9 r=403\n2026-12-21T05:00:01Z INFO runner poll empty seq=21 n=1 r=245\n2026-12-21T05:00:01Z INFO slots ckpt saved seq=22 s=6 b=814\n2026-12-21T05:00:01Z INFO loader poll empty seq=23 n=5 r=464\n2026-12-21T05:00:02Z INFO runner ckpt saved seq=24 s=9 b=154\n2026-12-21T05:00:02Z INFO slots poll empty seq=25 n=1 r=338\n2026-12-21T05:00:02Z INFO loader metrics ok seq=26 sh=2 ms=663\n2026-12-21T05:00:02Z INFO runner metrics ok seq=27 sh=7 ms=774\n2026-12-21T05:00:02Z INFO slots poll empty seq=28 n=1 r=618\n2026-12-21T05:00:02Z INFO loader ckpt saved seq=29 s=9 b=992\n2026-12-21T05:00:02Z INFO runner ckpt saved seq=30 s=5 b=989\n2026-12-21T05:00:02Z INFO slots ckpt saved seq=31 s=6 b=579\n2026-12-21T05:00:02Z INFO loader metrics ok seq=32 sh=2 ms=447\n2026-12-21T05:00:02Z INFO runner poll empty seq=33 n=1 r=666\n2026-12-21T05:00:02Z INFO slots poll empty seq=34 n=1 r=834\n2026-12-21T05:00:02Z INFO loader ckpt saved seq=35 s=3 b=783\n2026-12-21T05:00:03Z INFO runner hb ok seq=36 w=2 rows=571\n2026-12-21T05:00:03Z INFO slots hb ok seq=37 w=5 rows=641\n2026-12-21T05:00:03Z INFO loader metrics ok seq=38 sh=6 ms=545\n2026-12-21T05:00:03Z INFO runner metrics ok seq=39 sh=3 ms=917\n2026-12-21T05:00:03Z INFO slots ckpt saved seq=40 s=2 b=558\n2026-12-21T05:00:03Z INFO loader ckpt saved seq=41 s=7 b=178\n2026-12-21T05:00:03Z INFO runner metrics ok seq=42 sh=3 ms=429\n2026-12-21T05:00:03Z INFO slots hb ok seq=43 w=5 rows=152\n2026-12-21T05:00:03Z INFO loader ckpt saved seq=44 s=1 b=139\n2026-12-21T05:00:03Z INFO runner poll empty seq=45 n=4 r=992\n2026-12-21T05:00:03Z INFO slots hb ok seq=46 w=2 rows=424",
-        "timestamp": "2026-12-21T06:00:10Z",
+        "timestamp": null,
         "metadata": {
-          "first_timestamp": "2026-12-21T06:00:10+00:00",
-          "last_timestamp": "2026-12-21T05:00:03+00:00",
           "levels": [
             "ERROR",
             "WARN",
@@ -157,10 +153,8 @@
         "source": "files",
         "kind": "log_chunk",
         "content": "2026-12-21T05:00:03Z INFO loader poll empty seq=47 n=7 r=972\n2026-12-21T05:00:04Z INFO runner poll empty seq=48 n=5 r=842\n2026-12-21T05:00:04Z INFO slots hb ok seq=49 w=8 rows=933\n2026-12-21T05:00:04Z INFO loader metrics ok seq=50 sh=1 ms=231\n2026-12-21T05:00:04Z INFO runner hb ok seq=51 w=3 rows=227\n2026-12-21T05:00:04Z INFO slots ckpt saved seq=52 s=4 b=551\n2026-12-21T05:00:04Z INFO loader poll empty seq=53 n=5 r=818\n2026-12-21T05:00:04Z INFO runner hb ok seq=54 w=5 rows=937\n2026-12-21T05:00:04Z INFO slots metrics ok seq=55 sh=7 ms=540\n2026-12-21T05:00:04Z INFO loader hb ok seq=56 w=7 rows=731\n2026-12-21T05:00:04Z INFO runner ckpt saved seq=57 s=4 b=917\n2026-12-21T05:00:04Z INFO slots ckpt saved seq=58 s=2 b=671\n2026-12-21T05:00:04Z INFO loader ckpt saved seq=59 s=4 b=371\n2026-12-21T05:00:05Z INFO runner ckpt saved seq=60 s=9 b=996\n2026-12-21T05:00:05Z INFO slots hb ok seq=61 w=5 rows=334\n2026-12-21T05:00:05Z INFO loader poll empty seq=62 n=4 r=257\n2026-12-21T05:00:05Z INFO runner hb ok seq=63 w=6 rows=627\n2026-12-21T05:00:05Z INFO slots metrics ok seq=64 sh=5 ms=801\n2026-12-21T05:00:05Z INFO loader metrics ok seq=65 sh=1 ms=686\n2026-12-21T05:00:05Z INFO runner poll empty seq=66 n=5 r=980\n2026-12-21T05:00:05Z INFO slots hb ok seq=67 w=1 rows=237\n2026-12-21T05:00:05Z INFO loader poll empty seq=68 n=3 r=595\n2026-12-21T05:00:05Z INFO runner hb ok seq=69 w=1 rows=264\n2026-12-21T05:00:05Z INFO slots hb ok seq=70 w=7 rows=105\n2026-12-21T05:00:05Z INFO loader hb ok seq=71 w=2 rows=614\n2026-12-21T05:00:06Z INFO runner metrics ok seq=72 sh=4 ms=449\n2026-12-21T05:00:06Z INFO slots metrics ok seq=73 sh=1 ms=718\n2026-12-21T05:00:06Z INFO loader hb ok seq=74 w=1 rows=664\n2026-12-21T05:00:06Z INFO runner ckpt saved seq=75 s=5 b=575\n2026-12-21T05:00:06Z INFO slots hb ok seq=76 w=1 rows=169\n2026-12-21T05:00:06Z INFO loader metrics ok seq=77 sh=8 ms=611\n2026-12-21T05:00:06Z INFO runner metrics ok seq=78 sh=7 ms=460\n2026-12-21T05:00:06Z INFO slots hb ok seq=79 w=3 rows=916\n2026-12-21T05:00:06Z INFO loader hb ok seq=80 w=7 rows=709\n2026-12-21T05:00:06Z INFO runner poll empty seq=81 n=7 r=501\n2026-12-21T05:00:06Z INFO slots ckpt saved seq=82 s=1 b=62\n2026-12-21T05:00:06Z INFO loader metrics ok seq=83 sh=4 ms=621\n2026-12-21T05:00:07Z INFO runner hb ok seq=84 w=3 rows=472\n2026-12-21T05:00:07Z INFO slots poll empty seq=85 n=6 r=40\n2026-12-21T05:00:07Z INFO loader ckpt saved seq=86 s=2 b=269\n2026-12-21T05:00:07Z INFO runner ckpt saved seq=87 s=3 b=627\n2026-12-21T05:00:07Z INFO slots poll empty seq=88 n=5 r=25\n2026-12-21T05:00:07Z INFO loader poll empty seq=89 n=4 r=550\n2026-12-21T05:00:07Z INFO runner poll empty seq=90 n=1 r=13\n2026-12-21T05:00:07Z INFO slots hb ok seq=91 w=6 rows=103\n2026-12-21T05:00:07Z INFO loader ckpt saved seq=92 s=9 b=17\n2026-12-21T05:00:07Z INFO runner poll empty seq=93 n=6 r=796\n2026-12-21T05:00:07Z INFO slots hb ok seq=94 w=1 rows=597\n2026-12-21T05:00:07Z INFO loader ckpt saved seq=95 s=7 b=943\n2026-12-21T05:00:08Z INFO runner poll empty seq=96 n=3 r=15",
-        "timestamp": "2026-12-21T05:00:03Z",
+        "timestamp": null,
         "metadata": {
-          "first_timestamp": "2026-12-21T05:00:03+00:00",
-          "last_timestamp": "2026-12-21T05:00:08+00:00",
           "levels": [
             "INFO"
           ],
@@ -173,10 +167,8 @@
         "source": "files",
         "kind": "log_chunk",
         "content": "2026-12-21T05:00:08Z INFO slots metrics ok seq=97 sh=5 ms=367\n2026-12-21T05:00:08Z INFO loader metrics ok seq=98 sh=7 ms=897\n2026-12-21T05:00:08Z INFO runner poll empty seq=99 n=8 r=681\n2026-12-21T05:00:08Z INFO slots hb ok seq=100 w=5 rows=306\n2026-12-21T05:00:08Z INFO loader poll empty seq=101 n=6 r=260\n2026-12-21T05:00:08Z INFO runner ckpt saved seq=102 s=4 b=795\n2026-12-21T05:00:08Z INFO slots poll empty seq=103 n=2 r=454\n2026-12-21T05:00:08Z INFO loader metrics ok seq=104 sh=8 ms=583\n2026-12-21T05:00:08Z INFO runner hb ok seq=105 w=3 rows=635\n2026-12-21T05:00:08Z INFO slots hb ok seq=106 w=1 rows=496\n2026-12-21T05:00:08Z INFO loader metrics ok seq=107 sh=9 ms=369\n2026-12-21T05:00:09Z INFO runner poll empty seq=108 n=6 r=766\n2026-12-21T05:00:09Z INFO slots poll empty seq=109 n=2 r=258\n2026-12-21T05:00:09Z INFO loader hb ok seq=110 w=3 rows=993\n2026-12-21T05:00:09Z INFO runner metrics ok seq=111 sh=4 ms=375\n2026-12-21T05:00:09Z INFO slots ckpt saved seq=112 s=5 b=331\n2026-12-21T05:00:09Z INFO loader poll empty seq=113 n=6 r=252\n2026-12-21T05:00:09Z INFO runner poll empty seq=114 n=9 r=280\n2026-12-21T05:00:09Z INFO slots hb ok seq=115 w=1 rows=342\n2026-12-21T05:00:09Z INFO loader metrics ok seq=116 sh=6 ms=375\n2026-12-21T05:00:09Z INFO runner ckpt saved seq=117 s=7 b=259\n2026-12-21T05:00:09Z INFO slots poll empty seq=118 n=5 r=39\n2026-12-21T05:00:09Z INFO loader metrics ok seq=119 sh=3 ms=975\n2026-12-21T05:00:10Z INFO runner hb ok seq=120 w=9 rows=149\n2026-12-21T05:00:10Z INFO slots hb ok seq=121 w=9 rows=541\n2026-12-21T05:00:10Z INFO loader hb ok seq=122 w=3 rows=98\n2026-12-21T05:00:10Z INFO runner ckpt saved seq=123 s=4 b=232\n2026-12-21T05:00:10Z INFO slots ckpt saved seq=124 s=2 b=80\n2026-12-21T05:00:10Z INFO loader ckpt saved seq=125 s=3 b=151\n2026-12-21T05:00:10Z INFO runner hb ok seq=126 w=1 rows=485\n2026-12-21T05:00:10Z INFO slots hb ok seq=127 w=1 rows=83\n2026-12-21T05:00:10Z INFO loader ckpt saved seq=128 s=8 b=315\n2026-12-21T05:00:10Z INFO runner hb ok seq=129 w=8 rows=131\n2026-12-21T05:00:10Z INFO slots hb ok seq=130 w=4 rows=458\n2026-12-21T05:00:10Z INFO loader ckpt saved seq=131 s=7 b=270\n2026-12-21T05:00:11Z INFO runner poll empty seq=132 n=9 r=562\n2026-12-21T05:00:11Z INFO slots ckpt saved seq=133 s=3 b=665\n2026-12-21T05:00:11Z INFO loader ckpt saved seq=134 s=8 b=984\n2026-12-21T05:00:11Z INFO runner poll empty seq=135 n=4 r=723\n2026-12-21T05:00:11Z INFO slots hb ok seq=136 w=3 rows=126\n2026-12-21T05:00:11Z INFO loader hb ok seq=137 w=8 rows=358\n2026-12-21T05:00:11Z INFO runner ckpt saved seq=138 s=4 b=604\n2026-12-21T05:00:11Z INFO slots hb ok seq=139 w=3 rows=277\n2026-12-21T05:00:11Z INFO loader poll empty seq=140 n=4 r=74\n2026-12-21T05:00:11Z INFO runner ckpt saved seq=141 s=2 b=996\n2026-12-21T05:00:11Z INFO slots ckpt saved seq=142 s=1 b=273\n2026-12-21T05:00:11Z INFO loader poll empty seq=143 n=9 r=725\n2026-12-21T05:00:12Z INFO runner ckpt saved seq=144 s=9 b=951\n2026-12-21T05:00:12Z INFO slots poll empty seq=145 n=8 r=421\n2026-12-21T05:00:12Z INFO loader ckpt saved seq=146 s=9 b=620",
-        "timestamp": "2026-12-21T05:00:08Z",
+        "timestamp": null,
         "metadata": {
-          "first_timestamp": "2026-12-21T05:00:08+00:00",
-          "last_timestamp": "2026-12-21T05:00:12+00:00",
           "levels": [
             "INFO"
           ],
@@ -189,10 +181,8 @@
         "source": "files",
         "kind": "log_chunk",
         "content": "2026-12-21T05:00:12Z INFO runner poll empty seq=147 n=1 r=929\n2026-12-21T05:00:12Z INFO slots poll empty seq=148 n=9 r=57\n2026-12-21T05:00:12Z INFO loader metrics ok seq=149 sh=8 ms=564\n2026-12-21T05:00:12Z INFO runner hb ok seq=150 w=9 rows=350\n2026-12-21T05:00:12Z INFO slots metrics ok seq=151 sh=4 ms=280\n2026-12-21T05:00:12Z INFO loader hb ok seq=152 w=2 rows=517\n2026-12-21T05:00:12Z INFO runner metrics ok seq=153 sh=1 ms=935\n2026-12-21T05:00:12Z INFO slots hb ok seq=154 w=9 rows=139\n2026-12-21T05:00:12Z INFO loader poll empty seq=155 n=7 r=288\n2026-12-21T05:00:13Z INFO runner hb ok seq=156 w=6 rows=579\n2026-12-21T05:00:13Z INFO slots ckpt saved seq=157 s=6 b=382\n2026-12-21T05:00:13Z INFO loader metrics ok seq=158 sh=1 ms=445\n2026-12-21T05:00:13Z INFO runner metrics ok seq=159 sh=8 ms=783\n2026-12-21T05:00:13Z INFO slots ckpt saved seq=160 s=3 b=926\n2026-12-21T05:00:13Z INFO loader poll empty seq=161 n=7 r=31\n2026-12-21T05:00:13Z INFO runner poll empty seq=162 n=6 r=87\n2026-12-21T05:00:13Z INFO slots hb ok seq=163 w=8 rows=865\n2026-12-21T05:00:13Z INFO loader hb ok seq=164 w=2 rows=158\n2026-12-21T05:00:13Z INFO runner ckpt saved seq=165 s=7 b=362\n2026-12-21T05:00:13Z INFO slots ckpt saved seq=166 s=1 b=589\n2026-12-21T05:00:13Z INFO loader metrics ok seq=167 sh=5 ms=366\n2026-12-21T05:00:14Z INFO runner poll empty seq=168 n=1 r=19\n2026-12-21T05:00:14Z INFO slots metrics ok seq=169 sh=6 ms=905\n2026-12-21T05:00:14Z INFO loader hb ok seq=170 w=8 rows=609\n2026-12-21T05:00:14Z INFO runner poll empty seq=171 n=9 r=742\n2026-12-21T05:00:14Z INFO slots hb ok seq=172 w=3 rows=456\n2026-12-21T05:00:14Z INFO loader hb ok seq=173 w=6 rows=665\n2026-12-21T05:00:14Z INFO runner hb ok seq=174 w=4 rows=911\n2026-12-21T05:00:14Z INFO slots ckpt saved seq=175 s=2 b=687\n2026-12-21T05:00:14Z INFO loader ckpt saved seq=176 s=7 b=491\n2026-12-21T05:00:14Z INFO runner poll empty seq=177 n=5 r=100\n2026-12-21T05:00:14Z INFO slots metrics ok seq=178 sh=5 ms=221\n2026-12-21T05:00:14Z INFO loader hb ok seq=179 w=6 rows=745\n2026-12-21T05:00:15Z INFO runner ckpt saved seq=180 s=3 b=361\n2026-12-21T05:00:15Z INFO slots ckpt saved seq=181 s=4 b=416\n2026-12-21T05:00:15Z INFO loader ckpt saved seq=182 s=4 b=949\n2026-12-21T05:00:15Z INFO runner metrics ok seq=183 sh=4 ms=941\n2026-12-21T05:00:15Z INFO slots metrics ok seq=184 sh=9 ms=190\n2026-12-21T05:00:15Z INFO loader ckpt saved seq=185 s=5 b=667\n2026-12-21T05:00:15Z INFO runner ckpt saved seq=186 s=7 b=905\n2026-12-21T05:00:15Z INFO slots hb ok seq=187 w=6 rows=794\n2026-12-21T05:00:15Z INFO loader poll empty seq=188 n=9 r=790\n2026-12-21T05:00:15Z INFO runner poll empty seq=189 n=4 r=375\n2026-12-21T05:00:15Z INFO slots ckpt saved seq=190 s=3 b=706\n2026-12-21T05:00:15Z INFO loader hb ok seq=191 w=2 rows=893\n2026-12-21T05:00:16Z INFO runner metrics ok seq=192 sh=2 ms=619\n2026-12-21T05:00:16Z INFO slots poll empty seq=193 n=6 r=329\n2026-12-21T05:00:16Z INFO loader hb ok seq=194 w=4 rows=712\n2026-12-21T05:00:16Z INFO runner hb ok seq=195 w=6 rows=996\n2026-12-21T05:00:16Z INFO slots ckpt saved seq=196 s=2 b=227",
-        "timestamp": "2026-12-21T05:00:12Z",
+        "timestamp": null,
         "metadata": {
-          "first_timestamp": "2026-12-21T05:00:12+00:00",
-          "last_timestamp": "2026-12-21T05:00:16+00:00",
           "levels": [
             "INFO"
           ],
@@ -205,10 +195,8 @@
         "source": "files",
         "kind": "log_chunk",
         "content": "2026-12-21T05:00:16Z INFO loader metrics ok seq=197 sh=9 ms=180\n2026-12-21T05:00:16Z INFO runner ckpt saved seq=198 s=4 b=783\n2026-12-21T05:00:16Z INFO slots ckpt saved seq=199 s=8 b=685\n2026-12-21T05:00:16Z INFO loader hb ok seq=200 w=3 rows=603\n2026-12-21T05:00:16Z INFO runner hb ok seq=201 w=7 rows=460\n2026-12-21T05:00:16Z INFO slots poll empty seq=202 n=1 r=616\n2026-12-21T05:00:16Z INFO loader poll empty seq=203 n=6 r=749\n2026-12-21T05:00:17Z INFO runner ckpt saved seq=204 s=7 b=830\n2026-12-21T05:00:17Z INFO slots metrics ok seq=205 sh=9 ms=213\n2026-12-21T05:00:17Z INFO loader ckpt saved seq=206 s=1 b=333\n2026-12-21T05:00:17Z INFO runner hb ok seq=207 w=7 rows=93\n2026-12-21T05:00:17Z INFO slots ckpt saved seq=208 s=8 b=603\n2026-12-21T05:00:17Z INFO loader ckpt saved seq=209 s=5 b=605\n2026-12-21T05:00:17Z INFO runner hb ok seq=210 w=4 rows=399\n2026-12-21T05:00:17Z INFO slots hb ok seq=211 w=6 rows=806\n2026-12-21T05:00:17Z INFO loader poll empty seq=212 n=9 r=430\n2026-12-21T05:00:17Z INFO runner ckpt saved seq=213 s=4 b=845\n2026-12-21T05:00:17Z INFO slots hb ok seq=214 w=8 rows=133\n2026-12-21T05:00:17Z INFO loader metrics ok seq=215 sh=4 ms=329\n2026-12-21T05:00:18Z INFO runner poll empty seq=216 n=1 r=338\n2026-12-21T05:00:18Z INFO slots hb ok seq=217 w=8 rows=707\n2026-12-21T05:00:18Z INFO loader metrics ok seq=218 sh=6 ms=247\n2026-12-21T05:00:18Z INFO runner ckpt saved seq=219 s=7 b=975\n2026-12-21T05:00:18Z INFO slots metrics ok seq=220 sh=6 ms=526\n2026-12-21T05:00:18Z INFO loader metrics ok seq=221 sh=5 ms=291\n2026-12-21T05:00:18Z INFO runner ckpt saved seq=222 s=6 b=555\n2026-12-21T05:00:18Z INFO slots poll empty seq=223 n=4 r=427\n2026-12-21T05:00:18Z INFO loader poll empty seq=224 n=3 r=992\n2026-12-21T05:00:18Z INFO runner hb ok seq=225 w=2 rows=573\n2026-12-21T05:00:18Z INFO slots ckpt saved seq=226 s=1 b=696\n2026-12-21T05:00:18Z INFO loader ckpt saved seq=227 s=4 b=708\n2026-12-21T05:00:19Z INFO runner metrics ok seq=228 sh=2 ms=915\n2026-12-21T05:00:19Z INFO slots hb ok seq=229 w=8 rows=203\n2026-12-21T05:00:19Z INFO loader metrics ok seq=230 sh=4 ms=191\n2026-12-21T05:00:19Z INFO runner metrics ok seq=231 sh=5 ms=63\n2026-12-21T05:00:19Z INFO slots ckpt saved seq=232 s=3 b=477\n2026-12-21T05:00:19Z INFO loader ckpt saved seq=233 s=8 b=714\n2026-12-21T05:00:19Z INFO runner hb ok seq=234 w=9 rows=817\n2026-12-21T05:00:19Z INFO slots metrics ok seq=235 sh=8 ms=329\n2026-12-21T05:00:19Z INFO loader hb ok seq=236 w=4 rows=83\n2026-12-21T05:00:19Z INFO runner ckpt saved seq=237 s=9 b=652\n2026-12-21T05:00:19Z INFO slots metrics ok seq=238 sh=8 ms=755\n2026-12-21T05:00:19Z INFO loader hb ok seq=239 w=3 rows=370\n2026-12-21T05:00:20Z INFO runner ckpt saved seq=240 s=3 b=380\n2026-12-21T05:00:20Z INFO slots ckpt saved seq=241 s=7 b=977\n2026-12-21T05:00:20Z INFO loader ckpt saved seq=242 s=5 b=96\n2026-12-21T05:00:20Z INFO runner poll empty seq=243 n=9 r=415\n2026-12-21T05:00:20Z INFO slots metrics ok seq=244 sh=6 ms=393\n2026-12-21T05:00:20Z INFO loader metrics ok seq=245 sh=9 ms=861\n2026-12-21T05:00:20Z INFO runner ckpt saved seq=246 s=9 b=666",
-        "timestamp": "2026-12-21T05:00:16Z",
+        "timestamp": null,
         "metadata": {
-          "first_timestamp": "2026-12-21T05:00:16+00:00",
-          "last_timestamp": "2026-12-21T05:00:20+00:00",
           "levels": [
             "INFO"
           ],
@@ -221,10 +209,8 @@
         "source": "files",
         "kind": "log_chunk",
         "content": "2026-12-21T05:00:20Z INFO slots hb ok seq=247 w=3 rows=890\n2026-12-21T05:00:20Z INFO loader hb ok seq=248 w=3 rows=83\n2026-12-21T05:00:20Z INFO runner metrics ok seq=249 sh=7 ms=198\n2026-12-21T05:00:20Z INFO slots ckpt saved seq=250 s=7 b=65\n2026-12-21T05:00:20Z INFO loader poll empty seq=251 n=3 r=370\n2026-12-21T05:00:21Z INFO runner metrics ok seq=252 sh=6 ms=586\n2026-12-21T05:00:21Z INFO slots hb ok seq=253 w=3 rows=281\n2026-12-21T05:00:21Z INFO loader ckpt saved seq=254 s=9 b=589\n2026-12-21T05:00:21Z INFO runner metrics ok seq=255 sh=9 ms=877\n2026-12-21T05:00:21Z INFO slots ckpt saved seq=256 s=4 b=499\n2026-12-21T05:00:21Z INFO loader metrics ok seq=257 sh=7 ms=754\n2026-12-21T05:00:21Z INFO runner hb ok seq=258 w=9 rows=380\n2026-12-21T05:00:21Z INFO slots metrics ok seq=259 sh=7 ms=877\n2026-12-21T05:00:21Z INFO loader hb ok seq=260 w=6 rows=764\n2026-12-21T05:00:21Z INFO runner ckpt saved seq=261 s=9 b=430\n2026-12-21T05:00:21Z INFO slots metrics ok seq=262 sh=4 ms=211\n2026-12-21T05:00:21Z INFO loader metrics ok seq=263 sh=4 ms=832\n2026-12-21T05:00:22Z INFO runner ckpt saved seq=264 s=2 b=301\n2026-12-21T05:00:22Z INFO slots ckpt saved seq=265 s=8 b=944\n2026-12-21T05:00:22Z INFO loader poll empty seq=266 n=6 r=96\n2026-12-21T05:00:22Z INFO runner hb ok seq=267 w=6 rows=913\n2026-12-21T05:00:22Z INFO slots ckpt saved seq=268 s=3 b=773\n2026-12-21T05:00:22Z INFO loader poll empty seq=269 n=4 r=893\n2026-12-21T05:00:22Z INFO runner hb ok seq=270 w=7 rows=936\n2026-12-21T05:00:22Z INFO slots hb ok seq=271 w=6 rows=583\n2026-12-21T05:00:22Z INFO loader poll empty seq=272 n=1 r=444\n2026-12-21T05:00:22Z INFO runner metrics ok seq=273 sh=4 ms=201\n2026-12-21T05:00:22Z INFO slots metrics ok seq=274 sh=4 ms=602\n2026-12-21T05:00:22Z INFO loader metrics ok seq=275 sh=8 ms=514\n2026-12-21T05:00:23Z INFO runner metrics ok seq=276 sh=2 ms=878\n2026-12-21T05:00:23Z INFO slots hb ok seq=277 w=5 rows=385\n2026-12-21T05:00:23Z INFO loader poll empty seq=278 n=5 r=447\n2026-12-21T05:00:23Z INFO runner ckpt saved seq=279 s=7 b=423\n2026-12-21T05:00:23Z INFO slots poll empty seq=280 n=1 r=987\n2026-12-21T05:00:23Z INFO loader hb ok seq=281 w=8 rows=304\n2026-12-21T05:00:23Z INFO runner hb ok seq=282 w=3 rows=992\n2026-12-21T05:00:23Z INFO slots metrics ok seq=283 sh=7 ms=345\n2026-12-21T05:00:23Z INFO loader hb ok seq=284 w=8 rows=513\n2026-12-21T05:00:23Z INFO runner hb ok seq=285 w=7 rows=862\n2026-12-21T05:00:23Z INFO slots hb ok seq=286 w=4 rows=442\n2026-12-21T05:00:23Z INFO loader metrics ok seq=287 sh=5 ms=120\n2026-12-21T05:00:24Z INFO runner ckpt saved seq=288 s=8 b=458\n2026-12-21T05:00:24Z INFO slots poll empty seq=289 n=3 r=460\n2026-12-21T05:00:24Z INFO loader ckpt saved seq=290 s=7 b=685\n2026-12-21T05:00:24Z INFO runner ckpt saved seq=291 s=7 b=127\n2026-12-21T05:00:24Z INFO slots ckpt saved seq=292 s=7 b=936\n2026-12-21T05:00:24Z INFO loader ckpt saved seq=293 s=7 b=462\n2026-12-21T05:00:24Z INFO runner metrics ok seq=294 sh=7 ms=434\n2026-12-21T05:00:24Z INFO slots metrics ok seq=295 sh=6 ms=732\n2026-12-21T05:00:24Z INFO loader metrics ok seq=296 sh=8 ms=693",
-        "timestamp": "2026-12-21T05:00:20Z",
+        "timestamp": null,
         "metadata": {
-          "first_timestamp": "2026-12-21T05:00:20+00:00",
-          "last_timestamp": "2026-12-21T05:00:24+00:00",
           "levels": [
             "INFO"
           ],
@@ -237,10 +223,8 @@
         "source": "files",
         "kind": "log_chunk",
         "content": "2026-12-21T05:00:24Z INFO runner ckpt saved seq=297 s=3 b=641\n2026-12-21T05:00:24Z INFO slots poll empty seq=298 n=9 r=762\n2026-12-21T05:00:24Z INFO loader poll empty seq=299 n=4 r=370\n2026-12-21T05:00:25Z INFO runner metrics ok seq=300 sh=3 ms=178\n2026-12-21T05:00:25Z INFO slots metrics ok seq=301 sh=3 ms=24\n2026-12-21T05:00:25Z INFO loader hb ok seq=302 w=1 rows=319\n2026-12-21T05:00:25Z INFO runner poll empty seq=303 n=8 r=283\n2026-12-21T05:00:25Z INFO slots ckpt saved seq=304 s=6 b=326\n2026-12-21T05:00:25Z INFO loader poll empty seq=305 n=6 r=982\n2026-12-21T05:00:25Z INFO runner poll empty seq=306 n=1 r=773\n2026-12-21T05:00:25Z INFO slots ckpt saved seq=307 s=3 b=18\n2026-12-21T05:00:25Z INFO loader hb ok seq=308 w=9 rows=696\n2026-12-21T05:00:25Z INFO runner poll empty seq=309 n=6 r=843\n2026-12-21T05:00:25Z INFO slots poll empty seq=310 n=6 r=320\n2026-12-21T05:00:25Z INFO loader metrics ok seq=311 sh=2 ms=678\n2026-12-21T05:00:26Z INFO runner poll empty seq=312 n=7 r=294\n2026-12-21T05:00:26Z INFO slots metrics ok seq=313 sh=2 ms=774\n2026-12-21T05:00:26Z INFO loader hb ok seq=314 w=9 rows=426\n2026-12-21T05:00:26Z INFO runner metrics ok seq=315 sh=4 ms=757\n2026-12-21T05:00:26Z INFO slots ckpt saved seq=316 s=7 b=509\n2026-12-21T05:00:26Z INFO loader ckpt saved seq=317 s=4 b=995\n2026-12-21T05:00:26Z INFO runner hb ok seq=318 w=9 rows=754\n2026-12-21T05:00:26Z INFO slots metrics ok seq=319 sh=4 ms=932\n2026-12-21T05:00:26Z INFO loader ckpt saved seq=320 s=6 b=981\n2026-12-21T05:00:26Z INFO runner metrics ok seq=321 sh=7 ms=135\n2026-12-21T05:00:26Z INFO slots ckpt saved seq=322 s=1 b=460\n2026-12-21T05:00:26Z INFO loader poll empty seq=323 n=3 r=449\n2026-12-21T05:00:27Z INFO runner metrics ok seq=324 sh=9 ms=882\n2026-12-21T05:00:27Z INFO slots hb ok seq=325 w=9 rows=593\n2026-12-21T05:00:27Z INFO loader hb ok seq=326 w=4 rows=464\n2026-12-21T05:00:27Z INFO runner hb ok seq=327 w=3 rows=394\n2026-12-21T05:00:27Z INFO slots metrics ok seq=328 sh=2 ms=774\n2026-12-21T05:00:27Z INFO loader metrics ok seq=329 sh=7 ms=857\n2026-12-21T05:00:27Z INFO runner ckpt saved seq=330 s=2 b=689\n2026-12-21T05:00:27Z INFO slots hb ok seq=331 w=6 rows=18\n2026-12-21T05:00:27Z INFO loader hb ok seq=332 w=1 rows=627\n2026-12-21T05:00:27Z INFO runner metrics ok seq=333 sh=6 ms=573\n2026-12-21T05:00:27Z INFO slots poll empty seq=334 n=5 r=716\n2026-12-21T05:00:27Z INFO loader poll empty seq=335 n=6 r=94\n2026-12-21T05:00:28Z INFO runner ckpt saved seq=336 s=7 b=879\n2026-12-21T05:00:28Z INFO slots ckpt saved seq=337 s=1 b=269\n2026-12-21T05:00:28Z INFO loader hb ok seq=338 w=2 rows=679\n2026-12-21T05:00:28Z INFO runner hb ok seq=339 w=8 rows=635\n2026-12-21T05:00:28Z INFO slots poll empty seq=340 n=7 r=58\n2026-12-21T05:00:28Z INFO loader ckpt saved seq=341 s=6 b=959\n2026-12-21T05:00:28Z INFO runner poll empty seq=342 n=7 r=577\n2026-12-21T05:00:28Z INFO slots ckpt saved seq=343 s=9 b=686\n2026-12-21T05:00:28Z INFO loader ckpt saved seq=344 s=2 b=140\n2026-12-21T05:00:28Z INFO runner hb ok seq=345 w=6 rows=415\n2026-12-21T05:00:28Z INFO slots ckpt saved seq=346 s=2 b=869",
-        "timestamp": "2026-12-21T05:00:24Z",
+        "timestamp": null,
         "metadata": {
-          "first_timestamp": "2026-12-21T05:00:24+00:00",
-          "last_timestamp": "2026-12-21T05:00:28+00:00",
           "levels": [
             "INFO"
           ],
@@ -253,10 +237,8 @@
         "source": "files",
         "kind": "log_chunk",
         "content": "2026-12-21T05:00:28Z INFO loader hb ok seq=347 w=4 rows=99\n2026-12-21T05:00:29Z INFO runner hb ok seq=348 w=7 rows=745\n2026-12-21T05:00:29Z INFO slots hb ok seq=349 w=5 rows=403\n2026-12-21T05:00:29Z INFO loader ckpt saved seq=350 s=7 b=876\n2026-12-21T05:00:29Z INFO runner ckpt saved seq=351 s=7 b=30\n2026-12-21T05:00:29Z INFO slots ckpt saved seq=352 s=8 b=287\n2026-12-21T05:00:29Z INFO loader poll empty seq=353 n=1 r=678\n2026-12-21T05:00:29Z INFO runner poll empty seq=354 n=6 r=174\n2026-12-21T05:00:29Z INFO slots poll empty seq=355 n=6 r=759\n2026-12-21T05:00:29Z INFO loader hb ok seq=356 w=4 rows=927\n2026-12-21T05:00:29Z INFO runner hb ok seq=357 w=7 rows=728\n2026-12-21T05:00:29Z INFO slots hb ok seq=358 w=4 rows=556\n2026-12-21T05:00:29Z INFO loader metrics ok seq=359 sh=5 ms=698\n2026-12-21T05:00:30Z INFO runner ckpt saved seq=360 s=5 b=313\n2026-12-21T05:00:30Z INFO slots hb ok seq=361 w=2 rows=927\n2026-12-21T05:00:30Z INFO loader ckpt saved seq=362 s=7 b=81\n2026-12-21T05:00:30Z INFO runner hb ok seq=363 w=4 rows=111\n2026-12-21T05:00:30Z INFO slots hb ok seq=364 w=1 rows=595\n2026-12-21T05:00:30Z INFO loader metrics ok seq=365 sh=5 ms=273\n2026-12-21T05:00:30Z INFO runner metrics ok seq=366 sh=3 ms=100\n2026-12-21T05:00:30Z INFO slots poll empty seq=367 n=3 r=427\n2026-12-21T05:00:30Z INFO loader hb ok seq=368 w=1 rows=77\n2026-12-21T05:00:30Z INFO runner poll empty seq=369 n=4 r=160\n2026-12-21T05:00:30Z INFO slots poll empty seq=370 n=8 r=202\n2026-12-21T05:00:30Z INFO loader metrics ok seq=371 sh=8 ms=272\n2026-12-21T05:00:31Z INFO runner metrics ok seq=372 sh=5 ms=407\n2026-12-21T05:00:31Z INFO slots hb ok seq=373 w=1 rows=58\n2026-12-21T05:00:31Z INFO loader ckpt saved seq=374 s=6 b=817\n2026-12-21T05:00:31Z INFO runner poll empty seq=375 n=4 r=559\n2026-12-21T05:00:31Z INFO slots hb ok seq=376 w=6 rows=733\n2026-12-21T05:00:31Z INFO loader poll empty seq=377 n=1 r=880\n2026-12-21T05:00:31Z INFO runner poll empty seq=378 n=9 r=843\n2026-12-21T05:00:31Z INFO slots hb ok seq=379 w=3 rows=768\n2026-12-21T05:00:31Z INFO loader ckpt saved seq=380 s=5 b=781\n2026-12-21T05:00:31Z INFO runner metrics ok seq=381 sh=8 ms=719\n2026-12-21T05:00:31Z INFO slots metrics ok seq=382 sh=9 ms=960\n2026-12-21T05:00:31Z INFO loader ckpt saved seq=383 s=8 b=701\n2026-12-21T05:00:32Z INFO runner poll empty seq=384 n=3 r=128\n2026-12-21T05:00:32Z INFO slots hb ok seq=385 w=6 rows=996\n2026-12-21T05:00:32Z INFO loader metrics ok seq=386 sh=7 ms=181\n2026-12-21T05:00:32Z INFO runner poll empty seq=387 n=4 r=772\n2026-12-21T05:00:32Z INFO slots poll empty seq=388 n=5 r=483\n2026-12-21T05:00:32Z INFO loader poll empty seq=389 n=9 r=741\n2026-12-21T05:00:32Z INFO runner ckpt saved seq=390 s=5 b=219\n2026-12-21T05:00:32Z INFO slots poll empty seq=391 n=8 r=469\n2026-12-21T05:00:32Z INFO loader ckpt saved seq=392 s=8 b=954\n2026-12-21T05:00:32Z INFO runner hb ok seq=393 w=4 rows=278\n2026-12-21T05:00:32Z INFO slots ckpt saved seq=394 s=2 b=989\n2026-12-21T05:00:32Z INFO loader metrics ok seq=395 sh=7 ms=108\n2026-12-21T05:00:33Z INFO runner hb ok seq=396 w=2 rows=220",
-        "timestamp": "2026-12-21T05:00:28Z",
+        "timestamp": null,
         "metadata": {
-          "first_timestamp": "2026-12-21T05:00:28+00:00",
-          "last_timestamp": "2026-12-21T05:00:33+00:00",
           "levels": [
             "INFO"
           ],
@@ -269,10 +251,8 @@
         "source": "files",
         "kind": "log_chunk",
         "content": "2026-12-21T05:00:33Z INFO slots metrics ok seq=397 sh=1 ms=595\n2026-12-21T05:00:33Z INFO loader metrics ok seq=398 sh=4 ms=721\n2026-12-21T05:00:33Z INFO runner ckpt saved seq=399 s=7 b=205\n2026-12-21T05:00:33Z INFO slots metrics ok seq=400 sh=4 ms=724\n2026-12-21T05:00:33Z INFO loader ckpt saved seq=401 s=1 b=265\n2026-12-21T05:00:33Z INFO runner poll empty seq=402 n=2 r=473\n2026-12-21T05:00:33Z INFO slots metrics ok seq=403 sh=2 ms=194\n2026-12-21T05:00:33Z INFO loader hb ok seq=404 w=1 rows=197\n2026-12-21T05:00:33Z INFO runner hb ok seq=405 w=6 rows=235\n2026-12-21T05:00:33Z INFO slots hb ok seq=406 w=9 rows=106\n2026-12-21T05:00:33Z INFO loader metrics ok seq=407 sh=4 ms=861\n2026-12-21T05:00:34Z INFO runner ckpt saved seq=408 s=3 b=220\n2026-12-21T05:00:34Z INFO slots metrics ok seq=409 sh=9 ms=88\n2026-12-21T05:00:34Z INFO loader metrics ok seq=410 sh=1 ms=913\n2026-12-21T05:00:34Z INFO runner metrics ok seq=411 sh=3 ms=52\n2026-12-21T05:00:34Z INFO slots hb ok seq=412 w=9 rows=141\n2026-12-21T05:00:34Z INFO loader poll empty seq=413 n=9 r=159\n2026-12-21T05:00:34Z INFO runner metrics ok seq=414 sh=7 ms=54\n2026-12-21T05:00:34Z INFO slots metrics ok seq=415 sh=8 ms=254\n2026-12-21T05:00:34Z INFO loader poll empty seq=416 n=6 r=439\n2026-12-21T05:00:34Z INFO runner poll empty seq=417 n=8 r=184\n2026-12-21T05:00:34Z INFO slots hb ok seq=418 w=3 rows=288\n2026-12-21T05:00:34Z INFO loader ckpt saved seq=419 s=7 b=671\n2026-12-21T05:00:35Z INFO runner poll empty seq=420 n=1 r=611\n2026-12-21T05:00:35Z INFO slots poll empty seq=421 n=8 r=247\n2026-12-21T05:00:35Z INFO loader metrics ok seq=422 sh=4 ms=659\n2026-12-21T05:00:35Z INFO runner metrics ok seq=423 sh=1 ms=247\n2026-12-21T05:00:35Z INFO slots metrics ok seq=424 sh=9 ms=371\n2026-12-21T05:00:35Z INFO loader metrics ok seq=425 sh=4 ms=993\n2026-12-21T05:00:35Z INFO runner hb ok seq=426 w=2 rows=816\n2026-12-21T05:00:35Z INFO slots poll empty seq=427 n=8 r=475\n2026-12-21T05:00:35Z INFO loader hb ok seq=428 w=9 rows=100\n2026-12-21T05:00:35Z INFO runner ckpt saved seq=429 s=1 b=576\n2026-12-21T05:00:35Z INFO slots metrics ok seq=430 sh=7 ms=656\n2026-12-21T05:00:35Z INFO loader ckpt saved seq=431 s=6 b=545\n2026-12-21T05:00:36Z INFO runner hb ok seq=432 w=1 rows=252\n2026-12-21T05:00:36Z INFO slots metrics ok seq=433 sh=7 ms=770\n2026-12-21T05:00:36Z INFO loader ckpt saved seq=434 s=2 b=12\n2026-12-21T05:00:36Z INFO runner hb ok seq=435 w=1 rows=347\n2026-12-21T05:00:36Z INFO slots poll empty seq=436 n=5 r=259\n2026-12-21T05:00:36Z INFO loader ckpt saved seq=437 s=2 b=247\n2026-12-21T05:00:36Z INFO runner ckpt saved seq=438 s=9 b=397\n2026-12-21T05:00:36Z INFO slots metrics ok seq=439 sh=4 ms=606\n2026-12-21T05:00:36Z INFO loader metrics ok seq=440 sh=4 ms=905\n2026-12-21T05:00:36Z INFO runner ckpt saved seq=441 s=2 b=937\n2026-12-21T05:00:36Z INFO slots ckpt saved seq=442 s=5 b=250\n2026-12-21T05:00:36Z INFO loader poll empty seq=443 n=3 r=361\n2026-12-21T05:00:37Z INFO runner ckpt saved seq=444 s=5 b=738\n2026-12-21T05:00:37Z INFO slots hb ok seq=445 w=2 rows=129\n2026-12-21T05:00:37Z INFO loader ckpt saved seq=446 s=7 b=714",
-        "timestamp": "2026-12-21T05:00:33Z",
+        "timestamp": null,
         "metadata": {
-          "first_timestamp": "2026-12-21T05:00:33+00:00",
-          "last_timestamp": "2026-12-21T05:00:37+00:00",
           "levels": [
             "INFO"
           ],
@@ -285,10 +265,8 @@
         "source": "files",
         "kind": "log_chunk",
         "content": "2026-12-21T05:00:37Z INFO runner poll empty seq=447 n=5 r=702\n2026-12-21T05:00:37Z INFO slots ckpt saved seq=448 s=7 b=260\n2026-12-21T05:00:37Z INFO loader hb ok seq=449 w=2 rows=952\n2026-12-21T05:00:37Z INFO runner poll empty seq=450 n=5 r=23\n2026-12-21T05:00:37Z INFO slots hb ok seq=451 w=4 rows=395\n2026-12-21T05:00:37Z INFO loader metrics ok seq=452 sh=3 ms=810\n2026-12-21T05:00:37Z INFO runner ckpt saved seq=453 s=5 b=490\n2026-12-21T05:00:37Z INFO slots hb ok seq=454 w=9 rows=230\n2026-12-21T05:00:37Z INFO loader hb ok seq=455 w=1 rows=423\n2026-12-21T05:00:38Z INFO runner hb ok seq=456 w=2 rows=888\n2026-12-21T05:00:38Z INFO slots ckpt saved seq=457 s=1 b=953\n2026-12-21T05:00:38Z INFO loader hb ok seq=458 w=5 rows=366\n2026-12-21T05:00:38Z INFO runner metrics ok seq=459 sh=1 ms=214\n2026-12-21T05:00:38Z INFO slots hb ok seq=460 w=9 rows=662\n2026-12-21T05:00:38Z INFO loader poll empty seq=461 n=5 r=561\n2026-12-21T05:00:38Z INFO runner hb ok seq=462 w=3 rows=195\n2026-12-21T05:00:38Z INFO slots poll empty seq=463 n=6 r=776\n2026-12-21T05:00:38Z INFO loader ckpt saved seq=464 s=9 b=575\n2026-12-21T05:00:38Z INFO runner ckpt saved seq=465 s=5 b=157\n2026-12-21T05:00:38Z INFO slots hb ok seq=466 w=4 rows=382\n2026-12-21T05:00:38Z INFO loader metrics ok seq=467 sh=4 ms=526\n2026-12-21T05:00:39Z INFO runner metrics ok seq=468 sh=2 ms=419\n2026-12-21T05:00:39Z INFO slots poll empty seq=469 n=1 r=349\n2026-12-21T05:00:39Z INFO loader hb ok seq=470 w=2 rows=871\n2026-12-21T05:00:39Z INFO runner poll empty seq=471 n=2 r=108\n2026-12-21T05:00:39Z INFO slots hb ok seq=472 w=7 rows=446\n2026-12-21T05:00:39Z INFO loader ckpt saved seq=473 s=1 b=120\n2026-12-21T05:00:39Z INFO runner hb ok seq=474 w=3 rows=103\n2026-12-21T05:00:39Z INFO slots poll empty seq=475 n=9 r=546\n2026-12-21T05:00:39Z INFO loader metrics ok seq=476 sh=6 ms=997\n2026-12-21T05:00:39Z INFO runner metrics ok seq=477 sh=3 ms=399\n2026-12-21T05:00:39Z INFO slots metrics ok seq=478 sh=6 ms=950\n2026-12-21T05:00:39Z INFO loader poll empty seq=479 n=1 r=741\n2026-12-21T05:00:40Z INFO runner poll empty seq=480 n=2 r=210\n2026-12-21T05:00:40Z INFO slots metrics ok seq=481 sh=2 ms=816\n2026-12-21T05:00:40Z INFO loader poll empty seq=482 n=6 r=469\n2026-12-21T05:00:40Z INFO runner hb ok seq=483 w=4 rows=408\n2026-12-21T05:00:40Z INFO slots poll empty seq=484 n=3 r=711\n2026-12-21T05:00:40Z INFO loader ckpt saved seq=485 s=3 b=319\n2026-12-21T05:00:40Z INFO runner hb ok seq=486 w=6 rows=237\n2026-12-21T05:00:40Z INFO slots poll empty seq=487 n=9 r=383\n2026-12-21T05:00:40Z INFO loader metrics ok seq=488 sh=1 ms=284\n2026-12-21T05:00:40Z INFO runner ckpt saved seq=489 s=7 b=197\n2026-12-21T05:00:40Z INFO slots ckpt saved seq=490 s=2 b=806\n2026-12-21T05:00:40Z INFO loader hb ok seq=491 w=8 rows=28\n2026-12-21T05:00:41Z INFO runner metrics ok seq=492 sh=3 ms=632\n2026-12-21T05:00:41Z INFO slots metrics ok seq=493 sh=6 ms=156\n2026-12-21T05:00:41Z INFO loader metrics ok seq=494 sh=6 ms=269\n2026-12-21T05:00:41Z INFO runner metrics ok seq=495 sh=3 ms=850\n2026-12-21T05:00:41Z INFO slots metrics ok seq=496 sh=3 ms=323",
-        "timestamp": "2026-12-21T05:00:37Z",
+        "timestamp": null,
         "metadata": {
-          "first_timestamp": "2026-12-21T05:00:37+00:00",
-          "last_timestamp": "2026-12-21T05:00:41+00:00",
           "levels": [
             "INFO"
           ],
@@ -301,10 +279,8 @@
         "source": "files",
         "kind": "log_chunk",
         "content": "2026-12-21T05:00:41Z INFO loader metrics ok seq=497 sh=2 ms=567\n2026-12-21T05:00:41Z INFO runner metrics ok seq=498 sh=4 ms=983\n2026-12-21T05:00:41Z INFO slots ckpt saved seq=499 s=5 b=349\n2026-12-21T05:00:41Z INFO loader metrics ok seq=500 sh=6 ms=464\n2026-12-21T05:00:41Z INFO runner poll empty seq=501 n=3 r=640\n2026-12-21T05:00:41Z INFO slots ckpt saved seq=502 s=8 b=176\n2026-12-21T05:00:41Z INFO loader poll empty seq=503 n=7 r=889\n2026-12-21T05:00:42Z INFO runner metrics ok seq=504 sh=9 ms=543\n2026-12-21T05:00:42Z INFO slots hb ok seq=505 w=6 rows=238\n2026-12-21T05:00:42Z INFO loader poll empty seq=506 n=9 r=737\n2026-12-21T05:00:42Z INFO runner poll empty seq=507 n=9 r=254\n2026-12-21T05:00:42Z INFO slots poll empty seq=508 n=6 r=961\n2026-12-21T05:00:42Z INFO loader ckpt saved seq=509 s=7 b=85\n2026-12-21T05:00:42Z INFO runner poll empty seq=510 n=5 r=741\n2026-12-21T05:00:42Z INFO slots metrics ok seq=511 sh=5 ms=532\n2026-12-21T05:00:42Z INFO loader metrics ok seq=512 sh=3 ms=301\n2026-12-21T05:00:42Z INFO runner poll empty seq=513 n=7 r=127\n2026-12-21T05:00:42Z INFO slots poll empty seq=514 n=6 r=263\n2026-12-21T05:00:42Z INFO loader ckpt saved seq=515 s=9 b=428\n2026-12-21T05:00:43Z INFO runner ckpt saved seq=516 s=7 b=655\n2026-12-21T05:00:43Z INFO slots hb ok seq=517 w=1 rows=489\n2026-12-21T05:00:43Z INFO loader hb ok seq=518 w=7 rows=140\n2026-12-21T05:00:43Z INFO runner poll empty seq=519 n=7 r=182\n2026-12-21T05:00:43Z INFO slots hb ok seq=520 w=9 rows=472\n2026-12-21T05:00:43Z INFO loader metrics ok seq=521 sh=1 ms=463\n2026-12-21T05:00:43Z INFO runner metrics ok seq=522 sh=6 ms=304\n2026-12-21T05:00:43Z INFO slots ckpt saved seq=523 s=9 b=85\n2026-12-21T05:00:43Z INFO loader metrics ok seq=524 sh=4 ms=891\n2026-12-21T05:00:43Z INFO runner ckpt saved seq=525 s=1 b=679\n2026-12-21T05:00:43Z INFO slots ckpt saved seq=526 s=7 b=328\n2026-12-21T05:00:43Z INFO loader poll empty seq=527 n=4 r=552\n2026-12-21T05:00:44Z INFO runner hb ok seq=528 w=9 rows=218\n2026-12-21T05:00:44Z INFO slots metrics ok seq=529 sh=3 ms=91\n2026-12-21T05:00:44Z INFO loader metrics ok seq=530 sh=8 ms=168\n2026-12-21T05:00:44Z INFO runner hb ok seq=531 w=9 rows=367\n2026-12-21T05:00:44Z INFO slots ckpt saved seq=532 s=8 b=426\n2026-12-21T05:00:44Z INFO loader hb ok seq=533 w=2 rows=531\n2026-12-21T05:00:44Z INFO runner ckpt saved seq=534 s=6 b=670\n2026-12-21T05:00:44Z INFO slots ckpt saved seq=535 s=7 b=595\n2026-12-21T05:00:44Z INFO loader metrics ok seq=536 sh=5 ms=183\n2026-12-21T05:00:44Z INFO runner poll empty seq=537 n=5 r=834\n2026-12-21T05:00:44Z INFO slots metrics ok seq=538 sh=8 ms=810\n2026-12-21T05:00:44Z INFO loader hb ok seq=539 w=4 rows=339\n2026-12-21T05:00:45Z INFO runner poll empty seq=540 n=8 r=215\n2026-12-21T05:00:45Z INFO slots hb ok seq=541 w=9 rows=687\n2026-12-21T05:00:45Z INFO loader poll empty seq=542 n=1 r=655\n2026-12-21T05:00:45Z INFO runner poll empty seq=543 n=3 r=838\n2026-12-21T05:00:45Z INFO slots metrics ok seq=544 sh=2 ms=31\n2026-12-21T05:00:45Z INFO loader ckpt saved seq=545 s=5 b=311\n2026-12-21T05:00:45Z INFO runner poll empty seq=546 n=6 r=232",
-        "timestamp": "2026-12-21T05:00:41Z",
+        "timestamp": null,
         "metadata": {
-          "first_timestamp": "2026-12-21T05:00:41+00:00",
-          "last_timestamp": "2026-12-21T05:00:45+00:00",
           "levels": [
             "INFO"
           ],
@@ -317,10 +293,8 @@
         "source": "files",
         "kind": "log_chunk",
         "content": "2026-12-21T05:00:45Z INFO slots hb ok seq=547 w=7 rows=199\n2026-12-21T05:00:45Z INFO loader metrics ok seq=548 sh=5 ms=832\n2026-12-21T05:00:45Z INFO runner metrics ok seq=549 sh=3 ms=452\n2026-12-21T05:00:45Z INFO slots ckpt saved seq=550 s=6 b=702\n2026-12-21T05:00:45Z INFO loader metrics ok seq=551 sh=7 ms=795\n2026-12-21T05:00:46Z INFO runner hb ok seq=552 w=6 rows=947\n2026-12-21T05:00:46Z INFO slots ckpt saved seq=553 s=6 b=284\n2026-12-21T05:00:46Z INFO loader ckpt saved seq=554 s=7 b=880\n2026-12-21T05:00:46Z INFO runner poll empty seq=555 n=1 r=627\n2026-12-21T05:00:46Z INFO slots ckpt saved seq=556 s=3 b=79\n2026-12-21T05:00:46Z INFO loader ckpt saved seq=557 s=9 b=937\n2026-12-21T05:00:46Z INFO runner metrics ok seq=558 sh=3 ms=116\n2026-12-21T05:00:46Z INFO slots hb ok seq=559 w=7 rows=371\n2026-12-21T05:00:46Z INFO loader metrics ok seq=560 sh=3 ms=868\n2026-12-21T05:00:46Z INFO runner ckpt saved seq=561 s=3 b=902\n2026-12-21T05:00:46Z INFO slots poll empty seq=562 n=7 r=853\n2026-12-21T05:00:46Z INFO loader ckpt saved seq=563 s=6 b=390\n2026-12-21T05:00:47Z INFO runner poll empty seq=564 n=7 r=152\n2026-12-21T05:00:47Z INFO slots metrics ok seq=565 sh=9 ms=488\n2026-12-21T05:00:47Z INFO loader poll empty seq=566 n=2 r=624\n2026-12-21T05:00:47Z INFO runner poll empty seq=567 n=6 r=457\n2026-12-21T05:00:47Z INFO slots hb ok seq=568 w=3 rows=481\n2026-12-21T05:00:47Z INFO loader poll empty seq=569 n=3 r=874\n2026-12-21T05:00:47Z INFO runner metrics ok seq=570 sh=9 ms=326\n2026-12-21T05:00:47Z INFO slots ckpt saved seq=571 s=5 b=731\n2026-12-21T05:00:47Z INFO loader poll empty seq=572 n=7 r=499\n2026-12-21T05:00:47Z INFO runner ckpt saved seq=573 s=5 b=186\n2026-12-21T05:00:47Z INFO slots hb ok seq=574 w=6 rows=832\n2026-12-21T05:00:47Z INFO loader ckpt saved seq=575 s=2 b=438\n2026-12-21T05:00:48Z INFO runner ckpt saved seq=576 s=5 b=779\n2026-12-21T05:00:48Z INFO slots hb ok seq=577 w=6 rows=128\n2026-12-21T05:00:48Z INFO loader hb ok seq=578 w=8 rows=352\n2026-12-21T05:00:48Z INFO runner metrics ok seq=579 sh=7 ms=862\n2026-12-21T05:00:48Z INFO slots ckpt saved seq=580 s=3 b=181\n2026-12-21T05:00:48Z INFO loader ckpt saved seq=581 s=8 b=79\n2026-12-21T05:00:48Z INFO runner ckpt saved seq=582 s=8 b=469\n2026-12-21T05:00:48Z INFO slots hb ok seq=583 w=3 rows=236\n2026-12-21T05:00:48Z INFO loader ckpt saved seq=584 s=7 b=266\n2026-12-21T05:00:48Z INFO runner ckpt saved seq=585 s=8 b=310\n2026-12-21T05:00:48Z INFO slots ckpt saved seq=586 s=8 b=234\n2026-12-21T05:00:48Z INFO loader ckpt saved seq=587 s=8 b=388\n2026-12-21T05:00:49Z INFO runner poll empty seq=588 n=4 r=213\n2026-12-21T05:00:49Z INFO slots hb ok seq=589 w=8 rows=581\n2026-12-21T05:00:49Z INFO loader metrics ok seq=590 sh=3 ms=636\n2026-12-21T05:00:49Z INFO runner metrics ok seq=591 sh=6 ms=770\n2026-12-21T05:00:49Z INFO slots poll empty seq=592 n=5 r=377\n2026-12-21T05:00:49Z INFO loader poll empty seq=593 n=7 r=711\n2026-12-21T05:00:49Z INFO runner metrics ok seq=594 sh=8 ms=900\n2026-12-21T05:00:49Z INFO slots hb ok seq=595 w=9 rows=845\n2026-12-21T05:00:49Z INFO loader hb ok seq=596 w=5 rows=184",
-        "timestamp": "2026-12-21T05:00:45Z",
+        "timestamp": null,
         "metadata": {
-          "first_timestamp": "2026-12-21T05:00:45+00:00",
-          "last_timestamp": "2026-12-21T05:00:49+00:00",
           "levels": [
             "INFO"
           ],
@@ -333,10 +307,8 @@
         "source": "files",
         "kind": "log_chunk",
         "content": "2026-12-21T05:00:49Z INFO runner poll empty seq=597 n=5 r=738\n2026-12-21T05:00:49Z INFO slots ckpt saved seq=598 s=4 b=944\n2026-12-21T05:00:49Z INFO loader ckpt saved seq=599 s=2 b=605\n2026-12-21T05:00:50Z INFO runner poll empty seq=600 n=9 r=168\n2026-12-21T05:00:50Z INFO slots poll empty seq=601 n=9 r=229\n2026-12-21T05:00:50Z INFO loader metrics ok seq=602 sh=6 ms=207\n2026-12-21T05:00:50Z INFO runner ckpt saved seq=603 s=1 b=575\n2026-12-21T05:00:50Z INFO slots poll empty seq=604 n=6 r=425\n2026-12-21T05:00:50Z INFO loader metrics ok seq=605 sh=9 ms=716\n2026-12-21T05:00:50Z INFO runner hb ok seq=606 w=1 rows=879\n2026-12-21T05:00:50Z INFO slots metrics ok seq=607 sh=8 ms=741\n2026-12-21T05:00:50Z INFO loader hb ok seq=608 w=1 rows=260\n2026-12-21T05:00:50Z INFO runner ckpt saved seq=609 s=2 b=225\n2026-12-21T05:00:50Z INFO slots hb ok seq=610 w=7 rows=720\n2026-12-21T05:00:50Z INFO loader hb ok seq=611 w=3 rows=747\n2026-12-21T05:00:51Z INFO runner hb ok seq=612 w=6 rows=548\n2026-12-21T05:00:51Z INFO slots poll empty seq=613 n=9 r=367\n2026-12-21T05:00:51Z INFO loader metrics ok seq=614 sh=1 ms=972\n2026-12-21T05:00:51Z INFO runner hb ok seq=615 w=3 rows=305\n2026-12-21T05:00:51Z INFO slots poll empty seq=616 n=9 r=661\n2026-12-21T05:00:51Z INFO loader metrics ok seq=617 sh=9 ms=158\n2026-12-21T05:00:51Z INFO runner ckpt saved seq=618 s=7 b=166\n2026-12-21T05:00:51Z INFO slots poll empty seq=619 n=9 r=33\n2026-12-21T05:00:51Z INFO loader metrics ok seq=620 sh=6 ms=334\n2026-12-21T05:00:51Z INFO runner poll empty seq=621 n=5 r=455\n2026-12-21T05:00:51Z INFO slots hb ok seq=622 w=7 rows=195\n2026-12-21T05:00:51Z INFO loader hb ok seq=623 w=1 rows=150\n2026-12-21T05:00:52Z INFO runner hb ok seq=624 w=4 rows=474\n2026-12-21T05:00:52Z INFO slots poll empty seq=625 n=9 r=284\n2026-12-21T05:00:52Z INFO loader poll empty seq=626 n=6 r=750\n2026-12-21T05:00:52Z INFO runner metrics ok seq=627 sh=8 ms=978\n2026-12-21T05:00:52Z INFO slots hb ok seq=628 w=7 rows=577\n2026-12-21T05:00:52Z INFO loader ckpt saved seq=629 s=5 b=207\n2026-12-21T05:00:52Z INFO runner ckpt saved seq=630 s=7 b=198\n2026-12-21T05:00:52Z INFO slots metrics ok seq=631 sh=5 ms=565\n2026-12-21T05:00:52Z INFO loader poll empty seq=632 n=8 r=247\n2026-12-21T05:00:52Z INFO runner hb ok seq=633 w=4 rows=271\n2026-12-21T05:00:52Z INFO slots poll empty seq=634 n=1 r=373\n2026-12-21T05:00:52Z INFO loader metrics ok seq=635 sh=5 ms=540\n2026-12-21T05:00:53Z INFO runner ckpt saved seq=636 s=6 b=666\n2026-12-21T05:00:53Z INFO slots poll empty seq=637 n=4 r=909\n2026-12-21T05:00:53Z INFO loader poll empty seq=638 n=2 r=741\n2026-12-21T05:00:53Z INFO runner hb ok seq=639 w=5 rows=597\n2026-12-21T05:00:53Z INFO slots poll empty seq=640 n=5 r=948\n2026-12-21T05:00:53Z INFO loader metrics ok seq=641 sh=2 ms=934\n2026-12-21T05:00:53Z INFO runner metrics ok seq=642 sh=7 ms=188\n2026-12-21T05:00:53Z INFO slots poll empty seq=643 n=9 r=372\n2026-12-21T05:00:53Z INFO loader hb ok seq=644 w=9 rows=610\n2026-12-21T05:00:53Z INFO runner hb ok seq=645 w=9 rows=651\n2026-12-21T05:00:53Z INFO slots poll empty seq=646 n=1 r=728",
-        "timestamp": "2026-12-21T05:00:49Z",
+        "timestamp": null,
         "metadata": {
-          "first_timestamp": "2026-12-21T05:00:49+00:00",
-          "last_timestamp": "2026-12-21T05:00:53+00:00",
           "levels": [
             "INFO"
           ],
@@ -349,10 +321,8 @@
         "source": "files",
         "kind": "log_chunk",
         "content": "2026-12-21T05:00:53Z INFO loader poll empty seq=647 n=8 r=621\n2026-12-21T05:00:54Z INFO runner hb ok seq=648 w=2 rows=25\n2026-12-21T05:00:54Z INFO slots ckpt saved seq=649 s=2 b=735\n2026-12-21T05:00:54Z INFO loader hb ok seq=650 w=1 rows=925\n2026-12-21T05:00:54Z INFO runner metrics ok seq=651 sh=7 ms=427\n2026-12-21T05:00:54Z INFO slots hb ok seq=652 w=4 rows=673\n2026-12-21T05:00:54Z INFO loader metrics ok seq=653 sh=3 ms=162\n2026-12-21T05:00:54Z INFO runner hb ok seq=654 w=8 rows=356\n2026-12-21T05:00:54Z INFO slots metrics ok seq=655 sh=2 ms=422\n2026-12-21T05:00:54Z INFO loader ckpt saved seq=656 s=9 b=397\n2026-12-21T05:00:54Z INFO runner metrics ok seq=657 sh=5 ms=842\n2026-12-21T05:00:54Z INFO slots hb ok seq=658 w=4 rows=662\n2026-12-21T05:00:54Z INFO loader poll empty seq=659 n=5 r=146\n2026-12-21T05:00:55Z INFO runner poll empty seq=660 n=3 r=146\n2026-12-21T05:00:55Z INFO slots metrics ok seq=661 sh=3 ms=739\n2026-12-21T05:00:55Z INFO loader poll empty seq=662 n=7 r=396\n2026-12-21T05:00:55Z INFO runner ckpt saved seq=663 s=2 b=433\n2026-12-21T05:00:55Z INFO slots ckpt saved seq=664 s=4 b=817\n2026-12-21T05:00:55Z INFO loader poll empty seq=665 n=6 r=934\n2026-12-21T05:00:55Z INFO runner metrics ok seq=666 sh=8 ms=923\n2026-12-21T05:00:55Z INFO slots metrics ok seq=667 sh=3 ms=632\n2026-12-21T05:00:55Z INFO loader hb ok seq=668 w=5 rows=614\n2026-12-21T05:00:55Z INFO runner ckpt saved seq=669 s=5 b=588\n2026-12-21T05:00:55Z INFO slots metrics ok seq=670 sh=9 ms=71\n2026-12-21T05:00:55Z INFO loader poll empty seq=671 n=5 r=788\n2026-12-21T05:00:56Z INFO runner metrics ok seq=672 sh=7 ms=196\n2026-12-21T05:00:56Z INFO slots ckpt saved seq=673 s=9 b=650\n2026-12-21T05:00:56Z INFO loader poll empty seq=674 n=4 r=568\n2026-12-21T05:00:56Z INFO runner poll empty seq=675 n=6 r=79\n2026-12-21T05:00:56Z INFO slots poll empty seq=676 n=1 r=967\n2026-12-21T05:00:56Z INFO loader hb ok seq=677 w=8 rows=963\n2026-12-21T05:00:56Z INFO runner poll empty seq=678 n=6 r=87\n2026-12-21T05:00:56Z INFO slots ckpt saved seq=679 s=1 b=531\n2026-12-21T05:00:56Z INFO loader poll empty seq=680 n=3 r=517\n2026-12-21T05:00:56Z INFO runner metrics ok seq=681 sh=6 ms=554\n2026-12-21T05:00:56Z INFO slots hb ok seq=682 w=6 rows=361\n2026-12-21T05:00:56Z INFO loader metrics ok seq=683 sh=1 ms=406\n2026-12-21T05:00:57Z INFO runner poll empty seq=684 n=8 r=531\n2026-12-21T05:00:57Z INFO slots ckpt saved seq=685 s=1 b=713\n2026-12-21T05:00:57Z INFO loader hb ok seq=686 w=5 rows=52\n2026-12-21T05:00:57Z INFO runner hb ok seq=687 w=7 rows=759\n2026-12-21T05:00:57Z INFO slots metrics ok seq=688 sh=1 ms=461\n2026-12-21T05:00:57Z INFO loader poll empty seq=689 n=2 r=492\n2026-12-21T05:00:57Z INFO runner hb ok seq=690 w=4 rows=817\n2026-12-21T05:00:57Z INFO slots metrics ok seq=691 sh=6 ms=430\n2026-12-21T05:00:57Z INFO loader metrics ok seq=692 sh=3 ms=532\n2026-12-21T05:00:57Z INFO runner poll empty seq=693 n=4 r=701\n2026-12-21T05:00:57Z INFO slots poll empty seq=694 n=2 r=809\n2026-12-21T05:00:57Z INFO loader poll empty seq=695 n=4 r=495\n2026-12-21T05:00:58Z INFO runner ckpt saved seq=696 s=5 b=720",
-        "timestamp": "2026-12-21T05:00:53Z",
+        "timestamp": null,
         "metadata": {
-          "first_timestamp": "2026-12-21T05:00:53+00:00",
-          "last_timestamp": "2026-12-21T05:00:58+00:00",
           "levels": [
             "INFO"
           ],
@@ -365,10 +335,8 @@
         "source": "files",
         "kind": "log_chunk",
         "content": "2026-12-21T05:00:58Z INFO slots poll empty seq=697 n=1 r=321\n2026-12-21T05:00:58Z INFO loader poll empty seq=698 n=8 r=907\n2026-12-21T05:00:58Z INFO runner ckpt saved seq=699 s=2 b=42\n2026-12-21T05:00:58Z INFO slots hb ok seq=700 w=9 rows=229\n2026-12-21T05:00:58Z INFO loader hb ok seq=701 w=9 rows=63\n2026-12-21T05:00:58Z INFO runner hb ok seq=702 w=3 rows=411\n2026-12-21T05:00:58Z INFO slots poll empty seq=703 n=5 r=238\n2026-12-21T05:00:58Z INFO loader poll empty seq=704 n=7 r=408\n2026-12-21T05:00:58Z INFO runner hb ok seq=705 w=8 rows=220\n2026-12-21T05:00:58Z INFO slots ckpt saved seq=706 s=5 b=481\n2026-12-21T05:00:58Z INFO loader metrics ok seq=707 sh=5 ms=850\n2026-12-21T05:00:59Z INFO runner poll empty seq=708 n=4 r=172\n2026-12-21T05:00:59Z INFO slots metrics ok seq=709 sh=2 ms=358\n2026-12-21T05:00:59Z INFO loader hb ok seq=710 w=4 rows=927\n2026-12-21T05:00:59Z INFO runner ckpt saved seq=711 s=5 b=29\n2026-12-21T05:00:59Z INFO slots ckpt saved seq=712 s=8 b=513\n2026-12-21T05:00:59Z INFO loader hb ok seq=713 w=2 rows=440\n2026-12-21T05:00:59Z INFO runner hb ok seq=714 w=2 rows=532\n2026-12-21T05:00:59Z INFO slots ckpt saved seq=715 s=8 b=101\n2026-12-21T05:00:59Z INFO loader hb ok seq=716 w=1 rows=436\n2026-12-21T05:00:59Z INFO runner poll empty seq=717 n=6 r=976\n2026-12-21T05:00:59Z INFO slots poll empty seq=718 n=1 r=437\n2026-12-21T05:00:59Z INFO loader poll empty seq=719 n=3 r=90\n2026-12-21T05:01:00Z INFO runner hb ok seq=720 w=1 rows=974\n2026-12-21T05:01:00Z INFO slots poll empty seq=721 n=1 r=416\n2026-12-21T05:01:00Z INFO loader hb ok seq=722 w=5 rows=96\n2026-12-21T05:01:00Z INFO runner poll empty seq=723 n=6 r=806\n2026-12-21T05:01:00Z INFO slots metrics ok seq=724 sh=5 ms=585\n2026-12-21T05:01:00Z INFO loader ckpt saved seq=725 s=8 b=981\n2026-12-21T05:01:00Z INFO runner ckpt saved seq=726 s=9 b=202\n2026-12-21T05:01:00Z INFO slots poll empty seq=727 n=9 r=276\n2026-12-21T05:01:00Z INFO loader poll empty seq=728 n=3 r=719\n2026-12-21T05:01:00Z INFO runner hb ok seq=729 w=6 rows=863\n2026-12-21T05:01:00Z INFO slots ckpt saved seq=730 s=3 b=159\n2026-12-21T05:01:00Z INFO loader ckpt saved seq=731 s=6 b=13\n2026-12-21T05:01:01Z INFO runner poll empty seq=732 n=8 r=947\n2026-12-21T05:01:01Z INFO slots poll empty seq=733 n=7 r=328\n2026-12-21T05:01:01Z INFO loader poll empty seq=734 n=8 r=799\n2026-12-21T05:01:01Z INFO runner ckpt saved seq=735 s=6 b=310\n2026-12-21T05:01:01Z INFO slots poll empty seq=736 n=8 r=548\n2026-12-21T05:01:01Z INFO loader metrics ok seq=737 sh=7 ms=385\n2026-12-21T05:01:01Z INFO runner hb ok seq=738 w=8 rows=733\n2026-12-21T05:01:01Z INFO slots metrics ok seq=739 sh=4 ms=381\n2026-12-21T05:01:01Z INFO loader ckpt saved seq=740 s=7 b=433\n2026-12-21T05:01:01Z INFO runner poll empty seq=741 n=9 r=181\n2026-12-21T05:01:01Z INFO slots ckpt saved seq=742 s=8 b=833\n2026-12-21T05:01:01Z INFO loader hb ok seq=743 w=3 rows=943\n2026-12-21T05:01:02Z INFO runner ckpt saved seq=744 s=7 b=173\n2026-12-21T05:01:02Z INFO slots poll empty seq=745 n=7 r=101\n2026-12-21T05:01:02Z INFO loader ckpt saved seq=746 s=3 b=631",
-        "timestamp": "2026-12-21T05:00:58Z",
+        "timestamp": null,
         "metadata": {
-          "first_timestamp": "2026-12-21T05:00:58+00:00",
-          "last_timestamp": "2026-12-21T05:01:02+00:00",
           "levels": [
             "INFO"
           ],
@@ -381,10 +349,8 @@
         "source": "files",
         "kind": "log_chunk",
         "content": "2026-12-21T05:01:02Z INFO runner ckpt saved seq=747 s=8 b=957\n2026-12-21T05:01:02Z INFO slots poll empty seq=748 n=6 r=888\n2026-12-21T05:01:02Z INFO loader ckpt saved seq=749 s=4 b=728\n2026-12-21T05:01:02Z INFO runner metrics ok seq=750 sh=4 ms=243\n2026-12-21T05:01:02Z INFO slots metrics ok seq=751 sh=3 ms=448\n2026-12-21T05:01:02Z INFO loader poll empty seq=752 n=9 r=865\n2026-12-21T05:01:02Z INFO runner poll empty seq=753 n=4 r=180\n2026-12-21T05:01:02Z INFO slots poll empty seq=754 n=8 r=987\n2026-12-21T05:01:02Z INFO loader poll empty seq=755 n=9 r=232\n2026-12-21T05:01:03Z INFO runner ckpt saved seq=756 s=2 b=56\n2026-12-21T05:01:03Z INFO slots poll empty seq=757 n=7 r=322\n2026-12-21T05:01:03Z INFO loader hb ok seq=758 w=5 rows=173\n2026-12-21T05:01:03Z INFO runner hb ok seq=759 w=7 rows=305\n2026-12-21T05:01:03Z INFO slots ckpt saved seq=760 s=4 b=440\n2026-12-21T05:01:03Z INFO loader hb ok seq=761 w=2 rows=661\n2026-12-21T05:01:03Z INFO runner hb ok seq=762 w=1 rows=370\n2026-12-21T05:01:03Z INFO slots ckpt saved seq=763 s=9 b=119\n2026-12-21T05:01:03Z INFO loader ckpt saved seq=764 s=9 b=555\n2026-12-21T05:01:03Z INFO runner hb ok seq=765 w=5 rows=431\n2026-12-21T05:01:03Z INFO slots ckpt saved seq=766 s=8 b=674\n2026-12-21T05:01:03Z INFO loader ckpt saved seq=767 s=2 b=207\n2026-12-21T05:01:04Z INFO runner poll empty seq=768 n=4 r=816\n2026-12-21T05:01:04Z INFO slots poll empty seq=769 n=2 r=147\n2026-12-21T05:01:04Z INFO loader poll empty seq=770 n=6 r=613\n2026-12-21T05:01:04Z INFO runner ckpt saved seq=771 s=3 b=714\n2026-12-21T05:01:04Z INFO slots metrics ok seq=772 sh=9 ms=758\n2026-12-21T05:01:04Z INFO loader hb ok seq=773 w=8 rows=822\n2026-12-21T05:01:04Z INFO runner poll empty seq=774 n=7 r=659\n2026-12-21T05:01:04Z INFO slots metrics ok seq=775 sh=1 ms=895\n2026-12-21T05:01:04Z INFO loader poll empty seq=776 n=8 r=875\n2026-12-21T05:01:04Z INFO runner ckpt saved seq=777 s=6 b=989\n2026-12-21T05:01:04Z INFO slots metrics ok seq=778 sh=6 ms=309\n2026-12-21T05:01:04Z INFO loader hb ok seq=779 w=8 rows=523\n2026-12-21T05:01:05Z INFO runner hb ok seq=780 w=3 rows=635\n2026-12-21T05:01:05Z INFO slots ckpt saved seq=781 s=1 b=891\n2026-12-21T05:01:05Z INFO loader hb ok seq=782 w=9 rows=769\n2026-12-21T05:01:05Z INFO runner poll empty seq=783 n=2 r=670\n2026-12-21T05:01:05Z INFO slots poll empty seq=784 n=8 r=132\n2026-12-21T05:01:05Z INFO loader metrics ok seq=785 sh=5 ms=418\n2026-12-21T05:01:05Z INFO runner poll empty seq=786 n=1 r=199\n2026-12-21T05:01:05Z INFO slots metrics ok seq=787 sh=2 ms=450\n2026-12-21T05:01:05Z INFO loader poll empty seq=788 n=7 r=276\n2026-12-21T05:01:05Z INFO runner ckpt saved seq=789 s=3 b=543\n2026-12-21T05:01:05Z INFO slots ckpt saved seq=790 s=7 b=553\n2026-12-21T05:01:05Z INFO loader poll empty seq=791 n=8 r=408\n2026-12-21T05:01:06Z INFO runner hb ok seq=792 w=9 rows=782\n2026-12-21T05:01:06Z INFO slots metrics ok seq=793 sh=5 ms=166\n2026-12-21T05:01:06Z INFO loader metrics ok seq=794 sh=5 ms=621\n2026-12-21T05:01:06Z INFO runner hb ok seq=795 w=4 rows=183\n2026-12-21T05:01:06Z INFO slots metrics ok seq=796 sh=7 ms=143",
-        "timestamp": "2026-12-21T05:01:02Z",
+        "timestamp": null,
         "metadata": {
-          "first_timestamp": "2026-12-21T05:01:02+00:00",
-          "last_timestamp": "2026-12-21T05:01:06+00:00",
           "levels": [
             "INFO"
           ],
@@ -397,10 +363,8 @@
         "source": "files",
         "kind": "log_chunk",
         "content": "2026-12-21T05:01:06Z INFO loader ckpt saved seq=797 s=7 b=667\n2026-12-21T05:01:06Z INFO runner hb ok seq=798 w=3 rows=228\n2026-12-21T05:01:06Z INFO slots ckpt saved seq=799 s=1 b=169\n2026-12-21T05:01:06Z INFO loader hb ok seq=800 w=2 rows=238\n2026-12-21T05:01:06Z INFO runner metrics ok seq=801 sh=2 ms=114\n2026-12-21T05:01:06Z INFO slots metrics ok seq=802 sh=2 ms=268\n2026-12-21T05:01:06Z INFO loader ckpt saved seq=803 s=2 b=869\n2026-12-21T05:01:07Z INFO runner hb ok seq=804 w=9 rows=48\n2026-12-21T05:01:07Z INFO slots hb ok seq=805 w=6 rows=125\n2026-12-21T05:01:07Z INFO loader poll empty seq=806 n=1 r=457\n2026-12-21T05:01:07Z INFO runner metrics ok seq=807 sh=9 ms=398\n2026-12-21T05:01:07Z INFO slots poll empty seq=808 n=1 r=13\n2026-12-21T05:01:07Z INFO loader metrics ok seq=809 sh=3 ms=191\n2026-12-21T05:01:07Z INFO runner poll empty seq=810 n=2 r=506\n2026-12-21T05:01:07Z INFO slots ckpt saved seq=811 s=9 b=980\n2026-12-21T05:01:07Z INFO loader ckpt saved seq=812 s=3 b=95\n2026-12-21T05:01:07Z INFO runner ckpt saved seq=813 s=7 b=671\n2026-12-21T05:01:07Z INFO slots ckpt saved seq=814 s=5 b=925\n2026-12-21T05:01:07Z INFO loader poll empty seq=815 n=2 r=834\n2026-12-21T05:01:08Z INFO runner metrics ok seq=816 sh=3 ms=708\n2026-12-21T05:01:08Z INFO slots poll empty seq=817 n=5 r=827\n2026-12-21T05:01:08Z INFO loader hb ok seq=818 w=7 rows=399\n2026-12-21T05:01:08Z INFO runner hb ok seq=819 w=5 rows=359\n2026-12-21T05:01:08Z INFO slots hb ok seq=820 w=1 rows=581\n2026-12-21T05:01:08Z INFO loader ckpt saved seq=821 s=7 b=960\n2026-12-21T05:01:08Z INFO runner metrics ok seq=822 sh=9 ms=850\n2026-12-21T05:01:08Z INFO slots hb ok seq=823 w=7 rows=26\n2026-12-21T05:01:08Z INFO loader ckpt saved seq=824 s=7 b=214\n2026-12-21T05:01:08Z INFO runner hb ok seq=825 w=1 rows=193\n2026-12-21T05:01:08Z INFO slots metrics ok seq=826 sh=2 ms=796\n2026-12-21T05:01:08Z INFO loader poll empty seq=827 n=3 r=688\n2026-12-21T05:01:09Z INFO runner poll empty seq=828 n=4 r=791\n2026-12-21T05:01:09Z INFO slots poll empty seq=829 n=7 r=516\n2026-12-21T05:01:09Z INFO loader ckpt saved seq=830 s=7 b=628\n2026-12-21T05:01:09Z INFO runner metrics ok seq=831 sh=3 ms=839\n2026-12-21T05:01:09Z INFO slots metrics ok seq=832 sh=6 ms=632\n2026-12-21T05:01:09Z INFO loader poll empty seq=833 n=2 r=690\n2026-12-21T05:01:09Z INFO runner ckpt saved seq=834 s=5 b=857\n2026-12-21T05:01:09Z INFO slots metrics ok seq=835 sh=4 ms=757\n2026-12-21T05:01:09Z INFO loader hb ok seq=836 w=1 rows=784\n2026-12-21T05:01:09Z INFO runner hb ok seq=837 w=7 rows=812\n2026-12-21T05:01:09Z INFO slots ckpt saved seq=838 s=5 b=633\n2026-12-21T05:01:09Z INFO loader metrics ok seq=839 sh=9 ms=402\n2026-12-21T05:01:10Z INFO runner poll empty seq=840 n=8 r=117\n2026-12-21T05:01:10Z INFO slots hb ok seq=841 w=1 rows=120\n2026-12-21T05:01:10Z INFO loader hb ok seq=842 w=9 rows=748\n2026-12-21T05:01:10Z INFO runner hb ok seq=843 w=9 rows=915\n2026-12-21T05:01:10Z INFO slots metrics ok seq=844 sh=3 ms=668\n2026-12-21T05:01:10Z INFO loader hb ok seq=845 w=6 rows=376\n2026-12-21T05:01:10Z INFO runner ckpt saved seq=846 s=4 b=235",
-        "timestamp": "2026-12-21T05:01:06Z",
+        "timestamp": null,
         "metadata": {
-          "first_timestamp": "2026-12-21T05:01:06+00:00",
-          "last_timestamp": "2026-12-21T05:01:10+00:00",
           "levels": [
             "INFO"
           ],
@@ -413,10 +377,8 @@
         "source": "files",
         "kind": "log_chunk",
         "content": "2026-12-21T05:01:10Z INFO slots ckpt saved seq=847 s=6 b=633\n2026-12-21T05:01:10Z INFO loader metrics ok seq=848 sh=4 ms=200\n2026-12-21T05:01:10Z INFO runner ckpt saved seq=849 s=4 b=293\n2026-12-21T05:01:10Z INFO slots poll empty seq=850 n=5 r=711\n2026-12-21T05:01:10Z INFO loader ckpt saved seq=851 s=9 b=475\n2026-12-21T05:01:11Z INFO runner metrics ok seq=852 sh=5 ms=778\n2026-12-21T05:01:11Z INFO slots metrics ok seq=853 sh=3 ms=282\n2026-12-21T05:01:11Z INFO loader metrics ok seq=854 sh=3 ms=178\n2026-12-21T05:01:11Z INFO runner poll empty seq=855 n=1 r=443\n2026-12-21T05:01:11Z INFO slots ckpt saved seq=856 s=1 b=504\n2026-12-21T05:01:11Z INFO loader ckpt saved seq=857 s=2 b=338\n2026-12-21T05:01:11Z INFO runner poll empty seq=858 n=3 r=923\n2026-12-21T05:01:11Z INFO slots poll empty seq=859 n=1 r=503\n2026-12-21T05:01:11Z INFO loader metrics ok seq=860 sh=4 ms=686\n2026-12-21T05:01:11Z INFO runner ckpt saved seq=861 s=9 b=321\n2026-12-21T05:01:11Z INFO slots metrics ok seq=862 sh=9 ms=845\n2026-12-21T05:01:11Z INFO loader poll empty seq=863 n=9 r=532\n2026-12-21T05:01:12Z INFO runner poll empty seq=864 n=7 r=165\n2026-12-21T05:01:12Z INFO slots metrics ok seq=865 sh=2 ms=951\n2026-12-21T05:01:12Z INFO loader hb ok seq=866 w=3 rows=786\n2026-12-21T05:01:12Z INFO runner metrics ok seq=867 sh=3 ms=553\n2026-12-21T05:01:12Z INFO slots hb ok seq=868 w=2 rows=301\n2026-12-21T05:01:12Z INFO loader hb ok seq=869 w=5 rows=410\n2026-12-21T05:01:12Z INFO runner ckpt saved seq=870 s=7 b=606\n2026-12-21T05:01:12Z INFO slots hb ok seq=871 w=1 rows=201\n2026-12-21T05:01:12Z INFO loader metrics ok seq=872 sh=8 ms=333\n2026-12-21T05:01:12Z INFO runner ckpt saved seq=873 s=6 b=163\n2026-12-21T05:01:12Z INFO slots metrics ok seq=874 sh=6 ms=861\n2026-12-21T05:01:12Z INFO loader hb ok seq=875 w=6 rows=312\n2026-12-21T05:01:13Z INFO runner ckpt saved seq=876 s=9 b=437\n2026-12-21T05:01:13Z INFO slots poll empty seq=877 n=1 r=878\n2026-12-21T05:01:13Z INFO loader hb ok seq=878 w=5 rows=416\n2026-12-21T05:01:13Z INFO runner poll empty seq=879 n=6 r=356\n2026-12-21T05:01:13Z INFO slots poll empty seq=880 n=7 r=541\n2026-12-21T05:01:13Z INFO loader metrics ok seq=881 sh=5 ms=269\n2026-12-21T05:01:13Z INFO runner hb ok seq=882 w=6 rows=582\n2026-12-21T05:01:13Z INFO slots poll empty seq=883 n=5 r=372\n2026-12-21T05:01:13Z INFO loader ckpt saved seq=884 s=7 b=563\n2026-12-21T05:01:13Z INFO runner hb ok seq=885 w=9 rows=285\n2026-12-21T05:01:13Z INFO slots metrics ok seq=886 sh=8 ms=285\n2026-12-21T05:01:13Z INFO loader poll empty seq=887 n=7 r=795\n2026-12-21T05:01:14Z INFO runner hb ok seq=888 w=6 rows=163\n2026-12-21T05:01:14Z INFO slots ckpt saved seq=889 s=6 b=977\n2026-12-21T05:01:14Z INFO loader hb ok seq=890 w=9 rows=244\n2026-12-21T05:01:14Z INFO runner ckpt saved seq=891 s=5 b=381\n2026-12-21T05:01:14Z INFO slots hb ok seq=892 w=4 rows=331\n2026-12-21T05:01:14Z INFO loader hb ok seq=893 w=4 rows=938\n2026-12-21T05:01:14Z INFO runner poll empty seq=894 n=2 r=842\n2026-12-21T05:01:14Z INFO slots hb ok seq=895 w=3 rows=408\n2026-12-21T05:01:14Z INFO loader ckpt saved seq=896 s=9 b=678",
-        "timestamp": "2026-12-21T05:01:10Z",
+        "timestamp": null,
         "metadata": {
-          "first_timestamp": "2026-12-21T05:01:10+00:00",
-          "last_timestamp": "2026-12-21T05:01:14+00:00",
           "levels": [
             "INFO"
           ],
@@ -429,10 +391,8 @@
         "source": "files",
         "kind": "log_chunk",
         "content": "2026-12-21T05:01:14Z INFO runner ckpt saved seq=897 s=3 b=262\n2026-12-21T05:01:14Z INFO slots hb ok seq=898 w=7 rows=697\n2026-12-21T05:01:14Z INFO loader metrics ok seq=899 sh=3 ms=245\n2026-12-21T05:01:15Z INFO runner poll empty seq=900 n=7 r=624\n2026-12-21T05:01:15Z INFO slots hb ok seq=901 w=2 rows=795\n2026-12-21T05:01:15Z INFO loader ckpt saved seq=902 s=3 b=122\n2026-12-21T05:01:15Z INFO runner poll empty seq=903 n=4 r=577\n2026-12-21T05:01:15Z INFO slots poll empty seq=904 n=6 r=683\n2026-12-21T05:01:15Z INFO loader metrics ok seq=905 sh=2 ms=373\n2026-12-21T05:01:15Z INFO runner poll empty seq=906 n=3 r=199\n2026-12-21T05:01:15Z INFO slots poll empty seq=907 n=8 r=761\n2026-12-21T05:01:15Z INFO loader hb ok seq=908 w=6 rows=824\n2026-12-21T05:01:15Z INFO runner poll empty seq=909 n=6 r=909\n2026-12-21T05:01:15Z INFO slots poll empty seq=910 n=1 r=250\n2026-12-21T05:01:15Z INFO loader poll empty seq=911 n=7 r=567\n2026-12-21T05:01:16Z INFO runner ckpt saved seq=912 s=8 b=941\n2026-12-21T05:01:16Z INFO slots ckpt saved seq=913 s=7 b=494\n2026-12-21T05:01:16Z INFO loader hb ok seq=914 w=9 rows=284\n2026-12-21T05:01:16Z INFO runner poll empty seq=915 n=5 r=738\n2026-12-21T05:01:16Z INFO slots ckpt saved seq=916 s=1 b=49\n2026-12-21T05:01:16Z INFO loader metrics ok seq=917 sh=5 ms=402\n2026-12-21T05:01:16Z INFO runner poll empty seq=918 n=3 r=579\n2026-12-21T05:01:16Z INFO slots metrics ok seq=919 sh=2 ms=818\n2026-12-21T05:01:16Z INFO loader hb ok seq=920 w=8 rows=538\n2026-12-21T05:01:16Z INFO runner ckpt saved seq=921 s=5 b=842\n2026-12-21T05:01:16Z INFO slots hb ok seq=922 w=4 rows=724\n2026-12-21T05:01:16Z INFO loader hb ok seq=923 w=3 rows=927\n2026-12-21T05:01:17Z INFO runner metrics ok seq=924 sh=2 ms=763\n2026-12-21T05:01:17Z INFO slots ckpt saved seq=925 s=7 b=33\n2026-12-21T05:01:17Z INFO loader poll empty seq=926 n=7 r=607\n2026-12-21T05:01:17Z INFO runner ckpt saved seq=927 s=9 b=160\n2026-12-21T05:01:17Z INFO slots hb ok seq=928 w=2 rows=280\n2026-12-21T05:01:17Z INFO loader poll empty seq=929 n=1 r=609\n2026-12-21T05:01:17Z INFO runner ckpt saved seq=930 s=9 b=74\n2026-12-21T05:01:17Z INFO slots hb ok seq=931 w=4 rows=755\n2026-12-21T05:01:17Z INFO loader metrics ok seq=932 sh=5 ms=348\n2026-12-21T05:01:17Z INFO runner metrics ok seq=933 sh=6 ms=737\n2026-12-21T05:01:17Z INFO slots ckpt saved seq=934 s=5 b=558\n2026-12-21T05:01:17Z INFO loader ckpt saved seq=935 s=8 b=437\n2026-12-21T05:01:18Z INFO runner ckpt saved seq=936 s=9 b=488\n2026-12-21T05:01:18Z INFO slots hb ok seq=937 w=3 rows=919\n2026-12-21T05:01:18Z INFO loader ckpt saved seq=938 s=9 b=696\n2026-12-21T05:01:18Z INFO runner ckpt saved seq=939 s=1 b=272\n2026-12-21T05:01:18Z INFO slots poll empty seq=940 n=7 r=684\n2026-12-21T05:01:18Z INFO loader poll empty seq=941 n=4 r=439\n2026-12-21T05:01:18Z INFO runner metrics ok seq=942 sh=9 ms=382\n2026-12-21T05:01:18Z INFO slots ckpt saved seq=943 s=7 b=757\n2026-12-21T05:01:18Z INFO loader metrics ok seq=944 sh=7 ms=681\n2026-12-21T05:01:18Z INFO runner poll empty seq=945 n=2 r=292\n2026-12-21T05:01:18Z INFO slots ckpt saved seq=946 s=4 b=318",
-        "timestamp": "2026-12-21T05:01:14Z",
+        "timestamp": null,
         "metadata": {
-          "first_timestamp": "2026-12-21T05:01:14+00:00",
-          "last_timestamp": "2026-12-21T05:01:18+00:00",
           "levels": [
             "INFO"
           ],
@@ -445,10 +405,8 @@
         "source": "files",
         "kind": "log_chunk",
         "content": "2026-12-21T05:01:18Z INFO loader ckpt saved seq=947 s=4 b=846\n2026-12-21T05:01:19Z INFO runner poll empty seq=948 n=6 r=286\n2026-12-21T05:01:19Z INFO slots ckpt saved seq=949 s=9 b=702\n2026-12-21T05:01:19Z INFO loader metrics ok seq=950 sh=5 ms=750\n2026-12-21T05:01:19Z INFO runner metrics ok seq=951 sh=6 ms=783\n2026-12-21T05:01:19Z INFO slots hb ok seq=952 w=3 rows=673\n2026-12-21T05:01:19Z INFO loader metrics ok seq=953 sh=7 ms=100\n2026-12-21T05:01:19Z INFO runner metrics ok seq=954 sh=8 ms=304\n2026-12-21T05:01:19Z INFO slots hb ok seq=955 w=2 rows=178\n2026-12-21T05:01:19Z INFO loader metrics ok seq=956 sh=5 ms=479\n2026-12-21T05:01:19Z INFO runner poll empty seq=957 n=6 r=608\n2026-12-21T05:01:19Z INFO slots ckpt saved seq=958 s=8 b=336\n2026-12-21T05:01:19Z INFO loader ckpt saved seq=959 s=6 b=910\n2026-12-21T05:01:20Z INFO runner metrics ok seq=960 sh=2 ms=547\n2026-12-21T05:01:20Z INFO slots hb ok seq=961 w=3 rows=18\n2026-12-21T05:01:20Z INFO loader hb ok seq=962 w=6 rows=997\n2026-12-21T05:01:20Z INFO runner poll empty seq=963 n=4 r=995\n2026-12-21T05:01:20Z INFO slots metrics ok seq=964 sh=9 ms=575\n2026-12-21T05:01:20Z INFO loader hb ok seq=965 w=9 rows=982\n2026-12-21T05:01:20Z INFO runner ckpt saved seq=966 s=9 b=349\n2026-12-21T05:01:20Z INFO slots hb ok seq=967 w=4 rows=996\n2026-12-21T05:01:20Z INFO loader poll empty seq=968 n=1 r=488\n2026-12-21T05:01:20Z INFO runner hb ok seq=969 w=1 rows=564\n2026-12-21T05:01:20Z INFO slots metrics ok seq=970 sh=1 ms=167\n2026-12-21T05:01:20Z INFO loader metrics ok seq=971 sh=4 ms=123\n2026-12-21T05:01:21Z INFO runner hb ok seq=972 w=2 rows=871\n2026-12-21T05:01:21Z INFO slots hb ok seq=973 w=2 rows=376\n2026-12-21T05:01:21Z INFO loader hb ok seq=974 w=4 rows=833\n2026-12-21T05:01:21Z INFO runner poll empty seq=975 n=5 r=193\n2026-12-21T05:01:21Z INFO slots hb ok seq=976 w=6 rows=142\n2026-12-21T05:01:21Z INFO loader poll empty seq=977 n=1 r=910\n2026-12-21T05:01:21Z INFO runner metrics ok seq=978 sh=1 ms=329\n2026-12-21T05:01:21Z INFO slots hb ok seq=979 w=6 rows=953\n2026-12-21T05:01:21Z INFO loader ckpt saved seq=980 s=4 b=60\n2026-12-21T05:01:21Z INFO runner hb ok seq=981 w=6 rows=207\n2026-12-21T05:01:21Z INFO slots ckpt saved seq=982 s=1 b=326\n2026-12-21T05:01:21Z INFO loader ckpt saved seq=983 s=3 b=966\n2026-12-21T05:01:22Z INFO runner poll empty seq=984 n=3 r=469\n2026-12-21T05:01:22Z INFO slots hb ok seq=985 w=2 rows=364\n2026-12-21T05:01:22Z INFO loader metrics ok seq=986 sh=8 ms=496\n2026-12-21T05:01:22Z INFO runner metrics ok seq=987 sh=9 ms=734\n2026-12-21T05:01:22Z INFO slots poll empty seq=988 n=5 r=285\n2026-12-21T05:01:22Z INFO loader hb ok seq=989 w=2 rows=68\n2026-12-21T05:01:22Z INFO runner metrics ok seq=990 sh=9 ms=987\n2026-12-21T05:01:22Z INFO slots poll empty seq=991 n=7 r=480\n2026-12-21T05:01:22Z INFO loader poll empty seq=992 n=2 r=427\n2026-12-21T05:01:22Z INFO runner ckpt saved seq=993 s=7 b=403\n2026-12-21T05:01:22Z INFO slots metrics ok seq=994 sh=8 ms=388\n2026-12-21T05:01:22Z INFO loader poll empty seq=995 n=7 r=87\n2026-12-21T05:01:23Z INFO runner metrics ok seq=996 sh=8 ms=184",
-        "timestamp": "2026-12-21T05:01:18Z",
+        "timestamp": null,
         "metadata": {
-          "first_timestamp": "2026-12-21T05:01:18+00:00",
-          "last_timestamp": "2026-12-21T05:01:23+00:00",
           "levels": [
             "INFO"
           ],
@@ -461,10 +419,8 @@
         "source": "files",
         "kind": "log_chunk",
         "content": "2026-12-21T05:01:23Z INFO slots ckpt saved seq=997 s=9 b=336\n2026-12-21T05:01:23Z INFO loader poll empty seq=998 n=1 r=574\n2026-12-21T05:01:23Z INFO runner hb ok seq=999 w=3 rows=45\n2026-12-21T05:01:23Z INFO slots poll empty seq=1000 n=2 r=474\n2026-12-21T05:01:23Z INFO loader hb ok seq=1001 w=5 rows=178\n2026-12-21T05:01:23Z INFO runner ckpt saved seq=1002 s=7 b=281\n2026-12-21T05:01:23Z INFO slots hb ok seq=1003 w=7 rows=574\n2026-12-21T05:01:23Z INFO loader ckpt saved seq=1004 s=6 b=495\n2026-12-21T05:01:23Z INFO runner metrics ok seq=1005 sh=9 ms=861\n2026-12-21T05:01:23Z INFO slots metrics ok seq=1006 sh=6 ms=578\n2026-12-21T05:01:23Z INFO loader metrics ok seq=1007 sh=5 ms=57\n2026-12-21T05:01:24Z INFO runner hb ok seq=1008 w=3 rows=284\n2026-12-21T05:01:24Z INFO slots hb ok seq=1009 w=6 rows=133\n2026-12-21T05:01:24Z INFO loader metrics ok seq=1010 sh=9 ms=493\n2026-12-21T05:01:24Z INFO runner ckpt saved seq=1011 s=6 b=620\n2026-12-21T05:01:24Z INFO slots ckpt saved seq=1012 s=6 b=815\n2026-12-21T05:01:24Z INFO loader metrics ok seq=1013 sh=4 ms=770\n2026-12-21T05:01:24Z INFO runner poll empty seq=1014 n=5 r=110\n2026-12-21T05:01:24Z INFO slots hb ok seq=1015 w=1 rows=651\n2026-12-21T05:01:24Z INFO loader ckpt saved seq=1016 s=1 b=71\n2026-12-21T05:01:24Z INFO runner poll empty seq=1017 n=9 r=725\n2026-12-21T05:01:24Z INFO slots poll empty seq=1018 n=2 r=891\n2026-12-21T05:01:24Z INFO loader ckpt saved seq=1019 s=3 b=970\n2026-12-21T05:01:25Z INFO runner hb ok seq=1020 w=5 rows=695\n2026-12-21T05:01:25Z INFO slots hb ok seq=1021 w=6 rows=557\n2026-12-21T05:01:25Z INFO loader ckpt saved seq=1022 s=4 b=745\n2026-12-21T05:01:25Z INFO runner metrics ok seq=1023 sh=7 ms=337\n2026-12-21T05:01:25Z INFO slots metrics ok seq=1024 sh=2 ms=194\n2026-12-21T05:01:25Z INFO loader poll empty seq=1025 n=5 r=404\n2026-12-21T05:01:25Z INFO runner hb ok seq=1026 w=5 rows=939\n2026-12-21T05:01:25Z INFO slots poll empty seq=1027 n=7 r=284\n2026-12-21T05:01:25Z INFO loader poll empty seq=1028 n=7 r=761\n2026-12-21T05:01:25Z INFO runner ckpt saved seq=1029 s=1 b=792\n2026-12-21T05:01:25Z INFO slots metrics ok seq=1030 sh=7 ms=273\n2026-12-21T05:01:25Z INFO loader hb ok seq=1031 w=7 rows=950\n2026-12-21T05:01:26Z INFO runner ckpt saved seq=1032 s=8 b=447\n2026-12-21T05:01:26Z INFO slots metrics ok seq=1033 sh=6 ms=336\n2026-12-21T05:01:26Z INFO loader metrics ok seq=1034 sh=9 ms=900\n2026-12-21T05:01:26Z INFO runner metrics ok seq=1035 sh=8 ms=77\n2026-12-21T05:01:26Z INFO slots metrics ok seq=1036 sh=6 ms=698\n2026-12-21T05:01:26Z INFO loader metrics ok seq=1037 sh=7 ms=76\n2026-12-21T05:01:26Z INFO runner poll empty seq=1038 n=7 r=930\n2026-12-21T05:01:26Z INFO slots poll empty seq=1039 n=6 r=731\n2026-12-21T05:01:26Z INFO loader poll empty seq=1040 n=1 r=411\n2026-12-21T05:01:26Z INFO runner poll empty seq=1041 n=6 r=520\n2026-12-21T05:01:26Z INFO slots metrics ok seq=1042 sh=6 ms=32\n2026-12-21T05:01:26Z INFO loader hb ok seq=1043 w=2 rows=529\n2026-12-21T05:01:27Z INFO runner ckpt saved seq=1044 s=6 b=971\n2026-12-21T05:01:27Z INFO slots metrics ok seq=1045 sh=1 ms=873\n2026-12-21T05:01:27Z INFO loader hb ok seq=1046 w=5 rows=485",
-        "timestamp": "2026-12-21T05:01:23Z",
+        "timestamp": null,
         "metadata": {
-          "first_timestamp": "2026-12-21T05:01:23+00:00",
-          "last_timestamp": "2026-12-21T05:01:27+00:00",
           "levels": [
             "INFO"
           ],
@@ -477,10 +433,8 @@
         "source": "files",
         "kind": "log_chunk",
         "content": "2026-12-21T05:01:27Z INFO runner hb ok seq=1047 w=6 rows=23\n2026-12-21T05:01:27Z INFO slots poll empty seq=1048 n=4 r=639\n2026-12-21T05:01:27Z INFO loader hb ok seq=1049 w=8 rows=837\n2026-12-21T05:01:27Z INFO runner metrics ok seq=1050 sh=2 ms=654\n2026-12-21T05:01:27Z INFO slots hb ok seq=1051 w=7 rows=439\n2026-12-21T05:01:27Z INFO loader hb ok seq=1052 w=9 rows=843\n2026-12-21T05:01:27Z INFO runner metrics ok seq=1053 sh=5 ms=656\n2026-12-21T05:01:27Z INFO slots hb ok seq=1054 w=3 rows=141\n2026-12-21T05:01:27Z INFO loader metrics ok seq=1055 sh=8 ms=888\n2026-12-21T05:01:28Z INFO runner ckpt saved seq=1056 s=3 b=225\n2026-12-21T05:01:28Z INFO slots ckpt saved seq=1057 s=6 b=974\n2026-12-21T05:01:28Z INFO loader metrics ok seq=1058 sh=3 ms=591\n2026-12-21T05:01:28Z INFO runner hb ok seq=1059 w=8 rows=822\n2026-12-21T05:01:28Z INFO slots hb ok seq=1060 w=2 rows=106\n2026-12-21T05:01:28Z INFO loader ckpt s",
-        "timestamp": "2026-12-21T05:01:27Z",
+        "timestamp": null,
         "metadata": {
-          "first_timestamp": "2026-12-21T05:01:27+00:00",
-          "last_timestamp": "2026-12-21T05:01:28+00:00",
           "levels": [
             "INFO"
           ],
@@ -515,37 +469,111 @@
       {
         "id": "E-032",
         "source": "files",
-        "kind": "unparsed_binary",
-        "content": "Binary or non-text content could not be parsed as readable text.",
+        "kind": "log_search_excerpt",
+        "content": "2    \"runs\": [\n3      {\n4>       \"finished_at\": \"2026-12-20T06:36:10Z\",\n5        \"id\": \"inv_9191_prev\",\n6        \"job_name\": \"invoice_rollup_sql\",",
         "timestamp": null,
         "metadata": {
-          "byte_length": 282,
-          "reference": ". [lines 1-3]"
+          "reference": "metadata/run_history.json [lines 2-6]"
         }
       },
       {
         "id": "E-033",
         "source": "files",
-        "kind": "unparsed_binary",
-        "content": "Binary or non-text content could not be parsed as readable text.",
+        "kind": "log_search_excerpt",
+        "content": "9      },\n10      {\n11>       \"finished_at\": \"2026-12-21T06:42:22Z\",\n12        \"id\": \"inv_9191_fail\",\n13        \"job_name\": \"invoice_rollup_sql\",",
         "timestamp": null,
         "metadata": {
-          "byte_length": 1313,
-          "reference": ". [lines 1-40005]"
+          "reference": "metadata/run_history.json [lines 9-13]"
         }
       },
       {
         "id": "E-034",
         "source": "files",
-        "kind": "search_excerpt",
-        "content": "1  SELECT invoice_id, net_amount / unit_count AS unit_price\n2> FROM stg_invoices",
+        "kind": "log_search_excerpt",
+        "content": "3      {\n4        \"finished_at\": \"2026-12-20T06:36:10Z\",\n5>       \"id\": \"inv_9191_prev\",\n6        \"job_name\": \"invoice_rollup_sql\",\n7        \"outcome\": \"SUCCEEDED\",",
         "timestamp": null,
         "metadata": {
-          "reference": "git/models/invoice_rollup.sql [lines 1-2]"
+          "reference": "metadata/run_history.json [lines 3-7]"
         }
       },
       {
         "id": "E-035",
+        "source": "files",
+        "kind": "log_search_excerpt",
+        "content": "1> job_name: invoice_rollup_sql\n2  warehouse: analytics\n3  api_key: [MASKED:CLOUD_KEY#1]",
+        "timestamp": null,
+        "metadata": {
+          "reference": "configs/runner.yaml [lines 1-3]"
+        }
+      },
+      {
+        "id": "E-036",
+        "source": "files",
+        "kind": "log_search_excerpt",
+        "content": "4        \"finished_at\": \"2026-12-20T06:36:10Z\",\n5        \"id\": \"inv_9191_prev\",\n6>       \"job_name\": \"invoice_rollup_sql\",\n7        \"outcome\": \"SUCCEEDED\",\n8        \"started_at\": \"2026-12-20T06:30:00Z\"",
+        "timestamp": null,
+        "metadata": {
+          "reference": "metadata/run_history.json [lines 4-8]"
+        }
+      },
+      {
+        "id": "E-037",
+        "source": "files",
+        "kind": "log_search_excerpt",
+        "content": "11        \"finished_at\": \"2026-12-21T06:42:22Z\",\n12        \"id\": \"inv_9191_fail\",\n13>       \"job_name\": \"invoice_rollup_sql\",\n14        \"outcome\": \"FAILED\",\n15        \"started_at\": \"2026-12-21T06:30:00Z\"",
+        "timestamp": null,
+        "metadata": {
+          "reference": "metadata/run_history.json [lines 11-15]"
+        }
+      },
+      {
+        "id": "E-038",
+        "source": "files",
+        "kind": "log_search_excerpt",
+        "content": "40002  2026-12-21T05:55:33Z INFO loader poll empty seq=39998 n=4 r=708\n40003  2026-12-21T05:55:33Z INFO runner hb ok seq=39999 w=4 rows=867\n40004> 2026-12-21T06:42:18Z ERROR invoice_rollup_sql Cannot divide by zero in expression net_amount / unit_count\n40005  2026-12-21T06:42:22Z ERROR weekly_invoice_export Upstream transform aborted before publish",
+        "timestamp": "2026-12-21T06:42:18Z",
+        "metadata": {
+          "first_timestamp": "2026-12-21T06:42:18+00:00",
+          "last_timestamp": "2026-12-21T06:42:18+00:00",
+          "levels": [
+            "INFO",
+            "ERROR"
+          ],
+          "reference": "logs/warehouse_job.log [lines 40002-40005]"
+        }
+      },
+      {
+        "id": "E-039",
+        "source": "files",
+        "kind": "log_search_excerpt",
+        "content": "6        \"job_name\": \"invoice_rollup_sql\",\n7        \"outcome\": \"SUCCEEDED\",\n8>       \"started_at\": \"2026-12-20T06:30:00Z\"\n9      },\n10      {",
+        "timestamp": null,
+        "metadata": {
+          "reference": "metadata/run_history.json [lines 6-10]"
+        }
+      },
+      {
+        "id": "E-040",
+        "source": "files",
+        "kind": "log_search_excerpt",
+        "content": "13        \"job_name\": \"invoice_rollup_sql\",\n14        \"outcome\": \"FAILED\",\n15>       \"started_at\": \"2026-12-21T06:30:00Z\"\n16      }\n17    ]",
+        "timestamp": null,
+        "metadata": {
+          "reference": "metadata/run_history.json [lines 13-17]"
+        }
+      },
+      {
+        "id": "E-041",
+        "source": "files",
+        "kind": "log_search_excerpt",
+        "content": "10      {\n11        \"finished_at\": \"2026-12-21T06:42:22Z\",\n12>       \"id\": \"inv_9191_fail\",\n13        \"job_name\": \"invoice_rollup_sql\",\n14        \"outcome\": \"FAILED\",",
+        "timestamp": null,
+        "metadata": {
+          "reference": "metadata/run_history.json [lines 10-14]"
+        }
+      },
+      {
+        "id": "E-042",
         "source": "git",
         "kind": "git_commit",
         "content": "commit 6d8a54d5ac19f11cd65793d3aed431d7f1a93714\nAuthor: Platform Bot <platform-bot@example.iam.gserviceaccount.com>\nDate:   Mon Dec 21 05:50:00 2026 +0000\n\n    refactor: simplify unit price formula\n\ndiff --git a/models/invoice_rollup.sql b/models/invoice_rollup.sql\nindex fa0bfa4..be5628d 100644\n--- a/models/invoice_rollup.sql\n+++ b/models/invoice_rollup.sql\n@@ -1,2 +1,2 @@\n-SELECT invoice_id, net_amount / NULLIF(unit_count, 0) AS unit_price\n+SELECT invoice_id, net_amount / unit_count AS unit_price\n FROM stg_invoices",
@@ -557,7 +585,7 @@
         }
       },
       {
-        "id": "E-036",
+        "id": "E-043",
         "source": "git",
         "kind": "git_commit",
         "content": "commit dd16a0197b31d0c0d68407312b5310b4486e6262\nAuthor: Platform Bot <platform-bot@example.iam.gserviceaccount.com>\nDate:   Mon Dec 14 08:00:00 2026 +0000\n\n    feat: initial invoice rollup query\n\ndiff --git a/models/invoice_rollup.sql b/models/invoice_rollup.sql\nnew file mode 100644\nindex 0000000..fa0bfa4\n--- /dev/null\n+++ b/models/invoice_rollup.sql\n@@ -0,0 +1,2 @@\n+SELECT invoice_id, net_amount / NULLIF(unit_count, 0) AS unit_price\n+FROM stg_invoices",
@@ -582,154 +610,7 @@
         "timestamp": "2026-12-14T08:00:00Z",
         "description": "git_commit: dd16a0197b feat: initial invoice rollup query",
         "evidence_ids": [
-          "E-036"
-        ]
-      },
-      {
-        "timestamp": "2026-12-21T05:00:03Z",
-        "description": "log_chunk | span=5s: 2026-12-21T05:00:03Z INFO loader poll empty seq=47 n=7 r=972",
-        "evidence_ids": [
-          "E-009"
-        ]
-      },
-      {
-        "timestamp": "2026-12-21T05:00:08Z",
-        "description": "log_chunk | span=4s: 2026-12-21T05:00:08Z INFO slots metrics ok seq=97 sh=5 ms=367",
-        "evidence_ids": [
-          "E-010"
-        ]
-      },
-      {
-        "timestamp": "2026-12-21T05:00:12Z",
-        "description": "log_chunk | span=4s: 2026-12-21T05:00:12Z INFO runner poll empty seq=147 n=1 r=929",
-        "evidence_ids": [
-          "E-011"
-        ]
-      },
-      {
-        "timestamp": "2026-12-21T05:00:16Z",
-        "description": "log_chunk | span=4s: 2026-12-21T05:00:16Z INFO loader metrics ok seq=197 sh=9 ms=180",
-        "evidence_ids": [
-          "E-012"
-        ]
-      },
-      {
-        "timestamp": "2026-12-21T05:00:20Z",
-        "description": "log_chunk | span=4s: 2026-12-21T05:00:20Z INFO slots hb ok seq=247 w=3 rows=890",
-        "evidence_ids": [
-          "E-013"
-        ]
-      },
-      {
-        "timestamp": "2026-12-21T05:00:24Z",
-        "description": "log_chunk | span=4s: 2026-12-21T05:00:24Z INFO runner ckpt saved seq=297 s=3 b=641",
-        "evidence_ids": [
-          "E-014"
-        ]
-      },
-      {
-        "timestamp": "2026-12-21T05:00:28Z",
-        "description": "log_chunk | span=5s: 2026-12-21T05:00:28Z INFO loader hb ok seq=347 w=4 rows=99",
-        "evidence_ids": [
-          "E-015"
-        ]
-      },
-      {
-        "timestamp": "2026-12-21T05:00:33Z",
-        "description": "log_chunk | span=4s: 2026-12-21T05:00:33Z INFO slots metrics ok seq=397 sh=1 ms=595",
-        "evidence_ids": [
-          "E-016"
-        ]
-      },
-      {
-        "timestamp": "2026-12-21T05:00:37Z",
-        "description": "log_chunk | span=4s: 2026-12-21T05:00:37Z INFO runner poll empty seq=447 n=5 r=702",
-        "evidence_ids": [
-          "E-017"
-        ]
-      },
-      {
-        "timestamp": "2026-12-21T05:00:41Z",
-        "description": "log_chunk | span=4s: 2026-12-21T05:00:41Z INFO loader metrics ok seq=497 sh=2 ms=567",
-        "evidence_ids": [
-          "E-018"
-        ]
-      },
-      {
-        "timestamp": "2026-12-21T05:00:45Z",
-        "description": "log_chunk | span=4s: 2026-12-21T05:00:45Z INFO slots hb ok seq=547 w=7 rows=199",
-        "evidence_ids": [
-          "E-019"
-        ]
-      },
-      {
-        "timestamp": "2026-12-21T05:00:49Z",
-        "description": "log_chunk | span=4s: 2026-12-21T05:00:49Z INFO runner poll empty seq=597 n=5 r=738",
-        "evidence_ids": [
-          "E-020"
-        ]
-      },
-      {
-        "timestamp": "2026-12-21T05:00:53Z",
-        "description": "log_chunk | span=5s: 2026-12-21T05:00:53Z INFO loader poll empty seq=647 n=8 r=621",
-        "evidence_ids": [
-          "E-021"
-        ]
-      },
-      {
-        "timestamp": "2026-12-21T05:00:58Z",
-        "description": "log_chunk | span=4s: 2026-12-21T05:00:58Z INFO slots poll empty seq=697 n=1 r=321",
-        "evidence_ids": [
-          "E-022"
-        ]
-      },
-      {
-        "timestamp": "2026-12-21T05:01:02Z",
-        "description": "log_chunk | span=4s: 2026-12-21T05:01:02Z INFO runner ckpt saved seq=747 s=8 b=957",
-        "evidence_ids": [
-          "E-023"
-        ]
-      },
-      {
-        "timestamp": "2026-12-21T05:01:06Z",
-        "description": "log_chunk | span=4s: 2026-12-21T05:01:06Z INFO loader ckpt saved seq=797 s=7 b=667",
-        "evidence_ids": [
-          "E-024"
-        ]
-      },
-      {
-        "timestamp": "2026-12-21T05:01:10Z",
-        "description": "log_chunk | span=4s: 2026-12-21T05:01:10Z INFO slots ckpt saved seq=847 s=6 b=633",
-        "evidence_ids": [
-          "E-025"
-        ]
-      },
-      {
-        "timestamp": "2026-12-21T05:01:14Z",
-        "description": "log_chunk | span=4s: 2026-12-21T05:01:14Z INFO runner ckpt saved seq=897 s=3 b=262",
-        "evidence_ids": [
-          "E-026"
-        ]
-      },
-      {
-        "timestamp": "2026-12-21T05:01:18Z",
-        "description": "log_chunk | span=5s: 2026-12-21T05:01:18Z INFO loader ckpt saved seq=947 s=4 b=846",
-        "evidence_ids": [
-          "E-027"
-        ]
-      },
-      {
-        "timestamp": "2026-12-21T05:01:23Z",
-        "description": "log_chunk | span=4s: 2026-12-21T05:01:23Z INFO slots ckpt saved seq=997 s=9 b=336",
-        "evidence_ids": [
-          "E-028"
-        ]
-      },
-      {
-        "timestamp": "2026-12-21T05:01:27Z",
-        "description": "log_chunk | span=1s: 2026-12-21T05:01:27Z INFO runner hb ok seq=1047 w=6 rows=23",
-        "evidence_ids": [
-          "E-029"
+          "E-043"
         ]
       },
       {
@@ -743,14 +624,14 @@
         "timestamp": "2026-12-21T05:50:00Z",
         "description": "git_commit: 6d8a54d5ac refactor: simplify unit price formula",
         "evidence_ids": [
-          "E-035"
+          "E-042"
         ]
       },
       {
-        "timestamp": "2026-12-21T06:00:10Z",
-        "description": "log_chunk: 2026-12-21T06:00:10Z ERROR cache_warmer Prefetch timed out waiting on warm replica",
+        "timestamp": "2026-12-21T06:42:18Z",
+        "description": "log_search_excerpt: 40002  2026-12-21T05:55:33Z INFO loader poll empty seq=39998 n=4 r=708",
         "evidence_ids": [
-          "E-008"
+          "E-038"
         ]
       },
       {
@@ -774,9 +655,9 @@
     ]
   },
   "diagnosis": {
-    "symptom": "Nightly invoice rollup job aborted during warehouse transform",
-    "root_cause": "affected component failed; preceded by Commit 6d8a54d5ac changed models/invoice_rollup.sql: removed -SELECT invoice_id, net_amount / NULLIF(unit_count, 0) AS unit_price / added +SELECT invoice_id,...",
-    "summary": "A recent code change removed NULLIF protection for unit_count division, causing the nightly rollup job to fail due to a zero-division error on records with zero units.",
+    "symptom": "Nightly invoice rollup job aborted with a 'Cannot divide by zero' error during warehouse transform.",
+    "root_cause": "sql_or_transformation_error (invoice_rollup.sql) root cause: -SELECT invoice_id, net_amount / NULLIF(unit_count, 0) AS unit_price / +SELECT invoice_id, net_amount / unit_count AS unit_price (removed/omitted); Cannot divide by zero in expression net_amount / unit_count",
+    "summary": "A recent code change removed the NULLIF guard for unit_count, causing an arithmetic division-by-zero error when processing invoices with zero units.",
     "claims": [
       {
         "id": "C1",
@@ -785,23 +666,63 @@
           "E-030"
         ],
         "quote": "-SELECT invoice_id, net_amount / NULLIF(unit_count, 0) AS unit_price\n+SELECT invoice_id, net_amount / unit_count AS unit_price"
+      },
+      {
+        "id": "C2",
+        "statement": "Config evidence config (E-004): api_key: [MASKED:CLOUD_KEY#1]",
+        "evidence_ids": [
+          "E-004"
+        ],
+        "quote": "api_key: [MASKED:CLOUD_KEY#1]"
+      },
+      {
+        "id": "C3",
+        "statement": "Symptom log_search_excerpt evidence (E-038): 40004> 2026-12-21T06:42:18Z ERROR invoice_rollup_sql Cannot divide by zero in expression net_amount / unit_count",
+        "evidence_ids": [
+          "E-038"
+        ],
+        "quote": "40004> 2026-12-21T06:42:18Z ERROR invoice_rollup_sql Cannot divide by zero in expression net_amount / unit_count"
+      },
+      {
+        "id": "C4",
+        "statement": "Supporting json_record evidence (E-006): \"description\": \"Nightly invoice rollup job aborted during warehouse transform\", \"level\": \"critical\", \"name\": \"SIG-9191\", \"source\": \"data-quality-watch\", \"time\": \"2026-12-21T06:48:0",
+        "evidence_ids": [
+          "E-006"
+        ],
+        "quote": "\"description\": \"Nightly invoice rollup job aborted during warehouse transform\", \"level\": \"critical\", \"name\": \"SIG-9191\", \"source\": \"data-quality-watch\", \"time\": \"2026-12-21T06:48:00Z\" }"
+      },
+      {
+        "id": "C5",
+        "statement": "Corroborating text_chunk evidence (E-005): A prior run failed after BigQuery slot quota exhaustion.",
+        "evidence_ids": [
+          "E-005"
+        ],
+        "quote": "A prior run failed after BigQuery slot quota exhaustion."
+      },
+      {
+        "id": "C6",
+        "statement": "Symptom json_record evidence (E-007): \"job_name\": \"invoice_rollup_sql\", \"outcome\": \"FAILED\", \"started_at\": \"2026-12-21T06:30:00Z\" } ] }",
+        "evidence_ids": [
+          "E-007"
+        ],
+        "quote": "\"job_name\": \"invoice_rollup_sql\", \"outcome\": \"FAILED\", \"started_at\": \"2026-12-21T06:30:00Z\" } ] }"
       }
     ],
     "confidence": {
       "level": "low",
       "score": 0.15,
-      "rationale": "Base 0.15; +0.15 1 verified claim(s) grounded in evidence; +0.15 change or audit event found in plausible window before first failure; +0.15 cause evidence precedes symptom evidence with non-overlapping spans; -0.30 4 missing evidence item(s); -0.15 triage fell back to undetermined; capped at low: triage fallback; Final 0.15 (low)"
+      "rationale": "Base 0.15; +0.15 6 verified claim(s) grounded in evidence; +0.15 change or audit event found in plausible window before first failure; +0.15 independent evidence kinds corroborate claims (config, git_commit, json_record, log_search_excerpt, text_chunk); -0.15 1 ordering or timezone risk(s) in root-cause chain; -0.30 4 missing evidence item(s); capped at low: no verified root-cause claim; Final 0.15 (low)"
     },
     "missing_evidence": [
-      "No audit evidence found: Check administrative or access changes before the anomaly",
       "Truncated or deferred file (partially read: use search): logs/warehouse_job.log",
-      "Graph warning: 5 unparseable SQL snippet(s) skipped (e.g. E-030, E-031, E-034)",
-      "verified supporting quote for rejected claim(s)"
+      "Graph warning: 4 unparseable SQL snippet(s) skipped (e.g. E-030, E-031, E-042)",
+      "direct verified evidence establishing root cause",
+      "No audit or IAM log evidence found: check administrative, permission, or policy changes before the anomaly"
     ]
   },
   "security": {
     "injection_flags": [],
-    "masked_count": 2
+    "masked_count": 3
   },
   "recommendation": null,
   "approval_gate": {
@@ -821,33 +742,33 @@
     "seed": 0,
     "config": {
       "provider": "ollama",
-      "num_ctx": 8192,
+      "num_ctx": 16384,
       "temperature": 0.0,
       "triage_context_token_budget": 5000,
       "wall_clock_budget_seconds": 900.0,
       "stage_times_seconds": {
-        "intake": 0.1129,
-        "graph_timeline": 0.0061,
-        "triage": 41.4479,
-        "investigate": 44.8863,
-        "diagnose": 8.6774,
-        "total": 95.1485
+        "intake": 0.0871,
+        "graph_timeline": 0.0046,
+        "triage": 9.5318,
+        "investigate": 15.7743,
+        "diagnose": 5.3588,
+        "total": 30.7698
       },
       "hardware": "Apple M4, 16 GB unified memory, macOS 27.3.1",
       "peak_model_memory": "not measured",
       "egress_enabled": false,
       "allowed_hosts": [],
       "tool_calls_by_source": {
-        "files": 29,
+        "files": 33,
         "git": 2
       },
       "intake_broker_calls": 27,
-      "investigation_broker_calls": 4,
+      "investigation_broker_calls": 8,
       "model_calls": 4
     },
-    "input_tokens": 10802,
-    "output_tokens": 396,
-    "tool_calls": 31,
-    "wall_clock_seconds": 95.1485
+    "input_tokens": 17208,
+    "output_tokens": 643,
+    "tool_calls": 35,
+    "wall_clock_seconds": 30.7698
   }
 }

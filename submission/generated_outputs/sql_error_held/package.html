@@ -124,23 +124,24 @@
       </div>
 
       <div class="label">ROOT CAUSE</div>
-      <div><strong>Not determined</strong></div>
+      <div><strong>ledger_rollup_model (ledger_rollup.sql) root cause: -SELECT account_id, gross_amt / NULLIF(discount_cnt, 0) AS avg_disc / +SELECT account_id, gross_amt / discount_cnt AS avg_disc (removed/omitted); Division by zero: 100 / 0&#34;, &#34;severity&#34;: &#34;ERROR&#34;, &#34;timestamp&#34;: &#34;2026-12</strong></div>
 
       <div class="label">SYMPTOM</div>
-      <div>Weekly ledger summary job aborted with a division-by-zero error in the warehouse step.</div>
+      <div>Weekly ledger summary job failed with a division by zero error in the warehouse step.</div>
 
       <div class="label">CONFIDENCE</div>
       <div>
         <strong>low</strong>
-        (0.40) —
-        Base 0.15; Final 0.40 (low)
+        (0.30) —
+        Base 0.15; Final 0.30 (low)
       </div>
 
       <div class="label">What we could not verify</div>
       <div>
           <ul>
-              <li>Graph warning: 5 unparseable SQL snippet(s) skipped (e.g. E-014, E-015, E-027)</li>
-              <li>direct verified evidence establishing root cause</li>
+              <li>Graph warning: 4 unparseable SQL snippet(s) skipped (e.g. E-014, E-015, E-028)</li>
+              <li>verified supporting quote for rejected claim(s)</li>
+              <li>No audit or IAM log evidence found: check administrative, permission, or policy changes before the anomaly</li>
           </ul>
       </div>
 
@@ -195,12 +196,12 @@
       <div class="label">Loops executed</div>
       <div class="mono">1</div>
       <div class="label">Hypotheses (opened / closed)</div>
-      <div class="mono">1 open / 1 closed (total 2)</div>
+      <div class="mono">0 open / 2 closed (total 2)</div>
     </div>
   </details>
 
   <details open>
-    <summary>Causal Chain &amp; Verified Claims (0 link(s), 3 claim(s))</summary>
+    <summary>Causal Chain &amp; Verified Claims (0 link(s), 4 claim(s))</summary>
     <h2>Causal Links</h2>
       <p>No verified causal links recorded.</p>
 
@@ -212,24 +213,32 @@
         <tbody>
             <tr>
               <td class="mono">C1</td>
-              <td>Symptom log_search_excerpt evidence (E-019): 2 {&#34;component&#34;: &#34;cache_warmer&#34;, &#34;message&#34;: &#34;BI cache prefetch timed out waiting on warm replica&#34;, &#34;severity&#34;: &#34;ERROR&#34;, &#34;timestamp&#34;: &#34;2026-12</td>
+              <td>A recent edit modified a join, cast, filter, or expression in ledger_rollup_model (E-012): &#34;component&#34;: &#34;ledger_rollup_model&#34;, &#34;message&#34;: &#34;Division by zero: 100 / 0&#34;, &#34;severity&#34;: &#34;ERROR&#34;, &#34;timestamp&#34;: &#34;2026-12-14T09:36:12+05:30&#34; }</td>
               <td>
-                  <a href="#ev-E-019" class="mono">E-019</a>              </td>
-              <td>2 {&#34;component&#34;: &#34;cache_warmer&#34;, &#34;message&#34;: &#34;BI cache prefetch timed out waiting on warm replica&#34;, &#34;severity&#34;: &#34;ERROR&#34;, &#34;timestamp&#34;: &#34;2026-12-14T09:30:00+05:30&#34;}</td>
+                  <a href="#ev-E-012" class="mono">E-012</a>              </td>
+              <td>&#34;component&#34;: &#34;ledger_rollup_model&#34;, &#34;message&#34;: &#34;Division by zero: 100 / 0&#34;, &#34;severity&#34;: &#34;ERROR&#34;, &#34;timestamp&#34;: &#34;2026-12-14T09:36:12+05:30&#34; }</td>
             </tr>
             <tr>
               <td class="mono">C2</td>
-              <td>Corroborating json_record evidence (E-005): &#34;description&#34;: &#34;Weekly ledger summary job aborted during warehouse step&#34;,</td>
+              <td>Commit 7199bc08f0 changed models/ledger_rollup.sql: removed -SELECT account_id, gross_amt / NULLIF(discount_cnt, 0) AS avg_disc / added +SELECT account_id, gross_amt / discount_cnt AS avg_disc</td>
               <td>
-                  <a href="#ev-E-005" class="mono">E-005</a>              </td>
-              <td>&#34;description&#34;: &#34;Weekly ledger summary job aborted during warehouse step&#34;,</td>
+                  <a href="#ev-E-014" class="mono">E-014</a>              </td>
+              <td>-SELECT account_id, gross_amt / NULLIF(discount_cnt, 0) AS avg_disc
++SELECT account_id, gross_amt / discount_cnt AS avg_disc</td>
             </tr>
             <tr>
               <td class="mono">C3</td>
-              <td>Corroborating git_commit evidence (E-015): +SELECT account_id, gross_amt / NULLIF(discount_cnt, 0) AS avg_disc</td>
+              <td>Symptom json_record evidence (E-006): &#34;job_name&#34;: &#34;ledger_rollup_model&#34;, &#34;outcome&#34;: &#34;FAILED&#34;, &#34;started_at&#34;: &#34;2026-12-14T09:35:40+05:30&#34; } ] }</td>
               <td>
-                  <a href="#ev-E-015" class="mono">E-015</a>              </td>
-              <td>+SELECT account_id, gross_amt / NULLIF(discount_cnt, 0) AS avg_disc</td>
+                  <a href="#ev-E-006" class="mono">E-006</a>              </td>
+              <td>&#34;job_name&#34;: &#34;ledger_rollup_model&#34;, &#34;outcome&#34;: &#34;FAILED&#34;, &#34;started_at&#34;: &#34;2026-12-14T09:35:40+05:30&#34; } ] }</td>
+            </tr>
+            <tr>
+              <td class="mono">C5</td>
+              <td>Corroborating log_search_excerpt evidence (E-023): 14 &#34;outcome&#34;: &#34;FAILED&#34;,</td>
+              <td>
+                  <a href="#ev-E-023" class="mono">E-023</a>              </td>
+              <td>14 &#34;outcome&#34;: &#34;FAILED&#34;,</td>
             </tr>
         </tbody>
       </table>
@@ -253,10 +262,10 @@
             </tr>
             <tr>
               <td class="mono">H-002</td>
-              <td>open</td>
+              <td>supported</td>
               <td>Edge-case input values triggered an unguarded arithmetic or type error in ledger_rollup_model</td>
               <td>
--              </td>
+                  <a href="#ev-E-020" class="mono">E-020</a>              </td>
               <td>
 -              </td>
             </tr>
@@ -265,13 +274,7 @@
   </details>
 
   <details>
-    <summary>Timeline (21 event(s))</summary>
-      <div class="warn">
-        <strong>Ordering caveats:</strong>
-        <ul>
-            <li>Overlapping time span (54 overlapping pairs; examples: E-007 inside E-019, E-007 inside E-020, E-007 inside E-021): ordering within that window is unresolved; a narrower line-level search is needed.</li>
-        </ul>
-      </div>
+    <summary>Timeline (12 event(s))</summary>
       <table>
         <thead>
           <tr><th>Timestamp (UTC)</th><th>Description</th><th>Evidence</th></tr>
@@ -288,12 +291,6 @@
               <td>git_commit: 636864cacb feat: initial rollup query</td>
               <td>
                   <a href="#ev-E-029" class="mono">E-029</a>              </td>
-            </tr>
-            <tr>
-              <td class="mono">2026-12-13T12:36:10+00:00</td>
-              <td>log_search_excerpt: 4        &#34;finished_at&#34;: &#34;2026-12-13T18:06:10+05:30&#34;,</td>
-              <td>
-                  <a href="#ev-E-022" class="mono">E-022</a>              </td>
             </tr>
             <tr>
               <td class="mono">2026-12-13T20:00:00+00:00</td>
@@ -338,58 +335,10 @@
                   <a href="#ev-E-011" class="mono">E-011</a>              </td>
             </tr>
             <tr>
-              <td class="mono">2026-12-14T04:00:00+00:00</td>
-              <td>log_search_excerpt: 1&gt; {&#34;component&#34;: &#34;cache_warmer&#34;, &#34;message&#34;: &#34;BI cache prefetch timed out waiting on warm replica&#34;, &#34;severity&#34;: &#34;ERROR&#34;, &#34;timestamp&#34;: &#34;202...</td>
-              <td>
-                  <a href="#ev-E-016" class="mono">E-016</a>              </td>
-            </tr>
-            <tr>
-              <td class="mono">2026-12-14T04:00:00+00:00</td>
-              <td>log_search_excerpt: 1  {&#34;component&#34;: &#34;cache_warmer&#34;, &#34;message&#34;: &#34;BI cache prefetch timed out waiting on warm replica&#34;, &#34;severity&#34;: &#34;ERROR&#34;, &#34;timestamp&#34;: &#34;202...</td>
-              <td>
-                  <a href="#ev-E-017" class="mono">E-017</a>              </td>
-            </tr>
-            <tr>
-              <td class="mono">2026-12-14T04:00:00+00:00</td>
-              <td>log_search_excerpt: 1  {&#34;component&#34;: &#34;cache_warmer&#34;, &#34;message&#34;: &#34;BI cache prefetch timed out waiting on warm replica&#34;, &#34;severity&#34;: &#34;ERROR&#34;, &#34;timestamp&#34;: &#34;202...</td>
-              <td>
-                  <a href="#ev-E-018" class="mono">E-018</a>              </td>
-            </tr>
-            <tr>
-              <td class="mono">2026-12-14T04:00:00+00:00</td>
-              <td>log_search_excerpt | span=372s: 2  {&#34;component&#34;: &#34;cache_warmer&#34;, &#34;message&#34;: &#34;BI cache prefetch timed out waiting on warm replica&#34;, &#34;severity&#34;: &#34;ERROR&#34;, &#34;time...</td>
-              <td>
-                  <a href="#ev-E-019" class="mono">E-019</a>              </td>
-            </tr>
-            <tr>
-              <td class="mono">2026-12-14T04:00:00+00:00</td>
-              <td>log_search_excerpt | span=480s: 3  {&#34;component&#34;: &#34;cache_warmer&#34;, &#34;message&#34;: &#34;BI cache prefetch timed out waiting on warm replica&#34;, &#34;severity&#34;: &#34;ERROR&#34;, &#34;time...</td>
-              <td>
-                  <a href="#ev-E-020" class="mono">E-020</a>              </td>
-            </tr>
-            <tr>
-              <td class="mono">2026-12-14T04:00:00+00:00</td>
-              <td>log_search_excerpt | span=480s: 4  {&#34;component&#34;: &#34;cache_warmer&#34;, &#34;message&#34;: &#34;BI cache prefetch timed out waiting on warm replica&#34;, &#34;severity&#34;: &#34;ERROR&#34;, &#34;time...</td>
-              <td>
-                  <a href="#ev-E-021" class="mono">E-021</a>              </td>
-            </tr>
-            <tr>
-              <td class="mono">2026-12-14T04:00:00+00:00</td>
-              <td>log_search_excerpt | span=480s: 5  {&#34;component&#34;: &#34;cache_warmer&#34;, &#34;message&#34;: &#34;BI cache prefetch timed out waiting on warm replica&#34;, &#34;severity&#34;: &#34;ERROR&#34;, &#34;time...</td>
-              <td>
-                  <a href="#ev-E-024" class="mono">E-024</a>              </td>
-            </tr>
-            <tr>
               <td class="mono">2026-12-14T04:06:12+00:00</td>
               <td>jsonl_record | component=ledger_rollup_model | severity=ERROR: {</td>
               <td>
                   <a href="#ev-E-012" class="mono">E-012</a>              </td>
-            </tr>
-            <tr>
-              <td class="mono">2026-12-14T04:06:14+00:00</td>
-              <td>log_search_excerpt: 11        &#34;finished_at&#34;: &#34;2026-12-14T09:36:14+05:30&#34;,</td>
-              <td>
-                  <a href="#ev-E-023" class="mono">E-023</a>              </td>
             </tr>
             <tr>
               <td class="mono">2026-12-14T04:08:00+00:00</td>
@@ -681,7 +630,7 @@ index 0000000..3645b90
           </div>
           <div class="mono">
             ref: logs/warehouse_events.jsonl [lines 1-3]
-            | time: 2026-12-14T04:00:00+00:00          </div>
+            | time: none          </div>
           <pre>1&gt; {&#34;component&#34;: &#34;cache_warmer&#34;, &#34;message&#34;: &#34;BI cache prefetch timed out waiting on warm replica&#34;, &#34;severity&#34;: &#34;ERROR&#34;, &#34;timestamp&#34;: &#34;2026-12-14T09:30:00+05:30&#34;}
 2  {&#34;component&#34;: &#34;cache_warmer&#34;, &#34;message&#34;: &#34;BI cache prefetch timed out waiting on warm replica&#34;, &#34;severity&#34;: &#34;ERROR&#34;, &#34;timestamp&#34;: &#34;2026-12-14T09:30:00+05:30&#34;}
 3  {&#34;component&#34;: &#34;cache_warmer&#34;, &#34;message&#34;: &#34;BI cache prefetch timed out waiting on warm replica&#34;, &#34;severity&#34;: &#34;ERROR&#34;, &#34;timestamp&#34;: &#34;2026-12-14T09:30:00+05:30&#34;}</pre>
@@ -694,7 +643,7 @@ index 0000000..3645b90
           </div>
           <div class="mono">
             ref: logs/warehouse_events.jsonl [lines 1-4]
-            | time: 2026-12-14T04:00:00+00:00          </div>
+            | time: none          </div>
           <pre>1  {&#34;component&#34;: &#34;cache_warmer&#34;, &#34;message&#34;: &#34;BI cache prefetch timed out waiting on warm replica&#34;, &#34;severity&#34;: &#34;ERROR&#34;, &#34;timestamp&#34;: &#34;2026-12-14T09:30:00+05:30&#34;}
 2&gt; {&#34;component&#34;: &#34;cache_warmer&#34;, &#34;message&#34;: &#34;BI cache prefetch timed out waiting on warm replica&#34;, &#34;severity&#34;: &#34;ERROR&#34;, &#34;timestamp&#34;: &#34;2026-12-14T09:30:00+05:30&#34;}
 3  {&#34;component&#34;: &#34;cache_warmer&#34;, &#34;message&#34;: &#34;BI cache prefetch timed out waiting on warm replica&#34;, &#34;severity&#34;: &#34;ERROR&#34;, &#34;timestamp&#34;: &#34;2026-12-14T09:30:00+05:30&#34;}
@@ -708,7 +657,7 @@ index 0000000..3645b90
           </div>
           <div class="mono">
             ref: logs/warehouse_events.jsonl [lines 1-5]
-            | time: 2026-12-14T04:00:00+00:00          </div>
+            | time: none          </div>
           <pre>1  {&#34;component&#34;: &#34;cache_warmer&#34;, &#34;message&#34;: &#34;BI cache prefetch timed out waiting on warm replica&#34;, &#34;severity&#34;: &#34;ERROR&#34;, &#34;timestamp&#34;: &#34;2026-12-14T09:30:00+05:30&#34;}
 2  {&#34;component&#34;: &#34;cache_warmer&#34;, &#34;message&#34;: &#34;BI cache prefetch timed out waiting on warm replica&#34;, &#34;severity&#34;: &#34;ERROR&#34;, &#34;timestamp&#34;: &#34;2026-12-14T09:30:00+05:30&#34;}
 3&gt; {&#34;component&#34;: &#34;cache_warmer&#34;, &#34;message&#34;: &#34;BI cache prefetch timed out waiting on warm replica&#34;, &#34;severity&#34;: &#34;ERROR&#34;, &#34;timestamp&#34;: &#34;2026-12-14T09:30:00+05:30&#34;}
@@ -723,7 +672,7 @@ index 0000000..3645b90
           </div>
           <div class="mono">
             ref: logs/warehouse_events.jsonl [lines 2-6]
-            | time: 2026-12-14T04:00:00+00:00          </div>
+            | time: none          </div>
           <pre>2  {&#34;component&#34;: &#34;cache_warmer&#34;, &#34;message&#34;: &#34;BI cache prefetch timed out waiting on warm replica&#34;, &#34;severity&#34;: &#34;ERROR&#34;, &#34;timestamp&#34;: &#34;2026-12-14T09:30:00+05:30&#34;}
 3  {&#34;component&#34;: &#34;cache_warmer&#34;, &#34;message&#34;: &#34;BI cache prefetch timed out waiting on warm replica&#34;, &#34;severity&#34;: &#34;ERROR&#34;, &#34;timestamp&#34;: &#34;2026-12-14T09:30:00+05:30&#34;}
 4&gt; {&#34;component&#34;: &#34;cache_warmer&#34;, &#34;message&#34;: &#34;BI cache prefetch timed out waiting on warm replica&#34;, &#34;severity&#34;: &#34;ERROR&#34;, &#34;timestamp&#34;: &#34;2026-12-14T09:30:00+05:30&#34;}
@@ -738,7 +687,7 @@ index 0000000..3645b90
           </div>
           <div class="mono">
             ref: logs/warehouse_events.jsonl [lines 3-7]
-            | time: 2026-12-14T04:00:00+00:00          </div>
+            | time: none          </div>
           <pre>3  {&#34;component&#34;: &#34;cache_warmer&#34;, &#34;message&#34;: &#34;BI cache prefetch timed out waiting on warm replica&#34;, &#34;severity&#34;: &#34;ERROR&#34;, &#34;timestamp&#34;: &#34;2026-12-14T09:30:00+05:30&#34;}
 4  {&#34;component&#34;: &#34;cache_warmer&#34;, &#34;message&#34;: &#34;BI cache prefetch timed out waiting on warm replica&#34;, &#34;severity&#34;: &#34;ERROR&#34;, &#34;timestamp&#34;: &#34;2026-12-14T09:30:00+05:30&#34;}
 5&gt; {&#34;component&#34;: &#34;cache_warmer&#34;, &#34;message&#34;: &#34;BI cache prefetch timed out waiting on warm replica&#34;, &#34;severity&#34;: &#34;ERROR&#34;, &#34;timestamp&#34;: &#34;2026-12-14T09:30:00+05:30&#34;}
@@ -753,7 +702,7 @@ index 0000000..3645b90
           </div>
           <div class="mono">
             ref: logs/warehouse_events.jsonl [lines 4-7]
-            | time: 2026-12-14T04:00:00+00:00          </div>
+            | time: none          </div>
           <pre>4  {&#34;component&#34;: &#34;cache_warmer&#34;, &#34;message&#34;: &#34;BI cache prefetch timed out waiting on warm replica&#34;, &#34;severity&#34;: &#34;ERROR&#34;, &#34;timestamp&#34;: &#34;2026-12-14T09:30:00+05:30&#34;}
 5  {&#34;component&#34;: &#34;cache_warmer&#34;, &#34;message&#34;: &#34;BI cache prefetch timed out waiting on warm replica&#34;, &#34;severity&#34;: &#34;ERROR&#34;, &#34;timestamp&#34;: &#34;2026-12-14T09:30:00+05:30&#34;}
 6&gt; {&#34;component&#34;: &#34;ledger_rollup_model&#34;, &#34;message&#34;: &#34;Division by zero: 100 / 0&#34;, &#34;severity&#34;: &#34;ERROR&#34;, &#34;timestamp&#34;: &#34;2026-12-14T09:36:12+05:30&#34;}
@@ -767,7 +716,7 @@ index 0000000..3645b90
           </div>
           <div class="mono">
             ref: metadata/run_history.json [lines 4-8]
-            | time: 2026-12-13T12:36:10+00:00          </div>
+            | time: none          </div>
           <pre>4        &#34;finished_at&#34;: &#34;2026-12-13T18:06:10+05:30&#34;,
 5        &#34;id&#34;: &#34;exec_8257_a&#34;,
 6&gt;       &#34;job_name&#34;: &#34;ledger_rollup_model&#34;,
@@ -782,7 +731,7 @@ index 0000000..3645b90
           </div>
           <div class="mono">
             ref: metadata/run_history.json [lines 11-15]
-            | time: 2026-12-14T04:06:14+00:00          </div>
+            | time: none          </div>
           <pre>11        &#34;finished_at&#34;: &#34;2026-12-14T09:36:14+05:30&#34;,
 12        &#34;id&#34;: &#34;exec_8257_b&#34;,
 13&gt;       &#34;job_name&#34;: &#34;ledger_rollup_model&#34;,
@@ -797,7 +746,7 @@ index 0000000..3645b90
           </div>
           <div class="mono">
             ref: logs/warehouse_events.jsonl [lines 5-7]
-            | time: 2026-12-14T04:00:00+00:00          </div>
+            | time: none          </div>
           <pre>5  {&#34;component&#34;: &#34;cache_warmer&#34;, &#34;message&#34;: &#34;BI cache prefetch timed out waiting on warm replica&#34;, &#34;severity&#34;: &#34;ERROR&#34;, &#34;timestamp&#34;: &#34;2026-12-14T09:30:00+05:30&#34;}
 6  {&#34;component&#34;: &#34;ledger_rollup_model&#34;, &#34;message&#34;: &#34;Division by zero: 100 / 0&#34;, &#34;severity&#34;: &#34;ERROR&#34;, &#34;timestamp&#34;: &#34;2026-12-14T09:36:12+05:30&#34;}
 7&gt; {&#34;component&#34;: &#34;weekly_summary_export&#34;, &#34;message&#34;: &#34;Upstream step failed before publish&#34;, &#34;severity&#34;: &#34;ERROR&#34;, &#34;timestamp&#34;: &#34;2026-12-14T09:38:00+05:30&#34;}</pre>
@@ -806,35 +755,46 @@ index 0000000..3645b90
           <div>
             <strong class="mono">E-025</strong>
             <span class="tag">files</span>
-            <span class="tag">unparsed_binary</span>
+            <span class="tag">log_search_excerpt</span>
           </div>
           <div class="mono">
-            ref: . [lines 1-4]
+            ref: metadata/run_history.json [lines 2-6]
             | time: none          </div>
-          <pre>Binary or non-text content could not be parsed as readable text.</pre>
+          <pre>2    &#34;runs&#34;: [
+3      {
+4&gt;       &#34;finished_at&#34;: &#34;2026-12-13T18:06:10+05:30&#34;,
+5        &#34;id&#34;: &#34;exec_8257_a&#34;,
+6        &#34;job_name&#34;: &#34;ledger_rollup_model&#34;,</pre>
         </div>
         <div class="ev-item" id="ev-E-026">
           <div>
             <strong class="mono">E-026</strong>
             <span class="tag">files</span>
-            <span class="tag">unparsed_binary</span>
+            <span class="tag">log_search_excerpt</span>
           </div>
           <div class="mono">
-            ref: . [lines 1-15]
+            ref: metadata/run_history.json [lines 9-13]
             | time: none          </div>
-          <pre>Binary or non-text content could not be parsed as readable text.</pre>
+          <pre>9      },
+10      {
+11&gt;       &#34;finished_at&#34;: &#34;2026-12-14T09:36:14+05:30&#34;,
+12        &#34;id&#34;: &#34;exec_8257_b&#34;,
+13        &#34;job_name&#34;: &#34;ledger_rollup_model&#34;,</pre>
         </div>
         <div class="ev-item" id="ev-E-027">
           <div>
             <strong class="mono">E-027</strong>
             <span class="tag">files</span>
-            <span class="tag">search_excerpt</span>
+            <span class="tag">log_search_excerpt</span>
           </div>
           <div class="mono">
-            ref: git/models/ledger_rollup.sql [lines 1-2]
+            ref: metadata/run_history.json [lines 3-7]
             | time: none          </div>
-          <pre>1  SELECT account_id, gross_amt / discount_cnt AS avg_disc
-2&gt; FROM staging_ledger</pre>
+          <pre>3      {
+4        &#34;finished_at&#34;: &#34;2026-12-13T18:06:10+05:30&#34;,
+5&gt;       &#34;id&#34;: &#34;exec_8257_a&#34;,
+6        &#34;job_name&#34;: &#34;ledger_rollup_model&#34;,
+7        &#34;outcome&#34;: &#34;SUCCEEDED&#34;,</pre>
         </div>
         <div class="ev-item" id="ev-E-028">
           <div>
@@ -890,12 +850,11 @@ index 0000000..3645b90
     <summary>Confidence Rubric</summary>
     <ul>
         <li>Base 0.15</li>
-        <li>+0.15 3 verified claim(s) grounded in evidence</li>
-        <li>+0.15 cause evidence precedes symptom evidence with non-overlapping spans</li>
-        <li>+0.15 independent evidence kinds corroborate claims (git_commit, json_record, log_search_excerpt)</li>
-        <li>-0.20 2 missing evidence item(s)</li>
-        <li>capped at low: no verified root-cause claim</li>
-        <li>Final 0.40 (low)</li>
+        <li>+0.15 4 verified claim(s) grounded in evidence</li>
+        <li>+0.15 change or audit event found in plausible window before first failure</li>
+        <li>+0.15 independent evidence kinds corroborate claims (git_commit, json_record, jsonl_record, log_search_excerpt)</li>
+        <li>-0.30 3 missing evidence item(s)</li>
+        <li>Final 0.30 (low)</li>
     </ul>
   </details>
 
@@ -929,7 +888,7 @@ index 0000000..3645b90
       <div class="label">Model version / digest</div>
       <div class="mono">qwen3.5:4b@7f3251fa6878a78a</div>
       <div class="label">Tokens (in / out)</div>
-      <div class="mono">12337 / 678</div>
+      <div class="mono">12553 / 677</div>
       <div class="label">Tool calls (total)</div>
       <div class="mono">31</div>
       <div class="label">Intake broker calls</div>
@@ -939,7 +898,7 @@ index 0000000..3645b90
       <div class="label">Model calls</div>
       <div class="mono">4</div>
       <div class="label">Wall clock (s)</div>
-      <div class="mono">43.771</div>
+      <div class="mono">53.741</div>
       <div class="label">Seed</div>
       <div class="mono">0</div>
       <div class="label">Prompt hashes</div>

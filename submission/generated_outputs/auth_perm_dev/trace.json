@@ -1,6 +1,6 @@
 {
   "status": "COMPLETE",
-  "stop_reason": "no new evidence found during widening",
+  "stop_reason": "supported hypothesis found with others refuted or inconclusive",
   "trace": [
     {
       "step": "change_candidates",
@@ -12,7 +12,7 @@
     },
     {
       "step": "grounded_terms",
-      "detail": "Selected 1 grounded search term(s): ['orders_curated']",
+      "detail": "Selected 5 grounded search term(s): ['orders_curated', 'run_id', 'ext_118_fail', 'orders_extractor', 'alert_webhook']",
       "evidence_ids": [],
       "loop": 0
     },
@@ -26,6 +26,46 @@
       "loop": 0
     },
     {
+      "step": "search",
+      "detail": "Executed search on files path='.' -> 2 item(s)",
+      "evidence_ids": [
+        "E-010",
+        "E-011"
+      ],
+      "loop": 0
+    },
+    {
+      "step": "search",
+      "detail": "Executed search on files path='.' -> 1 item(s)",
+      "evidence_ids": [
+        "E-011"
+      ],
+      "loop": 0
+    },
+    {
+      "step": "search",
+      "detail": "Executed search on files path='.' -> 5 item(s)",
+      "evidence_ids": [
+        "E-012",
+        "E-013",
+        "E-009",
+        "E-014",
+        "E-015"
+      ],
+      "loop": 0
+    },
+    {
+      "step": "search",
+      "detail": "Executed search on files path='.' -> 4 item(s)",
+      "evidence_ids": [
+        "E-016",
+        "E-017",
+        "E-018",
+        "E-019"
+      ],
+      "loop": 0
+    },
+    {
       "step": "generate_hypotheses",
       "detail": "Generated 2 deterministic hypothesis candidate(s).",
       "evidence_ids": [],
@@ -33,7 +73,7 @@
     },
     {
       "step": "evaluate_hypothesis",
-      "detail": "H-001 -> supports (E-007)",
+      "detail": "H-001 -> inconclusive (E-007): fabricated or missing quote/evidence_id; downgraded to inconclusive",
       "evidence_ids": [
         "E-007"
       ],
@@ -48,44 +88,30 @@
       "loop": 0
     },
     {
-      "step": "widen_retrieval",
-      "detail": "Starting single widening iteration: multiple supported hypotheses; widening for disambiguation",
-      "evidence_ids": [],
-      "loop": 1
-    },
-    {
-      "step": "stop_widening",
-      "detail": "no new evidence found during widening",
-      "evidence_ids": [],
-      "loop": 1
-    },
-    {
-      "step": "discriminate_hypotheses",
-      "detail": "H-002: outranked by H-001 (score 3 vs 3)",
-      "evidence_ids": [],
-      "loop": 1
-    },
-    {
       "step": "diagnosis_conclusion",
-      "detail": "orders_extractor failed: \"action\": \"REMOVE\", \"member\": \"serviceAccount:orders-ext@demo-proj.iam.gserviceaccount.com\", \"role\":...",
+      "detail": "orders_extractor (cloud_audit.json [bytes 0..542] [record 1]) root cause: REMOVE SetIamPolicy roles/bigquery.dataViewer disabled/revoked...; Access denied: HTTP 403 on dataset orders_curated",
       "evidence_ids": [
-        "E-007"
+        "E-002",
+        "E-003",
+        "E-005",
+        "E-007",
+        "E-009"
       ],
-      "loop": 1
+      "loop": 0
     },
     {
       "step": "confidence_rubric",
       "detail": "medium (0.50)",
       "rubric_lines": [
         "Base 0.15",
-        "+0.15 1 verified claim(s) grounded in evidence",
+        "+0.15 5 verified claim(s) grounded in evidence",
         "+0.15 change or audit event found in plausible window before first failure",
-        "+0.15 cause evidence precedes symptom evidence with non-overlapping spans",
+        "+0.15 independent evidence kinds corroborate claims (config, json_record, log_search_excerpt)",
         "-0.10 1 missing evidence item(s)",
         "Final 0.50 (medium)"
       ],
       "evidence_ids": [],
-      "loop": 1
+      "loop": 0
     },
     {
       "step": "missing_evidence",
@@ -94,17 +120,61 @@
         "verified supporting quote for rejected claim(s)"
       ],
       "evidence_ids": [],
-      "loop": 1
+      "loop": 0
     }
   ],
   "audit_log": [
     {
       "seq": 1,
-      "timestamp": "2026-12-24T16:13:33.151317Z",
+      "timestamp": "2026-12-25T03:08:16.924288Z",
       "verb": "search",
       "source": "files",
       "arguments": {
         "query": "orders_curated"
+      },
+      "outcome": "allowed",
+      "reason": "ok"
+    },
+    {
+      "seq": 2,
+      "timestamp": "2026-12-25T03:08:16.927489Z",
+      "verb": "search",
+      "source": "files",
+      "arguments": {
+        "query": "run_id"
+      },
+      "outcome": "allowed",
+      "reason": "ok"
+    },
+    {
+      "seq": 3,
+      "timestamp": "2026-12-25T03:08:16.929577Z",
+      "verb": "search",
+      "source": "files",
+      "arguments": {
+        "query": "ext_118_fail"
+      },
+      "outcome": "allowed",
+      "reason": "ok"
+    },
+    {
+      "seq": 4,
+      "timestamp": "2026-12-25T03:08:16.931048Z",
+      "verb": "search",
+      "source": "files",
+      "arguments": {
+        "query": "orders_extractor"
+      },
+      "outcome": "allowed",
+      "reason": "ok"
+    },
+    {
+      "seq": 5,
+      "timestamp": "2026-12-25T03:08:16.934053Z",
+      "verb": "search",
+      "source": "files",
+      "arguments": {
+        "query": "alert_webhook"
       },
       "outcome": "allowed",
       "reason": "ok"
@@ -114,25 +184,23 @@
     "verified_claims": [
       {
         "id": "C1",
-        "statement": "A policy or role change removed required access for orders_extractor (E-007): \"action\": \"REMOVE\", \"member\": \"serviceAccount:orders-ext@demo-proj.iam.gserviceaccount.com\", \"role\": \"roles/bigquery.dataViewer\"",
+        "statement": "A credential or key used by orders_extractor was disabled, rotated, or expired (E-007): \"action\": \"REMOVE\", \"member\": \"serviceAccount:orders-ext@demo-proj.iam.gserviceaccount.com\"",
         "evidence_ids": [
           "E-007"
         ],
-        "quote": "\"action\": \"REMOVE\", \"member\": \"serviceAccount:orders-ext@demo-proj.iam.gserviceaccount.com\", \"role\": \"roles/bigquery.dataViewer\""
-      }
-    ],
-    "removed_claims": [
+        "quote": "\"action\": \"REMOVE\", \"member\": \"serviceAccount:orders-ext@demo-proj.iam.gserviceaccount.com\""
+      },
       {
         "id": "C2",
-        "statement": "Symptom log_chunk evidence (E-006): 2026-12-18T09:35:01Z ERROR orders_extractor Access denied: HTTP 403 on dataset orders_curated",
+        "statement": "Config evidence config (E-002): service_account: orders-ext@demo-proj.iam.gserviceaccount.com",
         "evidence_ids": [
-          "E-006"
+          "E-002"
         ],
-        "quote": "2026-12-18T09:35:01Z ERROR orders_extractor Access denied: HTTP 403 on dataset orders_curated"
+        "quote": "service_account: orders-ext@demo-proj.iam.gserviceaccount.com"
       },
       {
         "id": "C3",
-        "statement": "Corroborating log_search_excerpt evidence (E-009): 5> 2026-12-18T09:35:01Z ERROR orders_extractor Access denied: HTTP 403 on dataset orders_curated",
+        "statement": "Symptom log_search_excerpt evidence (E-009): 5> 2026-12-18T09:35:01Z ERROR orders_extractor Access denied: HTTP 403 on dataset orders_curated",
         "evidence_ids": [
           "E-009"
         ],
@@ -140,11 +208,29 @@
       },
       {
         "id": "C4",
-        "statement": "Bridge json_record evidence (E-003): \"summary\": \"Extractor job orders_extractor returned HTTP 403\",",
+        "statement": "Supporting json_record evidence (E-003): \"summary\": \"Extractor job orders_extractor returned HTTP 403\",",
         "evidence_ids": [
           "E-003"
         ],
         "quote": "\"summary\": \"Extractor job orders_extractor returned HTTP 403\","
+      },
+      {
+        "id": "C5",
+        "statement": "Symptom json_record evidence (E-005): \"state\": \"failed\", \"task\": \"orders_extractor\" }",
+        "evidence_ids": [
+          "E-005"
+        ],
+        "quote": "\"state\": \"failed\", \"task\": \"orders_extractor\" }"
+      }
+    ],
+    "removed_claims": [
+      {
+        "id": "C6",
+        "statement": "Corroborating log_search_excerpt evidence (E-015): 13 \"state\": \"failed\",",
+        "evidence_ids": [
+          "E-015"
+        ],
+        "quote": "13 \"state\": \"failed\","
       }
     ],
     "claim_checks": [
@@ -158,36 +244,27 @@
           "demo-proj.iam.gserviceaccount.com",
           "member",
           "remove",
-          "roles/bigquery.dataviewer",
           "serviceaccount:orders-ext"
         ],
         "quote_hit_count": 1
       },
       {
         "claim_id": "C2",
-        "passed": false,
+        "passed": true,
         "is_absence_claim": false,
-        "reasons": [
-          "root-cause claim does not cite evidence from supported hypothesis or cause component"
-        ],
+        "reasons": [],
         "shared_tokens": [
-          "2026-12-18t09:35:01z",
-          "403",
-          "access",
-          "dataset",
-          "denied",
-          "orders_curated",
-          "orders_extractor"
+          "demo-proj.iam.gserviceaccount.com",
+          "orders-ext",
+          "service_account"
         ],
         "quote_hit_count": 2
       },
       {
         "claim_id": "C3",
-        "passed": false,
+        "passed": true,
         "is_absence_claim": false,
-        "reasons": [
-          "root-cause claim does not cite evidence from supported hypothesis or cause component"
-        ],
+        "reasons": [],
         "shared_tokens": [
           "2026-12-18t09:35:01z",
           "403",
@@ -201,11 +278,9 @@
       },
       {
         "claim_id": "C4",
-        "passed": false,
+        "passed": true,
         "is_absence_claim": false,
-        "reasons": [
-          "root-cause claim does not cite evidence from supported hypothesis or cause component"
-        ],
+        "reasons": [],
         "shared_tokens": [
           "403",
           "extractor",
@@ -213,7 +288,27 @@
           "returned",
           "summary"
         ],
+        "quote_hit_count": 2
+      },
+      {
+        "claim_id": "C5",
+        "passed": true,
+        "is_absence_claim": false,
+        "reasons": [],
+        "shared_tokens": [
+          "orders_extractor"
+        ],
         "quote_hit_count": 1
+      },
+      {
+        "claim_id": "C6",
+        "passed": false,
+        "is_absence_claim": false,
+        "reasons": [
+          "claim and quote share no distinctive token (lexical floor)"
+        ],
+        "shared_tokens": [],
+        "quote_hit_count": 2
       }
     ],
     "causal_link_checks": [
@@ -242,14 +337,12 @@
     ],
     "unverified_causal_links": [],
     "absence_claim_ids": [],
-    "ordering_risks": [
-      "Overlapping time span (1 overlapping pairs; examples: E-009 inside E-006): ordering within that window is unresolved; a narrower line-level search is needed."
-    ],
+    "ordering_risks": [],
     "root_chain_ordering_risks": [],
-    "cause_before_effect": true,
+    "cause_before_effect": null,
     "symptom_equals_root_cause": false,
     "root_cause_verified": true,
-    "effective_root_cause": "A policy or role change removed required access for orders_extractor",
+    "effective_root_cause": "A credential or key used by orders_extractor was disabled, rotated, or expired",
     "notes": []
   }
 }

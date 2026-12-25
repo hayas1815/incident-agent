@@ -35,17 +35,17 @@
       {
         "id": "H-001",
         "statement": "A policy or role change removed required access for orders_extractor",
-        "status": "supported",
-        "supporting_evidence_ids": [
-          "E-007"
-        ],
+        "status": "open",
+        "supporting_evidence_ids": [],
         "refuting_evidence_ids": []
       },
       {
         "id": "H-002",
         "statement": "A credential or key used by orders_extractor was disabled, rotated, or expired",
-        "status": "open",
-        "supporting_evidence_ids": [],
+        "status": "supported",
+        "supporting_evidence_ids": [
+          "E-007"
+        ],
         "refuting_evidence_ids": []
       }
     ],
@@ -151,15 +151,129 @@
         "source": "files",
         "kind": "log_search_excerpt",
         "content": "3  2026-12-18T09:32:00Z ERROR alert_webhook Delivery queue reached 85 percent\n4  2026-12-18T09:32:45Z WARN alert_webhook Switching to fallback webhook route\n5> 2026-12-18T09:35:01Z ERROR orders_extractor Access denied: HTTP 403 on dataset orders_curated",
-        "timestamp": "2026-12-18T09:32:00Z",
+        "timestamp": null,
         "metadata": {
-          "first_timestamp": "2026-12-18T09:32:00+00:00",
-          "last_timestamp": "2026-12-18T09:35:01+00:00",
           "levels": [
             "ERROR",
             "WARN"
           ],
           "reference": "logs/extractor.log [lines 3-5]"
+        }
+      },
+      {
+        "id": "E-010",
+        "source": "files",
+        "kind": "log_search_excerpt",
+        "content": "2    {\n3      \"end\": \"2026-12-18T09:03:00Z\",\n4>     \"run_id\": \"ext_118_ok\",\n5      \"start\": \"2026-12-18T09:00:00Z\",\n6      \"state\": \"success\",",
+        "timestamp": null,
+        "metadata": {
+          "reference": "metadata/run_history.json [lines 2-6]"
+        }
+      },
+      {
+        "id": "E-011",
+        "source": "files",
+        "kind": "log_search_excerpt",
+        "content": "9    {\n10      \"end\": \"2026-12-18T09:35:02Z\",\n11>     \"run_id\": \"ext_118_fail\",\n12      \"start\": \"2026-12-18T09:34:50Z\",\n13      \"state\": \"failed\",",
+        "timestamp": null,
+        "metadata": {
+          "reference": "metadata/run_history.json [lines 9-13]"
+        }
+      },
+      {
+        "id": "E-012",
+        "source": "files",
+        "kind": "log_search_excerpt",
+        "content": "2    \"alert_id\": \"ALT-118\",\n3    \"severity\": \"high\",\n4>   \"summary\": \"Extractor job orders_extractor returned HTTP 403\",\n5    \"timestamp\": \"2026-12-18T09:40:00Z\"\n6  }",
+        "timestamp": null,
+        "metadata": {
+          "reference": "alerts/01_alert.json [lines 2-6]"
+        }
+      },
+      {
+        "id": "E-013",
+        "source": "files",
+        "kind": "log_search_excerpt",
+        "content": "1> job: orders_extractor\n2  service_account: orders-ext@demo-proj.iam.gserviceaccount.com",
+        "timestamp": null,
+        "metadata": {
+          "reference": "configs/jobs.yaml [lines 1-2]"
+        }
+      },
+      {
+        "id": "E-014",
+        "source": "files",
+        "kind": "log_search_excerpt",
+        "content": "5      \"start\": \"2026-12-18T09:00:00Z\",\n6      \"state\": \"success\",\n7>     \"task\": \"orders_extractor\"\n8    },\n9    {",
+        "timestamp": null,
+        "metadata": {
+          "reference": "metadata/run_history.json [lines 5-9]"
+        }
+      },
+      {
+        "id": "E-015",
+        "source": "files",
+        "kind": "log_search_excerpt",
+        "content": "12      \"start\": \"2026-12-18T09:34:50Z\",\n13      \"state\": \"failed\",\n14>     \"task\": \"orders_extractor\"\n15    }\n16  ]",
+        "timestamp": null,
+        "metadata": {
+          "reference": "metadata/run_history.json [lines 12-16]"
+        }
+      },
+      {
+        "id": "E-016",
+        "source": "files",
+        "kind": "log_search_excerpt",
+        "content": "1> 2026-12-18T09:31:00Z WARN alert_webhook Retrying delivery to secondary endpoint\n2  2026-12-18T09:31:15Z ERROR alert_webhook Endpoint handshake reset\n3  2026-12-18T09:32:00Z ERROR alert_webhook Delivery queue reached 85 percent",
+        "timestamp": null,
+        "metadata": {
+          "levels": [
+            "WARN",
+            "ERROR"
+          ],
+          "reference": "logs/extractor.log [lines 1-3]"
+        }
+      },
+      {
+        "id": "E-017",
+        "source": "files",
+        "kind": "log_search_excerpt",
+        "content": "1  2026-12-18T09:31:00Z WARN alert_webhook Retrying delivery to secondary endpoint\n2> 2026-12-18T09:31:15Z ERROR alert_webhook Endpoint handshake reset\n3  2026-12-18T09:32:00Z ERROR alert_webhook Delivery queue reached 85 percent\n4  2026-12-18T09:32:45Z WARN alert_webhook Switching to fallback webhook route",
+        "timestamp": null,
+        "metadata": {
+          "levels": [
+            "WARN",
+            "ERROR"
+          ],
+          "reference": "logs/extractor.log [lines 1-4]"
+        }
+      },
+      {
+        "id": "E-018",
+        "source": "files",
+        "kind": "log_search_excerpt",
+        "content": "1  2026-12-18T09:31:00Z WARN alert_webhook Retrying delivery to secondary endpoint\n2  2026-12-18T09:31:15Z ERROR alert_webhook Endpoint handshake reset\n3> 2026-12-18T09:32:00Z ERROR alert_webhook Delivery queue reached 85 percent\n4  2026-12-18T09:32:45Z WARN alert_webhook Switching to fallback webhook route\n5  2026-12-18T09:35:01Z ERROR orders_extractor Access denied: HTTP 403 on dataset orders_curated",
+        "timestamp": null,
+        "metadata": {
+          "levels": [
+            "WARN",
+            "ERROR"
+          ],
+          "reference": "logs/extractor.log [lines 1-5]"
+        }
+      },
+      {
+        "id": "E-019",
+        "source": "files",
+        "kind": "log_search_excerpt",
+        "content": "2  2026-12-18T09:31:15Z ERROR alert_webhook Endpoint handshake reset\n3  2026-12-18T09:32:00Z ERROR alert_webhook Delivery queue reached 85 percent\n4> 2026-12-18T09:32:45Z WARN alert_webhook Switching to fallback webhook route\n5  2026-12-18T09:35:01Z ERROR orders_extractor Access denied: HTTP 403 on dataset orders_curated",
+        "timestamp": null,
+        "metadata": {
+          "levels": [
+            "ERROR",
+            "WARN"
+          ],
+          "reference": "logs/extractor.log [lines 2-5]"
         }
       }
     ],
@@ -189,13 +303,6 @@
         ]
       },
       {
-        "timestamp": "2026-12-18T09:32:00Z",
-        "description": "log_search_excerpt | span=181s: 3  2026-12-18T09:32:00Z ERROR alert_webhook Delivery queue reached 85 percent",
-        "evidence_ids": [
-          "E-009"
-        ]
-      },
-      {
         "timestamp": "2026-12-18T09:40:00Z",
         "description": "json_record | severity=high: {",
         "evidence_ids": [
@@ -207,32 +314,58 @@
       "upstream": [],
       "downstream": []
     },
-    "loops": [
-      {
-        "from_step": "evaluate_hypotheses",
-        "to_step": "widen_retrieval",
-        "reason": "multiple supported hypotheses; widening for disambiguation"
-      }
-    ]
+    "loops": []
   },
   "diagnosis": {
-    "symptom": "The orders_extractor job failed with HTTP 403 Access Denied errors on dataset orders_curated.",
-    "root_cause": "orders_extractor failed: \"action\": \"REMOVE\", \"member\": \"serviceAccount:orders-ext@demo-proj.iam.gserviceaccount.com\", \"role\":...",
-    "summary": "Orders extractor service lost required BigQuery dataViewer permissions due to a policy removal event.",
+    "symptom": "orders_extractor job failed with HTTP 403 access denied error on dataset orders_curated",
+    "root_cause": "orders_extractor (cloud_audit.json [bytes 0..542] [record 1]) root cause: REMOVE SetIamPolicy roles/bigquery.dataViewer disabled/revoked...; Access denied: HTTP 403 on dataset orders_curated",
+    "summary": "orders_extractor job failure caused by removal of dataViewer role for service account orders-ext@demo-proj.iam.gserviceaccount.com",
     "claims": [
       {
         "id": "C1",
-        "statement": "A policy or role change removed required access for orders_extractor (E-007): \"action\": \"REMOVE\", \"member\": \"serviceAccount:orders-ext@demo-proj.iam.gserviceaccount.com\", \"role\": \"roles/bigquery.dataViewer\"",
+        "statement": "A credential or key used by orders_extractor was disabled, rotated, or expired (E-007): \"action\": \"REMOVE\", \"member\": \"serviceAccount:orders-ext@demo-proj.iam.gserviceaccount.com\"",
         "evidence_ids": [
           "E-007"
         ],
-        "quote": "\"action\": \"REMOVE\", \"member\": \"serviceAccount:orders-ext@demo-proj.iam.gserviceaccount.com\", \"role\": \"roles/bigquery.dataViewer\""
+        "quote": "\"action\": \"REMOVE\", \"member\": \"serviceAccount:orders-ext@demo-proj.iam.gserviceaccount.com\""
+      },
+      {
+        "id": "C2",
+        "statement": "Config evidence config (E-002): service_account: orders-ext@demo-proj.iam.gserviceaccount.com",
+        "evidence_ids": [
+          "E-002"
+        ],
+        "quote": "service_account: orders-ext@demo-proj.iam.gserviceaccount.com"
+      },
+      {
+        "id": "C3",
+        "statement": "Symptom log_search_excerpt evidence (E-009): 5> 2026-12-18T09:35:01Z ERROR orders_extractor Access denied: HTTP 403 on dataset orders_curated",
+        "evidence_ids": [
+          "E-009"
+        ],
+        "quote": "5> 2026-12-18T09:35:01Z ERROR orders_extractor Access denied: HTTP 403 on dataset orders_curated"
+      },
+      {
+        "id": "C4",
+        "statement": "Supporting json_record evidence (E-003): \"summary\": \"Extractor job orders_extractor returned HTTP 403\",",
+        "evidence_ids": [
+          "E-003"
+        ],
+        "quote": "\"summary\": \"Extractor job orders_extractor returned HTTP 403\","
+      },
+      {
+        "id": "C5",
+        "statement": "Symptom json_record evidence (E-005): \"state\": \"failed\", \"task\": \"orders_extractor\" }",
+        "evidence_ids": [
+          "E-005"
+        ],
+        "quote": "\"state\": \"failed\", \"task\": \"orders_extractor\" }"
       }
     ],
     "confidence": {
       "level": "medium",
       "score": 0.5,
-      "rationale": "Base 0.15; +0.15 1 verified claim(s) grounded in evidence; +0.15 change or audit event found in plausible window before first failure; +0.15 cause evidence precedes symptom evidence with non-overlapping spans; -0.10 1 missing evidence item(s); Final 0.50 (medium)"
+      "rationale": "Base 0.15; +0.15 5 verified claim(s) grounded in evidence; +0.15 change or audit event found in plausible window before first failure; +0.15 independent evidence kinds corroborate claims (config, json_record, log_search_excerpt); -0.10 1 missing evidence item(s); Final 0.50 (medium)"
     },
     "missing_evidence": [
       "verified supporting quote for rejected claim(s)"
@@ -260,32 +393,32 @@
     "seed": 0,
     "config": {
       "provider": "ollama",
-      "num_ctx": 8192,
+      "num_ctx": 16384,
       "temperature": 0.0,
       "triage_context_token_budget": 5000,
       "wall_clock_budget_seconds": 900.0,
       "stage_times_seconds": {
-        "intake": 0.0064,
-        "graph_timeline": 0.0003,
-        "triage": 24.5005,
-        "investigate": 25.4812,
-        "diagnose": 7.6709,
-        "total": 57.6727
+        "intake": 0.0051,
+        "graph_timeline": 0.0002,
+        "triage": 13.1254,
+        "investigate": 12.9545,
+        "diagnose": 8.1846,
+        "total": 34.2793
       },
       "hardware": "Apple M4, 16 GB unified memory, macOS 27.3.1",
       "peak_model_memory": "not measured",
       "egress_enabled": false,
       "allowed_hosts": [],
       "tool_calls_by_source": {
-        "files": 22
+        "files": 26
       },
       "intake_broker_calls": 21,
-      "investigation_broker_calls": 1,
+      "investigation_broker_calls": 5,
       "model_calls": 2
     },
-    "input_tokens": 6719,
-    "output_tokens": 641,
-    "tool_calls": 22,
-    "wall_clock_seconds": 57.6727
+    "input_tokens": 6982,
+    "output_tokens": 642,
+    "tool_calls": 26,
+    "wall_clock_seconds": 34.2793
   }
 }

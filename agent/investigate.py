@@ -349,6 +349,26 @@ def extract_grounded_search_terms(
             else:
                 _add(raw_comp)
 
+    # Distinctive component/job identifiers from unflagged error evidence
+    # content (runtime-derived, generic). These surface the actual failing
+    # component name so deferred search can reach failure lines beyond the
+    # intake prefix.
+    _IDENT_RE = re.compile(r"\b[A-Za-z_][A-Za-z0-9_]*(?:_[A-Za-z0-9_]+)+\b")
+    _IDENT_STOP = frozenset({
+        "java_lang", "runtime_exception", "illegal_state", "null_pointer",
+        "connection_reset", "socket_closed", "timed_out",
+    })
+    for ev in unflagged_evidence:
+        if not _is_error_evidence(ev):
+            continue
+        for m in _IDENT_RE.finditer(ev.content.lower()):
+            tok = m.group(0)
+            if len(tok) < 4 or tok in _IDENT_STOP:
+                continue
+            if re.fullmatch(r"\d[\d_\.\-:]*", tok):
+                continue
+            _add(tok)
+
     # 2. File paths found in unflagged git evidence.
     for ev in unflagged_evidence:
         if ev.kind == "git_commit":
@@ -921,7 +941,7 @@ def _slice_commit_hunks_for_component(
 
     comp_low = component.strip().lower()
     tokens = {comp_low}
-    for suffix in ("_sql", "_csv", "_task", "_job", "_py", "_yaml", "_json"):
+    for suffix in ("_sql", "_csv", "_task", "_job", "_py", "_yaml", "_json", "_cfg"):
         if comp_low.endswith(suffix) and len(comp_low) > len(suffix) + 2:
             tokens.add(comp_low[: -len(suffix)])
 
@@ -1291,7 +1311,11 @@ def _evidence_matches_checklist_source(
     if f"/{source_name}/" in f"/{ref_low}" or ref_low.startswith(f"{source_name}/"):
         return True
     if source_name == "logs":
-        return ev.kind in ("log_chunk", "log_search_excerpt") or ".log" in ref_low
+        if ev.kind in ("log_chunk", "log"):
+            return True
+        if ev.kind == "log_search_excerpt" and ".log" in ref_low:
+            return True
+        return False
     if source_name == "git":
         return ev.kind == "git_commit" or src_low.startswith("git")
     if source_name == "config":
@@ -1356,6 +1380,11 @@ def _evidence_directly_attributes_component(
     ref_low = str(ev.metadata.get("reference", "")).lower()
     if any(tok in ref_low for tok in tokens if len(tok) >= 3):
         return True
+    if ev.kind.startswith("log") or ev.kind in ("jsonl_record", "json_record"):
+        # Log/JSON lines name their emitting component in the body itself.
+        body_low = ev.content.lower()
+        if any(tok in body_low for tok in tokens if len(tok) >= 3):
+            return True
     if ev.kind == "git_commit" or "diff --git " in ev.content:
         # Match changed file paths only (---/+++/diff --git), not arbitrary SQL body words.
         for gp in _extract_git_paths(ev):
@@ -1475,11 +1504,18 @@ def discriminate_hypotheses(
             comp and _evidence_directly_attributes_component(cited_ev, comp, ev_rec.quote)
         )
         neighbour_attr = False
+        shared_upstream_attr = False
         if comp and not direct_attr:
             neighbours = set(graph.upstream(comp, depth=1)) | set(graph.downstream(comp, depth=1))
             neighbour_attr = any(
                 _evidence_directly_attributes_component(cited_ev, nb, ev_rec.quote)
                 for nb in neighbours
+            )
+            # A change on a shared upstream node (config/pool/lineage ancestor)
+            # legitimately explains this downstream component's failure.
+            shared_upstream_attr = any(
+                _evidence_directly_attributes_component(cited_ev, up, ev_rec.quote)
+                for up in graph.upstream(comp, depth=3)
             )
         is_change_match = (cited_ev.id in change_ids) and (
             direct_attr or not comp or cited_ev.kind != "git_commit"
@@ -1514,7 +1550,7 @@ def discriminate_hypotheses(
                 }
             )
             notes.append(f"{hyp.id}: downgraded (generic template lacks component attribution)")
-        elif comp and not (direct_attr or is_change_match or is_audit_change):
+        elif comp and not (direct_attr or shared_upstream_attr or is_change_match or is_audit_change):
             # If only neighbour matches (and not change match for this component), downgrade.
             if neighbour_attr and cited_ev.id in change_ids:
                 updated_evals[hyp.id] = ev_rec.model_copy(
@@ -1575,6 +1611,9 @@ def discriminate_hypotheses(
             breakdown.append(f"+{extra} additional independent evidence kind(s)")
         is_generic = _is_generic_template_statement(hyp.statement)
         has_comp_ev = bool(comp and _evidence_directly_attributes_component(cited_ev, comp, ev_rec.quote))
+        if _is_change_hypothesis(hyp.statement) and (has_comp_ev or cited_ev.id in change_ids):
+            score += 1
+            breakdown.append("+1 specific change hypothesis with attributed change evidence")
         if is_generic and not has_comp_ev:
             score -= 2
             breakdown.append("-2 generic template without component-specific evidence")
@@ -1655,7 +1694,18 @@ def discriminate_hypotheses(
                 _is_error_evidence(ev) and _evidence_directly_attributes_component(ev, comp)
                 for ev in ledger.all()
             )
-            if not has_anomaly:
+            has_attributed_change = _is_change_hypothesis(hyp.statement) and any(
+                ev.id in change_ids
+                and (
+                    _evidence_directly_attributes_component(ev, comp)
+                    or any(
+                        _evidence_directly_attributes_component(ev, up)
+                        for up in graph.upstream(comp, depth=3)
+                    )
+                )
+                for ev in ledger.all()
+            )
+            if not has_anomaly and not has_attributed_change:
                 for ev in ledger.all():
                     if ev.kind not in ("json_record", "jsonl_record"):
                         continue
@@ -1863,12 +1913,32 @@ def _widen_retrieval(
         except BrokerBudgetExceeded as exc:
             return 0, True, f"broker budget exhausted: {exc}"
 
-    # Also search any deferred/partially-read files if budget remains.
+    # Also search any deferred/partially-read files if budget remains. One
+    # grounded multi-term search per file reaches late lines beyond the prefix.
+    deferred_terms: list[str] = []
+    seen_dt: set[str] = set()
+    for cand in [
+        *anchor_nodes,
+        *upstream_nodes,
+        *sorted(already_searched_terms),
+        *widened_terms,
+    ]:
+        low = cand.strip().lower()
+        if low and low not in seen_dt and len(low) >= 3 and not cand.startswith("-"):
+            seen_dt.add(low)
+            deferred_terms.append(cand.strip())
+    for ev in unflagged_evidence:
+        for m in re.finditer(r'"(?:task|job_name|component|service)"\s*:\s*"([^"]+)"', ev.content):
+            low = m.group(1).strip().lower()
+            if low and low not in seen_dt and len(low) >= 3:
+                seen_dt.add(low)
+                deferred_terms.append(m.group(1).strip())
+    deferred_terms = deferred_terms[:8]
     for def_entry in intake_report.deferred[:max_searches_per_iteration]:
         ok_p, _ = validate_relative_path(def_entry.path)
         if not ok_p or def_entry.path.endswith("/.git"):
             continue
-        if not widened_terms:
+        if not deferred_terms:
             continue
         try:
             execute_broker_proposal(
@@ -1878,7 +1948,7 @@ def _widen_retrieval(
                     verb="search",
                     source="files",
                     path=def_entry.path,
-                    query=widened_terms[0],
+                    query=deferred_terms,
                 ),
                 trace,
                 mask_session,
@@ -2187,11 +2257,25 @@ def investigate(
     )
 
     comp = triage_result.first_affected_component
-    dep_trace = (
-        cur_graph.to_dependency_trace(comp)[0]
-        if comp and comp.lower() != "unknown"
-        else DependencyTrace()
-    )
+    if comp and comp.lower() != "unknown":
+        dep_trace = cur_graph.to_dependency_trace(comp)[0]
+        # Also trace upstream from the symptom node(s) named by signals so a
+        # cause far upstream of the symptom still appears in the chain.
+        symptom_up: list[str] = []
+        for sig in intake_report.signals:
+            for tok in _TOKEN_RE.findall(f"{sig.source} {sig.summary}"):
+                for cand in cur_graph.resolve(tok):
+                    if cand.reason in ("exact", "last_segment") and cand.node != comp:
+                        for up_node in cur_graph.upstream(cand.node, depth=4):
+                            if up_node not in symptom_up and up_node not in dep_trace.upstream:
+                                symptom_up.append(up_node)
+        if symptom_up:
+            dep_trace = DependencyTrace(
+                upstream=[*dep_trace.upstream, *symptom_up],
+                downstream=list(dep_trace.downstream),
+            )
+    else:
+        dep_trace = DependencyTrace()
 
     calls_after = client.usage.calls if client is not None else 0
     in_tok_after = client.usage.input_tokens if client is not None else 0

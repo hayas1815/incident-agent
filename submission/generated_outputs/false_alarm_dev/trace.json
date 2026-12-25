@@ -27,17 +27,17 @@
     },
     {
       "step": "evaluate_hypothesis",
-      "detail": "H-001 -> supports (E-004)",
+      "detail": "H-001 -> supports (E-002)",
       "evidence_ids": [
-        "E-004"
+        "E-002"
       ],
       "loop": 0
     },
     {
       "step": "evaluate_hypothesis",
-      "detail": "H-002 -> supports (E-004)",
+      "detail": "H-002 -> supports (E-003)",
       "evidence_ids": [
-        "E-004"
+        "E-003"
       ],
       "loop": 0
     },
@@ -63,13 +63,7 @@
     },
     {
       "step": "discriminate_hypotheses",
-      "detail": "H-001: downgraded (generic template + unattributed log chunk)",
-      "evidence_ids": [],
-      "loop": 1
-    },
-    {
-      "step": "discriminate_hypotheses",
-      "detail": "H-002: downgraded (E-004 not attributable to ingest_proxy_pool)",
+      "detail": "H-001: downgraded (generic template lacks component attribution)",
       "evidence_ids": [],
       "loop": 1
     },
@@ -77,21 +71,25 @@
       "step": "diagnosis_conclusion",
       "detail": "not determined",
       "evidence_ids": [
-        "E-002"
+        "E-002",
+        "E-003",
+        "E-004",
+        "E-005"
       ],
       "loop": 1
     },
     {
       "step": "confidence_rubric",
-      "detail": "low (0.00)",
+      "detail": "low (0.15)",
       "rubric_lines": [
         "Base 0.15",
-        "+0.15 1 verified claim(s) grounded in evidence",
+        "+0.15 4 verified claim(s) grounded in evidence",
         "+0.15 1 competing hypothesis(es) refuted with evidence",
+        "+0.15 independent evidence kinds corroborate claims (json_record, log_chunk, log_search_excerpt)",
         "-0.15 1 ordering or timezone risk(s) in root-cause chain",
         "-0.30 5 missing evidence item(s)",
         "capped at low: no verified root-cause claim",
-        "Final 0.00 (low)"
+        "Final 0.15 (low)"
       ],
       "evidence_ids": [],
       "loop": 1
@@ -113,7 +111,7 @@
   "audit_log": [
     {
       "seq": 1,
-      "timestamp": "2026-12-24T16:15:54.768459Z",
+      "timestamp": "2026-12-25T03:09:16.067553Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -132,6 +130,30 @@
           "E-002"
         ],
         "quote": "\"summary\": \"Brief HTTP 503 burst on ingestion proxy\","
+      },
+      {
+        "id": "C2",
+        "statement": "False-alarm evidence json_record (E-003): \"component\": \"ingest_proxy_pool\", \"summary\": \"Scheduled rolling restart for base OS patch\", \"type\": \"planned_maintenance\", \"window_end\": \"2026-12-16T02:15:00Z\", \"window_start\": \"20",
+        "evidence_ids": [
+          "E-003"
+        ],
+        "quote": "\"component\": \"ingest_proxy_pool\", \"summary\": \"Scheduled rolling restart for base OS patch\", \"type\": \"planned_maintenance\", \"window_end\": \"2026-12-16T02:15:00Z\", \"window_start\": \"2026-12-16T02:00:00Z\" }"
+      },
+      {
+        "id": "C3",
+        "statement": "False-alarm evidence log_chunk (E-004): 2026-12-16T02:10:00Z INFO uptime-probe Error rate back to 0.0%",
+        "evidence_ids": [
+          "E-004"
+        ],
+        "quote": "2026-12-16T02:10:00Z INFO uptime-probe Error rate back to 0.0%"
+      },
+      {
+        "id": "C4",
+        "statement": "False-alarm evidence log_search_excerpt (E-005): 4 \"summary\": \"Scheduled rolling restart for base OS patch\",",
+        "evidence_ids": [
+          "E-005"
+        ],
+        "quote": "4 \"summary\": \"Scheduled rolling restart for base OS patch\","
       }
     ],
     "removed_claims": [],
@@ -150,6 +172,52 @@
           "summary"
         ],
         "quote_hit_count": 1
+      },
+      {
+        "claim_id": "C2",
+        "passed": true,
+        "is_absence_claim": false,
+        "reasons": [],
+        "shared_tokens": [
+          "2026-12-16t02:15:00z",
+          "component",
+          "ingest_proxy_pool",
+          "patch",
+          "planned_maintenance",
+          "restart",
+          "rolling",
+          "scheduled",
+          "summary",
+          "window_end",
+          "window_start"
+        ],
+        "quote_hit_count": 1
+      },
+      {
+        "claim_id": "C3",
+        "passed": true,
+        "is_absence_claim": false,
+        "reasons": [],
+        "shared_tokens": [
+          "0.0",
+          "2026-12-16t02:10:00z",
+          "uptime-probe"
+        ],
+        "quote_hit_count": 3
+      },
+      {
+        "claim_id": "C4",
+        "passed": true,
+        "is_absence_claim": false,
+        "reasons": [],
+        "shared_tokens": [
+          "patch",
+          "restart",
+          "rolling",
+          "scheduled",
+          "summary"
+        ],
+        "quote_hit_count": 1
       }
     ],
     "causal_link_checks": [],
@@ -157,7 +225,7 @@
     "unverified_causal_links": [],
     "absence_claim_ids": [],
     "ordering_risks": [
-      "Overlapping time span (16 overlapping pairs; examples: E-002 inside E-004, E-002 inside E-006, E-002 inside E-007): ordering within that window is unresolved; a narrower line-level search is needed.",
+      "Overlapping time span (1 overlapping pairs; examples: E-002 inside E-004): ordering within that window is unresolved; a narrower line-level search is needed.",
       "cause and symptom evidence time spans overlap; ordering is unresolved"
     ],
     "root_chain_ordering_risks": [

@@ -9,17 +9,17 @@
   "seed": 0,
   "config": {
     "provider": "ollama",
-    "num_ctx": 8192,
+    "num_ctx": 16384,
     "temperature": 0.0,
     "triage_context_token_budget": 5000,
     "wall_clock_budget_seconds": 900.0,
     "stage_times_seconds": {
-      "intake": 0.0352,
-      "graph_timeline": 0.0014,
-      "triage": 14.4,
-      "investigate": 87.8945,
-      "diagnose": 16.3301,
-      "total": 118.6725
+      "intake": 0.0474,
+      "graph_timeline": 0.0017,
+      "triage": 11.311,
+      "investigate": 58.8814,
+      "diagnose": 11.7403,
+      "total": 81.9985
     },
     "hardware": "Apple M4, 16 GB unified memory, macOS 27.3.1",
     "peak_model_memory": "not measured",
@@ -33,8 +33,8 @@
     "investigation_broker_calls": 7,
     "model_calls": 10
   },
-  "input_tokens": 18700,
-  "output_tokens": 1285,
+  "input_tokens": 18173,
+  "output_tokens": 1256,
   "tool_calls": 29,
-  "wall_clock_seconds": 118.6725
+  "wall_clock_seconds": 81.9985
 }

@@ -111,36 +111,34 @@
 
       <div class="label">Failure domain</div>
       <div>
-        other:undetermined
+        authentication_permissions_or_connectivity
       </div>
 
       <div class="label">Severity</div>
-      <div>unknown — not available in evidence (triage fell back)</div>
+      <div>high — The evidence explicitly states the severity is &#39;high&#39; (E-004). The failure is an access denial (HTTP 403) caused by a policy change removing permissions, which blocks the billing_exporter job from writing to finance_ledger. This impacts downstream reporting and financial data availability.</div>
 
       <div class="label">First affected component</div>
       <div>
-        unknown
-        (unverified)
+        billing_exporter
+        (verified)
       </div>
 
       <div class="label">ROOT CAUSE</div>
-      <div><strong>affected component failed: &#34;action&#34;: &#34;REMOVE&#34;, &#34;member&#34;: &#34;serviceAccount:billing-exp@demo-proj.iam.gserviceaccount.com&#34;</strong></div>
+      <div><strong>billing_exporter (iam_events.json [bytes 0..538] [record 1]) root cause: REMOVE SetIamPolicy roles/bigquery.dataViewer disabled/revoked...; Access denied: HTTP 403 on dataset finance_ledger</strong></div>
 
       <div class="label">SYMPTOM</div>
-      <div>Billing export job billing_exporter returned HTTP 403 access denied error on dataset finance_ledger.</div>
+      <div>Billing export job billing_exporter failed with HTTP 403 access denied error on dataset finance_ledger.</div>
 
       <div class="label">CONFIDENCE</div>
       <div>
         <strong>low</strong>
-        (0.00) —
-        Base 0.15; Final 0.00 (low)
+        (0.25) —
+        Base 0.15; Final 0.25 (low)
       </div>
 
       <div class="label">What we could not verify</div>
       <div>
           <ul>
-              <li>No git evidence found: Identify code or config changes committed before the first anomaly</li>
-              <li>No lineage evidence found: Trace upstream dependencies of the alerting component</li>
               <li>Truncated or deferred file (partially read: use search): logs/etl_worker.log</li>
               <li>verified supporting quote for rejected claim(s)</li>
           </ul>
@@ -177,9 +175,10 @@
     <summary>Affected components</summary>
     <p>
       <strong>First affected component:</strong>
-      not available in evidence
-      (unverified)
-    </p>
+      billing_exporter
+      (verified)
+        —
+          <a href="#ev-E-002" class="mono">E-002</a>,           <a href="#ev-E-004" class="mono">E-004</a>,           <a href="#ev-E-005" class="mono">E-005</a>,           <a href="#ev-E-006" class="mono">E-006</a>,           <a href="#ev-E-031" class="mono">E-031</a>    </p>
       <p>Dependency graph: not available in evidence.</p>
   </details>
 
@@ -187,23 +186,38 @@
     <summary>Investigation activities</summary>
     <div class="summary-grid">
       <div class="label">Total tool calls</div>
-      <div class="mono">25</div>
+      <div class="mono">29</div>
       <div class="label">Tool calls by source</div>
       <div class="mono">
-            files=25      </div>
+            files=29      </div>
       <div class="label">Model calls</div>
       <div class="mono">2</div>
       <div class="label">Loops executed</div>
-      <div class="mono">1</div>
+      <div class="mono">0</div>
       <div class="label">Hypotheses (opened / closed)</div>
       <div class="mono">1 open / 1 closed (total 2)</div>
     </div>
   </details>
 
   <details open>
-    <summary>Causal Chain &amp; Verified Claims (0 link(s), 1 claim(s))</summary>
+    <summary>Causal Chain &amp; Verified Claims (1 link(s), 5 claim(s))</summary>
     <h2>Causal Links</h2>
-      <p>No verified causal links recorded.</p>
+      <table>
+        <thead>
+          <tr><th>Cause</th><th>Relation</th><th>Effect</th><th>Evidence</th><th>Verified Quote</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+              <td>projects/demo-proj/datasets/finance_ledger</td>
+              <td>may contribute to failure in</td>
+              <td>billing_exporter</td>
+              <td>
+                  <a href="#ev-E-007" class="mono">E-007</a>              </td>
+              <td>
+&#34;action&#34;: &#34;REMOVE&#34;, &#34;member&#34;: &#34;serviceAccount:billing-exp@demo-proj.iam.gserviceaccount.com&#34;              </td>
+            </tr>
+        </tbody>
+      </table>
 
     <h2>Verified Claims</h2>
       <table>
@@ -213,10 +227,38 @@
         <tbody>
             <tr>
               <td class="mono">C1</td>
-              <td>A recent change before the first anomaly affected billing_exporter (E-007): &#34;action&#34;: &#34;REMOVE&#34;, &#34;member&#34;: &#34;serviceAccount:billing-exp@demo-proj.iam.gserviceaccount.com&#34;</td>
+              <td>A credential or key used by billing_exporter was disabled, rotated, or expired (E-007): &#34;action&#34;: &#34;REMOVE&#34;, &#34;member&#34;: &#34;serviceAccount:billing-exp@demo-proj.iam.gserviceaccount.com&#34;</td>
               <td>
                   <a href="#ev-E-007" class="mono">E-007</a>              </td>
               <td>&#34;action&#34;: &#34;REMOVE&#34;, &#34;member&#34;: &#34;serviceAccount:billing-exp@demo-proj.iam.gserviceaccount.com&#34;</td>
+            </tr>
+            <tr>
+              <td class="mono">C2</td>
+              <td>Config evidence config (E-002): service_account: billing-exp@demo-proj.iam.gserviceaccount.com</td>
+              <td>
+                  <a href="#ev-E-002" class="mono">E-002</a>              </td>
+              <td>service_account: billing-exp@demo-proj.iam.gserviceaccount.com</td>
+            </tr>
+            <tr>
+              <td class="mono">C3</td>
+              <td>Symptom log_search_excerpt evidence (E-031): 40004&gt; 2026-12-20T09:35:01Z ERROR billing_exporter Access denied: HTTP 403 on dataset finance_ledger</td>
+              <td>
+                  <a href="#ev-E-031" class="mono">E-031</a>              </td>
+              <td>40004&gt; 2026-12-20T09:35:01Z ERROR billing_exporter Access denied: HTTP 403 on dataset finance_ledger</td>
+            </tr>
+            <tr>
+              <td class="mono">C4</td>
+              <td>Supporting json_record evidence (E-004): &#34;summary&#34;: &#34;Billing export job billing_exporter returned HTTP 403&#34;,</td>
+              <td>
+                  <a href="#ev-E-004" class="mono">E-004</a>              </td>
+              <td>&#34;summary&#34;: &#34;Billing export job billing_exporter returned HTTP 403&#34;,</td>
+            </tr>
+            <tr>
+              <td class="mono">C5</td>
+              <td>Symptom json_record evidence (E-006): &#34;state&#34;: &#34;failed&#34;, &#34;task&#34;: &#34;billing_exporter&#34; }</td>
+              <td>
+                  <a href="#ev-E-006" class="mono">E-006</a>              </td>
+              <td>&#34;state&#34;: &#34;failed&#34;, &#34;task&#34;: &#34;billing_exporter&#34; }</td>
             </tr>
         </tbody>
       </table>
@@ -231,19 +273,19 @@
         <tbody>
             <tr>
               <td class="mono">H-001</td>
-              <td>supported</td>
-              <td>A recent change before the first anomaly affected billing_exporter</td>
+              <td>open</td>
+              <td>A policy or role change removed required access for billing_exporter</td>
               <td>
-                  <a href="#ev-E-007" class="mono">E-007</a>              </td>
+-              </td>
               <td>
 -              </td>
             </tr>
             <tr>
               <td class="mono">H-002</td>
-              <td>open</td>
-              <td>An upstream dependency of billing_exporter degraded or stopped producing expected output</td>
+              <td>supported</td>
+              <td>A credential or key used by billing_exporter was disabled, rotated, or expired</td>
               <td>
--              </td>
+                  <a href="#ev-E-007" class="mono">E-007</a>              </td>
               <td>
 -              </td>
             </tr>
@@ -252,161 +294,23 @@
   </details>
 
   <details>
-    <summary>Timeline (25 event(s))</summary>
-      <div class="warn">
-        <strong>Ordering caveats:</strong>
-        <ul>
-            <li>Overlapping time span (21 overlapping pairs; examples: E-007 inside E-031, E-010 inside E-009, E-011 inside E-010): ordering within that window is unresolved; a narrower line-level search is needed.</li>
-        </ul>
-      </div>
+    <summary>Timeline (3 event(s))</summary>
       <table>
         <thead>
           <tr><th>Timestamp (UTC)</th><th>Description</th><th>Evidence</th></tr>
         </thead>
         <tbody>
             <tr>
-              <td class="mono">2026-12-20T08:00:03+00:00</td>
-              <td>log_chunk | span=5s: 2026-12-20T08:00:03Z INFO sched ckpt saved seq=47 s=3 b=554</td>
-              <td>
-                  <a href="#ev-E-009" class="mono">E-009</a>              </td>
-            </tr>
-            <tr>
-              <td class="mono">2026-12-20T08:00:08+00:00</td>
-              <td>log_chunk | span=4s: 2026-12-20T08:00:08Z INFO shipper metrics ok seq=97 sh=1 ms=97</td>
-              <td>
-                  <a href="#ev-E-010" class="mono">E-010</a>              </td>
-            </tr>
-            <tr>
-              <td class="mono">2026-12-20T08:00:12+00:00</td>
-              <td>log_chunk | span=4s: 2026-12-20T08:00:12Z INFO worker ckpt saved seq=147 s=2 b=225</td>
-              <td>
-                  <a href="#ev-E-011" class="mono">E-011</a>              </td>
-            </tr>
-            <tr>
-              <td class="mono">2026-12-20T08:00:16+00:00</td>
-              <td>log_chunk | span=4s: 2026-12-20T08:00:16Z INFO sched ckpt saved seq=197 s=5 b=984</td>
-              <td>
-                  <a href="#ev-E-012" class="mono">E-012</a>              </td>
-            </tr>
-            <tr>
-              <td class="mono">2026-12-20T08:00:20+00:00</td>
-              <td>log_chunk | span=4s: 2026-12-20T08:00:20Z INFO shipper ckpt saved seq=247 s=4 b=816</td>
-              <td>
-                  <a href="#ev-E-013" class="mono">E-013</a>              </td>
-            </tr>
-            <tr>
-              <td class="mono">2026-12-20T08:00:24+00:00</td>
-              <td>log_chunk | span=4s: 2026-12-20T08:00:24Z INFO worker metrics ok seq=297 sh=5 ms=735</td>
-              <td>
-                  <a href="#ev-E-014" class="mono">E-014</a>              </td>
-            </tr>
-            <tr>
-              <td class="mono">2026-12-20T08:00:28+00:00</td>
-              <td>log_chunk | span=5s: 2026-12-20T08:00:28Z INFO sched hb ok seq=347 w=5 rows=333</td>
-              <td>
-                  <a href="#ev-E-015" class="mono">E-015</a>              </td>
-            </tr>
-            <tr>
-              <td class="mono">2026-12-20T08:00:33+00:00</td>
-              <td>log_chunk | span=4s: 2026-12-20T08:00:33Z INFO shipper hb ok seq=397 w=9 rows=344</td>
-              <td>
-                  <a href="#ev-E-016" class="mono">E-016</a>              </td>
-            </tr>
-            <tr>
-              <td class="mono">2026-12-20T08:00:37+00:00</td>
-              <td>log_chunk | span=4s: 2026-12-20T08:00:37Z INFO worker poll empty seq=447 n=4 r=580</td>
-              <td>
-                  <a href="#ev-E-017" class="mono">E-017</a>              </td>
-            </tr>
-            <tr>
-              <td class="mono">2026-12-20T08:00:41+00:00</td>
-              <td>log_chunk | span=4s: 2026-12-20T08:00:41Z INFO sched metrics ok seq=497 sh=3 ms=709</td>
-              <td>
-                  <a href="#ev-E-018" class="mono">E-018</a>              </td>
-            </tr>
-            <tr>
-              <td class="mono">2026-12-20T08:00:45+00:00</td>
-              <td>log_chunk | span=4s: 2026-12-20T08:00:45Z INFO shipper hb ok seq=547 w=9 rows=740</td>
-              <td>
-                  <a href="#ev-E-019" class="mono">E-019</a>              </td>
-            </tr>
-            <tr>
-              <td class="mono">2026-12-20T08:00:49+00:00</td>
-              <td>log_chunk | span=4s: 2026-12-20T08:00:49Z INFO worker poll empty seq=597 n=2 r=588</td>
-              <td>
-                  <a href="#ev-E-020" class="mono">E-020</a>              </td>
-            </tr>
-            <tr>
-              <td class="mono">2026-12-20T08:00:53+00:00</td>
-              <td>log_chunk | span=5s: 2026-12-20T08:00:53Z INFO sched poll empty seq=647 n=7 r=594</td>
-              <td>
-                  <a href="#ev-E-021" class="mono">E-021</a>              </td>
-            </tr>
-            <tr>
-              <td class="mono">2026-12-20T08:00:58+00:00</td>
-              <td>log_chunk | span=4s: 2026-12-20T08:00:58Z INFO shipper metrics ok seq=697 sh=9 ms=295</td>
-              <td>
-                  <a href="#ev-E-022" class="mono">E-022</a>              </td>
-            </tr>
-            <tr>
-              <td class="mono">2026-12-20T08:01:02+00:00</td>
-              <td>log_chunk | span=4s: 2026-12-20T08:01:02Z INFO worker poll empty seq=747 n=3 r=997</td>
-              <td>
-                  <a href="#ev-E-023" class="mono">E-023</a>              </td>
-            </tr>
-            <tr>
-              <td class="mono">2026-12-20T08:01:06+00:00</td>
-              <td>log_chunk | span=4s: 2026-12-20T08:01:06Z INFO sched poll empty seq=797 n=3 r=300</td>
-              <td>
-                  <a href="#ev-E-024" class="mono">E-024</a>              </td>
-            </tr>
-            <tr>
-              <td class="mono">2026-12-20T08:01:10+00:00</td>
-              <td>log_chunk | span=4s: 2026-12-20T08:01:10Z INFO shipper ckpt saved seq=847 s=9 b=176</td>
-              <td>
-                  <a href="#ev-E-025" class="mono">E-025</a>              </td>
-            </tr>
-            <tr>
-              <td class="mono">2026-12-20T08:01:14+00:00</td>
-              <td>log_chunk | span=4s: 2026-12-20T08:01:14Z INFO worker metrics ok seq=897 sh=3 ms=865</td>
-              <td>
-                  <a href="#ev-E-026" class="mono">E-026</a>              </td>
-            </tr>
-            <tr>
-              <td class="mono">2026-12-20T08:01:18+00:00</td>
-              <td>log_chunk | span=5s: 2026-12-20T08:01:18Z INFO sched ckpt saved seq=947 s=8 b=578</td>
-              <td>
-                  <a href="#ev-E-027" class="mono">E-027</a>              </td>
-            </tr>
-            <tr>
-              <td class="mono">2026-12-20T08:01:23+00:00</td>
-              <td>log_chunk | span=4s: 2026-12-20T08:01:23Z INFO shipper hb ok seq=997 w=4 rows=340</td>
-              <td>
-                  <a href="#ev-E-028" class="mono">E-028</a>              </td>
-            </tr>
-            <tr>
-              <td class="mono">2026-12-20T08:01:27+00:00</td>
-              <td>log_chunk: 2026-12-20T08:01:27Z INFO worker hb ok seq=1047 w=3 rows=536</td>
-              <td>
-                  <a href="#ev-E-029" class="mono">E-029</a>              </td>
-            </tr>
-            <tr>
-              <td class="mono">2026-12-20T08:55:10+00:00</td>
-              <td>log_chunk: 2026-12-20T08:55:10Z WARN alert_webhook Retrying delivery to secondary endpoint</td>
-              <td>
-                  <a href="#ev-E-008" class="mono">E-008</a>              </td>
-            </tr>
-            <tr>
-              <td class="mono">2026-12-20T08:55:33+00:00</td>
-              <td>log_search_excerpt | span=2372s: 40002  2026-12-20T08:55:33Z INFO sched ckpt saved seq=39998 s=3 b=69</td>
-              <td>
-                  <a href="#ev-E-031" class="mono">E-031</a>              </td>
-            </tr>
-            <tr>
               <td class="mono">2026-12-20T09:20:00+00:00</td>
               <td>json_record | component=projects/demo-proj/datasets/finance_ledger | severity=NOTICE | actor=[MASKED:EMAIL#1] | action=SetIamPolicy: {</td>
               <td>
                   <a href="#ev-E-007" class="mono">E-007</a>              </td>
+            </tr>
+            <tr>
+              <td class="mono">2026-12-20T09:35:01+00:00</td>
+              <td>log_search_excerpt: 40002  2026-12-20T08:55:33Z INFO sched ckpt saved seq=39998 s=3 b=69</td>
+              <td>
+                  <a href="#ev-E-031" class="mono">E-031</a>              </td>
             </tr>
             <tr>
               <td class="mono">2026-12-20T09:42:00+00:00</td>
@@ -427,7 +331,7 @@
   </details>
 
   <details>
-    <summary>Evidence (31 item(s))</summary>
+    <summary>Evidence (40 item(s))</summary>
         <div class="ev-item" id="ev-E-001">
           <div>
             <strong class="mono">E-001</strong>
@@ -555,7 +459,7 @@ Earlier outage was caused by an expired bearer token.</pre>
           </div>
           <div class="mono">
             ref: logs/etl_worker.log [bytes 0..65536] [lines 1-50]
-            | time: 2026-12-20T08:55:10+00:00          </div>
+            | time: none          </div>
           <pre>2026-12-20T08:55:10Z WARN alert_webhook Retrying delivery to secondary endpoint
 2026-12-20T08:55:25Z ERROR alert_webhook Endpoint handshake reset
 2026-12-20T08:56:00Z ERROR alert_webhook Delivery queue reached 85 percent
@@ -615,7 +519,7 @@ Earlier outage was caused by an expired bearer token.</pre>
           </div>
           <div class="mono">
             ref: logs/etl_worker.log [bytes 0..65536] [lines 51-100]
-            | time: 2026-12-20T08:00:03+00:00          </div>
+            | time: none          </div>
           <pre>2026-12-20T08:00:03Z INFO sched ckpt saved seq=47 s=3 b=554
 2026-12-20T08:00:04Z INFO worker metrics ok seq=48 sh=7 ms=479
 2026-12-20T08:00:04Z INFO shipper ckpt saved seq=49 s=3 b=907
@@ -675,7 +579,7 @@ Earlier outage was caused by an expired bearer token.</pre>
           </div>
           <div class="mono">
             ref: logs/etl_worker.log [bytes 0..65536] [lines 101-150]
-            | time: 2026-12-20T08:00:08+00:00          </div>
+            | time: none          </div>
           <pre>2026-12-20T08:00:08Z INFO shipper metrics ok seq=97 sh=1 ms=97
 2026-12-20T08:00:08Z INFO sched poll empty seq=98 n=7 r=744
 2026-12-20T08:00:08Z INFO worker poll empty seq=99 n=4 r=932
@@ -735,7 +639,7 @@ Earlier outage was caused by an expired bearer token.</pre>
           </div>
           <div class="mono">
             ref: logs/etl_worker.log [bytes 0..65536] [lines 151-200]
-            | time: 2026-12-20T08:00:12+00:00          </div>
+            | time: none          </div>
           <pre>2026-12-20T08:00:12Z INFO worker ckpt saved seq=147 s=2 b=225
 2026-12-20T08:00:12Z INFO shipper poll empty seq=148 n=1 r=512
 2026-12-20T08:00:12Z INFO sched hb ok seq=149 w=6 rows=32
@@ -795,7 +699,7 @@ Earlier outage was caused by an expired bearer token.</pre>
           </div>
           <div class="mono">
             ref: logs/etl_worker.log [bytes 0..65536] [lines 201-250]
-            | time: 2026-12-20T08:00:16+00:00          </div>
+            | time: none          </div>
           <pre>2026-12-20T08:00:16Z INFO sched ckpt saved seq=197 s=5 b=984
 2026-12-20T08:00:16Z INFO worker ckpt saved seq=198 s=4 b=772
 2026-12-20T08:00:16Z INFO shipper metrics ok seq=199 sh=8 ms=68
@@ -855,7 +759,7 @@ Earlier outage was caused by an expired bearer token.</pre>
           </div>
           <div class="mono">
             ref: logs/etl_worker.log [bytes 0..65536] [lines 251-300]
-            | time: 2026-12-20T08:00:20+00:00          </div>
+            | time: none          </div>
           <pre>2026-12-20T08:00:20Z INFO shipper ckpt saved seq=247 s=4 b=816
 2026-12-20T08:00:20Z INFO sched ckpt saved seq=248 s=6 b=673
 2026-12-20T08:00:20Z INFO worker hb ok seq=249 w=8 rows=410
@@ -915,7 +819,7 @@ Earlier outage was caused by an expired bearer token.</pre>
           </div>
           <div class="mono">
             ref: logs/etl_worker.log [bytes 0..65536] [lines 301-350]
-            | time: 2026-12-20T08:00:24+00:00          </div>
+            | time: none          </div>
           <pre>2026-12-20T08:00:24Z INFO worker metrics ok seq=297 sh=5 ms=735
 2026-12-20T08:00:24Z INFO shipper ckpt saved seq=298 s=1 b=588
 2026-12-20T08:00:24Z INFO sched ckpt saved seq=299 s=3 b=785
@@ -975,7 +879,7 @@ Earlier outage was caused by an expired bearer token.</pre>
           </div>
           <div class="mono">
             ref: logs/etl_worker.log [bytes 0..65536] [lines 351-400]
-            | time: 2026-12-20T08:00:28+00:00          </div>
+            | time: none          </div>
           <pre>2026-12-20T08:00:28Z INFO sched hb ok seq=347 w=5 rows=333
 2026-12-20T08:00:29Z INFO worker poll empty seq=348 n=7 r=259
 2026-12-20T08:00:29Z INFO shipper metrics ok seq=349 sh=6 ms=388
@@ -1035,7 +939,7 @@ Earlier outage was caused by an expired bearer token.</pre>
           </div>
           <div class="mono">
             ref: logs/etl_worker.log [bytes 0..65536] [lines 401-450]
-            | time: 2026-12-20T08:00:33+00:00          </div>
+            | time: none          </div>
           <pre>2026-12-20T08:00:33Z INFO shipper hb ok seq=397 w=9 rows=344
 2026-12-20T08:00:33Z INFO sched metrics ok seq=398 sh=7 ms=62
 2026-12-20T08:00:33Z INFO worker metrics ok seq=399 sh=1 ms=158
@@ -1095,7 +999,7 @@ Earlier outage was caused by an expired bearer token.</pre>
           </div>
           <div class="mono">
             ref: logs/etl_worker.log [bytes 0..65536] [lines 451-500]
-            | time: 2026-12-20T08:00:37+00:00          </div>
+            | time: none          </div>
           <pre>2026-12-20T08:00:37Z INFO worker poll empty seq=447 n=4 r=580
 2026-12-20T08:00:37Z INFO shipper poll empty seq=448 n=9 r=383
 2026-12-20T08:00:37Z INFO sched metrics ok seq=449 sh=5 ms=448
@@ -1155,7 +1059,7 @@ Earlier outage was caused by an expired bearer token.</pre>
           </div>
           <div class="mono">
             ref: logs/etl_worker.log [bytes 0..65536] [lines 501-550]
-            | time: 2026-12-20T08:00:41+00:00          </div>
+            | time: none          </div>
           <pre>2026-12-20T08:00:41Z INFO sched metrics ok seq=497 sh=3 ms=709
 2026-12-20T08:00:41Z INFO worker metrics ok seq=498 sh=9 ms=10
 2026-12-20T08:00:41Z INFO shipper hb ok seq=499 w=9 rows=832
@@ -1215,7 +1119,7 @@ Earlier outage was caused by an expired bearer token.</pre>
           </div>
           <div class="mono">
             ref: logs/etl_worker.log [bytes 0..65536] [lines 551-600]
-            | time: 2026-12-20T08:00:45+00:00          </div>
+            | time: none          </div>
           <pre>2026-12-20T08:00:45Z INFO shipper hb ok seq=547 w=9 rows=740
 2026-12-20T08:00:45Z INFO sched metrics ok seq=548 sh=8 ms=589
 2026-12-20T08:00:45Z INFO worker poll empty seq=549 n=3 r=175
@@ -1275,7 +1179,7 @@ Earlier outage was caused by an expired bearer token.</pre>
           </div>
           <div class="mono">
             ref: logs/etl_worker.log [bytes 0..65536] [lines 601-650]
-            | time: 2026-12-20T08:00:49+00:00          </div>
+            | time: none          </div>
           <pre>2026-12-20T08:00:49Z INFO worker poll empty seq=597 n=2 r=588
 2026-12-20T08:00:49Z INFO shipper poll empty seq=598 n=1 r=96
 2026-12-20T08:00:49Z INFO sched metrics ok seq=599 sh=2 ms=814
@@ -1335,7 +1239,7 @@ Earlier outage was caused by an expired bearer token.</pre>
           </div>
           <div class="mono">
             ref: logs/etl_worker.log [bytes 0..65536] [lines 651-700]
-            | time: 2026-12-20T08:00:53+00:00          </div>
+            | time: none          </div>
           <pre>2026-12-20T08:00:53Z INFO sched poll empty seq=647 n=7 r=594
 2026-12-20T08:00:54Z INFO worker ckpt saved seq=648 s=8 b=17
 2026-12-20T08:00:54Z INFO shipper metrics ok seq=649 sh=4 ms=825
@@ -1395,7 +1299,7 @@ Earlier outage was caused by an expired bearer token.</pre>
           </div>
           <div class="mono">
             ref: logs/etl_worker.log [bytes 0..65536] [lines 701-750]
-            | time: 2026-12-20T08:00:58+00:00          </div>
+            | time: none          </div>
           <pre>2026-12-20T08:00:58Z INFO shipper metrics ok seq=697 sh=9 ms=295
 2026-12-20T08:00:58Z INFO sched metrics ok seq=698 sh=2 ms=453
 2026-12-20T08:00:58Z INFO worker poll empty seq=699 n=7 r=286
@@ -1455,7 +1359,7 @@ Earlier outage was caused by an expired bearer token.</pre>
           </div>
           <div class="mono">
             ref: logs/etl_worker.log [bytes 0..65536] [lines 751-800]
-            | time: 2026-12-20T08:01:02+00:00          </div>
+            | time: none          </div>
           <pre>2026-12-20T08:01:02Z INFO worker poll empty seq=747 n=3 r=997
 2026-12-20T08:01:02Z INFO shipper poll empty seq=748 n=8 r=83
 2026-12-20T08:01:02Z INFO sched ckpt saved seq=749 s=6 b=216
@@ -1515,7 +1419,7 @@ Earlier outage was caused by an expired bearer token.</pre>
           </div>
           <div class="mono">
             ref: logs/etl_worker.log [bytes 0..65536] [lines 801-850]
-            | time: 2026-12-20T08:01:06+00:00          </div>
+            | time: none          </div>
           <pre>2026-12-20T08:01:06Z INFO sched poll empty seq=797 n=3 r=300
 2026-12-20T08:01:06Z INFO worker hb ok seq=798 w=8 rows=590
 2026-12-20T08:01:06Z INFO shipper poll empty seq=799 n=1 r=427
@@ -1575,7 +1479,7 @@ Earlier outage was caused by an expired bearer token.</pre>
           </div>
           <div class="mono">
             ref: logs/etl_worker.log [bytes 0..65536] [lines 851-900]
-            | time: 2026-12-20T08:01:10+00:00          </div>
+            | time: none          </div>
           <pre>2026-12-20T08:01:10Z INFO shipper ckpt saved seq=847 s=9 b=176
 2026-12-20T08:01:10Z INFO sched metrics ok seq=848 sh=4 ms=115
 2026-12-20T08:01:10Z INFO worker hb ok seq=849 w=1 rows=737
@@ -1635,7 +1539,7 @@ Earlier outage was caused by an expired bearer token.</pre>
           </div>
           <div class="mono">
             ref: logs/etl_worker.log [bytes 0..65536] [lines 901-950]
-            | time: 2026-12-20T08:01:14+00:00          </div>
+            | time: none          </div>
           <pre>2026-12-20T08:01:14Z INFO worker metrics ok seq=897 sh=3 ms=865
 2026-12-20T08:01:14Z INFO shipper hb ok seq=898 w=3 rows=99
 2026-12-20T08:01:14Z INFO sched hb ok seq=899 w=2 rows=628
@@ -1695,7 +1599,7 @@ Earlier outage was caused by an expired bearer token.</pre>
           </div>
           <div class="mono">
             ref: logs/etl_worker.log [bytes 0..65536] [lines 951-1000]
-            | time: 2026-12-20T08:01:18+00:00          </div>
+            | time: none          </div>
           <pre>2026-12-20T08:01:18Z INFO sched ckpt saved seq=947 s=8 b=578
 2026-12-20T08:01:19Z INFO worker poll empty seq=948 n=3 r=597
 2026-12-20T08:01:19Z INFO shipper ckpt saved seq=949 s=7 b=292
@@ -1755,7 +1659,7 @@ Earlier outage was caused by an expired bearer token.</pre>
           </div>
           <div class="mono">
             ref: logs/etl_worker.log [bytes 0..65536] [lines 1001-1050]
-            | time: 2026-12-20T08:01:23+00:00          </div>
+            | time: none          </div>
           <pre>2026-12-20T08:01:23Z INFO shipper hb ok seq=997 w=4 rows=340
 2026-12-20T08:01:23Z INFO sched ckpt saved seq=998 s=5 b=947
 2026-12-20T08:01:23Z INFO worker metrics ok seq=999 sh=7 ms=772
@@ -1815,7 +1719,7 @@ Earlier outage was caused by an expired bearer token.</pre>
           </div>
           <div class="mono">
             ref: logs/etl_worker.log [bytes 0..65536] [lines 1051-1059]
-            | time: 2026-12-20T08:01:27+00:00          </div>
+            | time: none          </div>
           <pre>2026-12-20T08:01:27Z INFO worker hb ok seq=1047 w=3 rows=536
 2026-12-20T08:01:27Z INFO shipper poll empty seq=1048 n=8 r=251
 2026-12-20T08:01:27Z INFO sched ckpt saved seq=1049 s=4 b=358
@@ -1849,11 +1753,140 @@ Earlier outage was caused by an expired bearer token.</pre>
           </div>
           <div class="mono">
             ref: logs/etl_worker.log [lines 40002-40005]
-            | time: 2026-12-20T08:55:33+00:00          </div>
+            | time: 2026-12-20T09:35:01+00:00          </div>
           <pre>40002  2026-12-20T08:55:33Z INFO sched ckpt saved seq=39998 s=3 b=69
 40003  2026-12-20T08:55:33Z INFO worker metrics ok seq=39999 sh=8 ms=896
 40004&gt; 2026-12-20T09:35:01Z ERROR billing_exporter Access denied: HTTP 403 on dataset finance_ledger
 40005  2026-12-20T09:35:05Z WARN notify_relay Downstream report export skipped</pre>
+        </div>
+        <div class="ev-item" id="ev-E-032">
+          <div>
+            <strong class="mono">E-032</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_search_excerpt</span>
+          </div>
+          <div class="mono">
+            ref: metadata/run_history.json [lines 2-6]
+            | time: none          </div>
+          <pre>2    {
+3      &#34;end&#34;: &#34;2026-12-20T08:05:00Z&#34;,
+4&gt;     &#34;run_id&#34;: &#34;bexp_908_ok&#34;,
+5      &#34;start&#34;: &#34;2026-12-20T08:00:00Z&#34;,
+6      &#34;state&#34;: &#34;success&#34;,</pre>
+        </div>
+        <div class="ev-item" id="ev-E-033">
+          <div>
+            <strong class="mono">E-033</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_search_excerpt</span>
+          </div>
+          <div class="mono">
+            ref: metadata/run_history.json [lines 9-13]
+            | time: none          </div>
+          <pre>9    {
+10      &#34;end&#34;: &#34;2026-12-20T09:35:05Z&#34;,
+11&gt;     &#34;run_id&#34;: &#34;bexp_908_fail&#34;,
+12      &#34;start&#34;: &#34;2026-12-20T09:30:00Z&#34;,
+13      &#34;state&#34;: &#34;failed&#34;,</pre>
+        </div>
+        <div class="ev-item" id="ev-E-034">
+          <div>
+            <strong class="mono">E-034</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_search_excerpt</span>
+          </div>
+          <div class="mono">
+            ref: alerts/01_alert.json [lines 2-6]
+            | time: none          </div>
+          <pre>2    &#34;alert_id&#34;: &#34;ALT-908&#34;,
+3    &#34;severity&#34;: &#34;high&#34;,
+4&gt;   &#34;summary&#34;: &#34;Billing export job billing_exporter returned HTTP 403&#34;,
+5    &#34;timestamp&#34;: &#34;2026-12-20T09:42:00Z&#34;
+6  }</pre>
+        </div>
+        <div class="ev-item" id="ev-E-035">
+          <div>
+            <strong class="mono">E-035</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_search_excerpt</span>
+          </div>
+          <div class="mono">
+            ref: configs/jobs.yaml [lines 1-2]
+            | time: none          </div>
+          <pre>1&gt; job: billing_exporter
+2  service_account: billing-exp@demo-proj.iam.gserviceaccount.com</pre>
+        </div>
+        <div class="ev-item" id="ev-E-036">
+          <div>
+            <strong class="mono">E-036</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_search_excerpt</span>
+          </div>
+          <div class="mono">
+            ref: metadata/run_history.json [lines 5-9]
+            | time: none          </div>
+          <pre>5      &#34;start&#34;: &#34;2026-12-20T08:00:00Z&#34;,
+6      &#34;state&#34;: &#34;success&#34;,
+7&gt;     &#34;task&#34;: &#34;billing_exporter&#34;
+8    },
+9    {</pre>
+        </div>
+        <div class="ev-item" id="ev-E-037">
+          <div>
+            <strong class="mono">E-037</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_search_excerpt</span>
+          </div>
+          <div class="mono">
+            ref: metadata/run_history.json [lines 12-16]
+            | time: none          </div>
+          <pre>12      &#34;start&#34;: &#34;2026-12-20T09:30:00Z&#34;,
+13      &#34;state&#34;: &#34;failed&#34;,
+14&gt;     &#34;task&#34;: &#34;billing_exporter&#34;
+15    }
+16  ]</pre>
+        </div>
+        <div class="ev-item" id="ev-E-038">
+          <div>
+            <strong class="mono">E-038</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_search_excerpt</span>
+          </div>
+          <div class="mono">
+            ref: logs/etl_worker.log [lines 1-3]
+            | time: none          </div>
+          <pre>1&gt; 2026-12-20T08:55:10Z WARN alert_webhook Retrying delivery to secondary endpoint
+2  2026-12-20T08:55:25Z ERROR alert_webhook Endpoint handshake reset
+3  2026-12-20T08:56:00Z ERROR alert_webhook Delivery queue reached 85 percent</pre>
+        </div>
+        <div class="ev-item" id="ev-E-039">
+          <div>
+            <strong class="mono">E-039</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_search_excerpt</span>
+          </div>
+          <div class="mono">
+            ref: logs/etl_worker.log [lines 1-4]
+            | time: none          </div>
+          <pre>1  2026-12-20T08:55:10Z WARN alert_webhook Retrying delivery to secondary endpoint
+2&gt; 2026-12-20T08:55:25Z ERROR alert_webhook Endpoint handshake reset
+3  2026-12-20T08:56:00Z ERROR alert_webhook Delivery queue reached 85 percent
+4  2026-12-20T08:00:00Z INFO worker metrics ok seq=0 sh=5 ms=617</pre>
+        </div>
+        <div class="ev-item" id="ev-E-040">
+          <div>
+            <strong class="mono">E-040</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_search_excerpt</span>
+          </div>
+          <div class="mono">
+            ref: logs/etl_worker.log [lines 1-5]
+            | time: none          </div>
+          <pre>1  2026-12-20T08:55:10Z WARN alert_webhook Retrying delivery to secondary endpoint
+2  2026-12-20T08:55:25Z ERROR alert_webhook Endpoint handshake reset
+3&gt; 2026-12-20T08:56:00Z ERROR alert_webhook Delivery queue reached 85 percent
+4  2026-12-20T08:00:00Z INFO worker metrics ok seq=0 sh=5 ms=617
+5  2026-12-20T08:00:00Z INFO shipper poll empty seq=1 n=3 r=770</pre>
         </div>
   </details>
 
@@ -1861,13 +1894,12 @@ Earlier outage was caused by an expired bearer token.</pre>
     <summary>Confidence Rubric</summary>
     <ul>
         <li>Base 0.15</li>
-        <li>+0.15 1 verified claim(s) grounded in evidence</li>
+        <li>+0.15 5 verified claim(s) grounded in evidence</li>
         <li>+0.15 change or audit event found in plausible window before first failure</li>
+        <li>+0.15 independent evidence kinds corroborate claims (config, json_record, log_search_excerpt)</li>
         <li>-0.15 1 ordering or timezone risk(s) in root-cause chain</li>
-        <li>-0.30 4 missing evidence item(s)</li>
-        <li>-0.15 triage fell back to undetermined</li>
-        <li>capped at low: triage fallback</li>
-        <li>Final 0.00 (low)</li>
+        <li>-0.20 2 missing evidence item(s)</li>
+        <li>Final 0.25 (low)</li>
     </ul>
   </details>
 
@@ -1878,19 +1910,8 @@ Earlier outage was caused by an expired bearer token.</pre>
   </details>
 
   <details>
-    <summary>Investigation Loops (1)</summary>
-      <table>
-        <thead>
-          <tr><th>From</th><th>To</th><th>Reason</th></tr>
-        </thead>
-        <tbody>
-            <tr>
-              <td>evaluate_hypotheses</td>
-              <td>widen_retrieval</td>
-              <td>multiple supported hypotheses; widening for disambiguation</td>
-            </tr>
-        </tbody>
-      </table>
+    <summary>Investigation Loops (0)</summary>
+      <p>No widening loops executed.</p>
   </details>
 
   <details>
@@ -1901,17 +1922,17 @@ Earlier outage was caused by an expired bearer token.</pre>
       <div class="label">Model version / digest</div>
       <div class="mono">qwen3.5:4b@7f3251fa6878a78a</div>
       <div class="label">Tokens (in / out)</div>
-      <div class="mono">4150 / 353</div>
+      <div class="mono">13014 / 506</div>
       <div class="label">Tool calls (total)</div>
-      <div class="mono">25</div>
+      <div class="mono">29</div>
       <div class="label">Intake broker calls</div>
       <div class="mono">24</div>
       <div class="label">Investigation broker calls</div>
-      <div class="mono">1</div>
+      <div class="mono">5</div>
       <div class="label">Model calls</div>
       <div class="mono">2</div>
       <div class="label">Wall clock (s)</div>
-      <div class="mono">49.106</div>
+      <div class="mono">23.735</div>
       <div class="label">Seed</div>
       <div class="mono">0</div>
       <div class="label">Prompt hashes</div>

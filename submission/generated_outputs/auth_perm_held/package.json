@@ -7,7 +7,7 @@
     "failure_domain": "authentication_permissions_or_connectivity",
     "runner_up_domain": null,
     "severity": "high",
-    "severity_justification": "The incident involves a critical data ingestion job failing due to credential invalidation. This directly impacts downstream data availability and likely violates SLAs for data freshness. The 'invalid_grant' error indicates an explicit permission/capability loss rather than a general service outage.",
+    "severity_justification": "The incident involves a critical data ingestion job failing due to an invalid grant caused by a disabled service account key. This is a direct access control failure (credential expiration/disabling) rather than a capacity or code issue. The downstream impact includes the saturation of retry...",
     "first_affected_component": "spark_ingest_driver",
     "grouped_signal_ids": [],
     "signals": [
@@ -109,12 +109,88 @@
         "source": "files",
         "kind": "log_search_excerpt",
         "content": "1> {\"protoPayload\": {\"authenticationInfo\": {\"principalEmail\": \"[MASKED:EMAIL#1]\"}, \"methodName\": \"DisableServiceAccountKey\", \"resourceName\": \"projects/demo-proj/serviceAccounts/spark-ing@demo-proj.iam.gserviceaccount.com/keys/key99\"}, \"severity\": \"NOTICE\", \"status\": \"KEY_DISABLED\", \"timestamp\": \"2026-12-15 14:25:00\"}",
-        "timestamp": "2026-12-15T08:55:00Z",
+        "timestamp": null,
         "metadata": {
-          "first_timestamp": "2026-12-15T08:55:00+00:00",
-          "last_timestamp": "2026-12-15T08:55:00+00:00",
           "timezone_assumed": "Asia/Kolkata (manifest hint)",
           "reference": "audit/sa_keys.jsonl [lines 1-1]"
+        }
+      },
+      {
+        "id": "E-007",
+        "source": "files",
+        "kind": "log_search_excerpt",
+        "content": "1> 2026-12-15T09:10:10Z ERROR spark_ingest_driver Authentication failed: invalid_grant key disabled\n2  2026-12-15T09:11:00Z WARN downstream_notifier Retry backoff window saturated",
+        "timestamp": null,
+        "metadata": {
+          "levels": [
+            "ERROR",
+            "WARN"
+          ],
+          "reference": "logs/spark_driver.log [lines 1-2]"
+        }
+      },
+      {
+        "id": "E-008",
+        "source": "files",
+        "kind": "log_search_excerpt",
+        "content": "4        \"finished_at\": \"2026-12-15T08:10:00Z\",\n5        \"id\": \"spark_10\",\n6>       \"job_name\": \"spark_ingest_driver\",\n7        \"outcome\": \"SUCCEEDED\",\n8        \"started_at\": \"2026-12-15T08:00:00Z\"",
+        "timestamp": null,
+        "metadata": {
+          "reference": "metadata/run_history.json [lines 4-8]"
+        }
+      },
+      {
+        "id": "E-009",
+        "source": "files",
+        "kind": "log_search_excerpt",
+        "content": "11        \"finished_at\": \"2026-12-15T09:10:15Z\",\n12        \"id\": \"spark_11\",\n13>       \"job_name\": \"spark_ingest_driver\",\n14        \"outcome\": \"FAILED\",\n15        \"started_at\": \"2026-12-15T09:09:30Z\"",
+        "timestamp": null,
+        "metadata": {
+          "reference": "metadata/run_history.json [lines 11-15]"
+        }
+      },
+      {
+        "id": "E-010",
+        "source": "files",
+        "kind": "log_search_excerpt",
+        "content": "1  2026-12-15T09:10:10Z ERROR spark_ingest_driver Authentication failed: invalid_grant key disabled\n2> 2026-12-15T09:11:00Z WARN downstream_notifier Retry backoff window saturated",
+        "timestamp": null,
+        "metadata": {
+          "levels": [
+            "ERROR",
+            "WARN"
+          ],
+          "reference": "logs/spark_driver.log [lines 1-2]"
+        }
+      },
+      {
+        "id": "E-011",
+        "source": "files",
+        "kind": "log_search_excerpt",
+        "content": "2    \"runs\": [\n3      {\n4>       \"finished_at\": \"2026-12-15T08:10:00Z\",\n5        \"id\": \"spark_10\",\n6        \"job_name\": \"spark_ingest_driver\",",
+        "timestamp": null,
+        "metadata": {
+          "reference": "metadata/run_history.json [lines 2-6]"
+        }
+      },
+      {
+        "id": "E-012",
+        "source": "files",
+        "kind": "log_search_excerpt",
+        "content": "9      },\n10      {\n11>       \"finished_at\": \"2026-12-15T09:10:15Z\",\n12        \"id\": \"spark_11\",\n13        \"job_name\": \"spark_ingest_driver\",",
+        "timestamp": null,
+        "metadata": {
+          "reference": "metadata/run_history.json [lines 9-13]"
+        }
+      },
+      {
+        "id": "E-013",
+        "source": "files",
+        "kind": "log_search_excerpt",
+        "content": "3      {\n4        \"finished_at\": \"2026-12-15T08:10:00Z\",\n5>       \"id\": \"spark_10\",\n6        \"job_name\": \"spark_ingest_driver\",\n7        \"outcome\": \"SUCCEEDED\",",
+        "timestamp": null,
+        "metadata": {
+          "reference": "metadata/run_history.json [lines 3-7]"
         }
       }
     ],
@@ -134,13 +210,6 @@
         "description": "json_record | component=projects/demo-proj/serviceAccounts/spark-ing@demo-proj.iam.gserviceaccount.com/keys/key99 | severity=NOTICE | actor=[MASKED:EMAIL#1] ...",
         "evidence_ids": [
           "E-004"
-        ]
-      },
-      {
-        "timestamp": "2026-12-15T08:55:00Z",
-        "description": "log_search_excerpt: 1> {\"protoPayload\": {\"authenticationInfo\": {\"principalEmail\": \"[MASKED:EMAIL#1]\"}, \"methodName\": \"DisableServiceAccountKey\", \"resourceNam...",
-        "evidence_ids": [
-          "E-006"
         ]
       },
       {
@@ -164,12 +233,20 @@
     ]
   },
   "diagnosis": {
-    "symptom": "Spark ingest driver job failed with authentication error indicating the grant key was disabled.",
-    "root_cause": null,
-    "summary": "The spark_ingest_driver service encountered an authentication failure due to a disabled key for its service account, as confirmed by logs and audit records showing the key status change prior to the job failure.",
+    "symptom": "spark_ingest_driver job failed with authentication error indicating the service account key was disabled",
+    "root_cause": "spark_ingest_driver (sa_keys.jsonl [bytes 0..323] [record 1]) root cause: DisableServiceAccountKey disabled/revoked key99; invalid_grant key disabled",
+    "summary": "The spark_ingest_driver job failed due to an invalid_grant error caused by a disabled service account key, which occurred after a policy change removing required access.",
     "claims": [
       {
         "id": "C1",
+        "statement": "A policy or role change removed required access for spark_ingest_driver (E-004): \"methodName\": \"DisableServiceAccountKey\"",
+        "evidence_ids": [
+          "E-004"
+        ],
+        "quote": "\"methodName\": \"DisableServiceAccountKey\""
+      },
+      {
+        "id": "C2",
         "statement": "Symptom log_chunk evidence (E-003): 2026-12-15T09:10:10Z ERROR spark_ingest_driver Authentication failed: invalid_grant key disabled",
         "evidence_ids": [
           "E-003"
@@ -177,22 +254,45 @@
         "quote": "2026-12-15T09:10:10Z ERROR spark_ingest_driver Authentication failed: invalid_grant key disabled"
       },
       {
-        "id": "C2",
-        "statement": "Corroborating json_record evidence (E-004): \"timestamp\": \"2026-12-15 14:25:00\"",
+        "id": "C3",
+        "statement": "Symptom json_record evidence (E-005): \"job_name\": \"spark_ingest_driver\", \"outcome\": \"FAILED\", \"started_at\": \"2026-12-15T09:09:30Z\" } ] }",
         "evidence_ids": [
-          "E-004"
+          "E-005"
         ],
-        "quote": "\"timestamp\": \"2026-12-15 14:25:00\""
+        "quote": "\"job_name\": \"spark_ingest_driver\", \"outcome\": \"FAILED\", \"started_at\": \"2026-12-15T09:09:30Z\" } ] }"
+      },
+      {
+        "id": "C4",
+        "statement": "Symptom log_search_excerpt evidence (E-007): 1> 2026-12-15T09:10:10Z ERROR spark_ingest_driver Authentication failed: invalid_grant key disabled",
+        "evidence_ids": [
+          "E-007"
+        ],
+        "quote": "1> 2026-12-15T09:10:10Z ERROR spark_ingest_driver Authentication failed: invalid_grant key disabled"
+      },
+      {
+        "id": "C5",
+        "statement": "Corroborating log_search_excerpt evidence (E-009): 14 \"outcome\": \"FAILED\",",
+        "evidence_ids": [
+          "E-009"
+        ],
+        "quote": "14 \"outcome\": \"FAILED\","
+      },
+      {
+        "id": "C6",
+        "statement": "Symptom log_search_excerpt evidence (E-010): 1 2026-12-15T09:10:10Z ERROR spark_ingest_driver Authentication failed: invalid_grant key disabled",
+        "evidence_ids": [
+          "E-010"
+        ],
+        "quote": "1 2026-12-15T09:10:10Z ERROR spark_ingest_driver Authentication failed: invalid_grant key disabled"
       }
     ],
     "confidence": {
-      "level": "low",
-      "score": 0.25,
-      "rationale": "Base 0.15; +0.15 2 verified claim(s) grounded in evidence; +0.15 cause evidence precedes symptom evidence with non-overlapping spans; +0.15 independent evidence kinds corroborate claims (json_record, log_chunk); -0.15 1 ordering or timezone risk(s) in root-cause chain; -0.20 2 missing evidence item(s); capped at low: no verified root-cause claim; Final 0.25 (low)"
+      "level": "medium",
+      "score": 0.5,
+      "rationale": "Base 0.15; +0.15 6 verified claim(s) grounded in evidence; +0.15 change or audit event found in plausible window before first failure; +0.15 cause evidence precedes symptom evidence with non-overlapping spans; +0.15 independent evidence kinds corroborate claims (json_record, log_chunk, log_search_excerpt); -0.15 1 ordering or timezone risk(s) in root-cause chain; -0.10 1 missing evidence item(s); Final 0.50 (medium)"
     },
     "missing_evidence": [
-      "No config evidence found: Map the failing workload to its configured runtime identity",
-      "direct verified evidence establishing root cause"
+      "No config evidence found: Map the failing workload to its configured runtime identity"
     ]
   },
   "security": {
@@ -217,32 +317,32 @@
     "seed": 0,
     "config": {
       "provider": "ollama",
-      "num_ctx": 8192,
+      "num_ctx": 16384,
       "temperature": 0.0,
       "triage_context_token_budget": 5000,
       "wall_clock_budget_seconds": 900.0,
       "stage_times_seconds": {
-        "intake": 0.0046,
+        "intake": 0.0045,
         "graph_timeline": 0.0002,
-        "triage": 21.2255,
-        "investigate": 63.7468,
-        "diagnose": 12.9423,
-        "total": 97.9303
+        "triage": 8.5361,
+        "investigate": 12.5153,
+        "diagnose": 9.0445,
+        "total": 30.111
       },
       "hardware": "Apple M4, 16 GB unified memory, macOS 27.3.1",
       "peak_model_memory": "not measured",
       "egress_enabled": false,
       "allowed_hosts": [],
       "tool_calls_by_source": {
-        "files": 17
+        "files": 22
       },
       "intake_broker_calls": 16,
-      "investigation_broker_calls": 1,
+      "investigation_broker_calls": 6,
       "model_calls": 2
     },
-    "input_tokens": 5777,
-    "output_tokens": 455,
-    "tool_calls": 17,
-    "wall_clock_seconds": 97.9303
+    "input_tokens": 6318,
+    "output_tokens": 486,
+    "tool_calls": 22,
+    "wall_clock_seconds": 30.111
   }
 }

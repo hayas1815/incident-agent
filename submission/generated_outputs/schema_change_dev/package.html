@@ -124,23 +124,25 @@
       </div>
 
       <div class="label">ROOT CAUSE</div>
-      <div><strong>customers_bq_load failed: &#34;Field customer_id not found in source file&#34;</strong></div>
+      <div><strong>customers_bq_load (customers_extract.csv [bytes 0..56] [rows 1-2]) root cause: cust_id,region,segment; Field customer_id not found in source file&#34;</strong></div>
 
       <div class="label">SYMPTOM</div>
-      <div>BigQuery customers_bq_load job failed with error &#39;Field customer_id not found in source file&#39;</div>
+      <div>BigQuery customers load job failed with error &#39;Field customer_id not found in source file&#39;</div>
 
       <div class="label">CONFIDENCE</div>
       <div>
         <strong>low</strong>
-        (0.40) —
-        Base 0.15; Final 0.40 (low)
+        (0.30) —
+        Base 0.15; Final 0.30 (low)
       </div>
 
       <div class="label">What we could not verify</div>
       <div>
           <ul>
+              <li>No logs evidence found: Check load or validator output for column mismatch details</li>
               <li>No lineage evidence found: Identify the upstream producer feeding the failing loader</li>
               <li>verified supporting quote for rejected claim(s)</li>
+              <li>No audit or IAM log evidence found: check administrative, permission, or policy changes before the anomaly</li>
           </ul>
       </div>
 
@@ -186,21 +188,21 @@
     <summary>Investigation activities</summary>
     <div class="summary-grid">
       <div class="label">Total tool calls</div>
-      <div class="mono">26</div>
+      <div class="mono">31</div>
       <div class="label">Tool calls by source</div>
       <div class="mono">
-            files=25,             git=1      </div>
+            files=28,             git=3      </div>
       <div class="label">Model calls</div>
-      <div class="mono">2</div>
+      <div class="mono">4</div>
       <div class="label">Loops executed</div>
-      <div class="mono">0</div>
+      <div class="mono">1</div>
       <div class="label">Hypotheses (opened / closed)</div>
-      <div class="mono">0 open / 2 closed (total 2)</div>
+      <div class="mono">1 open / 1 closed (total 2)</div>
     </div>
   </details>
 
   <details open>
-    <summary>Causal Chain &amp; Verified Claims (0 link(s), 1 claim(s))</summary>
+    <summary>Causal Chain &amp; Verified Claims (0 link(s), 5 claim(s))</summary>
     <h2>Causal Links</h2>
       <p>No verified causal links recorded.</p>
 
@@ -216,6 +218,35 @@
               <td>
                   <a href="#ev-E-006" class="mono">E-006</a>              </td>
               <td>&#34;Field customer_id not found in source file&#34;</td>
+            </tr>
+            <tr>
+              <td class="mono">C2</td>
+              <td>Commit 2e38c5ea25 changed configs/retries.yaml: removed -max_retries: 2 / added +max_retries: 3</td>
+              <td>
+                  <a href="#ev-E-009" class="mono">E-009</a>              </td>
+              <td>-max_retries: 2
++max_retries: 3</td>
+            </tr>
+            <tr>
+              <td class="mono">C3</td>
+              <td>Config/data evidence csv_rows (E-004): cust_id,region,segment</td>
+              <td>
+                  <a href="#ev-E-004" class="mono">E-004</a>              </td>
+              <td>cust_id,region,segment</td>
+            </tr>
+            <tr>
+              <td class="mono">C4</td>
+              <td>Config evidence config (E-001): max_retries: 3</td>
+              <td>
+                  <a href="#ev-E-001" class="mono">E-001</a>              </td>
+              <td>max_retries: 3</td>
+            </tr>
+            <tr>
+              <td class="mono">C5</td>
+              <td>Symptom log_search_excerpt evidence (E-011): 3 &#34;message&#34;: &#34;Field customer_id not found in source file&#34;,</td>
+              <td>
+                  <a href="#ev-E-011" class="mono">E-011</a>              </td>
+              <td>3 &#34;message&#34;: &#34;Field customer_id not found in source file&#34;,</td>
             </tr>
         </tbody>
       </table>
@@ -239,19 +270,19 @@
             </tr>
             <tr>
               <td class="mono">H-002</td>
-              <td>rejected</td>
+              <td>open</td>
               <td>The target schema of customers_bq_load drifted from incoming source files</td>
               <td>
 -              </td>
               <td>
-                  <a href="#ev-E-009" class="mono">E-009</a>              </td>
+-              </td>
             </tr>
         </tbody>
       </table>
   </details>
 
   <details>
-    <summary>Timeline (6 event(s))</summary>
+    <summary>Timeline (7 event(s))</summary>
       <table>
         <thead>
           <tr><th>Timestamp (UTC)</th><th>Description</th><th>Evidence</th></tr>
@@ -264,10 +295,16 @@
                   <a href="#ev-E-010" class="mono">E-010</a>              </td>
             </tr>
             <tr>
-              <td class="mono">2026-12-17T07:00:00+00:00</td>
-              <td>log_search_excerpt: 5      &#34;start&#34;: &#34;2026-12-17T07:00:00Z&#34;,</td>
+              <td class="mono">2026-12-10T10:00:00+00:00</td>
+              <td>git_commit: 35d6c18ebc feat: add customers table schema</td>
               <td>
-                  <a href="#ev-E-012" class="mono">E-012</a>              </td>
+                  <a href="#ev-E-020" class="mono">E-020</a>              </td>
+            </tr>
+            <tr>
+              <td class="mono">2026-12-10T10:00:00+00:00</td>
+              <td>git_commit: 35d6c18ebc feat: add customers table schema</td>
+              <td>
+                  <a href="#ev-E-021" class="mono">E-021</a>              </td>
             </tr>
             <tr>
               <td class="mono">2026-12-18T07:10:00+00:00</td>
@@ -276,10 +313,10 @@
                   <a href="#ev-E-009" class="mono">E-009</a>              </td>
             </tr>
             <tr>
-              <td class="mono">2026-12-18T07:17:30+00:00</td>
-              <td>log_search_excerpt: 12      &#34;start&#34;: &#34;2026-12-18T07:17:30Z&#34;,</td>
+              <td class="mono">2026-12-18T07:10:00+00:00</td>
+              <td>git_commit: 2e38c5ea25 chore: bump retry count on loader</td>
               <td>
-                  <a href="#ev-E-013" class="mono">E-013</a>              </td>
+                  <a href="#ev-E-019" class="mono">E-019</a>              </td>
             </tr>
             <tr>
               <td class="mono">2026-12-18T07:18:04+00:00</td>
@@ -306,7 +343,7 @@
   </details>
 
   <details>
-    <summary>Evidence (14 item(s))</summary>
+    <summary>Evidence (21 item(s))</summary>
         <div class="ev-item" id="ev-E-001">
           <div>
             <strong class="mono">E-001</strong>
@@ -502,7 +539,7 @@ index 0000000..f863b76
           </div>
           <div class="mono">
             ref: metadata/run_history.json [lines 5-9]
-            | time: 2026-12-17T07:00:00+00:00          </div>
+            | time: none          </div>
           <pre>5      &#34;start&#34;: &#34;2026-12-17T07:00:00Z&#34;,
 6      &#34;state&#34;: &#34;success&#34;,
 7&gt;     &#34;task&#34;: &#34;customers_bq_load&#34;
@@ -517,7 +554,7 @@ index 0000000..f863b76
           </div>
           <div class="mono">
             ref: metadata/run_history.json [lines 12-16]
-            | time: 2026-12-18T07:17:30+00:00          </div>
+            | time: none          </div>
           <pre>12      &#34;start&#34;: &#34;2026-12-18T07:17:30Z&#34;,
 13      &#34;state&#34;: &#34;failed&#34;,
 14&gt;     &#34;task&#34;: &#34;customers_bq_load&#34;
@@ -528,6 +565,62 @@ index 0000000..f863b76
           <div>
             <strong class="mono">E-014</strong>
             <span class="tag">files</span>
+            <span class="tag">log_search_excerpt</span>
+          </div>
+          <div class="mono">
+            ref: git/schemas/customers.json [lines 1-1]
+            | time: none          </div>
+          <pre>1&gt; {&#34;required&#34;: [&#34;customer_id&#34;, &#34;region&#34;]}</pre>
+        </div>
+        <div class="ev-item" id="ev-E-015">
+          <div>
+            <strong class="mono">E-015</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_search_excerpt</span>
+          </div>
+          <div class="mono">
+            ref: metadata/bq_load_error.json [lines 1-5]
+            | time: none          </div>
+          <pre>1  {
+2    &#34;component&#34;: &#34;customers_bq_load&#34;,
+3&gt;   &#34;message&#34;: &#34;Field customer_id not found in source file&#34;,
+4    &#34;severity&#34;: &#34;ERROR&#34;,
+5    &#34;timestamp&#34;: &#34;2026-12-18T07:18:04Z&#34;</pre>
+        </div>
+        <div class="ev-item" id="ev-E-016">
+          <div>
+            <strong class="mono">E-016</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_search_excerpt</span>
+          </div>
+          <div class="mono">
+            ref: metadata/run_history.json [lines 2-6]
+            | time: none          </div>
+          <pre>2    {
+3      &#34;end&#34;: &#34;2026-12-17T07:05:00Z&#34;,
+4&gt;     &#34;run_id&#34;: &#34;load_852_prev&#34;,
+5      &#34;start&#34;: &#34;2026-12-17T07:00:00Z&#34;,
+6      &#34;state&#34;: &#34;success&#34;,</pre>
+        </div>
+        <div class="ev-item" id="ev-E-017">
+          <div>
+            <strong class="mono">E-017</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_search_excerpt</span>
+          </div>
+          <div class="mono">
+            ref: metadata/run_history.json [lines 9-13]
+            | time: none          </div>
+          <pre>9    {
+10      &#34;end&#34;: &#34;2026-12-18T07:18:04Z&#34;,
+11&gt;     &#34;run_id&#34;: &#34;load_852_fail&#34;,
+12      &#34;start&#34;: &#34;2026-12-18T07:17:30Z&#34;,
+13      &#34;state&#34;: &#34;failed&#34;,</pre>
+        </div>
+        <div class="ev-item" id="ev-E-018">
+          <div>
+            <strong class="mono">E-018</strong>
+            <span class="tag">files</span>
             <span class="tag">unparsed_binary</span>
           </div>
           <div class="mono">
@@ -535,17 +628,86 @@ index 0000000..f863b76
             | time: none          </div>
           <pre>Binary or non-text content could not be parsed as readable text.</pre>
         </div>
+        <div class="ev-item" id="ev-E-019">
+          <div>
+            <strong class="mono">E-019</strong>
+            <span class="tag">git</span>
+            <span class="tag">git_commit</span>
+          </div>
+          <div class="mono">
+            ref: git log --no-ext-diff --no-textconv -n50 -p HEAD -- configs/retries.yaml @ 2e38c5ea2581d184f9946e40820c5093ea702307 [commit 2e38c5ea2581]
+            | time: 2026-12-18T07:10:00+00:00          </div>
+          <pre>commit 2e38c5ea2581d184f9946e40820c5093ea702307
+Author: Platform Bot &lt;platform-bot@example.iam.gserviceaccount.com&gt;
+Date:   Fri Dec 18 07:10:00 2026 +0000
+
+    chore: bump retry count on loader
+
+diff --git a/configs/retries.yaml b/configs/retries.yaml
+index 0556fa2..1666e58 100644
+--- a/configs/retries.yaml
++++ b/configs/retries.yaml
+@@ -1 +1 @@
+-max_retries: 2
++max_retries: 3</pre>
+        </div>
+        <div class="ev-item" id="ev-E-020">
+          <div>
+            <strong class="mono">E-020</strong>
+            <span class="tag">git</span>
+            <span class="tag">git_commit</span>
+          </div>
+          <div class="mono">
+            ref: git log --no-ext-diff --no-textconv -n50 -p HEAD -- configs/retries.yaml @ 2e38c5ea2581d184f9946e40820c5093ea702307 [commit 35d6c18ebc93]
+            | time: 2026-12-10T10:00:00+00:00          </div>
+          <pre>commit 35d6c18ebc93b42b906624ec5bdd073bb1c8e9ed
+Author: Platform Bot &lt;platform-bot@example.iam.gserviceaccount.com&gt;
+Date:   Thu Dec 10 10:00:00 2026 +0000
+
+    feat: add customers table schema
+
+diff --git a/configs/retries.yaml b/configs/retries.yaml
+new file mode 100644
+index 0000000..0556fa2
+--- /dev/null
++++ b/configs/retries.yaml
+@@ -0,0 +1 @@
++max_retries: 2</pre>
+        </div>
+        <div class="ev-item" id="ev-E-021">
+          <div>
+            <strong class="mono">E-021</strong>
+            <span class="tag">git</span>
+            <span class="tag">git_commit</span>
+          </div>
+          <div class="mono">
+            ref: git log --no-ext-diff --no-textconv -n50 -p HEAD -- schemas/customers.json @ 2e38c5ea2581d184f9946e40820c5093ea702307 [commit 35d6c18ebc93]
+            | time: 2026-12-10T10:00:00+00:00          </div>
+          <pre>commit 35d6c18ebc93b42b906624ec5bdd073bb1c8e9ed
+Author: Platform Bot &lt;platform-bot@example.iam.gserviceaccount.com&gt;
+Date:   Thu Dec 10 10:00:00 2026 +0000
+
+    feat: add customers table schema
+
+diff --git a/schemas/customers.json b/schemas/customers.json
+new file mode 100644
+index 0000000..f863b76
+--- /dev/null
++++ b/schemas/customers.json
+@@ -0,0 +1 @@
++{&#34;required&#34;: [&#34;customer_id&#34;, &#34;region&#34;]}</pre>
+        </div>
   </details>
 
   <details>
     <summary>Confidence Rubric</summary>
     <ul>
         <li>Base 0.15</li>
-        <li>+0.15 1 verified claim(s) grounded in evidence</li>
+        <li>+0.15 5 verified claim(s) grounded in evidence</li>
         <li>+0.15 change or audit event found in plausible window before first failure</li>
-        <li>+0.15 1 competing hypothesis(es) refuted with evidence</li>
-        <li>-0.20 2 missing evidence item(s)</li>
-        <li>Final 0.40 (low)</li>
+        <li>+0.15 independent evidence kinds corroborate claims (config, csv_rows, git_commit, json_record, log_search_excerpt)</li>
+        <li>-0.30 4 missing evidence item(s)</li>
+        <li>Final 0.30 (low)</li>
     </ul>
   </details>
 
@@ -556,8 +718,19 @@ index 0000000..f863b76
   </details>
 
   <details>
-    <summary>Investigation Loops (0)</summary>
-      <p>No widening loops executed.</p>
+    <summary>Investigation Loops (1)</summary>
+      <table>
+        <thead>
+          <tr><th>From</th><th>To</th><th>Reason</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+              <td>evaluate_hypotheses</td>
+              <td>widen_retrieval</td>
+              <td>multiple supported hypotheses; widening for disambiguation</td>
+            </tr>
+        </tbody>
+      </table>
   </details>
 
   <details>
@@ -568,17 +741,17 @@ index 0000000..f863b76
       <div class="label">Model version / digest</div>
       <div class="mono">qwen3.5:4b@7f3251fa6878a78a</div>
       <div class="label">Tokens (in / out)</div>
-      <div class="mono">6540 / 570</div>
+      <div class="mono">8912 / 716</div>
       <div class="label">Tool calls (total)</div>
-      <div class="mono">26</div>
+      <div class="mono">31</div>
       <div class="label">Intake broker calls</div>
       <div class="mono">23</div>
       <div class="label">Investigation broker calls</div>
-      <div class="mono">3</div>
+      <div class="mono">8</div>
       <div class="label">Model calls</div>
-      <div class="mono">2</div>
+      <div class="mono">4</div>
       <div class="label">Wall clock (s)</div>
-      <div class="mono">23.792</div>
+      <div class="mono">31.042</div>
       <div class="label">Seed</div>
       <div class="mono">0</div>
       <div class="label">Prompt hashes</div>

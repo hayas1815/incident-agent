@@ -132,8 +132,8 @@
       <div class="label">CONFIDENCE</div>
       <div>
         <strong>low</strong>
-        (0.00) —
-        Base 0.15; Final 0.00 (low)
+        (0.15) —
+        Base 0.15; Final 0.15 (low)
       </div>
 
       <div class="label">What we could not verify</div>
@@ -198,12 +198,12 @@
       <div class="label">Loops executed</div>
       <div class="mono">1</div>
       <div class="label">Hypotheses (opened / closed)</div>
-      <div class="mono">2 open / 1 closed (total 3)</div>
+      <div class="mono">1 open / 2 closed (total 3)</div>
     </div>
   </details>
 
   <details open>
-    <summary>Causal Chain &amp; Verified Claims (0 link(s), 1 claim(s))</summary>
+    <summary>Causal Chain &amp; Verified Claims (0 link(s), 4 claim(s))</summary>
     <h2>Causal Links</h2>
       <p>No verified causal links recorded.</p>
 
@@ -219,6 +219,27 @@
               <td>
                   <a href="#ev-E-002" class="mono">E-002</a>              </td>
               <td>&#34;summary&#34;: &#34;Brief HTTP 503 burst on ingestion proxy&#34;,</td>
+            </tr>
+            <tr>
+              <td class="mono">C2</td>
+              <td>False-alarm evidence json_record (E-003): &#34;component&#34;: &#34;ingest_proxy_pool&#34;, &#34;summary&#34;: &#34;Scheduled rolling restart for base OS patch&#34;, &#34;type&#34;: &#34;planned_maintenance&#34;, &#34;window_end&#34;: &#34;2026-12-16T02:15:00Z&#34;, &#34;window_start&#34;: &#34;20</td>
+              <td>
+                  <a href="#ev-E-003" class="mono">E-003</a>              </td>
+              <td>&#34;component&#34;: &#34;ingest_proxy_pool&#34;, &#34;summary&#34;: &#34;Scheduled rolling restart for base OS patch&#34;, &#34;type&#34;: &#34;planned_maintenance&#34;, &#34;window_end&#34;: &#34;2026-12-16T02:15:00Z&#34;, &#34;window_start&#34;: &#34;2026-12-16T02:00:00Z&#34; }</td>
+            </tr>
+            <tr>
+              <td class="mono">C3</td>
+              <td>False-alarm evidence log_chunk (E-004): 2026-12-16T02:10:00Z INFO uptime-probe Error rate back to 0.0%</td>
+              <td>
+                  <a href="#ev-E-004" class="mono">E-004</a>              </td>
+              <td>2026-12-16T02:10:00Z INFO uptime-probe Error rate back to 0.0%</td>
+            </tr>
+            <tr>
+              <td class="mono">C4</td>
+              <td>False-alarm evidence log_search_excerpt (E-005): 4 &#34;summary&#34;: &#34;Scheduled rolling restart for base OS patch&#34;,</td>
+              <td>
+                  <a href="#ev-E-005" class="mono">E-005</a>              </td>
+              <td>4 &#34;summary&#34;: &#34;Scheduled rolling restart for base OS patch&#34;,</td>
             </tr>
         </tbody>
       </table>
@@ -242,10 +263,10 @@
             </tr>
             <tr>
               <td class="mono">H-002</td>
-              <td>open</td>
+              <td>supported</td>
               <td>A recent change before the first anomaly affected ingest_proxy_pool</td>
               <td>
--              </td>
+                  <a href="#ev-E-003" class="mono">E-003</a>              </td>
               <td>
 -              </td>
             </tr>
@@ -263,11 +284,11 @@
   </details>
 
   <details>
-    <summary>Timeline (5 event(s))</summary>
+    <summary>Timeline (2 event(s))</summary>
       <div class="warn">
         <strong>Ordering caveats:</strong>
         <ul>
-            <li>Overlapping time span (16 overlapping pairs; examples: E-002 inside E-004, E-002 inside E-006, E-002 inside E-007): ordering within that window is unresolved; a narrower line-level search is needed.</li>
+            <li>Overlapping time span (1 overlapping pairs; examples: E-002 inside E-004): ordering within that window is unresolved; a narrower line-level search is needed.</li>
         </ul>
       </div>
       <table>
@@ -280,24 +301,6 @@
               <td>log_chunk | span=595s: 2026-12-16T02:00:05Z INFO ingest_proxy_pool Draining node 1 for scheduled maintenance</td>
               <td>
                   <a href="#ev-E-004" class="mono">E-004</a>              </td>
-            </tr>
-            <tr>
-              <td class="mono">2026-12-16T02:00:05+00:00</td>
-              <td>log_search_excerpt | span=305s: 1&gt; 2026-12-16T02:00:05Z INFO ingest_proxy_pool Draining node 1 for scheduled maintenance</td>
-              <td>
-                  <a href="#ev-E-006" class="mono">E-006</a>              </td>
-            </tr>
-            <tr>
-              <td class="mono">2026-12-16T02:00:05+00:00</td>
-              <td>log_search_excerpt | span=595s: 1  2026-12-16T02:00:05Z INFO ingest_proxy_pool Draining node 1 for scheduled maintenance</td>
-              <td>
-                  <a href="#ev-E-007" class="mono">E-007</a>              </td>
-            </tr>
-            <tr>
-              <td class="mono">2026-12-16T02:00:05+00:00</td>
-              <td>log_search_excerpt | span=595s: 1  2026-12-16T02:00:05Z INFO ingest_proxy_pool Draining node 1 for scheduled maintenance</td>
-              <td>
-                  <a href="#ev-E-008" class="mono">E-008</a>              </td>
             </tr>
             <tr>
               <td class="mono">2026-12-16T02:04:00+00:00</td>
@@ -404,7 +407,7 @@
           </div>
           <div class="mono">
             ref: logs/proxy.log [lines 1-3]
-            | time: 2026-12-16T02:00:05+00:00          </div>
+            | time: none          </div>
           <pre>1&gt; 2026-12-16T02:00:05Z INFO ingest_proxy_pool Draining node 1 for scheduled maintenance
 2  2026-12-16T02:03:40Z WARN ingest_proxy_pool HTTP 503 during rolling restart
 3  2026-12-16T02:05:10Z INFO ingest_proxy_pool All nodes healthy HTTP 200</pre>
@@ -417,7 +420,7 @@
           </div>
           <div class="mono">
             ref: logs/proxy.log [lines 1-4]
-            | time: 2026-12-16T02:00:05+00:00          </div>
+            | time: none          </div>
           <pre>1  2026-12-16T02:00:05Z INFO ingest_proxy_pool Draining node 1 for scheduled maintenance
 2&gt; 2026-12-16T02:03:40Z WARN ingest_proxy_pool HTTP 503 during rolling restart
 3  2026-12-16T02:05:10Z INFO ingest_proxy_pool All nodes healthy HTTP 200
@@ -431,7 +434,7 @@
           </div>
           <div class="mono">
             ref: logs/proxy.log [lines 1-4]
-            | time: 2026-12-16T02:00:05+00:00          </div>
+            | time: none          </div>
           <pre>1  2026-12-16T02:00:05Z INFO ingest_proxy_pool Draining node 1 for scheduled maintenance
 2  2026-12-16T02:03:40Z WARN ingest_proxy_pool HTTP 503 during rolling restart
 3&gt; 2026-12-16T02:05:10Z INFO ingest_proxy_pool All nodes healthy HTTP 200
@@ -443,12 +446,13 @@
     <summary>Confidence Rubric</summary>
     <ul>
         <li>Base 0.15</li>
-        <li>+0.15 1 verified claim(s) grounded in evidence</li>
+        <li>+0.15 4 verified claim(s) grounded in evidence</li>
         <li>+0.15 1 competing hypothesis(es) refuted with evidence</li>
+        <li>+0.15 independent evidence kinds corroborate claims (json_record, log_chunk, log_search_excerpt)</li>
         <li>-0.15 1 ordering or timezone risk(s) in root-cause chain</li>
         <li>-0.30 5 missing evidence item(s)</li>
         <li>capped at low: no verified root-cause claim</li>
-        <li>Final 0.00 (low)</li>
+        <li>Final 0.15 (low)</li>
     </ul>
   </details>
 
@@ -482,7 +486,7 @@
       <div class="label">Model version / digest</div>
       <div class="mono">qwen3.5:4b@7f3251fa6878a78a</div>
       <div class="label">Tokens (in / out)</div>
-      <div class="mono">6179 / 441</div>
+      <div class="mono">5876 / 464</div>
       <div class="label">Tool calls (total)</div>
       <div class="mono">14</div>
       <div class="label">Intake broker calls</div>
@@ -492,7 +496,7 @@
       <div class="label">Model calls</div>
       <div class="mono">3</div>
       <div class="label">Wall clock (s)</div>
-      <div class="mono">42.317</div>
+      <div class="mono">31.951</div>
       <div class="label">Seed</div>
       <div class="mono">0</div>
       <div class="label">Prompt hashes</div>

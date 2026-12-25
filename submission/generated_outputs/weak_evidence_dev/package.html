@@ -129,13 +129,13 @@ Downstream publish lagged 42 minutes on 2026-12-18.</h1>
       <div><strong>Not determined</strong></div>
 
       <div class="label">SYMPTOM</div>
-      <div>Downstream publish lagged 42 minutes on 2026-12-18.</div>
+      <div>Downstream publish task (run_id: pub_77) entered a delayed state with a 42-minute lag on 2026-12-18.</div>
 
       <div class="label">CONFIDENCE</div>
       <div>
         <strong>low</strong>
-        (0.00) —
-        Base 0.15; Final 0.00 (low)
+        (0.15) —
+        Base 0.15; Final 0.15 (low)
       </div>
 
       <div class="label">What we could not verify</div>
@@ -145,6 +145,7 @@ Downstream publish lagged 42 minutes on 2026-12-18.</h1>
               <li>No git evidence found: Check recent job code edits affecting aggregation or retries</li>
               <li>No lineage evidence found: Verify downstream impact and upstream volume changes</li>
               <li>direct verified evidence establishing root cause</li>
+              <li>No audit or IAM log evidence found: check administrative, permission, or policy changes before the anomaly</li>
           </ul>
       </div>
 
@@ -191,10 +192,10 @@ Downstream publish lagged 42 minutes on 2026-12-18.</td>
     <summary>Investigation activities</summary>
     <div class="summary-grid">
       <div class="label">Total tool calls</div>
-      <div class="mono">13</div>
+      <div class="mono">16</div>
       <div class="label">Tool calls by source</div>
       <div class="mono">
-            files=13      </div>
+            files=16      </div>
       <div class="label">Model calls</div>
       <div class="mono">2</div>
       <div class="label">Loops executed</div>
@@ -205,7 +206,7 @@ Downstream publish lagged 42 minutes on 2026-12-18.</td>
   </details>
 
   <details open>
-    <summary>Causal Chain &amp; Verified Claims (0 link(s), 1 claim(s))</summary>
+    <summary>Causal Chain &amp; Verified Claims (0 link(s), 6 claim(s))</summary>
     <h2>Causal Links</h2>
       <p>No verified causal links recorded.</p>
 
@@ -217,10 +218,45 @@ Downstream publish lagged 42 minutes on 2026-12-18.</td>
         <tbody>
             <tr>
               <td class="mono">C1</td>
-              <td>Symptom text_chunk evidence (E-002): Downstream publish lagged 42 minutes on 2026-12-18.</td>
+              <td>Supporting text_chunk evidence (E-002): Downstream publish lagged 42 minutes on 2026-12-18.</td>
               <td>
                   <a href="#ev-E-002" class="mono">E-002</a>              </td>
               <td>Downstream publish lagged 42 minutes on 2026-12-18.</td>
+            </tr>
+            <tr>
+              <td class="mono">C2</td>
+              <td>Symptom json_record evidence (E-004): &#34;run_id&#34;: &#34;pub_77&#34;,</td>
+              <td>
+                  <a href="#ev-E-004" class="mono">E-004</a>              </td>
+              <td>&#34;run_id&#34;: &#34;pub_77&#34;,</td>
+            </tr>
+            <tr>
+              <td class="mono">C3</td>
+              <td>Corroborating json_record evidence (E-001): &#34;timezone&#34;: &#34;UTC&#34;</td>
+              <td>
+                  <a href="#ev-E-001" class="mono">E-001</a>              </td>
+              <td>&#34;timezone&#34;: &#34;UTC&#34;</td>
+            </tr>
+            <tr>
+              <td class="mono">C4</td>
+              <td>Corroborating text_chunk evidence (E-003): Last quarter a short DNS TTL misconfiguration caused publish lag.</td>
+              <td>
+                  <a href="#ev-E-003" class="mono">E-003</a>              </td>
+              <td>Last quarter a short DNS TTL misconfiguration caused publish lag.</td>
+            </tr>
+            <tr>
+              <td class="mono">C5</td>
+              <td>Corroborating log_search_excerpt evidence (E-005): 4&gt; &#34;run_id&#34;: &#34;pub_77&#34;,</td>
+              <td>
+                  <a href="#ev-E-005" class="mono">E-005</a>              </td>
+              <td>4&gt; &#34;run_id&#34;: &#34;pub_77&#34;,</td>
+            </tr>
+            <tr>
+              <td class="mono">C6</td>
+              <td>Corroborating log_search_excerpt evidence (E-006): 6 &#34;state&#34;: &#34;delayed&#34;,</td>
+              <td>
+                  <a href="#ev-E-006" class="mono">E-006</a>              </td>
+              <td>6 &#34;state&#34;: &#34;delayed&#34;,</td>
             </tr>
         </tbody>
       </table>
@@ -269,7 +305,7 @@ Downstream publish lagged 42 minutes on 2026-12-18.</td>
   </details>
 
   <details>
-    <summary>Evidence (4 item(s))</summary>
+    <summary>Evidence (6 item(s))</summary>
         <div class="ev-item" id="ev-E-001">
           <div>
             <strong class="mono">E-001</strong>
@@ -326,16 +362,47 @@ Last quarter a short DNS TTL misconfiguration caused publish lag.</pre>
   &#34;task&#34;: &#34;downstream_publish&#34;
 }</pre>
         </div>
+        <div class="ev-item" id="ev-E-005">
+          <div>
+            <strong class="mono">E-005</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_search_excerpt</span>
+          </div>
+          <div class="mono">
+            ref: metadata/run_history.json [lines 2-6]
+            | time: none          </div>
+          <pre>2    {
+3      &#34;end&#34;: &#34;2026-12-18T11:52:00Z&#34;,
+4&gt;     &#34;run_id&#34;: &#34;pub_77&#34;,
+5      &#34;start&#34;: &#34;2026-12-18T11:10:00Z&#34;,
+6      &#34;state&#34;: &#34;delayed&#34;,</pre>
+        </div>
+        <div class="ev-item" id="ev-E-006">
+          <div>
+            <strong class="mono">E-006</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_search_excerpt</span>
+          </div>
+          <div class="mono">
+            ref: metadata/run_history.json [lines 5-9]
+            | time: none          </div>
+          <pre>5      &#34;start&#34;: &#34;2026-12-18T11:10:00Z&#34;,
+6      &#34;state&#34;: &#34;delayed&#34;,
+7&gt;     &#34;task&#34;: &#34;downstream_publish&#34;
+8    }
+9  ]</pre>
+        </div>
   </details>
 
   <details>
     <summary>Confidence Rubric</summary>
     <ul>
         <li>Base 0.15</li>
-        <li>+0.15 1 verified claim(s) grounded in evidence</li>
-        <li>-0.30 4 missing evidence item(s)</li>
+        <li>+0.15 6 verified claim(s) grounded in evidence</li>
+        <li>+0.15 independent evidence kinds corroborate claims (json_record, log_search_excerpt, text_chunk)</li>
+        <li>-0.30 5 missing evidence item(s)</li>
         <li>capped at low: no verified root-cause claim</li>
-        <li>Final 0.00 (low)</li>
+        <li>Final 0.15 (low)</li>
     </ul>
   </details>
 
@@ -369,17 +436,17 @@ Last quarter a short DNS TTL misconfiguration caused publish lag.</pre>
       <div class="label">Model version / digest</div>
       <div class="mono">qwen3.5:4b@7f3251fa6878a78a</div>
       <div class="label">Tokens (in / out)</div>
-      <div class="mono">3569 / 455</div>
+      <div class="mono">4488 / 465</div>
       <div class="label">Tool calls (total)</div>
-      <div class="mono">13</div>
+      <div class="mono">16</div>
       <div class="label">Intake broker calls</div>
       <div class="mono">13</div>
       <div class="label">Investigation broker calls</div>
-      <div class="mono">0</div>
+      <div class="mono">3</div>
       <div class="label">Model calls</div>
       <div class="mono">2</div>
       <div class="label">Wall clock (s)</div>
-      <div class="mono">24.015</div>
+      <div class="mono">28.690</div>
       <div class="label">Seed</div>
       <div class="mono">0</div>
       <div class="label">Prompt hashes</div>

@@ -4,11 +4,11 @@
     "id": "large_log_auth_dev",
     "title": "Billing export job billing_exporter returned HTTP 403",
     "is_real_incident": true,
-    "failure_domain": "other:undetermined",
+    "failure_domain": "authentication_permissions_or_connectivity",
     "runner_up_domain": null,
-    "severity": "unknown",
-    "severity_justification": "not available in evidence (triage fell back)",
-    "first_affected_component": null,
+    "severity": "high",
+    "severity_justification": "The evidence explicitly states the severity is 'high' (E-004). The failure is an access denial (HTTP 403) caused by a policy change removing permissions, which blocks the billing_exporter job from writing to finance_ledger. This impacts downstream reporting and financial data availability.",
+    "first_affected_component": "billing_exporter",
     "grouped_signal_ids": [],
     "signals": [
       {
@@ -34,18 +34,18 @@
     "hypotheses": [
       {
         "id": "H-001",
-        "statement": "A recent change before the first anomaly affected billing_exporter",
-        "status": "supported",
-        "supporting_evidence_ids": [
-          "E-007"
-        ],
+        "statement": "A policy or role change removed required access for billing_exporter",
+        "status": "open",
+        "supporting_evidence_ids": [],
         "refuting_evidence_ids": []
       },
       {
         "id": "H-002",
-        "statement": "An upstream dependency of billing_exporter degraded or stopped producing expected output",
-        "status": "open",
-        "supporting_evidence_ids": [],
+        "statement": "A credential or key used by billing_exporter was disabled, rotated, or expired",
+        "status": "supported",
+        "supporting_evidence_ids": [
+          "E-007"
+        ],
         "refuting_evidence_ids": []
       }
     ],
@@ -135,10 +135,8 @@
         "source": "files",
         "kind": "log_chunk",
         "content": "2026-12-20T08:55:10Z WARN alert_webhook Retrying delivery to secondary endpoint\n2026-12-20T08:55:25Z ERROR alert_webhook Endpoint handshake reset\n2026-12-20T08:56:00Z ERROR alert_webhook Delivery queue reached 85 percent\n2026-12-20T08:00:00Z INFO worker metrics ok seq=0 sh=5 ms=617\n2026-12-20T08:00:00Z INFO shipper poll empty seq=1 n=3 r=770\n2026-12-20T08:00:00Z INFO sched ckpt saved seq=2 s=6 b=445\n2026-12-20T08:00:00Z INFO worker metrics ok seq=3 sh=1 ms=16\n2026-12-20T08:00:00Z INFO shipper poll empty seq=4 n=6 r=400\n2026-12-20T08:00:00Z INFO sched hb ok seq=5 w=7 rows=57\n2026-12-20T08:00:00Z INFO worker metrics ok seq=6 sh=6 ms=13\n2026-12-20T08:00:00Z INFO shipper poll empty seq=7 n=4 r=629\n2026-12-20T08:00:00Z INFO sched hb ok seq=8 w=1 rows=612\n2026-12-20T08:00:00Z INFO worker hb ok seq=9 w=8 rows=528\n2026-12-20T08:00:00Z INFO shipper poll empty seq=10 n=3 r=482\n2026-12-20T08:00:00Z INFO sched hb ok seq=11 w=1 rows=633\n2026-12-20T08:00:01Z INFO worker poll empty seq=12 n=7 r=554\n2026-12-20T08:00:01Z INFO shipper hb ok seq=13 w=3 rows=764\n2026-12-20T08:00:01Z INFO sched metrics ok seq=14 sh=1 ms=703\n2026-12-20T08:00:01Z INFO worker poll empty seq=15 n=6 r=155\n2026-12-20T08:00:01Z INFO shipper metrics ok seq=16 sh=2 ms=346\n2026-12-20T08:00:01Z INFO sched poll empty seq=17 n=1 r=225\n2026-12-20T08:00:01Z INFO worker ckpt saved seq=18 s=7 b=328\n2026-12-20T08:00:01Z INFO shipper ckpt saved seq=19 s=6 b=64\n2026-12-20T08:00:01Z INFO sched metrics ok seq=20 sh=1 ms=693\n2026-12-20T08:00:01Z INFO worker ckpt saved seq=21 s=6 b=940\n2026-12-20T08:00:01Z INFO shipper poll empty seq=22 n=1 r=958\n2026-12-20T08:00:01Z INFO sched poll empty seq=23 n=1 r=164\n2026-12-20T08:00:02Z INFO worker hb ok seq=24 w=1 rows=911\n2026-12-20T08:00:02Z INFO shipper ckpt saved seq=25 s=5 b=613\n2026-12-20T08:00:02Z INFO sched hb ok seq=26 w=6 rows=907\n2026-12-20T08:00:02Z INFO worker poll empty seq=27 n=5 r=923\n2026-12-20T08:00:02Z INFO shipper metrics ok seq=28 sh=7 ms=203\n2026-12-20T08:00:02Z INFO sched hb ok seq=29 w=7 rows=420\n2026-12-20T08:00:02Z INFO worker hb ok seq=30 w=8 rows=826\n2026-12-20T08:00:02Z INFO shipper hb ok seq=31 w=3 rows=582\n2026-12-20T08:00:02Z INFO sched poll empty seq=32 n=6 r=102\n2026-12-20T08:00:02Z INFO worker hb ok seq=33 w=8 rows=151\n2026-12-20T08:00:02Z INFO shipper ckpt saved seq=34 s=4 b=865\n2026-12-20T08:00:02Z INFO sched poll empty seq=35 n=3 r=817\n2026-12-20T08:00:03Z INFO worker hb ok seq=36 w=2 rows=553\n2026-12-20T08:00:03Z INFO shipper metrics ok seq=37 sh=1 ms=39\n2026-12-20T08:00:03Z INFO sched ckpt saved seq=38 s=6 b=544\n2026-12-20T08:00:03Z INFO worker poll empty seq=39 n=3 r=40\n2026-12-20T08:00:03Z INFO shipper metrics ok seq=40 sh=5 ms=771\n2026-12-20T08:00:03Z INFO sched hb ok seq=41 w=6 rows=690\n2026-12-20T08:00:03Z INFO worker hb ok seq=42 w=7 rows=190\n2026-12-20T08:00:03Z INFO shipper metrics ok seq=43 sh=6 ms=960\n2026-12-20T08:00:03Z INFO sched ckpt saved seq=44 s=5 b=978\n2026-12-20T08:00:03Z INFO worker metrics ok seq=45 sh=2 ms=742\n2026-12-20T08:00:03Z INFO shipper poll empty seq=46 n=7 r=632",
-        "timestamp": "2026-12-20T08:55:10Z",
+        "timestamp": null,
         "metadata": {
-          "first_timestamp": "2026-12-20T08:55:10+00:00",
-          "last_timestamp": "2026-12-20T08:00:03+00:00",
           "levels": [
             "WARN",
             "ERROR",
@@ -153,10 +151,8 @@
         "source": "files",
         "kind": "log_chunk",
         "content": "2026-12-20T08:00:03Z INFO sched ckpt saved seq=47 s=3 b=554\n2026-12-20T08:00:04Z INFO worker metrics ok seq=48 sh=7 ms=479\n2026-12-20T08:00:04Z INFO shipper ckpt saved seq=49 s=3 b=907\n2026-12-20T08:00:04Z INFO sched poll empty seq=50 n=9 r=826\n2026-12-20T08:00:04Z INFO worker poll empty seq=51 n=8 r=154\n2026-12-20T08:00:04Z INFO shipper poll empty seq=52 n=3 r=257\n2026-12-20T08:00:04Z INFO sched hb ok seq=53 w=8 rows=678\n2026-12-20T08:00:04Z INFO worker metrics ok seq=54 sh=6 ms=485\n2026-12-20T08:00:04Z INFO shipper ckpt saved seq=55 s=9 b=561\n2026-12-20T08:00:04Z INFO sched ckpt saved seq=56 s=8 b=672\n2026-12-20T08:00:04Z INFO worker metrics ok seq=57 sh=7 ms=688\n2026-12-20T08:00:04Z INFO shipper ckpt saved seq=58 s=3 b=456\n2026-12-20T08:00:04Z INFO sched metrics ok seq=59 sh=4 ms=78\n2026-12-20T08:00:05Z INFO worker ckpt saved seq=60 s=4 b=482\n2026-12-20T08:00:05Z INFO shipper poll empty seq=61 n=7 r=108\n2026-12-20T08:00:05Z INFO sched poll empty seq=62 n=5 r=325\n2026-12-20T08:00:05Z INFO worker poll empty seq=63 n=8 r=742\n2026-12-20T08:00:05Z INFO shipper poll empty seq=64 n=7 r=690\n2026-12-20T08:00:05Z INFO sched metrics ok seq=65 sh=1 ms=354\n2026-12-20T08:00:05Z INFO worker metrics ok seq=66 sh=2 ms=529\n2026-12-20T08:00:05Z INFO shipper ckpt saved seq=67 s=5 b=797\n2026-12-20T08:00:05Z INFO sched hb ok seq=68 w=3 rows=80\n2026-12-20T08:00:05Z INFO worker ckpt saved seq=69 s=6 b=987\n2026-12-20T08:00:05Z INFO shipper hb ok seq=70 w=8 rows=949\n2026-12-20T08:00:05Z INFO sched metrics ok seq=71 sh=6 ms=500\n2026-12-20T08:00:06Z INFO worker ckpt saved seq=72 s=9 b=604\n2026-12-20T08:00:06Z INFO shipper metrics ok seq=73 sh=2 ms=874\n2026-12-20T08:00:06Z INFO sched hb ok seq=74 w=2 rows=947\n2026-12-20T08:00:06Z INFO worker metrics ok seq=75 sh=4 ms=616\n2026-12-20T08:00:06Z INFO shipper metrics ok seq=76 sh=9 ms=508\n2026-12-20T08:00:06Z INFO sched metrics ok seq=77 sh=1 ms=584\n2026-12-20T08:00:06Z INFO worker metrics ok seq=78 sh=9 ms=120\n2026-12-20T08:00:06Z INFO shipper poll empty seq=79 n=3 r=323\n2026-12-20T08:00:06Z INFO sched metrics ok seq=80 sh=3 ms=379\n2026-12-20T08:00:06Z INFO worker hb ok seq=81 w=4 rows=604\n2026-12-20T08:00:06Z INFO shipper hb ok seq=82 w=8 rows=407\n2026-12-20T08:00:06Z INFO sched ckpt saved seq=83 s=3 b=723\n2026-12-20T08:00:07Z INFO worker hb ok seq=84 w=9 rows=345\n2026-12-20T08:00:07Z INFO shipper poll empty seq=85 n=8 r=91\n2026-12-20T08:00:07Z INFO sched hb ok seq=86 w=8 rows=323\n2026-12-20T08:00:07Z INFO worker hb ok seq=87 w=6 rows=954\n2026-12-20T08:00:07Z INFO shipper poll empty seq=88 n=6 r=733\n2026-12-20T08:00:07Z INFO sched metrics ok seq=89 sh=3 ms=707\n2026-12-20T08:00:07Z INFO worker poll empty seq=90 n=9 r=814\n2026-12-20T08:00:07Z INFO shipper ckpt saved seq=91 s=3 b=93\n2026-12-20T08:00:07Z INFO sched ckpt saved seq=92 s=2 b=992\n2026-12-20T08:00:07Z INFO worker poll empty seq=93 n=2 r=955\n2026-12-20T08:00:07Z INFO shipper ckpt saved seq=94 s=7 b=900\n2026-12-20T08:00:07Z INFO sched ckpt saved seq=95 s=2 b=89\n2026-12-20T08:00:08Z INFO worker metrics ok seq=96 sh=2 ms=192",
-        "timestamp": "2026-12-20T08:00:03Z",
+        "timestamp": null,
         "metadata": {
-          "first_timestamp": "2026-12-20T08:00:03+00:00",
-          "last_timestamp": "2026-12-20T08:00:08+00:00",
           "levels": [
             "INFO"
           ],
@@ -169,10 +165,8 @@
         "source": "files",
         "kind": "log_chunk",
         "content": "2026-12-20T08:00:08Z INFO shipper metrics ok seq=97 sh=1 ms=97\n2026-12-20T08:00:08Z INFO sched poll empty seq=98 n=7 r=744\n2026-12-20T08:00:08Z INFO worker poll empty seq=99 n=4 r=932\n2026-12-20T08:00:08Z INFO shipper ckpt saved seq=100 s=7 b=574\n2026-12-20T08:00:08Z INFO sched ckpt saved seq=101 s=8 b=885\n2026-12-20T08:00:08Z INFO worker hb ok seq=102 w=6 rows=631\n2026-12-20T08:00:08Z INFO shipper hb ok seq=103 w=9 rows=444\n2026-12-20T08:00:08Z INFO sched hb ok seq=104 w=5 rows=559\n2026-12-20T08:00:08Z INFO worker hb ok seq=105 w=9 rows=963\n2026-12-20T08:00:08Z INFO shipper metrics ok seq=106 sh=6 ms=84\n2026-12-20T08:00:08Z INFO sched ckpt saved seq=107 s=8 b=321\n2026-12-20T08:00:09Z INFO worker ckpt saved seq=108 s=3 b=343\n2026-12-20T08:00:09Z INFO shipper metrics ok seq=109 sh=7 ms=740\n2026-12-20T08:00:09Z INFO sched ckpt saved seq=110 s=9 b=567\n2026-12-20T08:00:09Z INFO worker hb ok seq=111 w=6 rows=690\n2026-12-20T08:00:09Z INFO shipper hb ok seq=112 w=6 rows=454\n2026-12-20T08:00:09Z INFO sched poll empty seq=113 n=5 r=319\n2026-12-20T08:00:09Z INFO worker hb ok seq=114 w=1 rows=633\n2026-12-20T08:00:09Z INFO shipper metrics ok seq=115 sh=7 ms=451\n2026-12-20T08:00:09Z INFO sched metrics ok seq=116 sh=6 ms=523\n2026-12-20T08:00:09Z INFO worker ckpt saved seq=117 s=4 b=298\n2026-12-20T08:00:09Z INFO shipper metrics ok seq=118 sh=6 ms=413\n2026-12-20T08:00:09Z INFO sched ckpt saved seq=119 s=1 b=847\n2026-12-20T08:00:10Z INFO worker ckpt saved seq=120 s=8 b=525\n2026-12-20T08:00:10Z INFO shipper poll empty seq=121 n=1 r=243\n2026-12-20T08:00:10Z INFO sched metrics ok seq=122 sh=6 ms=455\n2026-12-20T08:00:10Z INFO worker hb ok seq=123 w=8 rows=863\n2026-12-20T08:00:10Z INFO shipper hb ok seq=124 w=1 rows=657\n2026-12-20T08:00:10Z INFO sched poll empty seq=125 n=3 r=904\n2026-12-20T08:00:10Z INFO worker poll empty seq=126 n=2 r=426\n2026-12-20T08:00:10Z INFO shipper hb ok seq=127 w=2 rows=809\n2026-12-20T08:00:10Z INFO sched metrics ok seq=128 sh=8 ms=170\n2026-12-20T08:00:10Z INFO worker metrics ok seq=129 sh=5 ms=421\n2026-12-20T08:00:10Z INFO shipper poll empty seq=130 n=8 r=962\n2026-12-20T08:00:10Z INFO sched hb ok seq=131 w=4 rows=694\n2026-12-20T08:00:11Z INFO worker poll empty seq=132 n=5 r=370\n2026-12-20T08:00:11Z INFO shipper hb ok seq=133 w=8 rows=54\n2026-12-20T08:00:11Z INFO sched metrics ok seq=134 sh=6 ms=624\n2026-12-20T08:00:11Z INFO worker poll empty seq=135 n=1 r=188\n2026-12-20T08:00:11Z INFO shipper hb ok seq=136 w=1 rows=208\n2026-12-20T08:00:11Z INFO sched metrics ok seq=137 sh=6 ms=553\n2026-12-20T08:00:11Z INFO worker metrics ok seq=138 sh=4 ms=589\n2026-12-20T08:00:11Z INFO shipper metrics ok seq=139 sh=1 ms=78\n2026-12-20T08:00:11Z INFO sched hb ok seq=140 w=5 rows=509\n2026-12-20T08:00:11Z INFO worker hb ok seq=141 w=5 rows=699\n2026-12-20T08:00:11Z INFO shipper hb ok seq=142 w=7 rows=654\n2026-12-20T08:00:11Z INFO sched ckpt saved seq=143 s=3 b=499\n2026-12-20T08:00:12Z INFO worker metrics ok seq=144 sh=7 ms=409\n2026-12-20T08:00:12Z INFO shipper hb ok seq=145 w=2 rows=676\n2026-12-20T08:00:12Z INFO sched ckpt saved seq=146 s=6 b=991",
-        "timestamp": "2026-12-20T08:00:08Z",
+        "timestamp": null,
         "metadata": {
-          "first_timestamp": "2026-12-20T08:00:08+00:00",
-          "last_timestamp": "2026-12-20T08:00:12+00:00",
           "levels": [
             "INFO"
           ],
@@ -185,10 +179,8 @@
         "source": "files",
         "kind": "log_chunk",
         "content": "2026-12-20T08:00:12Z INFO worker ckpt saved seq=147 s=2 b=225\n2026-12-20T08:00:12Z INFO shipper poll empty seq=148 n=1 r=512\n2026-12-20T08:00:12Z INFO sched hb ok seq=149 w=6 rows=32\n2026-12-20T08:00:12Z INFO worker poll empty seq=150 n=9 r=379\n2026-12-20T08:00:12Z INFO shipper metrics ok seq=151 sh=8 ms=145\n2026-12-20T08:00:12Z INFO sched poll empty seq=152 n=2 r=772\n2026-12-20T08:00:12Z INFO worker hb ok seq=153 w=5 rows=347\n2026-12-20T08:00:12Z INFO shipper metrics ok seq=154 sh=2 ms=675\n2026-12-20T08:00:12Z INFO sched ckpt saved seq=155 s=8 b=327\n2026-12-20T08:00:13Z INFO worker poll empty seq=156 n=3 r=747\n2026-12-20T08:00:13Z INFO shipper metrics ok seq=157 sh=7 ms=224\n2026-12-20T08:00:13Z INFO sched metrics ok seq=158 sh=9 ms=364\n2026-12-20T08:00:13Z INFO worker hb ok seq=159 w=3 rows=864\n2026-12-20T08:00:13Z INFO shipper metrics ok seq=160 sh=2 ms=40\n2026-12-20T08:00:13Z INFO sched ckpt saved seq=161 s=2 b=412\n2026-12-20T08:00:13Z INFO worker poll empty seq=162 n=5 r=873\n2026-12-20T08:00:13Z INFO shipper ckpt saved seq=163 s=2 b=851\n2026-12-20T08:00:13Z INFO sched metrics ok seq=164 sh=3 ms=128\n2026-12-20T08:00:13Z INFO worker poll empty seq=165 n=2 r=406\n2026-12-20T08:00:13Z INFO shipper ckpt saved seq=166 s=2 b=939\n2026-12-20T08:00:13Z INFO sched ckpt saved seq=167 s=8 b=629\n2026-12-20T08:00:14Z INFO worker ckpt saved seq=168 s=1 b=976\n2026-12-20T08:00:14Z INFO shipper metrics ok seq=169 sh=6 ms=988\n2026-12-20T08:00:14Z INFO sched ckpt saved seq=170 s=5 b=845\n2026-12-20T08:00:14Z INFO worker poll empty seq=171 n=5 r=61\n2026-12-20T08:00:14Z INFO shipper hb ok seq=172 w=1 rows=423\n2026-12-20T08:00:14Z INFO sched ckpt saved seq=173 s=7 b=755\n2026-12-20T08:00:14Z INFO worker hb ok seq=174 w=5 rows=28\n2026-12-20T08:00:14Z INFO shipper hb ok seq=175 w=6 rows=556\n2026-12-20T08:00:14Z INFO sched poll empty seq=176 n=5 r=518\n2026-12-20T08:00:14Z INFO worker hb ok seq=177 w=3 rows=261\n2026-12-20T08:00:14Z INFO shipper metrics ok seq=178 sh=5 ms=35\n2026-12-20T08:00:14Z INFO sched metrics ok seq=179 sh=1 ms=864\n2026-12-20T08:00:15Z INFO worker ckpt saved seq=180 s=6 b=482\n2026-12-20T08:00:15Z INFO shipper poll empty seq=181 n=4 r=310\n2026-12-20T08:00:15Z INFO sched ckpt saved seq=182 s=9 b=420\n2026-12-20T08:00:15Z INFO worker metrics ok seq=183 sh=6 ms=375\n2026-12-20T08:00:15Z INFO shipper poll empty seq=184 n=6 r=648\n2026-12-20T08:00:15Z INFO sched poll empty seq=185 n=1 r=997\n2026-12-20T08:00:15Z INFO worker ckpt saved seq=186 s=1 b=203\n2026-12-20T08:00:15Z INFO shipper metrics ok seq=187 sh=9 ms=972\n2026-12-20T08:00:15Z INFO sched poll empty seq=188 n=4 r=626\n2026-12-20T08:00:15Z INFO worker hb ok seq=189 w=7 rows=430\n2026-12-20T08:00:15Z INFO shipper ckpt saved seq=190 s=8 b=182\n2026-12-20T08:00:15Z INFO sched hb ok seq=191 w=9 rows=627\n2026-12-20T08:00:16Z INFO worker metrics ok seq=192 sh=4 ms=416\n2026-12-20T08:00:16Z INFO shipper ckpt saved seq=193 s=2 b=127\n2026-12-20T08:00:16Z INFO sched poll empty seq=194 n=7 r=956\n2026-12-20T08:00:16Z INFO worker poll empty seq=195 n=9 r=877\n2026-12-20T08:00:16Z INFO shipper poll empty seq=196 n=8 r=316",
-        "timestamp": "2026-12-20T08:00:12Z",
+        "timestamp": null,
         "metadata": {
-          "first_timestamp": "2026-12-20T08:00:12+00:00",
-          "last_timestamp": "2026-12-20T08:00:16+00:00",
           "levels": [
             "INFO"
           ],
@@ -201,10 +193,8 @@
         "source": "files",
         "kind": "log_chunk",
         "content": "2026-12-20T08:00:16Z INFO sched ckpt saved seq=197 s=5 b=984\n2026-12-20T08:00:16Z INFO worker ckpt saved seq=198 s=4 b=772\n2026-12-20T08:00:16Z INFO shipper metrics ok seq=199 sh=8 ms=68\n2026-12-20T08:00:16Z INFO sched ckpt saved seq=200 s=4 b=283\n2026-12-20T08:00:16Z INFO worker hb ok seq=201 w=1 rows=379\n2026-12-20T08:00:16Z INFO shipper metrics ok seq=202 sh=3 ms=740\n2026-12-20T08:00:16Z INFO sched poll empty seq=203 n=6 r=740\n2026-12-20T08:00:17Z INFO worker hb ok seq=204 w=9 rows=434\n2026-12-20T08:00:17Z INFO shipper ckpt saved seq=205 s=4 b=100\n2026-12-20T08:00:17Z INFO sched metrics ok seq=206 sh=7 ms=341\n2026-12-20T08:00:17Z INFO worker ckpt saved seq=207 s=6 b=376\n2026-12-20T08:00:17Z INFO shipper ckpt saved seq=208 s=6 b=780\n2026-12-20T08:00:17Z INFO sched hb ok seq=209 w=2 rows=13\n2026-12-20T08:00:17Z INFO worker poll empty seq=210 n=9 r=968\n2026-12-20T08:00:17Z INFO shipper ckpt saved seq=211 s=1 b=574\n2026-12-20T08:00:17Z INFO sched metrics ok seq=212 sh=5 ms=424\n2026-12-20T08:00:17Z INFO worker ckpt saved seq=213 s=3 b=623\n2026-12-20T08:00:17Z INFO shipper hb ok seq=214 w=9 rows=66\n2026-12-20T08:00:17Z INFO sched ckpt saved seq=215 s=5 b=927\n2026-12-20T08:00:18Z INFO worker ckpt saved seq=216 s=3 b=764\n2026-12-20T08:00:18Z INFO shipper metrics ok seq=217 sh=9 ms=762\n2026-12-20T08:00:18Z INFO sched metrics ok seq=218 sh=7 ms=763\n2026-12-20T08:00:18Z INFO worker poll empty seq=219 n=5 r=862\n2026-12-20T08:00:18Z INFO shipper poll empty seq=220 n=6 r=759\n2026-12-20T08:00:18Z INFO sched hb ok seq=221 w=7 rows=999\n2026-12-20T08:00:18Z INFO worker hb ok seq=222 w=3 rows=682\n2026-12-20T08:00:18Z INFO shipper hb ok seq=223 w=9 rows=392\n2026-12-20T08:00:18Z INFO sched poll empty seq=224 n=9 r=685\n2026-12-20T08:00:18Z INFO worker hb ok seq=225 w=4 rows=856\n2026-12-20T08:00:18Z INFO shipper ckpt saved seq=226 s=7 b=852\n2026-12-20T08:00:18Z INFO sched poll empty seq=227 n=2 r=348\n2026-12-20T08:00:19Z INFO worker metrics ok seq=228 sh=5 ms=776\n2026-12-20T08:00:19Z INFO shipper poll empty seq=229 n=8 r=590\n2026-12-20T08:00:19Z INFO sched hb ok seq=230 w=8 rows=550\n2026-12-20T08:00:19Z INFO worker hb ok seq=231 w=1 rows=231\n2026-12-20T08:00:19Z INFO shipper poll empty seq=232 n=3 r=782\n2026-12-20T08:00:19Z INFO sched hb ok seq=233 w=7 rows=259\n2026-12-20T08:00:19Z INFO worker ckpt saved seq=234 s=9 b=231\n2026-12-20T08:00:19Z INFO shipper poll empty seq=235 n=7 r=637\n2026-12-20T08:00:19Z INFO sched metrics ok seq=236 sh=9 ms=86\n2026-12-20T08:00:19Z INFO worker poll empty seq=237 n=8 r=805\n2026-12-20T08:00:19Z INFO shipper metrics ok seq=238 sh=7 ms=391\n2026-12-20T08:00:19Z INFO sched hb ok seq=239 w=3 rows=179\n2026-12-20T08:00:20Z INFO worker hb ok seq=240 w=7 rows=493\n2026-12-20T08:00:20Z INFO shipper ckpt saved seq=241 s=4 b=500\n2026-12-20T08:00:20Z INFO sched ckpt saved seq=242 s=8 b=315\n2026-12-20T08:00:20Z INFO worker poll empty seq=243 n=4 r=124\n2026-12-20T08:00:20Z INFO shipper ckpt saved seq=244 s=8 b=633\n2026-12-20T08:00:20Z INFO sched hb ok seq=245 w=7 rows=132\n2026-12-20T08:00:20Z INFO worker hb ok seq=246 w=4 rows=483",
-        "timestamp": "2026-12-20T08:00:16Z",
+        "timestamp": null,
         "metadata": {
-          "first_timestamp": "2026-12-20T08:00:16+00:00",
-          "last_timestamp": "2026-12-20T08:00:20+00:00",
           "levels": [
             "INFO"
           ],
@@ -217,10 +207,8 @@
         "source": "files",
         "kind": "log_chunk",
         "content": "2026-12-20T08:00:20Z INFO shipper ckpt saved seq=247 s=4 b=816\n2026-12-20T08:00:20Z INFO sched ckpt saved seq=248 s=6 b=673\n2026-12-20T08:00:20Z INFO worker hb ok seq=249 w=8 rows=410\n2026-12-20T08:00:20Z INFO shipper ckpt saved seq=250 s=2 b=60\n2026-12-20T08:00:20Z INFO sched ckpt saved seq=251 s=5 b=158\n2026-12-20T08:00:21Z INFO worker metrics ok seq=252 sh=3 ms=850\n2026-12-20T08:00:21Z INFO shipper poll empty seq=253 n=4 r=143\n2026-12-20T08:00:21Z INFO sched ckpt saved seq=254 s=8 b=558\n2026-12-20T08:00:21Z INFO worker hb ok seq=255 w=9 rows=253\n2026-12-20T08:00:21Z INFO shipper ckpt saved seq=256 s=9 b=656\n2026-12-20T08:00:21Z INFO sched hb ok seq=257 w=5 rows=215\n2026-12-20T08:00:21Z INFO worker metrics ok seq=258 sh=3 ms=513\n2026-12-20T08:00:21Z INFO shipper hb ok seq=259 w=4 rows=998\n2026-12-20T08:00:21Z INFO sched metrics ok seq=260 sh=6 ms=854\n2026-12-20T08:00:21Z INFO worker ckpt saved seq=261 s=5 b=401\n2026-12-20T08:00:21Z INFO shipper hb ok seq=262 w=7 rows=327\n2026-12-20T08:00:21Z INFO sched poll empty seq=263 n=2 r=359\n2026-12-20T08:00:22Z INFO worker hb ok seq=264 w=2 rows=707\n2026-12-20T08:00:22Z INFO shipper ckpt saved seq=265 s=1 b=452\n2026-12-20T08:00:22Z INFO sched metrics ok seq=266 sh=9 ms=207\n2026-12-20T08:00:22Z INFO worker hb ok seq=267 w=7 rows=434\n2026-12-20T08:00:22Z INFO shipper metrics ok seq=268 sh=1 ms=296\n2026-12-20T08:00:22Z INFO sched ckpt saved seq=269 s=4 b=15\n2026-12-20T08:00:22Z INFO worker hb ok seq=270 w=7 rows=355\n2026-12-20T08:00:22Z INFO shipper hb ok seq=271 w=9 rows=777\n2026-12-20T08:00:22Z INFO sched hb ok seq=272 w=2 rows=302\n2026-12-20T08:00:22Z INFO worker hb ok seq=273 w=8 rows=668\n2026-12-20T08:00:22Z INFO shipper hb ok seq=274 w=4 rows=938\n2026-12-20T08:00:22Z INFO sched hb ok seq=275 w=5 rows=434\n2026-12-20T08:00:23Z INFO worker metrics ok seq=276 sh=4 ms=273\n2026-12-20T08:00:23Z INFO shipper hb ok seq=277 w=4 rows=535\n2026-12-20T08:00:23Z INFO sched hb ok seq=278 w=8 rows=833\n2026-12-20T08:00:23Z INFO worker metrics ok seq=279 sh=8 ms=782\n2026-12-20T08:00:23Z INFO shipper ckpt saved seq=280 s=7 b=934\n2026-12-20T08:00:23Z INFO sched ckpt saved seq=281 s=9 b=841\n2026-12-20T08:00:23Z INFO worker metrics ok seq=282 sh=1 ms=605\n2026-12-20T08:00:23Z INFO shipper metrics ok seq=283 sh=9 ms=794\n2026-12-20T08:00:23Z INFO sched ckpt saved seq=284 s=7 b=894\n2026-12-20T08:00:23Z INFO worker hb ok seq=285 w=7 rows=931\n2026-12-20T08:00:23Z INFO shipper hb ok seq=286 w=4 rows=663\n2026-12-20T08:00:23Z INFO sched metrics ok seq=287 sh=4 ms=36\n2026-12-20T08:00:24Z INFO worker hb ok seq=288 w=4 rows=441\n2026-12-20T08:00:24Z INFO shipper metrics ok seq=289 sh=6 ms=403\n2026-12-20T08:00:24Z INFO sched ckpt saved seq=290 s=4 b=815\n2026-12-20T08:00:24Z INFO worker ckpt saved seq=291 s=3 b=216\n2026-12-20T08:00:24Z INFO shipper ckpt saved seq=292 s=3 b=840\n2026-12-20T08:00:24Z INFO sched hb ok seq=293 w=2 rows=729\n2026-12-20T08:00:24Z INFO worker hb ok seq=294 w=2 rows=506\n2026-12-20T08:00:24Z INFO shipper ckpt saved seq=295 s=6 b=750\n2026-12-20T08:00:24Z INFO sched poll empty seq=296 n=4 r=618",
-        "timestamp": "2026-12-20T08:00:20Z",
+        "timestamp": null,
         "metadata": {
-          "first_timestamp": "2026-12-20T08:00:20+00:00",
-          "last_timestamp": "2026-12-20T08:00:24+00:00",
           "levels": [
             "INFO"
           ],
@@ -233,10 +221,8 @@
         "source": "files",
         "kind": "log_chunk",
         "content": "2026-12-20T08:00:24Z INFO worker metrics ok seq=297 sh=5 ms=735\n2026-12-20T08:00:24Z INFO shipper ckpt saved seq=298 s=1 b=588\n2026-12-20T08:00:24Z INFO sched ckpt saved seq=299 s=3 b=785\n2026-12-20T08:00:25Z INFO worker metrics ok seq=300 sh=9 ms=326\n2026-12-20T08:00:25Z INFO shipper ckpt saved seq=301 s=6 b=365\n2026-12-20T08:00:25Z INFO sched ckpt saved seq=302 s=8 b=416\n2026-12-20T08:00:25Z INFO worker ckpt saved seq=303 s=1 b=869\n2026-12-20T08:00:25Z INFO shipper metrics ok seq=304 sh=2 ms=197\n2026-12-20T08:00:25Z INFO sched poll empty seq=305 n=5 r=237\n2026-12-20T08:00:25Z INFO worker ckpt saved seq=306 s=7 b=246\n2026-12-20T08:00:25Z INFO shipper metrics ok seq=307 sh=2 ms=938\n2026-12-20T08:00:25Z INFO sched poll empty seq=308 n=6 r=234\n2026-12-20T08:00:25Z INFO worker poll empty seq=309 n=6 r=744\n2026-12-20T08:00:25Z INFO shipper poll empty seq=310 n=3 r=670\n2026-12-20T08:00:25Z INFO sched hb ok seq=311 w=7 rows=93\n2026-12-20T08:00:26Z INFO worker metrics ok seq=312 sh=9 ms=311\n2026-12-20T08:00:26Z INFO shipper metrics ok seq=313 sh=1 ms=234\n2026-12-20T08:00:26Z INFO sched ckpt saved seq=314 s=6 b=858\n2026-12-20T08:00:26Z INFO worker metrics ok seq=315 sh=6 ms=691\n2026-12-20T08:00:26Z INFO shipper ckpt saved seq=316 s=1 b=171\n2026-12-20T08:00:26Z INFO sched ckpt saved seq=317 s=6 b=175\n2026-12-20T08:00:26Z INFO worker ckpt saved seq=318 s=9 b=784\n2026-12-20T08:00:26Z INFO shipper ckpt saved seq=319 s=1 b=128\n2026-12-20T08:00:26Z INFO sched hb ok seq=320 w=7 rows=589\n2026-12-20T08:00:26Z INFO worker poll empty seq=321 n=7 r=974\n2026-12-20T08:00:26Z INFO shipper ckpt saved seq=322 s=6 b=44\n2026-12-20T08:00:26Z INFO sched hb ok seq=323 w=6 rows=895\n2026-12-20T08:00:27Z INFO worker metrics ok seq=324 sh=5 ms=581\n2026-12-20T08:00:27Z INFO shipper hb ok seq=325 w=3 rows=824\n2026-12-20T08:00:27Z INFO sched ckpt saved seq=326 s=1 b=69\n2026-12-20T08:00:27Z INFO worker metrics ok seq=327 sh=4 ms=441\n2026-12-20T08:00:27Z INFO shipper ckpt saved seq=328 s=9 b=85\n2026-12-20T08:00:27Z INFO sched poll empty seq=329 n=4 r=619\n2026-12-20T08:00:27Z INFO worker ckpt saved seq=330 s=4 b=703\n2026-12-20T08:00:27Z INFO shipper hb ok seq=331 w=8 rows=955\n2026-12-20T08:00:27Z INFO sched ckpt saved seq=332 s=9 b=33\n2026-12-20T08:00:27Z INFO worker ckpt saved seq=333 s=6 b=616\n2026-12-20T08:00:27Z INFO shipper ckpt saved seq=334 s=1 b=700\n2026-12-20T08:00:27Z INFO sched poll empty seq=335 n=6 r=352\n2026-12-20T08:00:28Z INFO worker ckpt saved seq=336 s=3 b=557\n2026-12-20T08:00:28Z INFO shipper poll empty seq=337 n=5 r=29\n2026-12-20T08:00:28Z INFO sched ckpt saved seq=338 s=1 b=291\n2026-12-20T08:00:28Z INFO worker metrics ok seq=339 sh=1 ms=271\n2026-12-20T08:00:28Z INFO shipper poll empty seq=340 n=4 r=253\n2026-12-20T08:00:28Z INFO sched metrics ok seq=341 sh=1 ms=556\n2026-12-20T08:00:28Z INFO worker metrics ok seq=342 sh=1 ms=422\n2026-12-20T08:00:28Z INFO shipper poll empty seq=343 n=7 r=298\n2026-12-20T08:00:28Z INFO sched metrics ok seq=344 sh=1 ms=827\n2026-12-20T08:00:28Z INFO worker ckpt saved seq=345 s=1 b=126\n2026-12-20T08:00:28Z INFO shipper metrics ok seq=346 sh=9 ms=407",
-        "timestamp": "2026-12-20T08:00:24Z",
+        "timestamp": null,
         "metadata": {
-          "first_timestamp": "2026-12-20T08:00:24+00:00",
-          "last_timestamp": "2026-12-20T08:00:28+00:00",
           "levels": [
             "INFO"
           ],
@@ -249,10 +235,8 @@
         "source": "files",
         "kind": "log_chunk",
         "content": "2026-12-20T08:00:28Z INFO sched hb ok seq=347 w=5 rows=333\n2026-12-20T08:00:29Z INFO worker poll empty seq=348 n=7 r=259\n2026-12-20T08:00:29Z INFO shipper metrics ok seq=349 sh=6 ms=388\n2026-12-20T08:00:29Z INFO sched metrics ok seq=350 sh=4 ms=478\n2026-12-20T08:00:29Z INFO worker ckpt saved seq=351 s=4 b=857\n2026-12-20T08:00:29Z INFO shipper hb ok seq=352 w=3 rows=18\n2026-12-20T08:00:29Z INFO sched hb ok seq=353 w=7 rows=897\n2026-12-20T08:00:29Z INFO worker poll empty seq=354 n=8 r=151\n2026-12-20T08:00:29Z INFO shipper metrics ok seq=355 sh=5 ms=573\n2026-12-20T08:00:29Z INFO sched metrics ok seq=356 sh=6 ms=268\n2026-12-20T08:00:29Z INFO worker ckpt saved seq=357 s=8 b=99\n2026-12-20T08:00:29Z INFO shipper ckpt saved seq=358 s=4 b=530\n2026-12-20T08:00:29Z INFO sched hb ok seq=359 w=8 rows=847\n2026-12-20T08:00:30Z INFO worker metrics ok seq=360 sh=3 ms=135\n2026-12-20T08:00:30Z INFO shipper ckpt saved seq=361 s=2 b=178\n2026-12-20T08:00:30Z INFO sched poll empty seq=362 n=8 r=399\n2026-12-20T08:00:30Z INFO worker metrics ok seq=363 sh=9 ms=221\n2026-12-20T08:00:30Z INFO shipper metrics ok seq=364 sh=8 ms=528\n2026-12-20T08:00:30Z INFO sched poll empty seq=365 n=3 r=475\n2026-12-20T08:00:30Z INFO worker hb ok seq=366 w=6 rows=35\n2026-12-20T08:00:30Z INFO shipper poll empty seq=367 n=7 r=171\n2026-12-20T08:00:30Z INFO sched metrics ok seq=368 sh=9 ms=229\n2026-12-20T08:00:30Z INFO worker poll empty seq=369 n=5 r=164\n2026-12-20T08:00:30Z INFO shipper metrics ok seq=370 sh=9 ms=782\n2026-12-20T08:00:30Z INFO sched ckpt saved seq=371 s=2 b=345\n2026-12-20T08:00:31Z INFO worker poll empty seq=372 n=5 r=225\n2026-12-20T08:00:31Z INFO shipper poll empty seq=373 n=2 r=822\n2026-12-20T08:00:31Z INFO sched metrics ok seq=374 sh=1 ms=107\n2026-12-20T08:00:31Z INFO worker hb ok seq=375 w=4 rows=348\n2026-12-20T08:00:31Z INFO shipper hb ok seq=376 w=7 rows=262\n2026-12-20T08:00:31Z INFO sched metrics ok seq=377 sh=4 ms=50\n2026-12-20T08:00:31Z INFO worker ckpt saved seq=378 s=6 b=570\n2026-12-20T08:00:31Z INFO shipper metrics ok seq=379 sh=9 ms=268\n2026-12-20T08:00:31Z INFO sched metrics ok seq=380 sh=7 ms=726\n2026-12-20T08:00:31Z INFO worker ckpt saved seq=381 s=7 b=757\n2026-12-20T08:00:31Z INFO shipper hb ok seq=382 w=9 rows=43\n2026-12-20T08:00:31Z INFO sched poll empty seq=383 n=9 r=580\n2026-12-20T08:00:32Z INFO worker ckpt saved seq=384 s=6 b=777\n2026-12-20T08:00:32Z INFO shipper metrics ok seq=385 sh=5 ms=597\n2026-12-20T08:00:32Z INFO sched poll empty seq=386 n=7 r=967\n2026-12-20T08:00:32Z INFO worker ckpt saved seq=387 s=1 b=451\n2026-12-20T08:00:32Z INFO shipper metrics ok seq=388 sh=8 ms=773\n2026-12-20T08:00:32Z INFO sched poll empty seq=389 n=3 r=358\n2026-12-20T08:00:32Z INFO worker poll empty seq=390 n=2 r=621\n2026-12-20T08:00:32Z INFO shipper ckpt saved seq=391 s=3 b=196\n2026-12-20T08:00:32Z INFO sched poll empty seq=392 n=6 r=621\n2026-12-20T08:00:32Z INFO worker poll empty seq=393 n=2 r=704\n2026-12-20T08:00:32Z INFO shipper metrics ok seq=394 sh=3 ms=354\n2026-12-20T08:00:32Z INFO sched ckpt saved seq=395 s=5 b=543\n2026-12-20T08:00:33Z INFO worker ckpt saved seq=396 s=7 b=280",
-        "timestamp": "2026-12-20T08:00:28Z",
+        "timestamp": null,
         "metadata": {
-          "first_timestamp": "2026-12-20T08:00:28+00:00",
-          "last_timestamp": "2026-12-20T08:00:33+00:00",
           "levels": [
             "INFO"
           ],
@@ -265,10 +249,8 @@
         "source": "files",
         "kind": "log_chunk",
         "content": "2026-12-20T08:00:33Z INFO shipper hb ok seq=397 w=9 rows=344\n2026-12-20T08:00:33Z INFO sched metrics ok seq=398 sh=7 ms=62\n2026-12-20T08:00:33Z INFO worker metrics ok seq=399 sh=1 ms=158\n2026-12-20T08:00:33Z INFO shipper metrics ok seq=400 sh=6 ms=233\n2026-12-20T08:00:33Z INFO sched ckpt saved seq=401 s=9 b=432\n2026-12-20T08:00:33Z INFO worker ckpt saved seq=402 s=6 b=766\n2026-12-20T08:00:33Z INFO shipper hb ok seq=403 w=3 rows=601\n2026-12-20T08:00:33Z INFO sched hb ok seq=404 w=3 rows=541\n2026-12-20T08:00:33Z INFO worker metrics ok seq=405 sh=1 ms=557\n2026-12-20T08:00:33Z INFO shipper ckpt saved seq=406 s=2 b=836\n2026-12-20T08:00:33Z INFO sched poll empty seq=407 n=9 r=407\n2026-12-20T08:00:34Z INFO worker metrics ok seq=408 sh=3 ms=390\n2026-12-20T08:00:34Z INFO shipper poll empty seq=409 n=9 r=344\n2026-12-20T08:00:34Z INFO sched metrics ok seq=410 sh=5 ms=798\n2026-12-20T08:00:34Z INFO worker hb ok seq=411 w=7 rows=103\n2026-12-20T08:00:34Z INFO shipper hb ok seq=412 w=3 rows=947\n2026-12-20T08:00:34Z INFO sched poll empty seq=413 n=3 r=880\n2026-12-20T08:00:34Z INFO worker poll empty seq=414 n=4 r=718\n2026-12-20T08:00:34Z INFO shipper hb ok seq=415 w=3 rows=822\n2026-12-20T08:00:34Z INFO sched poll empty seq=416 n=3 r=507\n2026-12-20T08:00:34Z INFO worker poll empty seq=417 n=2 r=379\n2026-12-20T08:00:34Z INFO shipper poll empty seq=418 n=4 r=414\n2026-12-20T08:00:34Z INFO sched ckpt saved seq=419 s=7 b=215\n2026-12-20T08:00:35Z INFO worker poll empty seq=420 n=8 r=468\n2026-12-20T08:00:35Z INFO shipper poll empty seq=421 n=6 r=58\n2026-12-20T08:00:35Z INFO sched hb ok seq=422 w=7 rows=916\n2026-12-20T08:00:35Z INFO worker hb ok seq=423 w=5 rows=993\n2026-12-20T08:00:35Z INFO shipper hb ok seq=424 w=1 rows=127\n2026-12-20T08:00:35Z INFO sched poll empty seq=425 n=6 r=710\n2026-12-20T08:00:35Z INFO worker hb ok seq=426 w=3 rows=468\n2026-12-20T08:00:35Z INFO shipper ckpt saved seq=427 s=7 b=222\n2026-12-20T08:00:35Z INFO sched poll empty seq=428 n=6 r=398\n2026-12-20T08:00:35Z INFO worker poll empty seq=429 n=1 r=51\n2026-12-20T08:00:35Z INFO shipper metrics ok seq=430 sh=6 ms=189\n2026-12-20T08:00:35Z INFO sched poll empty seq=431 n=9 r=793\n2026-12-20T08:00:36Z INFO worker hb ok seq=432 w=5 rows=87\n2026-12-20T08:00:36Z INFO shipper metrics ok seq=433 sh=2 ms=54\n2026-12-20T08:00:36Z INFO sched metrics ok seq=434 sh=3 ms=48\n2026-12-20T08:00:36Z INFO worker hb ok seq=435 w=9 rows=599\n2026-12-20T08:00:36Z INFO shipper hb ok seq=436 w=5 rows=145\n2026-12-20T08:00:36Z INFO sched metrics ok seq=437 sh=6 ms=245\n2026-12-20T08:00:36Z INFO worker poll empty seq=438 n=7 r=116\n2026-12-20T08:00:36Z INFO shipper ckpt saved seq=439 s=5 b=956\n2026-12-20T08:00:36Z INFO sched ckpt saved seq=440 s=2 b=893\n2026-12-20T08:00:36Z INFO worker metrics ok seq=441 sh=8 ms=523\n2026-12-20T08:00:36Z INFO shipper metrics ok seq=442 sh=9 ms=43\n2026-12-20T08:00:36Z INFO sched metrics ok seq=443 sh=4 ms=842\n2026-12-20T08:00:37Z INFO worker poll empty seq=444 n=1 r=482\n2026-12-20T08:00:37Z INFO shipper metrics ok seq=445 sh=3 ms=621\n2026-12-20T08:00:37Z INFO sched hb ok seq=446 w=4 rows=55",
-        "timestamp": "2026-12-20T08:00:33Z",
+        "timestamp": null,
         "metadata": {
-          "first_timestamp": "2026-12-20T08:00:33+00:00",
-          "last_timestamp": "2026-12-20T08:00:37+00:00",
           "levels": [
             "INFO"
           ],
@@ -281,10 +263,8 @@
         "source": "files",
         "kind": "log_chunk",
         "content": "2026-12-20T08:00:37Z INFO worker poll empty seq=447 n=4 r=580\n2026-12-20T08:00:37Z INFO shipper poll empty seq=448 n=9 r=383\n2026-12-20T08:00:37Z INFO sched metrics ok seq=449 sh=5 ms=448\n2026-12-20T08:00:37Z INFO worker hb ok seq=450 w=1 rows=289\n2026-12-20T08:00:37Z INFO shipper metrics ok seq=451 sh=7 ms=86\n2026-12-20T08:00:37Z INFO sched hb ok seq=452 w=2 rows=413\n2026-12-20T08:00:37Z INFO worker ckpt saved seq=453 s=6 b=406\n2026-12-20T08:00:37Z INFO shipper hb ok seq=454 w=7 rows=140\n2026-12-20T08:00:37Z INFO sched ckpt saved seq=455 s=5 b=851\n2026-12-20T08:00:38Z INFO worker poll empty seq=456 n=8 r=811\n2026-12-20T08:00:38Z INFO shipper ckpt saved seq=457 s=9 b=251\n2026-12-20T08:00:38Z INFO sched ckpt saved seq=458 s=8 b=587\n2026-12-20T08:00:38Z INFO worker metrics ok seq=459 sh=1 ms=671\n2026-12-20T08:00:38Z INFO shipper metrics ok seq=460 sh=3 ms=765\n2026-12-20T08:00:38Z INFO sched metrics ok seq=461 sh=6 ms=109\n2026-12-20T08:00:38Z INFO worker metrics ok seq=462 sh=6 ms=290\n2026-12-20T08:00:38Z INFO shipper poll empty seq=463 n=4 r=798\n2026-12-20T08:00:38Z INFO sched metrics ok seq=464 sh=3 ms=790\n2026-12-20T08:00:38Z INFO worker ckpt saved seq=465 s=2 b=532\n2026-12-20T08:00:38Z INFO shipper hb ok seq=466 w=2 rows=100\n2026-12-20T08:00:38Z INFO sched metrics ok seq=467 sh=1 ms=661\n2026-12-20T08:00:39Z INFO worker metrics ok seq=468 sh=4 ms=428\n2026-12-20T08:00:39Z INFO shipper metrics ok seq=469 sh=6 ms=575\n2026-12-20T08:00:39Z INFO sched hb ok seq=470 w=1 rows=726\n2026-12-20T08:00:39Z INFO worker poll empty seq=471 n=7 r=201\n2026-12-20T08:00:39Z INFO shipper ckpt saved seq=472 s=7 b=418\n2026-12-20T08:00:39Z INFO sched ckpt saved seq=473 s=5 b=395\n2026-12-20T08:00:39Z INFO worker hb ok seq=474 w=2 rows=675\n2026-12-20T08:00:39Z INFO shipper poll empty seq=475 n=6 r=344\n2026-12-20T08:00:39Z INFO sched metrics ok seq=476 sh=1 ms=55\n2026-12-20T08:00:39Z INFO worker ckpt saved seq=477 s=5 b=581\n2026-12-20T08:00:39Z INFO shipper hb ok seq=478 w=1 rows=267\n2026-12-20T08:00:39Z INFO sched poll empty seq=479 n=7 r=630\n2026-12-20T08:00:40Z INFO worker hb ok seq=480 w=6 rows=646\n2026-12-20T08:00:40Z INFO shipper poll empty seq=481 n=9 r=338\n2026-12-20T08:00:40Z INFO sched metrics ok seq=482 sh=7 ms=262\n2026-12-20T08:00:40Z INFO worker poll empty seq=483 n=3 r=339\n2026-12-20T08:00:40Z INFO shipper poll empty seq=484 n=6 r=64\n2026-12-20T08:00:40Z INFO sched hb ok seq=485 w=6 rows=318\n2026-12-20T08:00:40Z INFO worker hb ok seq=486 w=7 rows=875\n2026-12-20T08:00:40Z INFO shipper ckpt saved seq=487 s=5 b=481\n2026-12-20T08:00:40Z INFO sched poll empty seq=488 n=8 r=214\n2026-12-20T08:00:40Z INFO worker hb ok seq=489 w=2 rows=542\n2026-12-20T08:00:40Z INFO shipper ckpt saved seq=490 s=9 b=444\n2026-12-20T08:00:40Z INFO sched poll empty seq=491 n=5 r=244\n2026-12-20T08:00:41Z INFO worker poll empty seq=492 n=5 r=554\n2026-12-20T08:00:41Z INFO shipper metrics ok seq=493 sh=8 ms=179\n2026-12-20T08:00:41Z INFO sched ckpt saved seq=494 s=3 b=439\n2026-12-20T08:00:41Z INFO worker metrics ok seq=495 sh=5 ms=981\n2026-12-20T08:00:41Z INFO shipper poll empty seq=496 n=9 r=213",
-        "timestamp": "2026-12-20T08:00:37Z",
+        "timestamp": null,
         "metadata": {
-          "first_timestamp": "2026-12-20T08:00:37+00:00",
-          "last_timestamp": "2026-12-20T08:00:41+00:00",
           "levels": [
             "INFO"
           ],
@@ -297,10 +277,8 @@
         "source": "files",
         "kind": "log_chunk",
         "content": "2026-12-20T08:00:41Z INFO sched metrics ok seq=497 sh=3 ms=709\n2026-12-20T08:00:41Z INFO worker metrics ok seq=498 sh=9 ms=10\n2026-12-20T08:00:41Z INFO shipper hb ok seq=499 w=9 rows=832\n2026-12-20T08:00:41Z INFO sched poll empty seq=500 n=2 r=473\n2026-12-20T08:00:41Z INFO worker hb ok seq=501 w=3 rows=744\n2026-12-20T08:00:41Z INFO shipper hb ok seq=502 w=4 rows=645\n2026-12-20T08:00:41Z INFO sched hb ok seq=503 w=1 rows=515\n2026-12-20T08:00:42Z INFO worker hb ok seq=504 w=7 rows=651\n2026-12-20T08:00:42Z INFO shipper metrics ok seq=505 sh=5 ms=418\n2026-12-20T08:00:42Z INFO sched metrics ok seq=506 sh=3 ms=549\n2026-12-20T08:00:42Z INFO worker ckpt saved seq=507 s=9 b=683\n2026-12-20T08:00:42Z INFO shipper metrics ok seq=508 sh=7 ms=718\n2026-12-20T08:00:42Z INFO sched poll empty seq=509 n=3 r=42\n2026-12-20T08:00:42Z INFO worker ckpt saved seq=510 s=5 b=869\n2026-12-20T08:00:42Z INFO shipper poll empty seq=511 n=9 r=612\n2026-12-20T08:00:42Z INFO sched ckpt saved seq=512 s=1 b=156\n2026-12-20T08:00:42Z INFO worker ckpt saved seq=513 s=1 b=370\n2026-12-20T08:00:42Z INFO shipper hb ok seq=514 w=2 rows=745\n2026-12-20T08:00:42Z INFO sched metrics ok seq=515 sh=7 ms=589\n2026-12-20T08:00:43Z INFO worker ckpt saved seq=516 s=1 b=544\n2026-12-20T08:00:43Z INFO shipper metrics ok seq=517 sh=3 ms=76\n2026-12-20T08:00:43Z INFO sched poll empty seq=518 n=5 r=595\n2026-12-20T08:00:43Z INFO worker poll empty seq=519 n=1 r=798\n2026-12-20T08:00:43Z INFO shipper metrics ok seq=520 sh=4 ms=967\n2026-12-20T08:00:43Z INFO sched ckpt saved seq=521 s=5 b=713\n2026-12-20T08:00:43Z INFO worker poll empty seq=522 n=1 r=772\n2026-12-20T08:00:43Z INFO shipper metrics ok seq=523 sh=8 ms=419\n2026-12-20T08:00:43Z INFO sched hb ok seq=524 w=8 rows=53\n2026-12-20T08:00:43Z INFO worker metrics ok seq=525 sh=7 ms=255\n2026-12-20T08:00:43Z INFO shipper poll empty seq=526 n=5 r=434\n2026-12-20T08:00:43Z INFO sched poll empty seq=527 n=1 r=889\n2026-12-20T08:00:44Z INFO worker metrics ok seq=528 sh=5 ms=181\n2026-12-20T08:00:44Z INFO shipper ckpt saved seq=529 s=5 b=488\n2026-12-20T08:00:44Z INFO sched poll empty seq=530 n=1 r=562\n2026-12-20T08:00:44Z INFO worker ckpt saved seq=531 s=7 b=181\n2026-12-20T08:00:44Z INFO shipper metrics ok seq=532 sh=6 ms=529\n2026-12-20T08:00:44Z INFO sched ckpt saved seq=533 s=8 b=424\n2026-12-20T08:00:44Z INFO worker hb ok seq=534 w=9 rows=845\n2026-12-20T08:00:44Z INFO shipper hb ok seq=535 w=6 rows=757\n2026-12-20T08:00:44Z INFO sched ckpt saved seq=536 s=9 b=990\n2026-12-20T08:00:44Z INFO worker poll empty seq=537 n=6 r=996\n2026-12-20T08:00:44Z INFO shipper hb ok seq=538 w=8 rows=407\n2026-12-20T08:00:44Z INFO sched hb ok seq=539 w=9 rows=159\n2026-12-20T08:00:45Z INFO worker hb ok seq=540 w=8 rows=887\n2026-12-20T08:00:45Z INFO shipper metrics ok seq=541 sh=5 ms=535\n2026-12-20T08:00:45Z INFO sched hb ok seq=542 w=8 rows=687\n2026-12-20T08:00:45Z INFO worker poll empty seq=543 n=8 r=882\n2026-12-20T08:00:45Z INFO shipper metrics ok seq=544 sh=1 ms=69\n2026-12-20T08:00:45Z INFO sched metrics ok seq=545 sh=7 ms=111\n2026-12-20T08:00:45Z INFO worker hb ok seq=546 w=4 rows=992",
-        "timestamp": "2026-12-20T08:00:41Z",
+        "timestamp": null,
         "metadata": {
-          "first_timestamp": "2026-12-20T08:00:41+00:00",
-          "last_timestamp": "2026-12-20T08:00:45+00:00",
           "levels": [
             "INFO"
           ],
@@ -313,10 +291,8 @@
         "source": "files",
         "kind": "log_chunk",
         "content": "2026-12-20T08:00:45Z INFO shipper hb ok seq=547 w=9 rows=740\n2026-12-20T08:00:45Z INFO sched metrics ok seq=548 sh=8 ms=589\n2026-12-20T08:00:45Z INFO worker poll empty seq=549 n=3 r=175\n2026-12-20T08:00:45Z INFO shipper ckpt saved seq=550 s=2 b=134\n2026-12-20T08:00:45Z INFO sched hb ok seq=551 w=9 rows=13\n2026-12-20T08:00:46Z INFO worker ckpt saved seq=552 s=4 b=212\n2026-12-20T08:00:46Z INFO shipper metrics ok seq=553 sh=4 ms=56\n2026-12-20T08:00:46Z INFO sched hb ok seq=554 w=9 rows=526\n2026-12-20T08:00:46Z INFO worker hb ok seq=555 w=2 rows=928\n2026-12-20T08:00:46Z INFO shipper ckpt saved seq=556 s=7 b=532\n2026-12-20T08:00:46Z INFO sched metrics ok seq=557 sh=4 ms=413\n2026-12-20T08:00:46Z INFO worker poll empty seq=558 n=8 r=34\n2026-12-20T08:00:46Z INFO shipper hb ok seq=559 w=6 rows=347\n2026-12-20T08:00:46Z INFO sched ckpt saved seq=560 s=4 b=778\n2026-12-20T08:00:46Z INFO worker hb ok seq=561 w=9 rows=943\n2026-12-20T08:00:46Z INFO shipper ckpt saved seq=562 s=4 b=65\n2026-12-20T08:00:46Z INFO sched metrics ok seq=563 sh=5 ms=393\n2026-12-20T08:00:47Z INFO worker poll empty seq=564 n=8 r=279\n2026-12-20T08:00:47Z INFO shipper poll empty seq=565 n=7 r=118\n2026-12-20T08:00:47Z INFO sched poll empty seq=566 n=2 r=587\n2026-12-20T08:00:47Z INFO worker poll empty seq=567 n=1 r=372\n2026-12-20T08:00:47Z INFO shipper metrics ok seq=568 sh=8 ms=620\n2026-12-20T08:00:47Z INFO sched hb ok seq=569 w=5 rows=556\n2026-12-20T08:00:47Z INFO worker poll empty seq=570 n=6 r=240\n2026-12-20T08:00:47Z INFO shipper metrics ok seq=571 sh=5 ms=484\n2026-12-20T08:00:47Z INFO sched poll empty seq=572 n=1 r=410\n2026-12-20T08:00:47Z INFO worker ckpt saved seq=573 s=1 b=825\n2026-12-20T08:00:47Z INFO shipper metrics ok seq=574 sh=8 ms=319\n2026-12-20T08:00:47Z INFO sched ckpt saved seq=575 s=6 b=535\n2026-12-20T08:00:48Z INFO worker metrics ok seq=576 sh=2 ms=135\n2026-12-20T08:00:48Z INFO shipper poll empty seq=577 n=4 r=605\n2026-12-20T08:00:48Z INFO sched poll empty seq=578 n=2 r=769\n2026-12-20T08:00:48Z INFO worker hb ok seq=579 w=8 rows=311\n2026-12-20T08:00:48Z INFO shipper hb ok seq=580 w=3 rows=341\n2026-12-20T08:00:48Z INFO sched hb ok seq=581 w=1 rows=640\n2026-12-20T08:00:48Z INFO worker metrics ok seq=582 sh=9 ms=900\n2026-12-20T08:00:48Z INFO shipper metrics ok seq=583 sh=2 ms=200\n2026-12-20T08:00:48Z INFO sched hb ok seq=584 w=5 rows=904\n2026-12-20T08:00:48Z INFO worker poll empty seq=585 n=7 r=689\n2026-12-20T08:00:48Z INFO shipper ckpt saved seq=586 s=5 b=256\n2026-12-20T08:00:48Z INFO sched ckpt saved seq=587 s=8 b=165\n2026-12-20T08:00:49Z INFO worker ckpt saved seq=588 s=4 b=912\n2026-12-20T08:00:49Z INFO shipper metrics ok seq=589 sh=7 ms=520\n2026-12-20T08:00:49Z INFO sched hb ok seq=590 w=4 rows=579\n2026-12-20T08:00:49Z INFO worker ckpt saved seq=591 s=4 b=793\n2026-12-20T08:00:49Z INFO shipper poll empty seq=592 n=1 r=797\n2026-12-20T08:00:49Z INFO sched poll empty seq=593 n=2 r=59\n2026-12-20T08:00:49Z INFO worker metrics ok seq=594 sh=2 ms=56\n2026-12-20T08:00:49Z INFO shipper metrics ok seq=595 sh=8 ms=268\n2026-12-20T08:00:49Z INFO sched hb ok seq=596 w=8 rows=636",
-        "timestamp": "2026-12-20T08:00:45Z",
+        "timestamp": null,
         "metadata": {
-          "first_timestamp": "2026-12-20T08:00:45+00:00",
-          "last_timestamp": "2026-12-20T08:00:49+00:00",
           "levels": [
             "INFO"
           ],
@@ -329,10 +305,8 @@
         "source": "files",
         "kind": "log_chunk",
         "content": "2026-12-20T08:00:49Z INFO worker poll empty seq=597 n=2 r=588\n2026-12-20T08:00:49Z INFO shipper poll empty seq=598 n=1 r=96\n2026-12-20T08:00:49Z INFO sched metrics ok seq=599 sh=2 ms=814\n2026-12-20T08:00:50Z INFO worker metrics ok seq=600 sh=5 ms=493\n2026-12-20T08:00:50Z INFO shipper poll empty seq=601 n=6 r=940\n2026-12-20T08:00:50Z INFO sched hb ok seq=602 w=6 rows=527\n2026-12-20T08:00:50Z INFO worker ckpt saved seq=603 s=6 b=139\n2026-12-20T08:00:50Z INFO shipper ckpt saved seq=604 s=7 b=203\n2026-12-20T08:00:50Z INFO sched hb ok seq=605 w=3 rows=868\n2026-12-20T08:00:50Z INFO worker hb ok seq=606 w=5 rows=622\n2026-12-20T08:00:50Z INFO shipper hb ok seq=607 w=2 rows=527\n2026-12-20T08:00:50Z INFO sched poll empty seq=608 n=8 r=800\n2026-12-20T08:00:50Z INFO worker metrics ok seq=609 sh=1 ms=518\n2026-12-20T08:00:50Z INFO shipper hb ok seq=610 w=1 rows=347\n2026-12-20T08:00:50Z INFO sched poll empty seq=611 n=7 r=104\n2026-12-20T08:00:51Z INFO worker poll empty seq=612 n=1 r=239\n2026-12-20T08:00:51Z INFO shipper ckpt saved seq=613 s=2 b=525\n2026-12-20T08:00:51Z INFO sched metrics ok seq=614 sh=1 ms=120\n2026-12-20T08:00:51Z INFO worker hb ok seq=615 w=5 rows=269\n2026-12-20T08:00:51Z INFO shipper hb ok seq=616 w=3 rows=608\n2026-12-20T08:00:51Z INFO sched hb ok seq=617 w=5 rows=832\n2026-12-20T08:00:51Z INFO worker poll empty seq=618 n=3 r=974\n2026-12-20T08:00:51Z INFO shipper metrics ok seq=619 sh=3 ms=203\n2026-12-20T08:00:51Z INFO sched poll empty seq=620 n=6 r=312\n2026-12-20T08:00:51Z INFO worker metrics ok seq=621 sh=3 ms=653\n2026-12-20T08:00:51Z INFO shipper poll empty seq=622 n=9 r=120\n2026-12-20T08:00:51Z INFO sched metrics ok seq=623 sh=9 ms=697\n2026-12-20T08:00:52Z INFO worker ckpt saved seq=624 s=7 b=320\n2026-12-20T08:00:52Z INFO shipper hb ok seq=625 w=9 rows=475\n2026-12-20T08:00:52Z INFO sched ckpt saved seq=626 s=7 b=55\n2026-12-20T08:00:52Z INFO worker metrics ok seq=627 sh=2 ms=70\n2026-12-20T08:00:52Z INFO shipper ckpt saved seq=628 s=5 b=980\n2026-12-20T08:00:52Z INFO sched poll empty seq=629 n=6 r=326\n2026-12-20T08:00:52Z INFO worker metrics ok seq=630 sh=4 ms=84\n2026-12-20T08:00:52Z INFO shipper ckpt saved seq=631 s=1 b=405\n2026-12-20T08:00:52Z INFO sched ckpt saved seq=632 s=6 b=522\n2026-12-20T08:00:52Z INFO worker hb ok seq=633 w=8 rows=657\n2026-12-20T08:00:52Z INFO shipper ckpt saved seq=634 s=4 b=374\n2026-12-20T08:00:52Z INFO sched hb ok seq=635 w=7 rows=671\n2026-12-20T08:00:53Z INFO worker hb ok seq=636 w=6 rows=629\n2026-12-20T08:00:53Z INFO shipper ckpt saved seq=637 s=7 b=259\n2026-12-20T08:00:53Z INFO sched poll empty seq=638 n=8 r=283\n2026-12-20T08:00:53Z INFO worker ckpt saved seq=639 s=5 b=951\n2026-12-20T08:00:53Z INFO shipper metrics ok seq=640 sh=1 ms=963\n2026-12-20T08:00:53Z INFO sched poll empty seq=641 n=5 r=227\n2026-12-20T08:00:53Z INFO worker poll empty seq=642 n=6 r=279\n2026-12-20T08:00:53Z INFO shipper hb ok seq=643 w=6 rows=475\n2026-12-20T08:00:53Z INFO sched ckpt saved seq=644 s=5 b=807\n2026-12-20T08:00:53Z INFO worker ckpt saved seq=645 s=6 b=229\n2026-12-20T08:00:53Z INFO shipper hb ok seq=646 w=1 rows=12",
-        "timestamp": "2026-12-20T08:00:49Z",
+        "timestamp": null,
         "metadata": {
-          "first_timestamp": "2026-12-20T08:00:49+00:00",
-          "last_timestamp": "2026-12-20T08:00:53+00:00",
           "levels": [
             "INFO"
           ],
@@ -345,10 +319,8 @@
         "source": "files",
         "kind": "log_chunk",
         "content": "2026-12-20T08:00:53Z INFO sched poll empty seq=647 n=7 r=594\n2026-12-20T08:00:54Z INFO worker ckpt saved seq=648 s=8 b=17\n2026-12-20T08:00:54Z INFO shipper metrics ok seq=649 sh=4 ms=825\n2026-12-20T08:00:54Z INFO sched poll empty seq=650 n=6 r=925\n2026-12-20T08:00:54Z INFO worker metrics ok seq=651 sh=6 ms=636\n2026-12-20T08:00:54Z INFO shipper poll empty seq=652 n=5 r=840\n2026-12-20T08:00:54Z INFO sched poll empty seq=653 n=7 r=865\n2026-12-20T08:00:54Z INFO worker ckpt saved seq=654 s=3 b=220\n2026-12-20T08:00:54Z INFO shipper ckpt saved seq=655 s=7 b=217\n2026-12-20T08:00:54Z INFO sched hb ok seq=656 w=6 rows=296\n2026-12-20T08:00:54Z INFO worker poll empty seq=657 n=3 r=101\n2026-12-20T08:00:54Z INFO shipper ckpt saved seq=658 s=9 b=596\n2026-12-20T08:00:54Z INFO sched poll empty seq=659 n=9 r=844\n2026-12-20T08:00:55Z INFO worker ckpt saved seq=660 s=1 b=728\n2026-12-20T08:00:55Z INFO shipper hb ok seq=661 w=5 rows=918\n2026-12-20T08:00:55Z INFO sched poll empty seq=662 n=3 r=582\n2026-12-20T08:00:55Z INFO worker poll empty seq=663 n=4 r=320\n2026-12-20T08:00:55Z INFO shipper poll empty seq=664 n=9 r=596\n2026-12-20T08:00:55Z INFO sched poll empty seq=665 n=4 r=463\n2026-12-20T08:00:55Z INFO worker poll empty seq=666 n=4 r=865\n2026-12-20T08:00:55Z INFO shipper ckpt saved seq=667 s=7 b=747\n2026-12-20T08:00:55Z INFO sched ckpt saved seq=668 s=7 b=464\n2026-12-20T08:00:55Z INFO worker metrics ok seq=669 sh=9 ms=912\n2026-12-20T08:00:55Z INFO shipper metrics ok seq=670 sh=5 ms=274\n2026-12-20T08:00:55Z INFO sched metrics ok seq=671 sh=1 ms=636\n2026-12-20T08:00:56Z INFO worker hb ok seq=672 w=8 rows=140\n2026-12-20T08:00:56Z INFO shipper metrics ok seq=673 sh=3 ms=198\n2026-12-20T08:00:56Z INFO sched metrics ok seq=674 sh=2 ms=766\n2026-12-20T08:00:56Z INFO worker poll empty seq=675 n=7 r=798\n2026-12-20T08:00:56Z INFO shipper ckpt saved seq=676 s=9 b=782\n2026-12-20T08:00:56Z INFO sched hb ok seq=677 w=8 rows=348\n2026-12-20T08:00:56Z INFO worker ckpt saved seq=678 s=9 b=222\n2026-12-20T08:00:56Z INFO shipper hb ok seq=679 w=7 rows=566\n2026-12-20T08:00:56Z INFO sched metrics ok seq=680 sh=4 ms=57\n2026-12-20T08:00:56Z INFO worker ckpt saved seq=681 s=9 b=667\n2026-12-20T08:00:56Z INFO shipper ckpt saved seq=682 s=4 b=111\n2026-12-20T08:00:56Z INFO sched ckpt saved seq=683 s=8 b=264\n2026-12-20T08:00:57Z INFO worker ckpt saved seq=684 s=6 b=499\n2026-12-20T08:00:57Z INFO shipper ckpt saved seq=685 s=1 b=937\n2026-12-20T08:00:57Z INFO sched metrics ok seq=686 sh=3 ms=765\n2026-12-20T08:00:57Z INFO worker ckpt saved seq=687 s=4 b=479\n2026-12-20T08:00:57Z INFO shipper ckpt saved seq=688 s=4 b=39\n2026-12-20T08:00:57Z INFO sched poll empty seq=689 n=6 r=417\n2026-12-20T08:00:57Z INFO worker hb ok seq=690 w=5 rows=878\n2026-12-20T08:00:57Z INFO shipper metrics ok seq=691 sh=6 ms=928\n2026-12-20T08:00:57Z INFO sched poll empty seq=692 n=6 r=274\n2026-12-20T08:00:57Z INFO worker ckpt saved seq=693 s=7 b=255\n2026-12-20T08:00:57Z INFO shipper metrics ok seq=694 sh=4 ms=438\n2026-12-20T08:00:57Z INFO sched poll empty seq=695 n=7 r=199\n2026-12-20T08:00:58Z INFO worker poll empty seq=696 n=3 r=351",
-        "timestamp": "2026-12-20T08:00:53Z",
+        "timestamp": null,
         "metadata": {
-          "first_timestamp": "2026-12-20T08:00:53+00:00",
-          "last_timestamp": "2026-12-20T08:00:58+00:00",
           "levels": [
             "INFO"
           ],
@@ -361,10 +333,8 @@
         "source": "files",
         "kind": "log_chunk",
         "content": "2026-12-20T08:00:58Z INFO shipper metrics ok seq=697 sh=9 ms=295\n2026-12-20T08:00:58Z INFO sched metrics ok seq=698 sh=2 ms=453\n2026-12-20T08:00:58Z INFO worker poll empty seq=699 n=7 r=286\n2026-12-20T08:00:58Z INFO shipper metrics ok seq=700 sh=1 ms=156\n2026-12-20T08:00:58Z INFO sched poll empty seq=701 n=8 r=32\n2026-12-20T08:00:58Z INFO worker poll empty seq=702 n=8 r=400\n2026-12-20T08:00:58Z INFO shipper ckpt saved seq=703 s=9 b=296\n2026-12-20T08:00:58Z INFO sched metrics ok seq=704 sh=5 ms=395\n2026-12-20T08:00:58Z INFO worker metrics ok seq=705 sh=5 ms=82\n2026-12-20T08:00:58Z INFO shipper metrics ok seq=706 sh=5 ms=990\n2026-12-20T08:00:58Z INFO sched poll empty seq=707 n=4 r=629\n2026-12-20T08:00:59Z INFO worker ckpt saved seq=708 s=3 b=467\n2026-12-20T08:00:59Z INFO shipper hb ok seq=709 w=1 rows=11\n2026-12-20T08:00:59Z INFO sched ckpt saved seq=710 s=2 b=366\n2026-12-20T08:00:59Z INFO worker poll empty seq=711 n=5 r=728\n2026-12-20T08:00:59Z INFO shipper ckpt saved seq=712 s=3 b=810\n2026-12-20T08:00:59Z INFO sched poll empty seq=713 n=7 r=509\n2026-12-20T08:00:59Z INFO worker hb ok seq=714 w=7 rows=93\n2026-12-20T08:00:59Z INFO shipper ckpt saved seq=715 s=3 b=461\n2026-12-20T08:00:59Z INFO sched metrics ok seq=716 sh=3 ms=448\n2026-12-20T08:00:59Z INFO worker metrics ok seq=717 sh=4 ms=851\n2026-12-20T08:00:59Z INFO shipper hb ok seq=718 w=7 rows=281\n2026-12-20T08:00:59Z INFO sched metrics ok seq=719 sh=6 ms=494\n2026-12-20T08:01:00Z INFO worker ckpt saved seq=720 s=9 b=581\n2026-12-20T08:01:00Z INFO shipper hb ok seq=721 w=2 rows=260\n2026-12-20T08:01:00Z INFO sched hb ok seq=722 w=3 rows=902\n2026-12-20T08:01:00Z INFO worker metrics ok seq=723 sh=7 ms=841\n2026-12-20T08:01:00Z INFO shipper hb ok seq=724 w=3 rows=94\n2026-12-20T08:01:00Z INFO sched metrics ok seq=725 sh=4 ms=818\n2026-12-20T08:01:00Z INFO worker poll empty seq=726 n=9 r=12\n2026-12-20T08:01:00Z INFO shipper poll empty seq=727 n=7 r=498\n2026-12-20T08:01:00Z INFO sched hb ok seq=728 w=2 rows=656\n2026-12-20T08:01:00Z INFO worker metrics ok seq=729 sh=8 ms=57\n2026-12-20T08:01:00Z INFO shipper hb ok seq=730 w=1 rows=529\n2026-12-20T08:01:00Z INFO sched ckpt saved seq=731 s=2 b=283\n2026-12-20T08:01:01Z INFO worker metrics ok seq=732 sh=8 ms=601\n2026-12-20T08:01:01Z INFO shipper metrics ok seq=733 sh=2 ms=755\n2026-12-20T08:01:01Z INFO sched poll empty seq=734 n=3 r=811\n2026-12-20T08:01:01Z INFO worker ckpt saved seq=735 s=3 b=180\n2026-12-20T08:01:01Z INFO shipper ckpt saved seq=736 s=4 b=46\n2026-12-20T08:01:01Z INFO sched hb ok seq=737 w=6 rows=294\n2026-12-20T08:01:01Z INFO worker ckpt saved seq=738 s=5 b=124\n2026-12-20T08:01:01Z INFO shipper poll empty seq=739 n=3 r=720\n2026-12-20T08:01:01Z INFO sched ckpt saved seq=740 s=6 b=966\n2026-12-20T08:01:01Z INFO worker ckpt saved seq=741 s=7 b=528\n2026-12-20T08:01:01Z INFO shipper poll empty seq=742 n=6 r=669\n2026-12-20T08:01:01Z INFO sched metrics ok seq=743 sh=9 ms=968\n2026-12-20T08:01:02Z INFO worker hb ok seq=744 w=3 rows=991\n2026-12-20T08:01:02Z INFO shipper ckpt saved seq=745 s=2 b=865\n2026-12-20T08:01:02Z INFO sched ckpt saved seq=746 s=7 b=28",
-        "timestamp": "2026-12-20T08:00:58Z",
+        "timestamp": null,
         "metadata": {
-          "first_timestamp": "2026-12-20T08:00:58+00:00",
-          "last_timestamp": "2026-12-20T08:01:02+00:00",
           "levels": [
             "INFO"
           ],
@@ -377,10 +347,8 @@
         "source": "files",
         "kind": "log_chunk",
         "content": "2026-12-20T08:01:02Z INFO worker poll empty seq=747 n=3 r=997\n2026-12-20T08:01:02Z INFO shipper poll empty seq=748 n=8 r=83\n2026-12-20T08:01:02Z INFO sched ckpt saved seq=749 s=6 b=216\n2026-12-20T08:01:02Z INFO worker metrics ok seq=750 sh=6 ms=662\n2026-12-20T08:01:02Z INFO shipper hb ok seq=751 w=5 rows=871\n2026-12-20T08:01:02Z INFO sched metrics ok seq=752 sh=3 ms=351\n2026-12-20T08:01:02Z INFO worker metrics ok seq=753 sh=5 ms=343\n2026-12-20T08:01:02Z INFO shipper hb ok seq=754 w=1 rows=984\n2026-12-20T08:01:02Z INFO sched ckpt saved seq=755 s=2 b=728\n2026-12-20T08:01:03Z INFO worker metrics ok seq=756 sh=8 ms=848\n2026-12-20T08:01:03Z INFO shipper ckpt saved seq=757 s=2 b=304\n2026-12-20T08:01:03Z INFO sched poll empty seq=758 n=4 r=896\n2026-12-20T08:01:03Z INFO worker poll empty seq=759 n=2 r=711\n2026-12-20T08:01:03Z INFO shipper ckpt saved seq=760 s=5 b=352\n2026-12-20T08:01:03Z INFO sched ckpt saved seq=761 s=9 b=268\n2026-12-20T08:01:03Z INFO worker poll empty seq=762 n=6 r=944\n2026-12-20T08:01:03Z INFO shipper hb ok seq=763 w=5 rows=94\n2026-12-20T08:01:03Z INFO sched metrics ok seq=764 sh=6 ms=360\n2026-12-20T08:01:03Z INFO worker poll empty seq=765 n=7 r=962\n2026-12-20T08:01:03Z INFO shipper ckpt saved seq=766 s=1 b=829\n2026-12-20T08:01:03Z INFO sched metrics ok seq=767 sh=7 ms=657\n2026-12-20T08:01:04Z INFO worker poll empty seq=768 n=8 r=172\n2026-12-20T08:01:04Z INFO shipper metrics ok seq=769 sh=4 ms=713\n2026-12-20T08:01:04Z INFO sched ckpt saved seq=770 s=4 b=844\n2026-12-20T08:01:04Z INFO worker poll empty seq=771 n=1 r=700\n2026-12-20T08:01:04Z INFO shipper ckpt saved seq=772 s=7 b=82\n2026-12-20T08:01:04Z INFO sched metrics ok seq=773 sh=5 ms=897\n2026-12-20T08:01:04Z INFO worker hb ok seq=774 w=1 rows=80\n2026-12-20T08:01:04Z INFO shipper hb ok seq=775 w=3 rows=341\n2026-12-20T08:01:04Z INFO sched metrics ok seq=776 sh=8 ms=207\n2026-12-20T08:01:04Z INFO worker metrics ok seq=777 sh=6 ms=405\n2026-12-20T08:01:04Z INFO shipper ckpt saved seq=778 s=1 b=238\n2026-12-20T08:01:04Z INFO sched metrics ok seq=779 sh=7 ms=743\n2026-12-20T08:01:05Z INFO worker hb ok seq=780 w=7 rows=254\n2026-12-20T08:01:05Z INFO shipper hb ok seq=781 w=8 rows=100\n2026-12-20T08:01:05Z INFO sched ckpt saved seq=782 s=5 b=195\n2026-12-20T08:01:05Z INFO worker hb ok seq=783 w=9 rows=636\n2026-12-20T08:01:05Z INFO shipper ckpt saved seq=784 s=3 b=854\n2026-12-20T08:01:05Z INFO sched poll empty seq=785 n=1 r=40\n2026-12-20T08:01:05Z INFO worker poll empty seq=786 n=9 r=839\n2026-12-20T08:01:05Z INFO shipper hb ok seq=787 w=7 rows=14\n2026-12-20T08:01:05Z INFO sched ckpt saved seq=788 s=3 b=549\n2026-12-20T08:01:05Z INFO worker hb ok seq=789 w=7 rows=526\n2026-12-20T08:01:05Z INFO shipper poll empty seq=790 n=8 r=409\n2026-12-20T08:01:05Z INFO sched hb ok seq=791 w=3 rows=110\n2026-12-20T08:01:06Z INFO worker metrics ok seq=792 sh=9 ms=805\n2026-12-20T08:01:06Z INFO shipper hb ok seq=793 w=4 rows=647\n2026-12-20T08:01:06Z INFO sched ckpt saved seq=794 s=3 b=98\n2026-12-20T08:01:06Z INFO worker poll empty seq=795 n=1 r=77\n2026-12-20T08:01:06Z INFO shipper hb ok seq=796 w=7 rows=108",
-        "timestamp": "2026-12-20T08:01:02Z",
+        "timestamp": null,
         "metadata": {
-          "first_timestamp": "2026-12-20T08:01:02+00:00",
-          "last_timestamp": "2026-12-20T08:01:06+00:00",
           "levels": [
             "INFO"
           ],
@@ -393,10 +361,8 @@
         "source": "files",
         "kind": "log_chunk",
         "content": "2026-12-20T08:01:06Z INFO sched poll empty seq=797 n=3 r=300\n2026-12-20T08:01:06Z INFO worker hb ok seq=798 w=8 rows=590\n2026-12-20T08:01:06Z INFO shipper poll empty seq=799 n=1 r=427\n2026-12-20T08:01:06Z INFO sched ckpt saved seq=800 s=4 b=977\n2026-12-20T08:01:06Z INFO worker hb ok seq=801 w=1 rows=684\n2026-12-20T08:01:06Z INFO shipper poll empty seq=802 n=7 r=925\n2026-12-20T08:01:06Z INFO sched metrics ok seq=803 sh=2 ms=779\n2026-12-20T08:01:07Z INFO worker metrics ok seq=804 sh=8 ms=455\n2026-12-20T08:01:07Z INFO shipper metrics ok seq=805 sh=9 ms=952\n2026-12-20T08:01:07Z INFO sched metrics ok seq=806 sh=3 ms=394\n2026-12-20T08:01:07Z INFO worker ckpt saved seq=807 s=5 b=90\n2026-12-20T08:01:07Z INFO shipper metrics ok seq=808 sh=7 ms=686\n2026-12-20T08:01:07Z INFO sched poll empty seq=809 n=4 r=245\n2026-12-20T08:01:07Z INFO worker hb ok seq=810 w=3 rows=843\n2026-12-20T08:01:07Z INFO shipper metrics ok seq=811 sh=4 ms=231\n2026-12-20T08:01:07Z INFO sched hb ok seq=812 w=1 rows=101\n2026-12-20T08:01:07Z INFO worker metrics ok seq=813 sh=8 ms=79\n2026-12-20T08:01:07Z INFO shipper ckpt saved seq=814 s=7 b=452\n2026-12-20T08:01:07Z INFO sched hb ok seq=815 w=6 rows=884\n2026-12-20T08:01:08Z INFO worker metrics ok seq=816 sh=8 ms=888\n2026-12-20T08:01:08Z INFO shipper metrics ok seq=817 sh=3 ms=802\n2026-12-20T08:01:08Z INFO sched poll empty seq=818 n=6 r=740\n2026-12-20T08:01:08Z INFO worker ckpt saved seq=819 s=4 b=988\n2026-12-20T08:01:08Z INFO shipper poll empty seq=820 n=7 r=585\n2026-12-20T08:01:08Z INFO sched metrics ok seq=821 sh=2 ms=237\n2026-12-20T08:01:08Z INFO worker hb ok seq=822 w=9 rows=686\n2026-12-20T08:01:08Z INFO shipper ckpt saved seq=823 s=3 b=268\n2026-12-20T08:01:08Z INFO sched hb ok seq=824 w=9 rows=706\n2026-12-20T08:01:08Z INFO worker poll empty seq=825 n=5 r=751\n2026-12-20T08:01:08Z INFO shipper ckpt saved seq=826 s=5 b=895\n2026-12-20T08:01:08Z INFO sched ckpt saved seq=827 s=6 b=515\n2026-12-20T08:01:09Z INFO worker metrics ok seq=828 sh=9 ms=902\n2026-12-20T08:01:09Z INFO shipper hb ok seq=829 w=5 rows=860\n2026-12-20T08:01:09Z INFO sched poll empty seq=830 n=3 r=194\n2026-12-20T08:01:09Z INFO worker hb ok seq=831 w=1 rows=522\n2026-12-20T08:01:09Z INFO shipper hb ok seq=832 w=3 rows=171\n2026-12-20T08:01:09Z INFO sched ckpt saved seq=833 s=1 b=935\n2026-12-20T08:01:09Z INFO worker poll empty seq=834 n=2 r=968\n2026-12-20T08:01:09Z INFO shipper ckpt saved seq=835 s=6 b=706\n2026-12-20T08:01:09Z INFO sched ckpt saved seq=836 s=2 b=269\n2026-12-20T08:01:09Z INFO worker hb ok seq=837 w=3 rows=812\n2026-12-20T08:01:09Z INFO shipper ckpt saved seq=838 s=1 b=527\n2026-12-20T08:01:09Z INFO sched hb ok seq=839 w=7 rows=746\n2026-12-20T08:01:10Z INFO worker metrics ok seq=840 sh=1 ms=469\n2026-12-20T08:01:10Z INFO shipper poll empty seq=841 n=7 r=983\n2026-12-20T08:01:10Z INFO sched poll empty seq=842 n=1 r=594\n2026-12-20T08:01:10Z INFO worker poll empty seq=843 n=2 r=73\n2026-12-20T08:01:10Z INFO shipper poll empty seq=844 n=9 r=125\n2026-12-20T08:01:10Z INFO sched hb ok seq=845 w=6 rows=75\n2026-12-20T08:01:10Z INFO worker poll empty seq=846 n=7 r=940",
-        "timestamp": "2026-12-20T08:01:06Z",
+        "timestamp": null,
         "metadata": {
-          "first_timestamp": "2026-12-20T08:01:06+00:00",
-          "last_timestamp": "2026-12-20T08:01:10+00:00",
           "levels": [
             "INFO"
           ],
@@ -409,10 +375,8 @@
         "source": "files",
         "kind": "log_chunk",
         "content": "2026-12-20T08:01:10Z INFO shipper ckpt saved seq=847 s=9 b=176\n2026-12-20T08:01:10Z INFO sched metrics ok seq=848 sh=4 ms=115\n2026-12-20T08:01:10Z INFO worker hb ok seq=849 w=1 rows=737\n2026-12-20T08:01:10Z INFO shipper hb ok seq=850 w=4 rows=140\n2026-12-20T08:01:10Z INFO sched metrics ok seq=851 sh=7 ms=33\n2026-12-20T08:01:11Z INFO worker hb ok seq=852 w=3 rows=747\n2026-12-20T08:01:11Z INFO shipper metrics ok seq=853 sh=8 ms=850\n2026-12-20T08:01:11Z INFO sched ckpt saved seq=854 s=6 b=296\n2026-12-20T08:01:11Z INFO worker poll empty seq=855 n=1 r=679\n2026-12-20T08:01:11Z INFO shipper poll empty seq=856 n=3 r=631\n2026-12-20T08:01:11Z INFO sched poll empty seq=857 n=8 r=448\n2026-12-20T08:01:11Z INFO worker poll empty seq=858 n=3 r=699\n2026-12-20T08:01:11Z INFO shipper hb ok seq=859 w=2 rows=780\n2026-12-20T08:01:11Z INFO sched poll empty seq=860 n=1 r=393\n2026-12-20T08:01:11Z INFO worker hb ok seq=861 w=6 rows=308\n2026-12-20T08:01:11Z INFO shipper ckpt saved seq=862 s=3 b=131\n2026-12-20T08:01:11Z INFO sched ckpt saved seq=863 s=4 b=680\n2026-12-20T08:01:12Z INFO worker poll empty seq=864 n=6 r=184\n2026-12-20T08:01:12Z INFO shipper ckpt saved seq=865 s=2 b=92\n2026-12-20T08:01:12Z INFO sched ckpt saved seq=866 s=9 b=342\n2026-12-20T08:01:12Z INFO worker ckpt saved seq=867 s=2 b=701\n2026-12-20T08:01:12Z INFO shipper metrics ok seq=868 sh=4 ms=499\n2026-12-20T08:01:12Z INFO sched metrics ok seq=869 sh=7 ms=501\n2026-12-20T08:01:12Z INFO worker hb ok seq=870 w=4 rows=331\n2026-12-20T08:01:12Z INFO shipper metrics ok seq=871 sh=1 ms=39\n2026-12-20T08:01:12Z INFO sched metrics ok seq=872 sh=9 ms=63\n2026-12-20T08:01:12Z INFO worker metrics ok seq=873 sh=4 ms=895\n2026-12-20T08:01:12Z INFO shipper hb ok seq=874 w=9 rows=64\n2026-12-20T08:01:12Z INFO sched hb ok seq=875 w=4 rows=265\n2026-12-20T08:01:13Z INFO worker hb ok seq=876 w=6 rows=630\n2026-12-20T08:01:13Z INFO shipper ckpt saved seq=877 s=7 b=882\n2026-12-20T08:01:13Z INFO sched poll empty seq=878 n=3 r=623\n2026-12-20T08:01:13Z INFO worker ckpt saved seq=879 s=9 b=998\n2026-12-20T08:01:13Z INFO shipper poll empty seq=880 n=8 r=146\n2026-12-20T08:01:13Z INFO sched hb ok seq=881 w=5 rows=266\n2026-12-20T08:01:13Z INFO worker metrics ok seq=882 sh=7 ms=65\n2026-12-20T08:01:13Z INFO shipper metrics ok seq=883 sh=5 ms=116\n2026-12-20T08:01:13Z INFO sched hb ok seq=884 w=1 rows=363\n2026-12-20T08:01:13Z INFO worker metrics ok seq=885 sh=6 ms=652\n2026-12-20T08:01:13Z INFO shipper hb ok seq=886 w=4 rows=849\n2026-12-20T08:01:13Z INFO sched metrics ok seq=887 sh=7 ms=234\n2026-12-20T08:01:14Z INFO worker hb ok seq=888 w=6 rows=661\n2026-12-20T08:01:14Z INFO shipper metrics ok seq=889 sh=5 ms=318\n2026-12-20T08:01:14Z INFO sched poll empty seq=890 n=2 r=758\n2026-12-20T08:01:14Z INFO worker ckpt saved seq=891 s=9 b=514\n2026-12-20T08:01:14Z INFO shipper ckpt saved seq=892 s=9 b=478\n2026-12-20T08:01:14Z INFO sched ckpt saved seq=893 s=8 b=277\n2026-12-20T08:01:14Z INFO worker poll empty seq=894 n=3 r=152\n2026-12-20T08:01:14Z INFO shipper poll empty seq=895 n=8 r=233\n2026-12-20T08:01:14Z INFO sched ckpt saved seq=896 s=1 b=570",
-        "timestamp": "2026-12-20T08:01:10Z",
+        "timestamp": null,
         "metadata": {
-          "first_timestamp": "2026-12-20T08:01:10+00:00",
-          "last_timestamp": "2026-12-20T08:01:14+00:00",
           "levels": [
             "INFO"
           ],
@@ -425,10 +389,8 @@
         "source": "files",
         "kind": "log_chunk",
         "content": "2026-12-20T08:01:14Z INFO worker metrics ok seq=897 sh=3 ms=865\n2026-12-20T08:01:14Z INFO shipper hb ok seq=898 w=3 rows=99\n2026-12-20T08:01:14Z INFO sched hb ok seq=899 w=2 rows=628\n2026-12-20T08:01:15Z INFO worker metrics ok seq=900 sh=4 ms=806\n2026-12-20T08:01:15Z INFO shipper hb ok seq=901 w=3 rows=882\n2026-12-20T08:01:15Z INFO sched ckpt saved seq=902 s=3 b=774\n2026-12-20T08:01:15Z INFO worker metrics ok seq=903 sh=5 ms=805\n2026-12-20T08:01:15Z INFO shipper poll empty seq=904 n=4 r=91\n2026-12-20T08:01:15Z INFO sched ckpt saved seq=905 s=5 b=720\n2026-12-20T08:01:15Z INFO worker hb ok seq=906 w=6 rows=94\n2026-12-20T08:01:15Z INFO shipper poll empty seq=907 n=9 r=91\n2026-12-20T08:01:15Z INFO sched ckpt saved seq=908 s=3 b=181\n2026-12-20T08:01:15Z INFO worker poll empty seq=909 n=3 r=465\n2026-12-20T08:01:15Z INFO shipper metrics ok seq=910 sh=5 ms=638\n2026-12-20T08:01:15Z INFO sched poll empty seq=911 n=9 r=904\n2026-12-20T08:01:16Z INFO worker metrics ok seq=912 sh=1 ms=165\n2026-12-20T08:01:16Z INFO shipper hb ok seq=913 w=2 rows=434\n2026-12-20T08:01:16Z INFO sched hb ok seq=914 w=2 rows=902\n2026-12-20T08:01:16Z INFO worker poll empty seq=915 n=6 r=42\n2026-12-20T08:01:16Z INFO shipper poll empty seq=916 n=2 r=929\n2026-12-20T08:01:16Z INFO sched hb ok seq=917 w=7 rows=889\n2026-12-20T08:01:16Z INFO worker poll empty seq=918 n=8 r=947\n2026-12-20T08:01:16Z INFO shipper metrics ok seq=919 sh=7 ms=831\n2026-12-20T08:01:16Z INFO sched ckpt saved seq=920 s=4 b=332\n2026-12-20T08:01:16Z INFO worker ckpt saved seq=921 s=3 b=367\n2026-12-20T08:01:16Z INFO shipper metrics ok seq=922 sh=2 ms=685\n2026-12-20T08:01:16Z INFO sched hb ok seq=923 w=2 rows=889\n2026-12-20T08:01:17Z INFO worker hb ok seq=924 w=6 rows=500\n2026-12-20T08:01:17Z INFO shipper metrics ok seq=925 sh=8 ms=780\n2026-12-20T08:01:17Z INFO sched metrics ok seq=926 sh=1 ms=773\n2026-12-20T08:01:17Z INFO worker ckpt saved seq=927 s=8 b=608\n2026-12-20T08:01:17Z INFO shipper hb ok seq=928 w=6 rows=70\n2026-12-20T08:01:17Z INFO sched metrics ok seq=929 sh=2 ms=965\n2026-12-20T08:01:17Z INFO worker metrics ok seq=930 sh=5 ms=331\n2026-12-20T08:01:17Z INFO shipper poll empty seq=931 n=4 r=391\n2026-12-20T08:01:17Z INFO sched poll empty seq=932 n=8 r=115\n2026-12-20T08:01:17Z INFO worker poll empty seq=933 n=4 r=38\n2026-12-20T08:01:17Z INFO shipper metrics ok seq=934 sh=8 ms=294\n2026-12-20T08:01:17Z INFO sched poll empty seq=935 n=2 r=465\n2026-12-20T08:01:18Z INFO worker ckpt saved seq=936 s=7 b=903\n2026-12-20T08:01:18Z INFO shipper poll empty seq=937 n=4 r=120\n2026-12-20T08:01:18Z INFO sched ckpt saved seq=938 s=2 b=121\n2026-12-20T08:01:18Z INFO worker poll empty seq=939 n=5 r=181\n2026-12-20T08:01:18Z INFO shipper metrics ok seq=940 sh=9 ms=231\n2026-12-20T08:01:18Z INFO sched ckpt saved seq=941 s=4 b=352\n2026-12-20T08:01:18Z INFO worker metrics ok seq=942 sh=4 ms=900\n2026-12-20T08:01:18Z INFO shipper metrics ok seq=943 sh=8 ms=292\n2026-12-20T08:01:18Z INFO sched ckpt saved seq=944 s=9 b=234\n2026-12-20T08:01:18Z INFO worker metrics ok seq=945 sh=1 ms=34\n2026-12-20T08:01:18Z INFO shipper ckpt saved seq=946 s=5 b=908",
-        "timestamp": "2026-12-20T08:01:14Z",
+        "timestamp": null,
         "metadata": {
-          "first_timestamp": "2026-12-20T08:01:14+00:00",
-          "last_timestamp": "2026-12-20T08:01:18+00:00",
           "levels": [
             "INFO"
           ],
@@ -441,10 +403,8 @@
         "source": "files",
         "kind": "log_chunk",
         "content": "2026-12-20T08:01:18Z INFO sched ckpt saved seq=947 s=8 b=578\n2026-12-20T08:01:19Z INFO worker poll empty seq=948 n=3 r=597\n2026-12-20T08:01:19Z INFO shipper ckpt saved seq=949 s=7 b=292\n2026-12-20T08:01:19Z INFO sched hb ok seq=950 w=3 rows=319\n2026-12-20T08:01:19Z INFO worker metrics ok seq=951 sh=1 ms=143\n2026-12-20T08:01:19Z INFO shipper ckpt saved seq=952 s=1 b=776\n2026-12-20T08:01:19Z INFO sched ckpt saved seq=953 s=6 b=24\n2026-12-20T08:01:19Z INFO worker ckpt saved seq=954 s=1 b=722\n2026-12-20T08:01:19Z INFO shipper hb ok seq=955 w=9 rows=760\n2026-12-20T08:01:19Z INFO sched metrics ok seq=956 sh=1 ms=784\n2026-12-20T08:01:19Z INFO worker ckpt saved seq=957 s=2 b=589\n2026-12-20T08:01:19Z INFO shipper ckpt saved seq=958 s=1 b=60\n2026-12-20T08:01:19Z INFO sched metrics ok seq=959 sh=9 ms=267\n2026-12-20T08:01:20Z INFO worker metrics ok seq=960 sh=7 ms=885\n2026-12-20T08:01:20Z INFO shipper ckpt saved seq=961 s=2 b=410\n2026-12-20T08:01:20Z INFO sched hb ok seq=962 w=2 rows=120\n2026-12-20T08:01:20Z INFO worker ckpt saved seq=963 s=6 b=229\n2026-12-20T08:01:20Z INFO shipper poll empty seq=964 n=3 r=313\n2026-12-20T08:01:20Z INFO sched hb ok seq=965 w=7 rows=875\n2026-12-20T08:01:20Z INFO worker poll empty seq=966 n=5 r=603\n2026-12-20T08:01:20Z INFO shipper ckpt saved seq=967 s=8 b=708\n2026-12-20T08:01:20Z INFO sched hb ok seq=968 w=6 rows=484\n2026-12-20T08:01:20Z INFO worker poll empty seq=969 n=6 r=750\n2026-12-20T08:01:20Z INFO shipper ckpt saved seq=970 s=7 b=406\n2026-12-20T08:01:20Z INFO sched ckpt saved seq=971 s=8 b=908\n2026-12-20T08:01:21Z INFO worker poll empty seq=972 n=3 r=193\n2026-12-20T08:01:21Z INFO shipper poll empty seq=973 n=2 r=923\n2026-12-20T08:01:21Z INFO sched metrics ok seq=974 sh=4 ms=87\n2026-12-20T08:01:21Z INFO worker hb ok seq=975 w=7 rows=355\n2026-12-20T08:01:21Z INFO shipper hb ok seq=976 w=4 rows=639\n2026-12-20T08:01:21Z INFO sched hb ok seq=977 w=8 rows=736\n2026-12-20T08:01:21Z INFO worker hb ok seq=978 w=7 rows=897\n2026-12-20T08:01:21Z INFO shipper metrics ok seq=979 sh=8 ms=13\n2026-12-20T08:01:21Z INFO sched ckpt saved seq=980 s=4 b=537\n2026-12-20T08:01:21Z INFO worker hb ok seq=981 w=4 rows=321\n2026-12-20T08:01:21Z INFO shipper metrics ok seq=982 sh=4 ms=960\n2026-12-20T08:01:21Z INFO sched ckpt saved seq=983 s=7 b=735\n2026-12-20T08:01:22Z INFO worker metrics ok seq=984 sh=8 ms=648\n2026-12-20T08:01:22Z INFO shipper poll empty seq=985 n=1 r=740\n2026-12-20T08:01:22Z INFO sched metrics ok seq=986 sh=5 ms=597\n2026-12-20T08:01:22Z INFO worker poll empty seq=987 n=3 r=521\n2026-12-20T08:01:22Z INFO shipper metrics ok seq=988 sh=3 ms=806\n2026-12-20T08:01:22Z INFO sched metrics ok seq=989 sh=3 ms=207\n2026-12-20T08:01:22Z INFO worker poll empty seq=990 n=8 r=829\n2026-12-20T08:01:22Z INFO shipper ckpt saved seq=991 s=4 b=174\n2026-12-20T08:01:22Z INFO sched poll empty seq=992 n=4 r=81\n2026-12-20T08:01:22Z INFO worker hb ok seq=993 w=4 rows=730\n2026-12-20T08:01:22Z INFO shipper hb ok seq=994 w=2 rows=383\n2026-12-20T08:01:22Z INFO sched hb ok seq=995 w=3 rows=608\n2026-12-20T08:01:23Z INFO worker poll empty seq=996 n=6 r=479",
-        "timestamp": "2026-12-20T08:01:18Z",
+        "timestamp": null,
         "metadata": {
-          "first_timestamp": "2026-12-20T08:01:18+00:00",
-          "last_timestamp": "2026-12-20T08:01:23+00:00",
           "levels": [
             "INFO"
           ],
@@ -457,10 +417,8 @@
         "source": "files",
         "kind": "log_chunk",
         "content": "2026-12-20T08:01:23Z INFO shipper hb ok seq=997 w=4 rows=340\n2026-12-20T08:01:23Z INFO sched ckpt saved seq=998 s=5 b=947\n2026-12-20T08:01:23Z INFO worker metrics ok seq=999 sh=7 ms=772\n2026-12-20T08:01:23Z INFO shipper hb ok seq=1000 w=8 rows=515\n2026-12-20T08:01:23Z INFO sched hb ok seq=1001 w=3 rows=811\n2026-12-20T08:01:23Z INFO worker ckpt saved seq=1002 s=5 b=747\n2026-12-20T08:01:23Z INFO shipper metrics ok seq=1003 sh=9 ms=634\n2026-12-20T08:01:23Z INFO sched poll empty seq=1004 n=4 r=352\n2026-12-20T08:01:23Z INFO worker metrics ok seq=1005 sh=8 ms=593\n2026-12-20T08:01:23Z INFO shipper metrics ok seq=1006 sh=5 ms=875\n2026-12-20T08:01:23Z INFO sched ckpt saved seq=1007 s=7 b=764\n2026-12-20T08:01:24Z INFO worker hb ok seq=1008 w=2 rows=197\n2026-12-20T08:01:24Z INFO shipper ckpt saved seq=1009 s=2 b=801\n2026-12-20T08:01:24Z INFO sched metrics ok seq=1010 sh=4 ms=657\n2026-12-20T08:01:24Z INFO worker metrics ok seq=1011 sh=9 ms=734\n2026-12-20T08:01:24Z INFO shipper hb ok seq=1012 w=8 rows=584\n2026-12-20T08:01:24Z INFO sched hb ok seq=1013 w=5 rows=836\n2026-12-20T08:01:24Z INFO worker poll empty seq=1014 n=1 r=538\n2026-12-20T08:01:24Z INFO shipper metrics ok seq=1015 sh=5 ms=75\n2026-12-20T08:01:24Z INFO sched metrics ok seq=1016 sh=1 ms=943\n2026-12-20T08:01:24Z INFO worker metrics ok seq=1017 sh=5 ms=368\n2026-12-20T08:01:24Z INFO shipper ckpt saved seq=1018 s=8 b=298\n2026-12-20T08:01:24Z INFO sched ckpt saved seq=1019 s=8 b=993\n2026-12-20T08:01:25Z INFO worker metrics ok seq=1020 sh=5 ms=828\n2026-12-20T08:01:25Z INFO shipper metrics ok seq=1021 sh=7 ms=834\n2026-12-20T08:01:25Z INFO sched metrics ok seq=1022 sh=8 ms=408\n2026-12-20T08:01:25Z INFO worker poll empty seq=1023 n=9 r=13\n2026-12-20T08:01:25Z INFO shipper hb ok seq=1024 w=1 rows=521\n2026-12-20T08:01:25Z INFO sched ckpt saved seq=1025 s=7 b=768\n2026-12-20T08:01:25Z INFO worker ckpt saved seq=1026 s=7 b=301\n2026-12-20T08:01:25Z INFO shipper metrics ok seq=1027 sh=3 ms=503\n2026-12-20T08:01:25Z INFO sched poll empty seq=1028 n=6 r=904\n2026-12-20T08:01:25Z INFO worker hb ok seq=1029 w=1 rows=304\n2026-12-20T08:01:25Z INFO shipper ckpt saved seq=1030 s=8 b=671\n2026-12-20T08:01:25Z INFO sched hb ok seq=1031 w=3 rows=776\n2026-12-20T08:01:26Z INFO worker metrics ok seq=1032 sh=7 ms=48\n2026-12-20T08:01:26Z INFO shipper ckpt saved seq=1033 s=1 b=409\n2026-12-20T08:01:26Z INFO sched ckpt saved seq=1034 s=7 b=971\n2026-12-20T08:01:26Z INFO worker hb ok seq=1035 w=9 rows=936\n2026-12-20T08:01:26Z INFO shipper metrics ok seq=1036 sh=2 ms=437\n2026-12-20T08:01:26Z INFO sched ckpt saved seq=1037 s=7 b=707\n2026-12-20T08:01:26Z INFO worker ckpt saved seq=1038 s=4 b=83\n2026-12-20T08:01:26Z INFO shipper metrics ok seq=1039 sh=5 ms=709\n2026-12-20T08:01:26Z INFO sched hb ok seq=1040 w=6 rows=72\n2026-12-20T08:01:26Z INFO worker metrics ok seq=1041 sh=2 ms=33\n2026-12-20T08:01:26Z INFO shipper ckpt saved seq=1042 s=5 b=730\n2026-12-20T08:01:26Z INFO sched poll empty seq=1043 n=3 r=578\n2026-12-20T08:01:27Z INFO worker poll empty seq=1044 n=3 r=71\n2026-12-20T08:01:27Z INFO shipper ckpt saved seq=1045 s=4 b=912\n2026-12-20T08:01:27Z INFO sched poll empty seq=1046 n=9 r=147",
-        "timestamp": "2026-12-20T08:01:23Z",
+        "timestamp": null,
         "metadata": {
-          "first_timestamp": "2026-12-20T08:01:23+00:00",
-          "last_timestamp": "2026-12-20T08:01:27+00:00",
           "levels": [
             "INFO"
           ],
@@ -473,10 +431,8 @@
         "source": "files",
         "kind": "log_chunk",
         "content": "2026-12-20T08:01:27Z INFO worker hb ok seq=1047 w=3 rows=536\n2026-12-20T08:01:27Z INFO shipper poll empty seq=1048 n=8 r=251\n2026-12-20T08:01:27Z INFO sched ckpt saved seq=1049 s=4 b=358\n2026-12-20T08:01:27Z INFO worker ckpt saved seq=1050 s=4 b=534\n2026-12-20T08:01:27Z INFO shipper hb ok seq=1051 w=3 rows=422\n2026-12-20T08:01:27Z INFO sched ckpt saved seq=1052 s=7 b=91\n2026-12-20T08:01:27Z INFO worker hb ok seq=1053 w=2 rows=123\n2026-12-20T08:01:27Z INFO shipper hb ok seq=1054 w=7 rows=291\n2026-12-20T08:01:27Z INFO sched metri",
-        "timestamp": "2026-12-20T08:01:27Z",
+        "timestamp": null,
         "metadata": {
-          "first_timestamp": "2026-12-20T08:01:27+00:00",
-          "last_timestamp": "2026-12-20T08:01:27+00:00",
           "levels": [
             "INFO"
           ],
@@ -499,10 +455,10 @@
         "source": "files",
         "kind": "log_search_excerpt",
         "content": "40002  2026-12-20T08:55:33Z INFO sched ckpt saved seq=39998 s=3 b=69\n40003  2026-12-20T08:55:33Z INFO worker metrics ok seq=39999 sh=8 ms=896\n40004> 2026-12-20T09:35:01Z ERROR billing_exporter Access denied: HTTP 403 on dataset finance_ledger\n40005  2026-12-20T09:35:05Z WARN notify_relay Downstream report export skipped",
-        "timestamp": "2026-12-20T08:55:33Z",
+        "timestamp": "2026-12-20T09:35:01Z",
         "metadata": {
-          "first_timestamp": "2026-12-20T08:55:33+00:00",
-          "last_timestamp": "2026-12-20T09:35:05+00:00",
+          "first_timestamp": "2026-12-20T09:35:01+00:00",
+          "last_timestamp": "2026-12-20T09:35:01+00:00",
           "levels": [
             "INFO",
             "ERROR",
@@ -510,176 +466,135 @@
           ],
           "reference": "logs/etl_worker.log [lines 40002-40005]"
         }
+      },
+      {
+        "id": "E-032",
+        "source": "files",
+        "kind": "log_search_excerpt",
+        "content": "2    {\n3      \"end\": \"2026-12-20T08:05:00Z\",\n4>     \"run_id\": \"bexp_908_ok\",\n5      \"start\": \"2026-12-20T08:00:00Z\",\n6      \"state\": \"success\",",
+        "timestamp": null,
+        "metadata": {
+          "reference": "metadata/run_history.json [lines 2-6]"
+        }
+      },
+      {
+        "id": "E-033",
+        "source": "files",
+        "kind": "log_search_excerpt",
+        "content": "9    {\n10      \"end\": \"2026-12-20T09:35:05Z\",\n11>     \"run_id\": \"bexp_908_fail\",\n12      \"start\": \"2026-12-20T09:30:00Z\",\n13      \"state\": \"failed\",",
+        "timestamp": null,
+        "metadata": {
+          "reference": "metadata/run_history.json [lines 9-13]"
+        }
+      },
+      {
+        "id": "E-034",
+        "source": "files",
+        "kind": "log_search_excerpt",
+        "content": "2    \"alert_id\": \"ALT-908\",\n3    \"severity\": \"high\",\n4>   \"summary\": \"Billing export job billing_exporter returned HTTP 403\",\n5    \"timestamp\": \"2026-12-20T09:42:00Z\"\n6  }",
+        "timestamp": null,
+        "metadata": {
+          "reference": "alerts/01_alert.json [lines 2-6]"
+        }
+      },
+      {
+        "id": "E-035",
+        "source": "files",
+        "kind": "log_search_excerpt",
+        "content": "1> job: billing_exporter\n2  service_account: billing-exp@demo-proj.iam.gserviceaccount.com",
+        "timestamp": null,
+        "metadata": {
+          "reference": "configs/jobs.yaml [lines 1-2]"
+        }
+      },
+      {
+        "id": "E-036",
+        "source": "files",
+        "kind": "log_search_excerpt",
+        "content": "5      \"start\": \"2026-12-20T08:00:00Z\",\n6      \"state\": \"success\",\n7>     \"task\": \"billing_exporter\"\n8    },\n9    {",
+        "timestamp": null,
+        "metadata": {
+          "reference": "metadata/run_history.json [lines 5-9]"
+        }
+      },
+      {
+        "id": "E-037",
+        "source": "files",
+        "kind": "log_search_excerpt",
+        "content": "12      \"start\": \"2026-12-20T09:30:00Z\",\n13      \"state\": \"failed\",\n14>     \"task\": \"billing_exporter\"\n15    }\n16  ]",
+        "timestamp": null,
+        "metadata": {
+          "reference": "metadata/run_history.json [lines 12-16]"
+        }
+      },
+      {
+        "id": "E-038",
+        "source": "files",
+        "kind": "log_search_excerpt",
+        "content": "1> 2026-12-20T08:55:10Z WARN alert_webhook Retrying delivery to secondary endpoint\n2  2026-12-20T08:55:25Z ERROR alert_webhook Endpoint handshake reset\n3  2026-12-20T08:56:00Z ERROR alert_webhook Delivery queue reached 85 percent",
+        "timestamp": null,
+        "metadata": {
+          "levels": [
+            "WARN",
+            "ERROR"
+          ],
+          "reference": "logs/etl_worker.log [lines 1-3]"
+        }
+      },
+      {
+        "id": "E-039",
+        "source": "files",
+        "kind": "log_search_excerpt",
+        "content": "1  2026-12-20T08:55:10Z WARN alert_webhook Retrying delivery to secondary endpoint\n2> 2026-12-20T08:55:25Z ERROR alert_webhook Endpoint handshake reset\n3  2026-12-20T08:56:00Z ERROR alert_webhook Delivery queue reached 85 percent\n4  2026-12-20T08:00:00Z INFO worker metrics ok seq=0 sh=5 ms=617",
+        "timestamp": null,
+        "metadata": {
+          "levels": [
+            "WARN",
+            "ERROR",
+            "INFO"
+          ],
+          "reference": "logs/etl_worker.log [lines 1-4]"
+        }
+      },
+      {
+        "id": "E-040",
+        "source": "files",
+        "kind": "log_search_excerpt",
+        "content": "1  2026-12-20T08:55:10Z WARN alert_webhook Retrying delivery to secondary endpoint\n2  2026-12-20T08:55:25Z ERROR alert_webhook Endpoint handshake reset\n3> 2026-12-20T08:56:00Z ERROR alert_webhook Delivery queue reached 85 percent\n4  2026-12-20T08:00:00Z INFO worker metrics ok seq=0 sh=5 ms=617\n5  2026-12-20T08:00:00Z INFO shipper poll empty seq=1 n=3 r=770",
+        "timestamp": null,
+        "metadata": {
+          "levels": [
+            "WARN",
+            "ERROR",
+            "INFO"
+          ],
+          "reference": "logs/etl_worker.log [lines 1-5]"
+        }
       }
     ],
-    "causal_links": [],
+    "causal_links": [
+      {
+        "cause": "projects/demo-proj/datasets/finance_ledger",
+        "effect": "billing_exporter",
+        "relation": "may contribute to failure in",
+        "evidence_ids": [
+          "E-007"
+        ]
+      }
+    ],
     "timeline": [
-      {
-        "timestamp": "2026-12-20T08:00:03Z",
-        "description": "log_chunk | span=5s: 2026-12-20T08:00:03Z INFO sched ckpt saved seq=47 s=3 b=554",
-        "evidence_ids": [
-          "E-009"
-        ]
-      },
-      {
-        "timestamp": "2026-12-20T08:00:08Z",
-        "description": "log_chunk | span=4s: 2026-12-20T08:00:08Z INFO shipper metrics ok seq=97 sh=1 ms=97",
-        "evidence_ids": [
-          "E-010"
-        ]
-      },
-      {
-        "timestamp": "2026-12-20T08:00:12Z",
-        "description": "log_chunk | span=4s: 2026-12-20T08:00:12Z INFO worker ckpt saved seq=147 s=2 b=225",
-        "evidence_ids": [
-          "E-011"
-        ]
-      },
-      {
-        "timestamp": "2026-12-20T08:00:16Z",
-        "description": "log_chunk | span=4s: 2026-12-20T08:00:16Z INFO sched ckpt saved seq=197 s=5 b=984",
-        "evidence_ids": [
-          "E-012"
-        ]
-      },
-      {
-        "timestamp": "2026-12-20T08:00:20Z",
-        "description": "log_chunk | span=4s: 2026-12-20T08:00:20Z INFO shipper ckpt saved seq=247 s=4 b=816",
-        "evidence_ids": [
-          "E-013"
-        ]
-      },
-      {
-        "timestamp": "2026-12-20T08:00:24Z",
-        "description": "log_chunk | span=4s: 2026-12-20T08:00:24Z INFO worker metrics ok seq=297 sh=5 ms=735",
-        "evidence_ids": [
-          "E-014"
-        ]
-      },
-      {
-        "timestamp": "2026-12-20T08:00:28Z",
-        "description": "log_chunk | span=5s: 2026-12-20T08:00:28Z INFO sched hb ok seq=347 w=5 rows=333",
-        "evidence_ids": [
-          "E-015"
-        ]
-      },
-      {
-        "timestamp": "2026-12-20T08:00:33Z",
-        "description": "log_chunk | span=4s: 2026-12-20T08:00:33Z INFO shipper hb ok seq=397 w=9 rows=344",
-        "evidence_ids": [
-          "E-016"
-        ]
-      },
-      {
-        "timestamp": "2026-12-20T08:00:37Z",
-        "description": "log_chunk | span=4s: 2026-12-20T08:00:37Z INFO worker poll empty seq=447 n=4 r=580",
-        "evidence_ids": [
-          "E-017"
-        ]
-      },
-      {
-        "timestamp": "2026-12-20T08:00:41Z",
-        "description": "log_chunk | span=4s: 2026-12-20T08:00:41Z INFO sched metrics ok seq=497 sh=3 ms=709",
-        "evidence_ids": [
-          "E-018"
-        ]
-      },
-      {
-        "timestamp": "2026-12-20T08:00:45Z",
-        "description": "log_chunk | span=4s: 2026-12-20T08:00:45Z INFO shipper hb ok seq=547 w=9 rows=740",
-        "evidence_ids": [
-          "E-019"
-        ]
-      },
-      {
-        "timestamp": "2026-12-20T08:00:49Z",
-        "description": "log_chunk | span=4s: 2026-12-20T08:00:49Z INFO worker poll empty seq=597 n=2 r=588",
-        "evidence_ids": [
-          "E-020"
-        ]
-      },
-      {
-        "timestamp": "2026-12-20T08:00:53Z",
-        "description": "log_chunk | span=5s: 2026-12-20T08:00:53Z INFO sched poll empty seq=647 n=7 r=594",
-        "evidence_ids": [
-          "E-021"
-        ]
-      },
-      {
-        "timestamp": "2026-12-20T08:00:58Z",
-        "description": "log_chunk | span=4s: 2026-12-20T08:00:58Z INFO shipper metrics ok seq=697 sh=9 ms=295",
-        "evidence_ids": [
-          "E-022"
-        ]
-      },
-      {
-        "timestamp": "2026-12-20T08:01:02Z",
-        "description": "log_chunk | span=4s: 2026-12-20T08:01:02Z INFO worker poll empty seq=747 n=3 r=997",
-        "evidence_ids": [
-          "E-023"
-        ]
-      },
-      {
-        "timestamp": "2026-12-20T08:01:06Z",
-        "description": "log_chunk | span=4s: 2026-12-20T08:01:06Z INFO sched poll empty seq=797 n=3 r=300",
-        "evidence_ids": [
-          "E-024"
-        ]
-      },
-      {
-        "timestamp": "2026-12-20T08:01:10Z",
-        "description": "log_chunk | span=4s: 2026-12-20T08:01:10Z INFO shipper ckpt saved seq=847 s=9 b=176",
-        "evidence_ids": [
-          "E-025"
-        ]
-      },
-      {
-        "timestamp": "2026-12-20T08:01:14Z",
-        "description": "log_chunk | span=4s: 2026-12-20T08:01:14Z INFO worker metrics ok seq=897 sh=3 ms=865",
-        "evidence_ids": [
-          "E-026"
-        ]
-      },
-      {
-        "timestamp": "2026-12-20T08:01:18Z",
-        "description": "log_chunk | span=5s: 2026-12-20T08:01:18Z INFO sched ckpt saved seq=947 s=8 b=578",
-        "evidence_ids": [
-          "E-027"
-        ]
-      },
-      {
-        "timestamp": "2026-12-20T08:01:23Z",
-        "description": "log_chunk | span=4s: 2026-12-20T08:01:23Z INFO shipper hb ok seq=997 w=4 rows=340",
-        "evidence_ids": [
-          "E-028"
-        ]
-      },
-      {
-        "timestamp": "2026-12-20T08:01:27Z",
-        "description": "log_chunk: 2026-12-20T08:01:27Z INFO worker hb ok seq=1047 w=3 rows=536",
-        "evidence_ids": [
-          "E-029"
-        ]
-      },
-      {
-        "timestamp": "2026-12-20T08:55:10Z",
-        "description": "log_chunk: 2026-12-20T08:55:10Z WARN alert_webhook Retrying delivery to secondary endpoint",
-        "evidence_ids": [
-          "E-008"
-        ]
-      },
-      {
-        "timestamp": "2026-12-20T08:55:33Z",
-        "description": "log_search_excerpt | span=2372s: 40002  2026-12-20T08:55:33Z INFO sched ckpt saved seq=39998 s=3 b=69",
-        "evidence_ids": [
-          "E-031"
-        ]
-      },
       {
         "timestamp": "2026-12-20T09:20:00Z",
         "description": "json_record | component=projects/demo-proj/datasets/finance_ledger | severity=NOTICE | actor=[MASKED:EMAIL#1] | action=SetIamPolicy: {",
         "evidence_ids": [
           "E-007"
+        ]
+      },
+      {
+        "timestamp": "2026-12-20T09:35:01Z",
+        "description": "log_search_excerpt: 40002  2026-12-20T08:55:33Z INFO sched ckpt saved seq=39998 s=3 b=69",
+        "evidence_ids": [
+          "E-031"
         ]
       },
       {
@@ -694,36 +609,60 @@
       "upstream": [],
       "downstream": []
     },
-    "loops": [
-      {
-        "from_step": "evaluate_hypotheses",
-        "to_step": "widen_retrieval",
-        "reason": "multiple supported hypotheses; widening for disambiguation"
-      }
-    ]
+    "loops": []
   },
   "diagnosis": {
-    "symptom": "Billing export job billing_exporter returned HTTP 403 access denied error on dataset finance_ledger.",
-    "root_cause": "affected component failed: \"action\": \"REMOVE\", \"member\": \"serviceAccount:billing-exp@demo-proj.iam.gserviceaccount.com\"",
-    "summary": "A recent IAM policy change removed the 'dataViewer' role for the billing_exporter service account, causing subsequent jobs to fail with an HTTP 403 error after a previously successful run.",
+    "symptom": "Billing export job billing_exporter failed with HTTP 403 access denied error on dataset finance_ledger.",
+    "root_cause": "billing_exporter (iam_events.json [bytes 0..538] [record 1]) root cause: REMOVE SetIamPolicy roles/bigquery.dataViewer disabled/revoked...; Access denied: HTTP 403 on dataset finance_ledger",
+    "summary": "The billing_exporter task failed due to an HTTP 403 error indicating a loss of required permissions for the target dataset.",
     "claims": [
       {
         "id": "C1",
-        "statement": "A recent change before the first anomaly affected billing_exporter (E-007): \"action\": \"REMOVE\", \"member\": \"serviceAccount:billing-exp@demo-proj.iam.gserviceaccount.com\"",
+        "statement": "A credential or key used by billing_exporter was disabled, rotated, or expired (E-007): \"action\": \"REMOVE\", \"member\": \"serviceAccount:billing-exp@demo-proj.iam.gserviceaccount.com\"",
         "evidence_ids": [
           "E-007"
         ],
         "quote": "\"action\": \"REMOVE\", \"member\": \"serviceAccount:billing-exp@demo-proj.iam.gserviceaccount.com\""
+      },
+      {
+        "id": "C2",
+        "statement": "Config evidence config (E-002): service_account: billing-exp@demo-proj.iam.gserviceaccount.com",
+        "evidence_ids": [
+          "E-002"
+        ],
+        "quote": "service_account: billing-exp@demo-proj.iam.gserviceaccount.com"
+      },
+      {
+        "id": "C3",
+        "statement": "Symptom log_search_excerpt evidence (E-031): 40004> 2026-12-20T09:35:01Z ERROR billing_exporter Access denied: HTTP 403 on dataset finance_ledger",
+        "evidence_ids": [
+          "E-031"
+        ],
+        "quote": "40004> 2026-12-20T09:35:01Z ERROR billing_exporter Access denied: HTTP 403 on dataset finance_ledger"
+      },
+      {
+        "id": "C4",
+        "statement": "Supporting json_record evidence (E-004): \"summary\": \"Billing export job billing_exporter returned HTTP 403\",",
+        "evidence_ids": [
+          "E-004"
+        ],
+        "quote": "\"summary\": \"Billing export job billing_exporter returned HTTP 403\","
+      },
+      {
+        "id": "C5",
+        "statement": "Symptom json_record evidence (E-006): \"state\": \"failed\", \"task\": \"billing_exporter\" }",
+        "evidence_ids": [
+          "E-006"
+        ],
+        "quote": "\"state\": \"failed\", \"task\": \"billing_exporter\" }"
       }
     ],
     "confidence": {
       "level": "low",
-      "score": 0.0,
-      "rationale": "Base 0.15; +0.15 1 verified claim(s) grounded in evidence; +0.15 change or audit event found in plausible window before first failure; -0.15 1 ordering or timezone risk(s) in root-cause chain; -0.30 4 missing evidence item(s); -0.15 triage fell back to undetermined; capped at low: triage fallback; Final 0.00 (low)"
+      "score": 0.25,
+      "rationale": "Base 0.15; +0.15 5 verified claim(s) grounded in evidence; +0.15 change or audit event found in plausible window before first failure; +0.15 independent evidence kinds corroborate claims (config, json_record, log_search_excerpt); -0.15 1 ordering or timezone risk(s) in root-cause chain; -0.20 2 missing evidence item(s); Final 0.25 (low)"
     },
     "missing_evidence": [
-      "No git evidence found: Identify code or config changes committed before the first anomaly",
-      "No lineage evidence found: Trace upstream dependencies of the alerting component",
       "Truncated or deferred file (partially read: use search): logs/etl_worker.log",
       "verified supporting quote for rejected claim(s)"
     ]
@@ -750,32 +689,32 @@
     "seed": 0,
     "config": {
       "provider": "ollama",
-      "num_ctx": 8192,
+      "num_ctx": 16384,
       "temperature": 0.0,
       "triage_context_token_budget": 5000,
       "wall_clock_budget_seconds": 900.0,
       "stage_times_seconds": {
-        "intake": 0.0558,
-        "graph_timeline": 0.0037,
-        "triage": 21.2011,
-        "investigate": 17.1199,
-        "diagnose": 10.7131,
-        "total": 49.1063
+        "intake": 0.0601,
+        "graph_timeline": 0.0036,
+        "triage": 11.4449,
+        "investigate": 8.3955,
+        "diagnose": 3.8172,
+        "total": 23.7355
       },
       "hardware": "Apple M4, 16 GB unified memory, macOS 27.3.1",
       "peak_model_memory": "not measured",
       "egress_enabled": false,
       "allowed_hosts": [],
       "tool_calls_by_source": {
-        "files": 25
+        "files": 29
       },
       "intake_broker_calls": 24,
-      "investigation_broker_calls": 1,
+      "investigation_broker_calls": 5,
       "model_calls": 2
     },
-    "input_tokens": 4150,
-    "output_tokens": 353,
-    "tool_calls": 25,
-    "wall_clock_seconds": 49.1063
+    "input_tokens": 13014,
+    "output_tokens": 506,
+    "tool_calls": 29,
+    "wall_clock_seconds": 23.7355
   }
 }

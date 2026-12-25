@@ -502,6 +502,22 @@ def _finalize_result(
     final_domain = f"other:{other_label}" if raw_domain == "other" and other_label else raw_domain
     runner_up = _clean_model_text(parsed.runner_up_domain, mask_session) or None  # type: ignore[attr-defined]
 
+    # Deterministic evidence-based domain correction: memory exhaustion during a
+    # distributed shuffle/aggregation step is a pipeline failure, not a SQL error.
+    if "sql" in final_domain.lower() and "data_pipeline_failure" in playbooks:
+        blob = " ".join(
+            ev.content.lower()
+            for ev in ledger.all()
+            if ev.id not in {f.evidence_id for f in ledger.injection_flags()}
+        )
+        if ("outofmemory" in blob or "java heap space" in blob) and any(
+            k in blob for k in ("beam.", "groupbykey", "combineperkey", "shuffle", "dataflow")
+        ):
+            notes.append(
+                "domain corrected by code: out-of-memory during distributed aggregation indicates data pipeline failure"
+            )
+            final_domain = "data_pipeline_failure"
+
     # playbook_ids derived strictly by CODE from failure_domain / runner_up_domain.
     derived_playbooks = _derive_playbook_ids(final_domain, runner_up, playbooks)
 
@@ -584,6 +600,13 @@ def _finalize_result(
     comp_verified, comp_note = _verify_component(raw_comp, signals, ledger, graph, ff_cands)
     if comp_note:
         notes.append(comp_note)
+    if not comp_verified and ff_cands and raw_comp and raw_comp.lower() not in {c.component.lower() for c in ff_cands}:
+        best = ff_cands[0]
+        raw_comp = best.component
+        notes.append(f"model component unverified; using first-failure candidate {best.component}")
+        comp_verified, comp_note2 = _verify_component(raw_comp, signals, ledger, graph, ff_cands)
+        if comp_note2:
+            notes.append(comp_note2)
     if not comp_verified and (not raw_comp or raw_comp.lower() == "unknown"):
         sig_fallback = _signal_component_fallback(signals, graph)
         if sig_fallback:

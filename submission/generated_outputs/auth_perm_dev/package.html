@@ -124,10 +124,10 @@
       </div>
 
       <div class="label">ROOT CAUSE</div>
-      <div><strong>orders_extractor failed: &#34;action&#34;: &#34;REMOVE&#34;, &#34;member&#34;: &#34;serviceAccount:orders-ext@demo-proj.iam.gserviceaccount.com&#34;, &#34;role&#34;:...</strong></div>
+      <div><strong>orders_extractor (cloud_audit.json [bytes 0..542] [record 1]) root cause: REMOVE SetIamPolicy roles/bigquery.dataViewer disabled/revoked...; Access denied: HTTP 403 on dataset orders_curated</strong></div>
 
       <div class="label">SYMPTOM</div>
-      <div>The orders_extractor job failed with HTTP 403 Access Denied errors on dataset orders_curated.</div>
+      <div>orders_extractor job failed with HTTP 403 access denied error on dataset orders_curated</div>
 
       <div class="label">CONFIDENCE</div>
       <div>
@@ -185,21 +185,21 @@
     <summary>Investigation activities</summary>
     <div class="summary-grid">
       <div class="label">Total tool calls</div>
-      <div class="mono">22</div>
+      <div class="mono">26</div>
       <div class="label">Tool calls by source</div>
       <div class="mono">
-            files=22      </div>
+            files=26      </div>
       <div class="label">Model calls</div>
       <div class="mono">2</div>
       <div class="label">Loops executed</div>
-      <div class="mono">1</div>
+      <div class="mono">0</div>
       <div class="label">Hypotheses (opened / closed)</div>
       <div class="mono">1 open / 1 closed (total 2)</div>
     </div>
   </details>
 
   <details open>
-    <summary>Causal Chain &amp; Verified Claims (1 link(s), 1 claim(s))</summary>
+    <summary>Causal Chain &amp; Verified Claims (1 link(s), 5 claim(s))</summary>
     <h2>Causal Links</h2>
       <table>
         <thead>
@@ -213,7 +213,7 @@
               <td>
                   <a href="#ev-E-007" class="mono">E-007</a>              </td>
               <td>
-&#34;action&#34;: &#34;REMOVE&#34;, &#34;member&#34;: &#34;serviceAccount:orders-ext@demo-proj.iam.gserviceaccount.com&#34;, &#34;role&#34;: &#34;roles/bigquery.dataViewer&#34;              </td>
+&#34;action&#34;: &#34;REMOVE&#34;, &#34;member&#34;: &#34;serviceAccount:orders-ext@demo-proj.iam.gserviceaccount.com&#34;              </td>
             </tr>
         </tbody>
       </table>
@@ -226,10 +226,38 @@
         <tbody>
             <tr>
               <td class="mono">C1</td>
-              <td>A policy or role change removed required access for orders_extractor (E-007): &#34;action&#34;: &#34;REMOVE&#34;, &#34;member&#34;: &#34;serviceAccount:orders-ext@demo-proj.iam.gserviceaccount.com&#34;, &#34;role&#34;: &#34;roles/bigquery.dataViewer&#34;</td>
+              <td>A credential or key used by orders_extractor was disabled, rotated, or expired (E-007): &#34;action&#34;: &#34;REMOVE&#34;, &#34;member&#34;: &#34;serviceAccount:orders-ext@demo-proj.iam.gserviceaccount.com&#34;</td>
               <td>
                   <a href="#ev-E-007" class="mono">E-007</a>              </td>
-              <td>&#34;action&#34;: &#34;REMOVE&#34;, &#34;member&#34;: &#34;serviceAccount:orders-ext@demo-proj.iam.gserviceaccount.com&#34;, &#34;role&#34;: &#34;roles/bigquery.dataViewer&#34;</td>
+              <td>&#34;action&#34;: &#34;REMOVE&#34;, &#34;member&#34;: &#34;serviceAccount:orders-ext@demo-proj.iam.gserviceaccount.com&#34;</td>
+            </tr>
+            <tr>
+              <td class="mono">C2</td>
+              <td>Config evidence config (E-002): service_account: orders-ext@demo-proj.iam.gserviceaccount.com</td>
+              <td>
+                  <a href="#ev-E-002" class="mono">E-002</a>              </td>
+              <td>service_account: orders-ext@demo-proj.iam.gserviceaccount.com</td>
+            </tr>
+            <tr>
+              <td class="mono">C3</td>
+              <td>Symptom log_search_excerpt evidence (E-009): 5&gt; 2026-12-18T09:35:01Z ERROR orders_extractor Access denied: HTTP 403 on dataset orders_curated</td>
+              <td>
+                  <a href="#ev-E-009" class="mono">E-009</a>              </td>
+              <td>5&gt; 2026-12-18T09:35:01Z ERROR orders_extractor Access denied: HTTP 403 on dataset orders_curated</td>
+            </tr>
+            <tr>
+              <td class="mono">C4</td>
+              <td>Supporting json_record evidence (E-003): &#34;summary&#34;: &#34;Extractor job orders_extractor returned HTTP 403&#34;,</td>
+              <td>
+                  <a href="#ev-E-003" class="mono">E-003</a>              </td>
+              <td>&#34;summary&#34;: &#34;Extractor job orders_extractor returned HTTP 403&#34;,</td>
+            </tr>
+            <tr>
+              <td class="mono">C5</td>
+              <td>Symptom json_record evidence (E-005): &#34;state&#34;: &#34;failed&#34;, &#34;task&#34;: &#34;orders_extractor&#34; }</td>
+              <td>
+                  <a href="#ev-E-005" class="mono">E-005</a>              </td>
+              <td>&#34;state&#34;: &#34;failed&#34;, &#34;task&#34;: &#34;orders_extractor&#34; }</td>
             </tr>
         </tbody>
       </table>
@@ -244,19 +272,19 @@
         <tbody>
             <tr>
               <td class="mono">H-001</td>
-              <td>supported</td>
+              <td>open</td>
               <td>A policy or role change removed required access for orders_extractor</td>
               <td>
-                  <a href="#ev-E-007" class="mono">E-007</a>              </td>
+-              </td>
               <td>
 -              </td>
             </tr>
             <tr>
               <td class="mono">H-002</td>
-              <td>open</td>
+              <td>supported</td>
               <td>A credential or key used by orders_extractor was disabled, rotated, or expired</td>
               <td>
--              </td>
+                  <a href="#ev-E-007" class="mono">E-007</a>              </td>
               <td>
 -              </td>
             </tr>
@@ -265,13 +293,7 @@
   </details>
 
   <details>
-    <summary>Timeline (4 event(s))</summary>
-      <div class="warn">
-        <strong>Ordering caveats:</strong>
-        <ul>
-            <li>Overlapping time span (1 overlapping pairs; examples: E-009 inside E-006): ordering within that window is unresolved; a narrower line-level search is needed.</li>
-        </ul>
-      </div>
+    <summary>Timeline (3 event(s))</summary>
       <table>
         <thead>
           <tr><th>Timestamp (UTC)</th><th>Description</th><th>Evidence</th></tr>
@@ -288,12 +310,6 @@
               <td>log_chunk | span=241s: 2026-12-18T09:31:00Z WARN alert_webhook Retrying delivery to secondary endpoint</td>
               <td>
                   <a href="#ev-E-006" class="mono">E-006</a>              </td>
-            </tr>
-            <tr>
-              <td class="mono">2026-12-18T09:32:00+00:00</td>
-              <td>log_search_excerpt | span=181s: 3  2026-12-18T09:32:00Z ERROR alert_webhook Delivery queue reached 85 percent</td>
-              <td>
-                  <a href="#ev-E-009" class="mono">E-009</a>              </td>
             </tr>
             <tr>
               <td class="mono">2026-12-18T09:40:00+00:00</td>
@@ -314,7 +330,7 @@
   </details>
 
   <details>
-    <summary>Evidence (9 item(s))</summary>
+    <summary>Evidence (19 item(s))</summary>
         <div class="ev-item" id="ev-E-001">
           <div>
             <strong class="mono">E-001</strong>
@@ -459,10 +475,153 @@ service_account: orders-ext@demo-proj.iam.gserviceaccount.com
           </div>
           <div class="mono">
             ref: logs/extractor.log [lines 3-5]
-            | time: 2026-12-18T09:32:00+00:00          </div>
+            | time: none          </div>
           <pre>3  2026-12-18T09:32:00Z ERROR alert_webhook Delivery queue reached 85 percent
 4  2026-12-18T09:32:45Z WARN alert_webhook Switching to fallback webhook route
 5&gt; 2026-12-18T09:35:01Z ERROR orders_extractor Access denied: HTTP 403 on dataset orders_curated</pre>
+        </div>
+        <div class="ev-item" id="ev-E-010">
+          <div>
+            <strong class="mono">E-010</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_search_excerpt</span>
+          </div>
+          <div class="mono">
+            ref: metadata/run_history.json [lines 2-6]
+            | time: none          </div>
+          <pre>2    {
+3      &#34;end&#34;: &#34;2026-12-18T09:03:00Z&#34;,
+4&gt;     &#34;run_id&#34;: &#34;ext_118_ok&#34;,
+5      &#34;start&#34;: &#34;2026-12-18T09:00:00Z&#34;,
+6      &#34;state&#34;: &#34;success&#34;,</pre>
+        </div>
+        <div class="ev-item" id="ev-E-011">
+          <div>
+            <strong class="mono">E-011</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_search_excerpt</span>
+          </div>
+          <div class="mono">
+            ref: metadata/run_history.json [lines 9-13]
+            | time: none          </div>
+          <pre>9    {
+10      &#34;end&#34;: &#34;2026-12-18T09:35:02Z&#34;,
+11&gt;     &#34;run_id&#34;: &#34;ext_118_fail&#34;,
+12      &#34;start&#34;: &#34;2026-12-18T09:34:50Z&#34;,
+13      &#34;state&#34;: &#34;failed&#34;,</pre>
+        </div>
+        <div class="ev-item" id="ev-E-012">
+          <div>
+            <strong class="mono">E-012</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_search_excerpt</span>
+          </div>
+          <div class="mono">
+            ref: alerts/01_alert.json [lines 2-6]
+            | time: none          </div>
+          <pre>2    &#34;alert_id&#34;: &#34;ALT-118&#34;,
+3    &#34;severity&#34;: &#34;high&#34;,
+4&gt;   &#34;summary&#34;: &#34;Extractor job orders_extractor returned HTTP 403&#34;,
+5    &#34;timestamp&#34;: &#34;2026-12-18T09:40:00Z&#34;
+6  }</pre>
+        </div>
+        <div class="ev-item" id="ev-E-013">
+          <div>
+            <strong class="mono">E-013</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_search_excerpt</span>
+          </div>
+          <div class="mono">
+            ref: configs/jobs.yaml [lines 1-2]
+            | time: none          </div>
+          <pre>1&gt; job: orders_extractor
+2  service_account: orders-ext@demo-proj.iam.gserviceaccount.com</pre>
+        </div>
+        <div class="ev-item" id="ev-E-014">
+          <div>
+            <strong class="mono">E-014</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_search_excerpt</span>
+          </div>
+          <div class="mono">
+            ref: metadata/run_history.json [lines 5-9]
+            | time: none          </div>
+          <pre>5      &#34;start&#34;: &#34;2026-12-18T09:00:00Z&#34;,
+6      &#34;state&#34;: &#34;success&#34;,
+7&gt;     &#34;task&#34;: &#34;orders_extractor&#34;
+8    },
+9    {</pre>
+        </div>
+        <div class="ev-item" id="ev-E-015">
+          <div>
+            <strong class="mono">E-015</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_search_excerpt</span>
+          </div>
+          <div class="mono">
+            ref: metadata/run_history.json [lines 12-16]
+            | time: none          </div>
+          <pre>12      &#34;start&#34;: &#34;2026-12-18T09:34:50Z&#34;,
+13      &#34;state&#34;: &#34;failed&#34;,
+14&gt;     &#34;task&#34;: &#34;orders_extractor&#34;
+15    }
+16  ]</pre>
+        </div>
+        <div class="ev-item" id="ev-E-016">
+          <div>
+            <strong class="mono">E-016</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_search_excerpt</span>
+          </div>
+          <div class="mono">
+            ref: logs/extractor.log [lines 1-3]
+            | time: none          </div>
+          <pre>1&gt; 2026-12-18T09:31:00Z WARN alert_webhook Retrying delivery to secondary endpoint
+2  2026-12-18T09:31:15Z ERROR alert_webhook Endpoint handshake reset
+3  2026-12-18T09:32:00Z ERROR alert_webhook Delivery queue reached 85 percent</pre>
+        </div>
+        <div class="ev-item" id="ev-E-017">
+          <div>
+            <strong class="mono">E-017</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_search_excerpt</span>
+          </div>
+          <div class="mono">
+            ref: logs/extractor.log [lines 1-4]
+            | time: none          </div>
+          <pre>1  2026-12-18T09:31:00Z WARN alert_webhook Retrying delivery to secondary endpoint
+2&gt; 2026-12-18T09:31:15Z ERROR alert_webhook Endpoint handshake reset
+3  2026-12-18T09:32:00Z ERROR alert_webhook Delivery queue reached 85 percent
+4  2026-12-18T09:32:45Z WARN alert_webhook Switching to fallback webhook route</pre>
+        </div>
+        <div class="ev-item" id="ev-E-018">
+          <div>
+            <strong class="mono">E-018</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_search_excerpt</span>
+          </div>
+          <div class="mono">
+            ref: logs/extractor.log [lines 1-5]
+            | time: none          </div>
+          <pre>1  2026-12-18T09:31:00Z WARN alert_webhook Retrying delivery to secondary endpoint
+2  2026-12-18T09:31:15Z ERROR alert_webhook Endpoint handshake reset
+3&gt; 2026-12-18T09:32:00Z ERROR alert_webhook Delivery queue reached 85 percent
+4  2026-12-18T09:32:45Z WARN alert_webhook Switching to fallback webhook route
+5  2026-12-18T09:35:01Z ERROR orders_extractor Access denied: HTTP 403 on dataset orders_curated</pre>
+        </div>
+        <div class="ev-item" id="ev-E-019">
+          <div>
+            <strong class="mono">E-019</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_search_excerpt</span>
+          </div>
+          <div class="mono">
+            ref: logs/extractor.log [lines 2-5]
+            | time: none          </div>
+          <pre>2  2026-12-18T09:31:15Z ERROR alert_webhook Endpoint handshake reset
+3  2026-12-18T09:32:00Z ERROR alert_webhook Delivery queue reached 85 percent
+4&gt; 2026-12-18T09:32:45Z WARN alert_webhook Switching to fallback webhook route
+5  2026-12-18T09:35:01Z ERROR orders_extractor Access denied: HTTP 403 on dataset orders_curated</pre>
         </div>
   </details>
 
@@ -470,9 +629,9 @@ service_account: orders-ext@demo-proj.iam.gserviceaccount.com
     <summary>Confidence Rubric</summary>
     <ul>
         <li>Base 0.15</li>
-        <li>+0.15 1 verified claim(s) grounded in evidence</li>
+        <li>+0.15 5 verified claim(s) grounded in evidence</li>
         <li>+0.15 change or audit event found in plausible window before first failure</li>
-        <li>+0.15 cause evidence precedes symptom evidence with non-overlapping spans</li>
+        <li>+0.15 independent evidence kinds corroborate claims (config, json_record, log_search_excerpt)</li>
         <li>-0.10 1 missing evidence item(s)</li>
         <li>Final 0.50 (medium)</li>
     </ul>
@@ -485,19 +644,8 @@ service_account: orders-ext@demo-proj.iam.gserviceaccount.com
   </details>
 
   <details>
-    <summary>Investigation Loops (1)</summary>
-      <table>
-        <thead>
-          <tr><th>From</th><th>To</th><th>Reason</th></tr>
-        </thead>
-        <tbody>
-            <tr>
-              <td>evaluate_hypotheses</td>
-              <td>widen_retrieval</td>
-              <td>multiple supported hypotheses; widening for disambiguation</td>
-            </tr>
-        </tbody>
-      </table>
+    <summary>Investigation Loops (0)</summary>
+      <p>No widening loops executed.</p>
   </details>
 
   <details>
@@ -508,17 +656,17 @@ service_account: orders-ext@demo-proj.iam.gserviceaccount.com
       <div class="label">Model version / digest</div>
       <div class="mono">qwen3.5:4b@7f3251fa6878a78a</div>
       <div class="label">Tokens (in / out)</div>
-      <div class="mono">6719 / 641</div>
+      <div class="mono">6982 / 642</div>
       <div class="label">Tool calls (total)</div>
-      <div class="mono">22</div>
+      <div class="mono">26</div>
       <div class="label">Intake broker calls</div>
       <div class="mono">21</div>
       <div class="label">Investigation broker calls</div>
-      <div class="mono">1</div>
+      <div class="mono">5</div>
       <div class="label">Model calls</div>
       <div class="mono">2</div>
       <div class="label">Wall clock (s)</div>
-      <div class="mono">57.673</div>
+      <div class="mono">34.279</div>
       <div class="label">Seed</div>
       <div class="mono">0</div>
       <div class="label">Prompt hashes</div>

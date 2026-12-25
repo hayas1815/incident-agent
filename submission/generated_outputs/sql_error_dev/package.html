@@ -124,10 +124,10 @@
       </div>
 
       <div class="label">ROOT CAUSE</div>
-      <div><strong>stg_orders_sql failed: &#34;message&#34;: &#34;No matching signature for operator = for argument types: INT64, STRING&#34;,; preceded by Commit 1068460f4c changed sql/stg_orders.sql: removed -JOIN dim_customers c ON CAST(o.customer_id AS STRING) = c.customer_code / added +JOIN dim_customers c ON...</strong></div>
+      <div><strong>stg_orders_sql (stg_orders.sql) root cause: -JOIN dim_customers c ON CAST(o.customer_id AS STRING) = c.customer_code / +JOIN dim_customers c ON o.customer_id = c.customer_code (removed/omitted); No matching signature for operator = for argument types: INT64, STRING</strong></div>
 
       <div class="label">SYMPTOM</div>
-      <div>Revenue mart daily export produced zero rows with a SQL type mismatch error.</div>
+      <div>Revenue mart daily export produced zero rows with a type mismatch error in stg_orders_sql</div>
 
       <div class="label">CONFIDENCE</div>
       <div>
@@ -140,8 +140,9 @@
       <div>
           <ul>
               <li>No data evidence found: source column samples for referenced expressions</li>
-              <li>Graph warning: 7 unparseable SQL snippet(s) skipped (e.g. E-012, E-014, E-015)</li>
+              <li>Graph warning: 6 unparseable SQL snippet(s) skipped (e.g. E-012, E-014, E-015)</li>
               <li>verified supporting quote for rejected claim(s)</li>
+              <li>No audit or IAM log evidence found: check administrative, permission, or policy changes before the anomaly</li>
           </ul>
       </div>
 
@@ -185,7 +186,7 @@
             <li>
               <span class="mono">raw_orders_csv</span>
                 (
-                  <a href="#ev-E-010" class="mono">E-010</a>,                   <a href="#ev-E-019" class="mono">E-019</a>,                   <a href="#ev-E-038" class="mono">E-038</a>,                   <a href="#ev-E-039" class="mono">E-039</a>                )
+                  <a href="#ev-E-010" class="mono">E-010</a>,                   <a href="#ev-E-019" class="mono">E-019</a>,                   <a href="#ev-E-033" class="mono">E-033</a>,                   <a href="#ev-E-034" class="mono">E-034</a>                )
             </li>
         </ul>
 
@@ -194,12 +195,12 @@
             <li>
               <span class="mono">fct_revenue_mart</span>
                 (
-                  <a href="#ev-E-010" class="mono">E-010</a>,                   <a href="#ev-E-020" class="mono">E-020</a>,                   <a href="#ev-E-027" class="mono">E-027</a>,                   <a href="#ev-E-030" class="mono">E-030</a>,                   <a href="#ev-E-031" class="mono">E-031</a>                )
+                  <a href="#ev-E-010" class="mono">E-010</a>,                   <a href="#ev-E-020" class="mono">E-020</a>                )
             </li>
             <li>
               <span class="mono">bi_export_task</span>
                 (
-                  <a href="#ev-E-010" class="mono">E-010</a>,                   <a href="#ev-E-011" class="mono">E-011</a>,                   <a href="#ev-E-016" class="mono">E-016</a>,                   <a href="#ev-E-017" class="mono">E-017</a>,                   <a href="#ev-E-026" class="mono">E-026</a>                )
+                  <a href="#ev-E-010" class="mono">E-010</a>,                   <a href="#ev-E-011" class="mono">E-011</a>,                   <a href="#ev-E-016" class="mono">E-016</a>,                   <a href="#ev-E-017" class="mono">E-017</a>                )
             </li>
         </ul>
   </details>
@@ -217,12 +218,12 @@
       <div class="label">Loops executed</div>
       <div class="mono">1</div>
       <div class="label">Hypotheses (opened / closed)</div>
-      <div class="mono">2 open / 2 closed (total 4)</div>
+      <div class="mono">3 open / 1 closed (total 4)</div>
     </div>
   </details>
 
   <details open>
-    <summary>Causal Chain &amp; Verified Claims (0 link(s), 2 claim(s))</summary>
+    <summary>Causal Chain &amp; Verified Claims (0 link(s), 5 claim(s))</summary>
     <h2>Causal Links</h2>
       <p>No verified causal links recorded.</p>
 
@@ -242,10 +243,31 @@
             </tr>
             <tr>
               <td class="mono">C2</td>
-              <td>Symptom json_record evidence (E-007): &#34;message&#34;: &#34;No matching signature for operator = for argument types: INT64, STRING&#34;,</td>
+              <td>Config evidence config (E-002): level: DEBUG</td>
+              <td>
+                  <a href="#ev-E-002" class="mono">E-002</a>              </td>
+              <td>level: DEBUG</td>
+            </tr>
+            <tr>
+              <td class="mono">C3</td>
+              <td>Symptom log_chunk evidence (E-011): 2026-12-18T06:01:00Z ERROR pubsub_relay Deadline exceeded publishing telemetry batch 1</td>
+              <td>
+                  <a href="#ev-E-011" class="mono">E-011</a>              </td>
+              <td>2026-12-18T06:01:00Z ERROR pubsub_relay Deadline exceeded publishing telemetry batch 1</td>
+            </tr>
+            <tr>
+              <td class="mono">C5</td>
+              <td>Symptom json_record evidence (E-007): &#34;component&#34;: &#34;stg_orders_sql&#34;, &#34;errorResult&#34;: { &#34;message&#34;: &#34;No matching signature for operator = for argument types: INT64, STRING&#34;, &#34;reason&#34;: &#34;invalidQuery&#34; }, &#34;job_id&#34;: &#34;bqjob_r6</td>
               <td>
                   <a href="#ev-E-007" class="mono">E-007</a>              </td>
-              <td>&#34;message&#34;: &#34;No matching signature for operator = for argument types: INT64, STRING&#34;,</td>
+              <td>&#34;component&#34;: &#34;stg_orders_sql&#34;, &#34;errorResult&#34;: { &#34;message&#34;: &#34;No matching signature for operator = for argument types: INT64, STRING&#34;, &#34;reason&#34;: &#34;invalidQuery&#34; }, &#34;job_id&#34;: &#34;bqjob_r695_rev&#34;,</td>
+            </tr>
+            <tr>
+              <td class="mono">C6</td>
+              <td>Symptom json_record evidence (E-009): &#34;state&#34;: &#34;failed&#34;, &#34;task&#34;: &#34;stg_orders_sql&#34; }</td>
+              <td>
+                  <a href="#ev-E-009" class="mono">E-009</a>              </td>
+              <td>&#34;state&#34;: &#34;failed&#34;, &#34;task&#34;: &#34;stg_orders_sql&#34; }</td>
             </tr>
         </tbody>
       </table>
@@ -269,10 +291,10 @@
             </tr>
             <tr>
               <td class="mono">H-002</td>
-              <td>supported</td>
+              <td>open</td>
               <td>Edge-case input values triggered an unguarded arithmetic or type error in stg_orders_sql</td>
               <td>
-                  <a href="#ev-E-007" class="mono">E-007</a>              </td>
+-              </td>
               <td>
 -              </td>
             </tr>
@@ -299,11 +321,11 @@
   </details>
 
   <details>
-    <summary>Timeline (16 event(s))</summary>
+    <summary>Timeline (11 event(s))</summary>
       <div class="warn">
         <strong>Ordering caveats:</strong>
         <ul>
-            <li>Overlapping time span (14 overlapping pairs; examples: E-007 inside E-011, E-007 inside E-016, E-007 inside E-017): ordering within that window is unresolved; a narrower line-level search is needed.</li>
+            <li>Overlapping time span (1 overlapping pairs; examples: E-007 inside E-011): ordering within that window is unresolved; a narrower line-level search is needed.</li>
         </ul>
       </div>
       <table>
@@ -321,13 +343,13 @@
               <td class="mono">2026-12-10T09:00:00+00:00</td>
               <td>git_commit: 328a44ac99 feat: add region column to staging orders</td>
               <td>
-                  <a href="#ev-E-034" class="mono">E-034</a>              </td>
+                  <a href="#ev-E-030" class="mono">E-030</a>              </td>
             </tr>
             <tr>
               <td class="mono">2026-12-10T09:00:00+00:00</td>
               <td>git_commit: 328a44ac99 feat: add region column to staging orders</td>
               <td>
-                  <a href="#ev-E-037" class="mono">E-037</a>              </td>
+                  <a href="#ev-E-032" class="mono">E-032</a>              </td>
             </tr>
             <tr>
               <td class="mono">2026-12-15T10:00:00+00:00</td>
@@ -339,13 +361,7 @@
               <td class="mono">2026-12-15T10:00:00+00:00</td>
               <td>git_commit: 84fe165234 feat: include customer region in staging orders</td>
               <td>
-                  <a href="#ev-E-036" class="mono">E-036</a>              </td>
-            </tr>
-            <tr>
-              <td class="mono">2026-12-18T05:10:00+00:00</td>
-              <td>log_search_excerpt: 5      &#34;start&#34;: &#34;2026-12-18T05:10:00Z&#34;,</td>
-              <td>
-                  <a href="#ev-E-022" class="mono">E-022</a>              </td>
+                  <a href="#ev-E-029" class="mono">E-029</a>              </td>
             </tr>
             <tr>
               <td class="mono">2026-12-18T05:45:00+00:00</td>
@@ -357,7 +373,7 @@
               <td class="mono">2026-12-18T05:45:00+00:00</td>
               <td>git_commit: ac9d728232 chore: adjust debug logger verbosity</td>
               <td>
-                  <a href="#ev-E-033" class="mono">E-033</a>              </td>
+                  <a href="#ev-E-031" class="mono">E-031</a>              </td>
             </tr>
             <tr>
               <td class="mono">2026-12-18T05:50:00+00:00</td>
@@ -369,37 +385,13 @@
               <td class="mono">2026-12-18T05:50:00+00:00</td>
               <td>git_commit: 1068460f4c refactor: simplify join expression</td>
               <td>
-                  <a href="#ev-E-035" class="mono">E-035</a>              </td>
+                  <a href="#ev-E-028" class="mono">E-028</a>              </td>
             </tr>
             <tr>
               <td class="mono">2026-12-18T06:01:00+00:00</td>
               <td>log_chunk | span=900s: 2026-12-18T06:01:00Z ERROR pubsub_relay Deadline exceeded publishing telemetry batch 1</td>
               <td>
                   <a href="#ev-E-011" class="mono">E-011</a>              </td>
-            </tr>
-            <tr>
-              <td class="mono">2026-12-18T06:07:00+00:00</td>
-              <td>log_search_excerpt | span=540s: 7  2026-12-18T06:07:00Z ERROR pubsub_relay Deadline exceeded publishing telemetry batch 7</td>
-              <td>
-                  <a href="#ev-E-016" class="mono">E-016</a>              </td>
-            </tr>
-            <tr>
-              <td class="mono">2026-12-18T06:08:00+00:00</td>
-              <td>log_search_excerpt | span=480s: 8  2026-12-18T06:08:00Z ERROR pubsub_relay Deadline exceeded publishing telemetry batch 8</td>
-              <td>
-                  <a href="#ev-E-017" class="mono">E-017</a>              </td>
-            </tr>
-            <tr>
-              <td class="mono">2026-12-18T06:14:55+00:00</td>
-              <td>log_search_excerpt: 12      &#34;start&#34;: &#34;2026-12-18T06:14:55Z&#34;,</td>
-              <td>
-                  <a href="#ev-E-023" class="mono">E-023</a>              </td>
-            </tr>
-            <tr>
-              <td class="mono">2026-12-18T06:14:55+00:00</td>
-              <td>log_search_excerpt | span=65s: 9  2026-12-18T06:14:55Z INFO composer_runner Triggering task stg_orders_sql</td>
-              <td>
-                  <a href="#ev-E-026" class="mono">E-026</a>              </td>
             </tr>
             <tr>
               <td class="mono">2026-12-18T06:15:12+00:00</td>
@@ -422,7 +414,7 @@
   </details>
 
   <details>
-    <summary>Evidence (39 item(s))</summary>
+    <summary>Evidence (34 item(s))</summary>
         <div class="ev-item" id="ev-E-001">
           <div>
             <strong class="mono">E-001</strong>
@@ -741,7 +733,7 @@ index 0000000..be26a57
           </div>
           <div class="mono">
             ref: logs/composer_task.log [lines 7-11]
-            | time: 2026-12-18T06:07:00+00:00          </div>
+            | time: none          </div>
           <pre>7  2026-12-18T06:07:00Z ERROR pubsub_relay Deadline exceeded publishing telemetry batch 7
 8  2026-12-18T06:08:00Z ERROR pubsub_relay Deadline exceeded publishing telemetry batch 8
 9&gt; 2026-12-18T06:14:55Z INFO composer_runner Triggering task stg_orders_sql
@@ -756,7 +748,7 @@ index 0000000..be26a57
           </div>
           <div class="mono">
             ref: logs/composer_task.log [lines 8-11]
-            | time: 2026-12-18T06:08:00+00:00          </div>
+            | time: none          </div>
           <pre>8  2026-12-18T06:08:00Z ERROR pubsub_relay Deadline exceeded publishing telemetry batch 8
 9  2026-12-18T06:14:55Z INFO composer_runner Triggering task stg_orders_sql
 10&gt; 2026-12-18T06:15:13Z ERROR composer_runner Task stg_orders_sql exited with status 1
@@ -830,7 +822,7 @@ index 0000000..be26a57
           </div>
           <div class="mono">
             ref: metadata/run_history.json [lines 5-9]
-            | time: 2026-12-18T05:10:00+00:00          </div>
+            | time: none          </div>
           <pre>5      &#34;start&#34;: &#34;2026-12-18T05:10:00Z&#34;,
 6      &#34;state&#34;: &#34;success&#34;,
 7&gt;     &#34;task&#34;: &#34;stg_orders_sql&#34;
@@ -845,7 +837,7 @@ index 0000000..be26a57
           </div>
           <div class="mono">
             ref: metadata/run_history.json [lines 12-16]
-            | time: 2026-12-18T06:14:55+00:00          </div>
+            | time: none          </div>
           <pre>12      &#34;start&#34;: &#34;2026-12-18T06:14:55Z&#34;,
 13      &#34;state&#34;: &#34;failed&#34;,
 14&gt;     &#34;task&#34;: &#34;stg_orders_sql&#34;
@@ -856,23 +848,30 @@ index 0000000..be26a57
           <div>
             <strong class="mono">E-024</strong>
             <span class="tag">files</span>
-            <span class="tag">unparsed_binary</span>
+            <span class="tag">search_excerpt</span>
           </div>
           <div class="mono">
-            ref: . [lines 3-7]
+            ref: metadata/bq_job_error.json [lines 1-4]
             | time: none          </div>
-          <pre>Binary or non-text content could not be parsed as readable text.</pre>
+          <pre>1  {
+2&gt;   &#34;affected_rows&#34;: 0,
+3    &#34;component&#34;: &#34;stg_orders_sql&#34;,
+4    &#34;errorResult&#34;: {</pre>
         </div>
         <div class="ev-item" id="ev-E-025">
           <div>
             <strong class="mono">E-025</strong>
             <span class="tag">files</span>
-            <span class="tag">unparsed_binary</span>
+            <span class="tag">log_search_excerpt</span>
           </div>
           <div class="mono">
-            ref: . [lines 1-5]
+            ref: metadata/bq_job_error.json [lines 6-10]
             | time: none          </div>
-          <pre>Binary or non-text content could not be parsed as readable text.</pre>
+          <pre>6      &#34;reason&#34;: &#34;invalidQuery&#34;
+7    },
+8&gt;   &#34;job_id&#34;: &#34;bqjob_r695_rev&#34;,
+9    &#34;severity&#34;: &#34;ERROR&#34;,
+10    &#34;timestamp&#34;: &#34;2026-12-18T06:15:12Z&#34;</pre>
         </div>
         <div class="ev-item" id="ev-E-026">
           <div>
@@ -881,11 +880,13 @@ index 0000000..be26a57
             <span class="tag">log_search_excerpt</span>
           </div>
           <div class="mono">
-            ref: logs/composer_task.log [lines 9-11]
-            | time: 2026-12-18T06:14:55+00:00          </div>
-          <pre>9  2026-12-18T06:14:55Z INFO composer_runner Triggering task stg_orders_sql
-10  2026-12-18T06:15:13Z ERROR composer_runner Task stg_orders_sql exited with status 1
-11&gt; 2026-12-18T06:16:00Z WARN bi_export_task Downstream export detected 0 rows</pre>
+            ref: metadata/run_history.json [lines 2-6]
+            | time: none          </div>
+          <pre>2    {
+3      &#34;end&#34;: &#34;2026-12-18T05:14:22Z&#34;,
+4&gt;     &#34;run_id&#34;: &#34;run_695_prev&#34;,
+5      &#34;start&#34;: &#34;2026-12-18T05:10:00Z&#34;,
+6      &#34;state&#34;: &#34;success&#34;,</pre>
         </div>
         <div class="ev-item" id="ev-E-027">
           <div>
@@ -894,138 +895,17 @@ index 0000000..be26a57
             <span class="tag">log_search_excerpt</span>
           </div>
           <div class="mono">
-            ref: metadata/lineage.json [lines 11-15]
+            ref: metadata/run_history.json [lines 9-13]
             | time: none          </div>
-          <pre>11      [
-12        &#34;fct_revenue_mart&#34;,
-13&gt;       &#34;bi_export_task&#34;
-14      ]
-15    ],</pre>
+          <pre>9    {
+10      &#34;end&#34;: &#34;2026-12-18T06:15:13Z&#34;,
+11&gt;     &#34;run_id&#34;: &#34;run_695_fail&#34;,
+12      &#34;start&#34;: &#34;2026-12-18T06:14:55Z&#34;,
+13      &#34;state&#34;: &#34;failed&#34;,</pre>
         </div>
         <div class="ev-item" id="ev-E-028">
           <div>
             <strong class="mono">E-028</strong>
-            <span class="tag">files</span>
-            <span class="tag">log_search_excerpt</span>
-          </div>
-          <div class="mono">
-            ref: metadata/lineage.json [lines 28-32]
-            | time: none          </div>
-          <pre>28      },
-29      {
-30&gt;       &#34;id&#34;: &#34;bi_export_task&#34;,
-31        &#34;type&#34;: &#34;export&#34;
-32      }</pre>
-        </div>
-        <div class="ev-item" id="ev-E-029">
-          <div>
-            <strong class="mono">E-029</strong>
-            <span class="tag">files</span>
-            <span class="tag">search_excerpt</span>
-          </div>
-          <div class="mono">
-            ref: git/sql/stg_orders.sql [lines 1-3]
-            | time: none          </div>
-          <pre>1  SELECT o.order_id, c.region, o.amount_usd
-2  FROM raw_orders o
-3&gt; JOIN dim_customers c ON o.customer_id = c.customer_code</pre>
-        </div>
-        <div class="ev-item" id="ev-E-030">
-          <div>
-            <strong class="mono">E-030</strong>
-            <span class="tag">files</span>
-            <span class="tag">search_excerpt</span>
-          </div>
-          <div class="mono">
-            ref: metadata/lineage.json [lines 7-11]
-            | time: none          </div>
-          <pre>7      [
-8        &#34;stg_orders_sql&#34;,
-9&gt;       &#34;fct_revenue_mart&#34;
-10      ],
-11      [</pre>
-        </div>
-        <div class="ev-item" id="ev-E-031">
-          <div>
-            <strong class="mono">E-031</strong>
-            <span class="tag">files</span>
-            <span class="tag">search_excerpt</span>
-          </div>
-          <div class="mono">
-            ref: metadata/lineage.json [lines 10-14]
-            | time: none          </div>
-          <pre>10      ],
-11      [
-12&gt;       &#34;fct_revenue_mart&#34;,
-13        &#34;bi_export_task&#34;
-14      ]</pre>
-        </div>
-        <div class="ev-item" id="ev-E-032">
-          <div>
-            <strong class="mono">E-032</strong>
-            <span class="tag">files</span>
-            <span class="tag">search_excerpt</span>
-          </div>
-          <div class="mono">
-            ref: metadata/lineage.json [lines 24-28]
-            | time: none          </div>
-          <pre>24      },
-25      {
-26&gt;       &#34;id&#34;: &#34;fct_revenue_mart&#34;,
-27        &#34;type&#34;: &#34;table&#34;
-28      },</pre>
-        </div>
-        <div class="ev-item" id="ev-E-033">
-          <div>
-            <strong class="mono">E-033</strong>
-            <span class="tag">git</span>
-            <span class="tag">git_commit</span>
-          </div>
-          <div class="mono">
-            ref: git log --no-ext-diff --no-textconv -n50 -p HEAD -- configs/logging.yaml @ 1068460f4ce827abe8a51f7608a7a7a6830f2168 [commit ac9d72823244]
-            | time: 2026-12-18T05:45:00+00:00          </div>
-          <pre>commit ac9d728232440426c9a0a0cd0c05a6a8dcc07899
-Author: Platform Bot &lt;platform-bot@example.iam.gserviceaccount.com&gt;
-Date:   Fri Dec 18 05:45:00 2026 +0000
-
-    chore: adjust debug logger verbosity
-
-diff --git a/configs/logging.yaml b/configs/logging.yaml
-index 518e3cd..a53e368 100644
---- a/configs/logging.yaml
-+++ b/configs/logging.yaml
-@@ -1,2 +1,2 @@
- format: plain
--level: INFO
-+level: DEBUG</pre>
-        </div>
-        <div class="ev-item" id="ev-E-034">
-          <div>
-            <strong class="mono">E-034</strong>
-            <span class="tag">git</span>
-            <span class="tag">git_commit</span>
-          </div>
-          <div class="mono">
-            ref: git log --no-ext-diff --no-textconv -n50 -p HEAD -- configs/logging.yaml @ 1068460f4ce827abe8a51f7608a7a7a6830f2168 [commit 328a44ac9905]
-            | time: 2026-12-10T09:00:00+00:00          </div>
-          <pre>commit 328a44ac9905dca00ab32ebd43b6fe750a4170fa
-Author: Platform Bot &lt;platform-bot@example.iam.gserviceaccount.com&gt;
-Date:   Thu Dec 10 09:00:00 2026 +0000
-
-    feat: add region column to staging orders
-
-diff --git a/configs/logging.yaml b/configs/logging.yaml
-new file mode 100644
-index 0000000..518e3cd
---- /dev/null
-+++ b/configs/logging.yaml
-@@ -0,0 +1,2 @@
-+format: plain
-+level: INFO</pre>
-        </div>
-        <div class="ev-item" id="ev-E-035">
-          <div>
-            <strong class="mono">E-035</strong>
             <span class="tag">git</span>
             <span class="tag">git_commit</span>
           </div>
@@ -1048,9 +928,9 @@ index a3943a6..64bc709 100644
 -JOIN dim_customers c ON CAST(o.customer_id AS STRING) = c.customer_code
 +JOIN dim_customers c ON o.customer_id = c.customer_code</pre>
         </div>
-        <div class="ev-item" id="ev-E-036">
+        <div class="ev-item" id="ev-E-029">
           <div>
-            <strong class="mono">E-036</strong>
+            <strong class="mono">E-029</strong>
             <span class="tag">git</span>
             <span class="tag">git_commit</span>
           </div>
@@ -1073,9 +953,9 @@ index be26a57..a3943a6 100644
  FROM raw_orders o
  JOIN dim_customers c ON CAST(o.customer_id AS STRING) = c.customer_code</pre>
         </div>
-        <div class="ev-item" id="ev-E-037">
+        <div class="ev-item" id="ev-E-030">
           <div>
-            <strong class="mono">E-037</strong>
+            <strong class="mono">E-030</strong>
             <span class="tag">git</span>
             <span class="tag">git_commit</span>
           </div>
@@ -1098,9 +978,57 @@ index 0000000..be26a57
 +FROM raw_orders o
 +JOIN dim_customers c ON CAST(o.customer_id AS STRING) = c.customer_code</pre>
         </div>
-        <div class="ev-item" id="ev-E-038">
+        <div class="ev-item" id="ev-E-031">
           <div>
-            <strong class="mono">E-038</strong>
+            <strong class="mono">E-031</strong>
+            <span class="tag">git</span>
+            <span class="tag">git_commit</span>
+          </div>
+          <div class="mono">
+            ref: git log --no-ext-diff --no-textconv -n50 -p HEAD -- configs/logging.yaml @ 1068460f4ce827abe8a51f7608a7a7a6830f2168 [commit ac9d72823244]
+            | time: 2026-12-18T05:45:00+00:00          </div>
+          <pre>commit ac9d728232440426c9a0a0cd0c05a6a8dcc07899
+Author: Platform Bot &lt;platform-bot@example.iam.gserviceaccount.com&gt;
+Date:   Fri Dec 18 05:45:00 2026 +0000
+
+    chore: adjust debug logger verbosity
+
+diff --git a/configs/logging.yaml b/configs/logging.yaml
+index 518e3cd..a53e368 100644
+--- a/configs/logging.yaml
++++ b/configs/logging.yaml
+@@ -1,2 +1,2 @@
+ format: plain
+-level: INFO
++level: DEBUG</pre>
+        </div>
+        <div class="ev-item" id="ev-E-032">
+          <div>
+            <strong class="mono">E-032</strong>
+            <span class="tag">git</span>
+            <span class="tag">git_commit</span>
+          </div>
+          <div class="mono">
+            ref: git log --no-ext-diff --no-textconv -n50 -p HEAD -- configs/logging.yaml @ 1068460f4ce827abe8a51f7608a7a7a6830f2168 [commit 328a44ac9905]
+            | time: 2026-12-10T09:00:00+00:00          </div>
+          <pre>commit 328a44ac9905dca00ab32ebd43b6fe750a4170fa
+Author: Platform Bot &lt;platform-bot@example.iam.gserviceaccount.com&gt;
+Date:   Thu Dec 10 09:00:00 2026 +0000
+
+    feat: add region column to staging orders
+
+diff --git a/configs/logging.yaml b/configs/logging.yaml
+new file mode 100644
+index 0000000..518e3cd
+--- /dev/null
++++ b/configs/logging.yaml
+@@ -0,0 +1,2 @@
++format: plain
++level: INFO</pre>
+        </div>
+        <div class="ev-item" id="ev-E-033">
+          <div>
+            <strong class="mono">E-033</strong>
             <span class="tag">files</span>
             <span class="tag">search_excerpt</span>
           </div>
@@ -1113,9 +1041,9 @@ index 0000000..be26a57
 5        &#34;stg_orders_sql&#34;
 6      ],</pre>
         </div>
-        <div class="ev-item" id="ev-E-039">
+        <div class="ev-item" id="ev-E-034">
           <div>
-            <strong class="mono">E-039</strong>
+            <strong class="mono">E-034</strong>
             <span class="tag">files</span>
             <span class="tag">search_excerpt</span>
           </div>
@@ -1134,11 +1062,11 @@ index 0000000..be26a57
     <summary>Confidence Rubric</summary>
     <ul>
         <li>Base 0.15</li>
-        <li>+0.15 2 verified claim(s) grounded in evidence</li>
+        <li>+0.15 5 verified claim(s) grounded in evidence</li>
         <li>+0.15 change or audit event found in plausible window before first failure</li>
         <li>+0.15 cause evidence precedes symptom evidence with non-overlapping spans</li>
-        <li>+0.15 independent evidence kinds corroborate claims (git_commit, json_record)</li>
-        <li>-0.30 3 missing evidence item(s)</li>
+        <li>+0.15 independent evidence kinds corroborate claims (config, git_commit, json_record, log_chunk)</li>
+        <li>-0.30 4 missing evidence item(s)</li>
         <li>Final 0.45 (medium)</li>
     </ul>
   </details>
@@ -1173,7 +1101,7 @@ index 0000000..be26a57
       <div class="label">Model version / digest</div>
       <div class="mono">qwen3.5:4b@7f3251fa6878a78a</div>
       <div class="label">Tokens (in / out)</div>
-      <div class="mono">24351 / 1258</div>
+      <div class="mono">25808 / 1289</div>
       <div class="label">Tool calls (total)</div>
       <div class="mono">42</div>
       <div class="label">Intake broker calls</div>
@@ -1183,7 +1111,7 @@ index 0000000..be26a57
       <div class="label">Model calls</div>
       <div class="mono">8</div>
       <div class="label">Wall clock (s)</div>
-      <div class="mono">79.905</div>
+      <div class="mono">89.353</div>
       <div class="label">Seed</div>
       <div class="mono">0</div>
       <div class="label">Prompt hashes</div>

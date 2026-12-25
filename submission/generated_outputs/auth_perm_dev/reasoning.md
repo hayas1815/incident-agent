@@ -15,34 +15,35 @@
 - **Dependency graph**: not available in evidence
 
 ## Investigation activities
-- **Tool calls**: 22 (files=22)
+- **Tool calls**: 26 (files=26)
 - **Model calls**: 2
-- **Loops**: 1
+- **Loops**: 0
 - **Hypotheses**: 1 open / 1 closed (total 2)
 
 ## Diagnosis
-- **Symptom**: The orders_extractor job failed with HTTP 403 Access Denied errors on dataset orders_curated.
-- **Root cause**: orders_extractor failed: "action": "REMOVE", "member": "serviceAccount:orders-ext@demo-proj.iam.gserviceaccount.com", "role":...
-- **Summary**: Orders extractor service lost required BigQuery dataViewer permissions due to a policy removal event.
-- **Confidence rationale**: Base 0.15; +0.15 1 verified claim(s) grounded in evidence; +0.15 change or audit event found in plausible window before first failure; +0.15 cause evidence precedes symptom evidence with non-overlapping spans; -0.10 1 missing evidence item(s); Final 0.50 (medium)
+- **Symptom**: orders_extractor job failed with HTTP 403 access denied error on dataset orders_curated
+- **Root cause**: orders_extractor (cloud_audit.json [bytes 0..542] [record 1]) root cause: REMOVE SetIamPolicy roles/bigquery.dataViewer disabled/revoked...; Access denied: HTTP 403 on dataset orders_curated
+- **Summary**: orders_extractor job failure caused by removal of dataViewer role for service account orders-ext@demo-proj.iam.gserviceaccount.com
+- **Confidence rationale**: Base 0.15; +0.15 5 verified claim(s) grounded in evidence; +0.15 change or audit event found in plausible window before first failure; +0.15 independent evidence kinds corroborate claims (config, json_record, log_search_excerpt); -0.10 1 missing evidence item(s); Final 0.50 (medium)
 
 ## Verified Claims
-- **C1** (E-007): A policy or role change removed required access for orders_extractor (E-007): "action": "REMOVE", "member": "serviceAccount:orders-ext@demo-proj.iam.gserviceaccount.com", "role": "roles/bigquery.dataViewer" | quote: ""action": "REMOVE", "member": "serviceAccount:orders-ext@demo-proj.iam.gserviceaccount.com", "role": "roles/bigquery.dataViewer""
+- **C1** (E-007): A credential or key used by orders_extractor was disabled, rotated, or expired (E-007): "action": "REMOVE", "member": "serviceAccount:orders-ext@demo-proj.iam.gserviceaccount.com" | quote: ""action": "REMOVE", "member": "serviceAccount:orders-ext@demo-proj.iam.gserviceaccount.com""
+- **C2** (E-002): Config evidence config (E-002): service_account: orders-ext@demo-proj.iam.gserviceaccount.com | quote: "service_account: orders-ext@demo-proj.iam.gserviceaccount.com"
+- **C3** (E-009): Symptom log_search_excerpt evidence (E-009): 5> 2026-12-18T09:35:01Z ERROR orders_extractor Access denied: HTTP 403 on dataset orders_curated | quote: "5> 2026-12-18T09:35:01Z ERROR orders_extractor Access denied: HTTP 403 on dataset orders_curated"
+- **C4** (E-003): Supporting json_record evidence (E-003): "summary": "Extractor job orders_extractor returned HTTP 403", | quote: ""summary": "Extractor job orders_extractor returned HTTP 403","
+- **C5** (E-005): Symptom json_record evidence (E-005): "state": "failed", "task": "orders_extractor" } | quote: ""state": "failed", "task": "orders_extractor" }"
 
 ## Missing Evidence
 - verified supporting quote for rejected claim(s)
 
 ## Verification Notes
-- Removed claim `C2`
-- Removed claim `C3`
-- Removed claim `C4`
-- Ordering risk: Overlapping time span (1 overlapping pairs; examples: E-009 inside E-006): ordering within that window is unresolved; a narrower line-level search is needed.
+- Removed claim `C6`
 
 ## Stage Timing (seconds)
-- intake: 0.006s
+- intake: 0.005s
 - graph_timeline: 0.000s
-- triage: 24.500s
-- investigate: 25.481s
-- diagnose: 7.671s
-- total: 57.673s
-- Investigation status: COMPLETE (no new evidence found during widening)
+- triage: 13.125s
+- investigate: 12.954s
+- diagnose: 8.185s
+- total: 34.279s
+- Investigation status: COMPLETE (supported hypothesis found with others refuted or inconclusive)

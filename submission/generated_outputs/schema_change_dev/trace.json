@@ -1,6 +1,6 @@
 {
   "status": "COMPLETE",
-  "stop_reason": "supported hypothesis found with others refuted or inconclusive",
+  "stop_reason": "max widening iterations (1) reached",
   "trace": [
     {
       "step": "change_candidates",
@@ -12,7 +12,7 @@
     },
     {
       "step": "grounded_terms",
-      "detail": "Selected 3 grounded search term(s): ['customers_bq_load', 'configs/retries.yaml', 'schemas/customers.json']",
+      "detail": "Selected 6 grounded search term(s): ['customers_bq_load', 'customer_id', 'run_id', 'load_852_fail', 'configs/retries.yaml', 'schemas/customers.json']",
       "evidence_ids": [],
       "loop": 0
     },
@@ -28,9 +28,19 @@
     },
     {
       "step": "search",
-      "detail": "Executed search on files path='.' -> 1 item(s)",
+      "detail": "Executed search on files path='.' -> 2 item(s)",
       "evidence_ids": [
-        "E-014"
+        "E-014",
+        "E-015"
+      ],
+      "loop": 0
+    },
+    {
+      "step": "search",
+      "detail": "Executed search on files path='.' -> 2 item(s)",
+      "evidence_ids": [
+        "E-016",
+        "E-017"
       ],
       "loop": 0
     },
@@ -38,7 +48,23 @@
       "step": "search",
       "detail": "Executed search on files path='.' -> 1 item(s)",
       "evidence_ids": [
-        "E-014"
+        "E-017"
+      ],
+      "loop": 0
+    },
+    {
+      "step": "search",
+      "detail": "Executed search on files path='.' -> 1 item(s)",
+      "evidence_ids": [
+        "E-018"
+      ],
+      "loop": 0
+    },
+    {
+      "step": "search",
+      "detail": "Executed search on files path='.' -> 1 item(s)",
+      "evidence_ids": [
+        "E-018"
       ],
       "loop": 0
     },
@@ -58,49 +84,100 @@
     },
     {
       "step": "evaluate_hypothesis",
-      "detail": "H-002 -> refutes (E-009)",
+      "detail": "H-002 -> supports (E-009)",
       "evidence_ids": [
         "E-009"
       ],
       "loop": 0
     },
     {
-      "step": "diagnosis_conclusion",
-      "detail": "customers_bq_load failed: \"Field customer_id not found in source file\"",
+      "step": "widen_retrieval",
+      "detail": "Starting single widening iteration: multiple supported hypotheses; widening for disambiguation",
+      "evidence_ids": [],
+      "loop": 1
+    },
+    {
+      "step": "list",
+      "detail": "Executed list on git path='configs/retries.yaml' -> 2 item(s)",
+      "evidence_ids": [
+        "E-019",
+        "E-020"
+      ],
+      "loop": 1
+    },
+    {
+      "step": "list",
+      "detail": "Executed list on git path='schemas/customers.json' -> 1 item(s)",
+      "evidence_ids": [
+        "E-021"
+      ],
+      "loop": 1
+    },
+    {
+      "step": "evaluate_hypothesis",
+      "detail": "H-001 -> supports (E-006)",
       "evidence_ids": [
         "E-006"
       ],
-      "loop": 0
+      "loop": 1
+    },
+    {
+      "step": "evaluate_hypothesis",
+      "detail": "H-002 -> supports (E-009)",
+      "evidence_ids": [
+        "E-009"
+      ],
+      "loop": 1
+    },
+    {
+      "step": "discriminate_hypotheses",
+      "detail": "H-002: downgraded (E-009 not attributable to customers_bq_load)",
+      "evidence_ids": [],
+      "loop": 1
+    },
+    {
+      "step": "diagnosis_conclusion",
+      "detail": "customers_bq_load (customers_extract.csv [bytes 0..56] [rows 1-2]) root cause: cust_id,region,segment; Field customer_id not found in source file\"",
+      "evidence_ids": [
+        "E-001",
+        "E-004",
+        "E-006",
+        "E-009",
+        "E-011"
+      ],
+      "loop": 1
     },
     {
       "step": "confidence_rubric",
-      "detail": "low (0.40)",
+      "detail": "low (0.30)",
       "rubric_lines": [
         "Base 0.15",
-        "+0.15 1 verified claim(s) grounded in evidence",
+        "+0.15 5 verified claim(s) grounded in evidence",
         "+0.15 change or audit event found in plausible window before first failure",
-        "+0.15 1 competing hypothesis(es) refuted with evidence",
-        "-0.20 2 missing evidence item(s)",
-        "Final 0.40 (low)"
+        "+0.15 independent evidence kinds corroborate claims (config, csv_rows, git_commit, json_record, log_search_excerpt)",
+        "-0.30 4 missing evidence item(s)",
+        "Final 0.30 (low)"
       ],
       "evidence_ids": [],
-      "loop": 0
+      "loop": 1
     },
     {
       "step": "missing_evidence",
-      "detail": "2 missing evidence item(s)",
+      "detail": "4 missing evidence item(s)",
       "items": [
+        "No logs evidence found: Check load or validator output for column mismatch details",
         "No lineage evidence found: Identify the upstream producer feeding the failing loader",
-        "verified supporting quote for rejected claim(s)"
+        "verified supporting quote for rejected claim(s)",
+        "No audit or IAM log evidence found: check administrative, permission, or policy changes before the anomaly"
       ],
       "evidence_ids": [],
-      "loop": 0
+      "loop": 1
     }
   ],
   "audit_log": [
     {
       "seq": 1,
-      "timestamp": "2026-12-24T16:24:25.412510Z",
+      "timestamp": "2026-12-25T03:14:11.752602Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -111,7 +188,40 @@
     },
     {
       "seq": 2,
-      "timestamp": "2026-12-24T16:24:25.416731Z",
+      "timestamp": "2026-12-25T03:14:11.756748Z",
+      "verb": "search",
+      "source": "files",
+      "arguments": {
+        "query": "customer_id"
+      },
+      "outcome": "allowed",
+      "reason": "ok"
+    },
+    {
+      "seq": 3,
+      "timestamp": "2026-12-25T03:14:11.760248Z",
+      "verb": "search",
+      "source": "files",
+      "arguments": {
+        "query": "run_id"
+      },
+      "outcome": "allowed",
+      "reason": "ok"
+    },
+    {
+      "seq": 4,
+      "timestamp": "2026-12-25T03:14:11.763770Z",
+      "verb": "search",
+      "source": "files",
+      "arguments": {
+        "query": "load_852_fail"
+      },
+      "outcome": "allowed",
+      "reason": "ok"
+    },
+    {
+      "seq": 5,
+      "timestamp": "2026-12-25T03:14:11.767034Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -121,12 +231,44 @@
       "reason": "ok"
     },
     {
-      "seq": 3,
-      "timestamp": "2026-12-24T16:24:25.420090Z",
+      "seq": 6,
+      "timestamp": "2026-12-25T03:14:11.770297Z",
       "verb": "search",
       "source": "files",
       "arguments": {
         "query": "schemas/customers.json"
+      },
+      "outcome": "allowed",
+      "reason": "ok"
+    },
+    {
+      "seq": 7,
+      "timestamp": "2026-12-25T03:14:18.292846Z",
+      "verb": "list",
+      "source": "git",
+      "arguments": {
+        "path": "configs/retries.yaml",
+        "op": "log",
+        "flags": [
+          "-p"
+        ],
+        "limit": 50
+      },
+      "outcome": "allowed",
+      "reason": "ok"
+    },
+    {
+      "seq": 8,
+      "timestamp": "2026-12-25T03:14:18.320864Z",
+      "verb": "list",
+      "source": "git",
+      "arguments": {
+        "path": "schemas/customers.json",
+        "op": "log",
+        "flags": [
+          "-p"
+        ],
+        "limit": 50
       },
       "outcome": "allowed",
       "reason": "ok"
@@ -141,32 +283,48 @@
           "E-006"
         ],
         "quote": "\"Field customer_id not found in source file\""
-      }
-    ],
-    "removed_claims": [
+      },
       {
         "id": "C2",
+        "statement": "Commit 2e38c5ea25 changed configs/retries.yaml: removed -max_retries: 2 / added +max_retries: 3",
+        "evidence_ids": [
+          "E-009"
+        ],
+        "quote": "-max_retries: 2\n+max_retries: 3"
+      },
+      {
+        "id": "C3",
+        "statement": "Config/data evidence csv_rows (E-004): cust_id,region,segment",
+        "evidence_ids": [
+          "E-004"
+        ],
+        "quote": "cust_id,region,segment"
+      },
+      {
+        "id": "C4",
+        "statement": "Config evidence config (E-001): max_retries: 3",
+        "evidence_ids": [
+          "E-001"
+        ],
+        "quote": "max_retries: 3"
+      },
+      {
+        "id": "C5",
         "statement": "Symptom log_search_excerpt evidence (E-011): 3 \"message\": \"Field customer_id not found in source file\",",
         "evidence_ids": [
           "E-011"
         ],
         "quote": "3 \"message\": \"Field customer_id not found in source file\","
-      },
+      }
+    ],
+    "removed_claims": [
       {
-        "id": "C3",
-        "statement": "Corroborating git_commit evidence (E-010): +{\"required\": [\"customer_id\", \"region\"]}",
+        "id": "C6",
+        "statement": "Supporting json_record evidence (E-005): \"description\": \"BigQuery customers load job failed during nightly ingest\", \"name\": \"MON-852\", \"severity\": \"high\", \"time\": \"2026-12-18T07:20:00Z\" }",
         "evidence_ids": [
-          "E-010"
+          "E-005"
         ],
-        "quote": "+{\"required\": [\"customer_id\", \"region\"]}"
-      },
-      {
-        "id": "C4",
-        "statement": "Bridge log_search_excerpt evidence (E-012): 5 \"start\": \"2026-12-17T07:00:00Z\",",
-        "evidence_ids": [
-          "E-012"
-        ],
-        "quote": "5 \"start\": \"2026-12-17T07:00:00Z\","
+        "quote": "\"description\": \"BigQuery customers load job failed during nightly ingest\", \"name\": \"MON-852\", \"severity\": \"high\", \"time\": \"2026-12-18T07:20:00Z\" }"
       }
     ],
     "claim_checks": [
@@ -180,15 +338,46 @@
           "field",
           "source"
         ],
-        "quote_hit_count": 2
+        "quote_hit_count": 3
       },
       {
         "claim_id": "C2",
-        "passed": false,
+        "passed": true,
         "is_absence_claim": false,
-        "reasons": [
-          "root-cause claim does not cite evidence from supported hypothesis or cause component"
+        "reasons": [],
+        "shared_tokens": [
+          "-max_retries",
+          "max_retries"
         ],
+        "quote_hit_count": 1
+      },
+      {
+        "claim_id": "C3",
+        "passed": true,
+        "is_absence_claim": false,
+        "reasons": [],
+        "shared_tokens": [
+          "cust_id",
+          "region",
+          "segment"
+        ],
+        "quote_hit_count": 1
+      },
+      {
+        "claim_id": "C4",
+        "passed": true,
+        "is_absence_claim": false,
+        "reasons": [],
+        "shared_tokens": [
+          "max_retries"
+        ],
+        "quote_hit_count": 2
+      },
+      {
+        "claim_id": "C5",
+        "passed": true,
+        "is_absence_claim": false,
+        "reasons": [],
         "shared_tokens": [
           "customer_id",
           "field",
@@ -198,29 +387,21 @@
         "quote_hit_count": 1
       },
       {
-        "claim_id": "C3",
+        "claim_id": "C6",
         "passed": false,
         "is_absence_claim": false,
         "reasons": [
           "root-cause claim does not cite evidence from supported hypothesis or cause component"
         ],
         "shared_tokens": [
-          "customer_id",
-          "region",
-          "required"
-        ],
-        "quote_hit_count": 1
-      },
-      {
-        "claim_id": "C4",
-        "passed": false,
-        "is_absence_claim": false,
-        "reasons": [
-          "root-cause claim does not cite evidence from supported hypothesis or cause component"
-        ],
-        "shared_tokens": [
-          "2026-12-17t07:00:00z",
-          "start"
+          "2026-12-18t07:20:00z",
+          "bigquery",
+          "customers",
+          "description",
+          "ingest",
+          "mon-852",
+          "nightly",
+          "severity"
         ],
         "quote_hit_count": 1
       }

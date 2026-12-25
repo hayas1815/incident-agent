@@ -2,7 +2,7 @@
 provider: ollama
 model: "qwen3.5:4b"
 base_url: "http://127.0.0.1:11434"
-num_ctx: 8192
+num_ctx: 16384
 num_predict: 1024
 triage_context_token_budget: 5000
 seed: 0

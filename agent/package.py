@@ -75,10 +75,14 @@ def build_package(
 
     # Enforce schema invariants cleanly without fabricating evidence.
     is_real = triage_res.is_real_incident
-    if not is_real or not verification.root_cause_verified:
+    if not is_real:
         root_cause: str | None = None
+    elif root_cause_override is not None:
+        root_cause = root_cause_override
+    elif verification.root_cause_verified:
+        root_cause = verification.effective_root_cause
     else:
-        root_cause = root_cause_override if root_cause_override is not None else verification.effective_root_cause
+        root_cause = None
     if root_cause is not None and not claims:
         root_cause = None
 

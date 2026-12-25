@@ -115,7 +115,7 @@
       </div>
 
       <div class="label">Severity</div>
-      <div>high — The incident involves a critical data ingestion job failing due to credential invalidation. This directly impacts downstream data availability and likely violates SLAs for data freshness. The &#39;invalid_grant&#39; error indicates an explicit permission/capability loss rather than a general service outage.</div>
+      <div>high — The incident involves a critical data ingestion job failing due to an invalid grant caused by a disabled service account key. This is a direct access control failure (credential expiration/disabling) rather than a capacity or code issue. The downstream impact includes the saturation of retry...</div>
 
       <div class="label">First affected component</div>
       <div>
@@ -124,23 +124,22 @@
       </div>
 
       <div class="label">ROOT CAUSE</div>
-      <div><strong>Not determined</strong></div>
+      <div><strong>spark_ingest_driver (sa_keys.jsonl [bytes 0..323] [record 1]) root cause: DisableServiceAccountKey disabled/revoked key99; invalid_grant key disabled</strong></div>
 
       <div class="label">SYMPTOM</div>
-      <div>Spark ingest driver job failed with authentication error indicating the grant key was disabled.</div>
+      <div>spark_ingest_driver job failed with authentication error indicating the service account key was disabled</div>
 
       <div class="label">CONFIDENCE</div>
       <div>
-        <strong>low</strong>
-        (0.25) —
-        Base 0.15; Final 0.25 (low)
+        <strong>medium</strong>
+        (0.50) —
+        Base 0.15; Final 0.50 (medium)
       </div>
 
       <div class="label">What we could not verify</div>
       <div>
           <ul>
               <li>No config evidence found: Map the failing workload to its configured runtime identity</li>
-              <li>direct verified evidence establishing root cause</li>
           </ul>
       </div>
 
@@ -178,7 +177,7 @@
       spark_ingest_driver
       (verified)
         —
-          <a href="#ev-E-003" class="mono">E-003</a>,           <a href="#ev-E-005" class="mono">E-005</a>    </p>
+          <a href="#ev-E-003" class="mono">E-003</a>,           <a href="#ev-E-005" class="mono">E-005</a>,           <a href="#ev-E-007" class="mono">E-007</a>,           <a href="#ev-E-008" class="mono">E-008</a>,           <a href="#ev-E-009" class="mono">E-009</a>    </p>
       <p>Dependency graph: not available in evidence.</p>
   </details>
 
@@ -186,10 +185,10 @@
     <summary>Investigation activities</summary>
     <div class="summary-grid">
       <div class="label">Total tool calls</div>
-      <div class="mono">17</div>
+      <div class="mono">22</div>
       <div class="label">Tool calls by source</div>
       <div class="mono">
-            files=17      </div>
+            files=22      </div>
       <div class="label">Model calls</div>
       <div class="mono">2</div>
       <div class="label">Loops executed</div>
@@ -200,7 +199,7 @@
   </details>
 
   <details open>
-    <summary>Causal Chain &amp; Verified Claims (1 link(s), 2 claim(s))</summary>
+    <summary>Causal Chain &amp; Verified Claims (1 link(s), 6 claim(s))</summary>
     <h2>Causal Links</h2>
       <table>
         <thead>
@@ -214,7 +213,7 @@
               <td>
                   <a href="#ev-E-004" class="mono">E-004</a>              </td>
               <td>
-&#34;timestamp&#34;: &#34;2026-12-15 14:25:00&#34;              </td>
+&#34;methodName&#34;: &#34;DisableServiceAccountKey&#34;              </td>
             </tr>
         </tbody>
       </table>
@@ -227,17 +226,45 @@
         <tbody>
             <tr>
               <td class="mono">C1</td>
+              <td>A policy or role change removed required access for spark_ingest_driver (E-004): &#34;methodName&#34;: &#34;DisableServiceAccountKey&#34;</td>
+              <td>
+                  <a href="#ev-E-004" class="mono">E-004</a>              </td>
+              <td>&#34;methodName&#34;: &#34;DisableServiceAccountKey&#34;</td>
+            </tr>
+            <tr>
+              <td class="mono">C2</td>
               <td>Symptom log_chunk evidence (E-003): 2026-12-15T09:10:10Z ERROR spark_ingest_driver Authentication failed: invalid_grant key disabled</td>
               <td>
                   <a href="#ev-E-003" class="mono">E-003</a>              </td>
               <td>2026-12-15T09:10:10Z ERROR spark_ingest_driver Authentication failed: invalid_grant key disabled</td>
             </tr>
             <tr>
-              <td class="mono">C2</td>
-              <td>Corroborating json_record evidence (E-004): &#34;timestamp&#34;: &#34;2026-12-15 14:25:00&#34;</td>
+              <td class="mono">C3</td>
+              <td>Symptom json_record evidence (E-005): &#34;job_name&#34;: &#34;spark_ingest_driver&#34;, &#34;outcome&#34;: &#34;FAILED&#34;, &#34;started_at&#34;: &#34;2026-12-15T09:09:30Z&#34; } ] }</td>
               <td>
-                  <a href="#ev-E-004" class="mono">E-004</a>              </td>
-              <td>&#34;timestamp&#34;: &#34;2026-12-15 14:25:00&#34;</td>
+                  <a href="#ev-E-005" class="mono">E-005</a>              </td>
+              <td>&#34;job_name&#34;: &#34;spark_ingest_driver&#34;, &#34;outcome&#34;: &#34;FAILED&#34;, &#34;started_at&#34;: &#34;2026-12-15T09:09:30Z&#34; } ] }</td>
+            </tr>
+            <tr>
+              <td class="mono">C4</td>
+              <td>Symptom log_search_excerpt evidence (E-007): 1&gt; 2026-12-15T09:10:10Z ERROR spark_ingest_driver Authentication failed: invalid_grant key disabled</td>
+              <td>
+                  <a href="#ev-E-007" class="mono">E-007</a>              </td>
+              <td>1&gt; 2026-12-15T09:10:10Z ERROR spark_ingest_driver Authentication failed: invalid_grant key disabled</td>
+            </tr>
+            <tr>
+              <td class="mono">C5</td>
+              <td>Corroborating log_search_excerpt evidence (E-009): 14 &#34;outcome&#34;: &#34;FAILED&#34;,</td>
+              <td>
+                  <a href="#ev-E-009" class="mono">E-009</a>              </td>
+              <td>14 &#34;outcome&#34;: &#34;FAILED&#34;,</td>
+            </tr>
+            <tr>
+              <td class="mono">C6</td>
+              <td>Symptom log_search_excerpt evidence (E-010): 1 2026-12-15T09:10:10Z ERROR spark_ingest_driver Authentication failed: invalid_grant key disabled</td>
+              <td>
+                  <a href="#ev-E-010" class="mono">E-010</a>              </td>
+              <td>1 2026-12-15T09:10:10Z ERROR spark_ingest_driver Authentication failed: invalid_grant key disabled</td>
             </tr>
         </tbody>
       </table>
@@ -273,11 +300,11 @@
   </details>
 
   <details>
-    <summary>Timeline (3 event(s))</summary>
+    <summary>Timeline (2 event(s))</summary>
       <div class="warn">
         <strong>Ordering caveats:</strong>
         <ul>
-            <li>Mixed timezone basis (uncertainty reduced by manifest hint Asia/Kolkata): a single declared zone was applied to un-zoned evidence [&#39;E-004&#39;, &#39;E-006&#39;]; explicit-zone evidence: [&#39;E-003&#39;].</li>
+            <li>Mixed timezone basis (uncertainty reduced by manifest hint Asia/Kolkata): a single declared zone was applied to un-zoned evidence [&#39;E-004&#39;]; explicit-zone evidence: [&#39;E-003&#39;].</li>
         </ul>
       </div>
       <table>
@@ -290,12 +317,6 @@
               <td>json_record | component=projects/demo-proj/serviceAccounts/spark-ing@demo-proj.iam.gserviceaccount.com/keys/key99 | severity=NOTICE | actor=[MASKED:EMAIL#1] ...</td>
               <td>
                   <a href="#ev-E-004" class="mono">E-004</a>              </td>
-            </tr>
-            <tr>
-              <td class="mono">2026-12-15T08:55:00+00:00</td>
-              <td>log_search_excerpt: 1&gt; {&#34;protoPayload&#34;: {&#34;authenticationInfo&#34;: {&#34;principalEmail&#34;: &#34;[MASKED:EMAIL#1]&#34;}, &#34;methodName&#34;: &#34;DisableServiceAccountKey&#34;, &#34;resourceNam...</td>
-              <td>
-                  <a href="#ev-E-006" class="mono">E-006</a>              </td>
             </tr>
             <tr>
               <td class="mono">2026-12-15T09:10:10+00:00</td>
@@ -316,7 +337,7 @@
   </details>
 
   <details>
-    <summary>Evidence (6 item(s))</summary>
+    <summary>Evidence (13 item(s))</summary>
         <div class="ev-item" id="ev-E-001">
           <div>
             <strong class="mono">E-001</strong>
@@ -411,8 +432,107 @@
           </div>
           <div class="mono">
             ref: audit/sa_keys.jsonl [lines 1-1]
-            | time: 2026-12-15T08:55:00+00:00          </div>
+            | time: none          </div>
           <pre>1&gt; {&#34;protoPayload&#34;: {&#34;authenticationInfo&#34;: {&#34;principalEmail&#34;: &#34;[MASKED:EMAIL#1]&#34;}, &#34;methodName&#34;: &#34;DisableServiceAccountKey&#34;, &#34;resourceName&#34;: &#34;projects/demo-proj/serviceAccounts/spark-ing@demo-proj.iam.gserviceaccount.com/keys/key99&#34;}, &#34;severity&#34;: &#34;NOTICE&#34;, &#34;status&#34;: &#34;KEY_DISABLED&#34;, &#34;timestamp&#34;: &#34;2026-12-15 14:25:00&#34;}</pre>
+        </div>
+        <div class="ev-item" id="ev-E-007">
+          <div>
+            <strong class="mono">E-007</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_search_excerpt</span>
+          </div>
+          <div class="mono">
+            ref: logs/spark_driver.log [lines 1-2]
+            | time: none          </div>
+          <pre>1&gt; 2026-12-15T09:10:10Z ERROR spark_ingest_driver Authentication failed: invalid_grant key disabled
+2  2026-12-15T09:11:00Z WARN downstream_notifier Retry backoff window saturated</pre>
+        </div>
+        <div class="ev-item" id="ev-E-008">
+          <div>
+            <strong class="mono">E-008</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_search_excerpt</span>
+          </div>
+          <div class="mono">
+            ref: metadata/run_history.json [lines 4-8]
+            | time: none          </div>
+          <pre>4        &#34;finished_at&#34;: &#34;2026-12-15T08:10:00Z&#34;,
+5        &#34;id&#34;: &#34;spark_10&#34;,
+6&gt;       &#34;job_name&#34;: &#34;spark_ingest_driver&#34;,
+7        &#34;outcome&#34;: &#34;SUCCEEDED&#34;,
+8        &#34;started_at&#34;: &#34;2026-12-15T08:00:00Z&#34;</pre>
+        </div>
+        <div class="ev-item" id="ev-E-009">
+          <div>
+            <strong class="mono">E-009</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_search_excerpt</span>
+          </div>
+          <div class="mono">
+            ref: metadata/run_history.json [lines 11-15]
+            | time: none          </div>
+          <pre>11        &#34;finished_at&#34;: &#34;2026-12-15T09:10:15Z&#34;,
+12        &#34;id&#34;: &#34;spark_11&#34;,
+13&gt;       &#34;job_name&#34;: &#34;spark_ingest_driver&#34;,
+14        &#34;outcome&#34;: &#34;FAILED&#34;,
+15        &#34;started_at&#34;: &#34;2026-12-15T09:09:30Z&#34;</pre>
+        </div>
+        <div class="ev-item" id="ev-E-010">
+          <div>
+            <strong class="mono">E-010</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_search_excerpt</span>
+          </div>
+          <div class="mono">
+            ref: logs/spark_driver.log [lines 1-2]
+            | time: none          </div>
+          <pre>1  2026-12-15T09:10:10Z ERROR spark_ingest_driver Authentication failed: invalid_grant key disabled
+2&gt; 2026-12-15T09:11:00Z WARN downstream_notifier Retry backoff window saturated</pre>
+        </div>
+        <div class="ev-item" id="ev-E-011">
+          <div>
+            <strong class="mono">E-011</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_search_excerpt</span>
+          </div>
+          <div class="mono">
+            ref: metadata/run_history.json [lines 2-6]
+            | time: none          </div>
+          <pre>2    &#34;runs&#34;: [
+3      {
+4&gt;       &#34;finished_at&#34;: &#34;2026-12-15T08:10:00Z&#34;,
+5        &#34;id&#34;: &#34;spark_10&#34;,
+6        &#34;job_name&#34;: &#34;spark_ingest_driver&#34;,</pre>
+        </div>
+        <div class="ev-item" id="ev-E-012">
+          <div>
+            <strong class="mono">E-012</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_search_excerpt</span>
+          </div>
+          <div class="mono">
+            ref: metadata/run_history.json [lines 9-13]
+            | time: none          </div>
+          <pre>9      },
+10      {
+11&gt;       &#34;finished_at&#34;: &#34;2026-12-15T09:10:15Z&#34;,
+12        &#34;id&#34;: &#34;spark_11&#34;,
+13        &#34;job_name&#34;: &#34;spark_ingest_driver&#34;,</pre>
+        </div>
+        <div class="ev-item" id="ev-E-013">
+          <div>
+            <strong class="mono">E-013</strong>
+            <span class="tag">files</span>
+            <span class="tag">log_search_excerpt</span>
+          </div>
+          <div class="mono">
+            ref: metadata/run_history.json [lines 3-7]
+            | time: none          </div>
+          <pre>3      {
+4        &#34;finished_at&#34;: &#34;2026-12-15T08:10:00Z&#34;,
+5&gt;       &#34;id&#34;: &#34;spark_10&#34;,
+6        &#34;job_name&#34;: &#34;spark_ingest_driver&#34;,
+7        &#34;outcome&#34;: &#34;SUCCEEDED&#34;,</pre>
         </div>
   </details>
 
@@ -420,13 +540,13 @@
     <summary>Confidence Rubric</summary>
     <ul>
         <li>Base 0.15</li>
-        <li>+0.15 2 verified claim(s) grounded in evidence</li>
+        <li>+0.15 6 verified claim(s) grounded in evidence</li>
+        <li>+0.15 change or audit event found in plausible window before first failure</li>
         <li>+0.15 cause evidence precedes symptom evidence with non-overlapping spans</li>
-        <li>+0.15 independent evidence kinds corroborate claims (json_record, log_chunk)</li>
+        <li>+0.15 independent evidence kinds corroborate claims (json_record, log_chunk, log_search_excerpt)</li>
         <li>-0.15 1 ordering or timezone risk(s) in root-cause chain</li>
-        <li>-0.20 2 missing evidence item(s)</li>
-        <li>capped at low: no verified root-cause claim</li>
-        <li>Final 0.25 (low)</li>
+        <li>-0.10 1 missing evidence item(s)</li>
+        <li>Final 0.50 (medium)</li>
     </ul>
   </details>
 
@@ -460,17 +580,17 @@
       <div class="label">Model version / digest</div>
       <div class="mono">qwen3.5:4b@7f3251fa6878a78a</div>
       <div class="label">Tokens (in / out)</div>
-      <div class="mono">5777 / 455</div>
+      <div class="mono">6318 / 486</div>
       <div class="label">Tool calls (total)</div>
-      <div class="mono">17</div>
+      <div class="mono">22</div>
       <div class="label">Intake broker calls</div>
       <div class="mono">16</div>
       <div class="label">Investigation broker calls</div>
-      <div class="mono">1</div>
+      <div class="mono">6</div>
       <div class="label">Model calls</div>
       <div class="mono">2</div>
       <div class="label">Wall clock (s)</div>
-      <div class="mono">97.930</div>
+      <div class="mono">30.111</div>
       <div class="label">Seed</div>
       <div class="mono">0</div>
       <div class="label">Prompt hashes</div>

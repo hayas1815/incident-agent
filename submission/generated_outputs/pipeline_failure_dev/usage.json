@@ -9,32 +9,32 @@
   "seed": 0,
   "config": {
     "provider": "ollama",
-    "num_ctx": 8192,
+    "num_ctx": 16384,
     "temperature": 0.0,
     "triage_context_token_budget": 5000,
     "wall_clock_budget_seconds": 900.0,
     "stage_times_seconds": {
-      "intake": 0.0295,
-      "graph_timeline": 0.0005,
-      "triage": 14.6083,
-      "investigate": 12.7868,
-      "diagnose": 8.379,
-      "total": 35.8142
+      "intake": 0.0315,
+      "graph_timeline": 0.0006,
+      "triage": 16.1316,
+      "investigate": 14.8737,
+      "diagnose": 12.3806,
+      "total": 43.4291
     },
     "hardware": "Apple M4, 16 GB unified memory, macOS 27.3.1",
     "peak_model_memory": "not measured",
     "egress_enabled": false,
     "allowed_hosts": [],
     "tool_calls_by_source": {
-      "files": 26,
-      "git": 3
+      "files": 30,
+      "git": 1
     },
     "intake_broker_calls": 25,
-    "investigation_broker_calls": 4,
-    "model_calls": 4
+    "investigation_broker_calls": 6,
+    "model_calls": 2
   },
-  "input_tokens": 9479,
-  "output_tokens": 756,
-  "tool_calls": 29,
-  "wall_clock_seconds": 35.8142
+  "input_tokens": 7141,
+  "output_tokens": 641,
+  "tool_calls": 31,
+  "wall_clock_seconds": 43.4291
 }

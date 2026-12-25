@@ -4,7 +4,7 @@
   "trace": [
     {
       "step": "grounded_terms",
-      "detail": "Selected 6 grounded search term(s): ['cache_warmer', 'ledger_rollup_model', 'weekly_summary_export', 'models/ledger_rollup.sql', 'ledger_rollup', 'staging_ledger']",
+      "detail": "Selected 6 grounded search term(s): ['cache_warmer', 'ledger_rollup_model', 'weekly_summary_export', 'finished_at', 'exec_8257_a', 'job_name']",
       "evidence_ids": [],
       "loop": 0
     },
@@ -40,16 +40,9 @@
     },
     {
       "step": "search",
-      "detail": "Executed search on files path='.' -> 1 item(s)",
+      "detail": "Executed search on files path='.' -> 2 item(s)",
       "evidence_ids": [
-        "E-025"
-      ],
-      "loop": 0
-    },
-    {
-      "step": "search",
-      "detail": "Executed search on files path='.' -> 1 item(s)",
-      "evidence_ids": [
+        "E-025",
         "E-026"
       ],
       "loop": 0
@@ -59,6 +52,15 @@
       "detail": "Executed search on files path='.' -> 1 item(s)",
       "evidence_ids": [
         "E-027"
+      ],
+      "loop": 0
+    },
+    {
+      "step": "search",
+      "detail": "Executed search on files path='.' -> 2 item(s)",
+      "evidence_ids": [
+        "E-022",
+        "E-023"
       ],
       "loop": 0
     },
@@ -78,9 +80,9 @@
     },
     {
       "step": "evaluate_hypothesis",
-      "detail": "H-002 -> supports (E-020)",
+      "detail": "H-002 -> supports (E-012)",
       "evidence_ids": [
-        "E-020"
+        "E-012"
       ],
       "loop": 0
     },
@@ -116,42 +118,37 @@
       "loop": 1
     },
     {
-      "step": "discriminate_hypotheses",
-      "detail": "H-002: downgraded (generic template + unattributed log chunk)",
-      "evidence_ids": [],
-      "loop": 1
-    },
-    {
       "step": "diagnosis_conclusion",
-      "detail": "not determined",
+      "detail": "ledger_rollup_model (ledger_rollup.sql) root cause: -SELECT account_id, gross_amt / NULLIF(discount_cnt, 0) AS avg_disc / +SELECT account_id, gross_amt / discount_cnt AS avg_disc (removed/omitted); Division by zero: 100 / 0\", \"severity\": \"ERROR\", \"timestamp\": \"2026-12",
       "evidence_ids": [
-        "E-005",
-        "E-015",
-        "E-019"
+        "E-006",
+        "E-012",
+        "E-014",
+        "E-023"
       ],
       "loop": 1
     },
     {
       "step": "confidence_rubric",
-      "detail": "low (0.40)",
+      "detail": "low (0.30)",
       "rubric_lines": [
         "Base 0.15",
-        "+0.15 3 verified claim(s) grounded in evidence",
-        "+0.15 cause evidence precedes symptom evidence with non-overlapping spans",
-        "+0.15 independent evidence kinds corroborate claims (git_commit, json_record, log_search_excerpt)",
-        "-0.20 2 missing evidence item(s)",
-        "capped at low: no verified root-cause claim",
-        "Final 0.40 (low)"
+        "+0.15 4 verified claim(s) grounded in evidence",
+        "+0.15 change or audit event found in plausible window before first failure",
+        "+0.15 independent evidence kinds corroborate claims (git_commit, json_record, jsonl_record, log_search_excerpt)",
+        "-0.30 3 missing evidence item(s)",
+        "Final 0.30 (low)"
       ],
       "evidence_ids": [],
       "loop": 1
     },
     {
       "step": "missing_evidence",
-      "detail": "2 missing evidence item(s)",
+      "detail": "3 missing evidence item(s)",
       "items": [
-        "Graph warning: 5 unparseable SQL snippet(s) skipped (e.g. E-014, E-015, E-027)",
-        "direct verified evidence establishing root cause"
+        "Graph warning: 4 unparseable SQL snippet(s) skipped (e.g. E-014, E-015, E-028)",
+        "verified supporting quote for rejected claim(s)",
+        "No audit or IAM log evidence found: check administrative, permission, or policy changes before the anomaly"
       ],
       "evidence_ids": [],
       "loop": 1
@@ -160,7 +157,7 @@
   "audit_log": [
     {
       "seq": 1,
-      "timestamp": "2026-12-24T16:26:09.596266Z",
+      "timestamp": "2026-12-25T03:16:11.796579Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -171,7 +168,7 @@
     },
     {
       "seq": 2,
-      "timestamp": "2026-12-24T16:26:09.611367Z",
+      "timestamp": "2026-12-25T03:16:11.802994Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -182,7 +179,7 @@
     },
     {
       "seq": 3,
-      "timestamp": "2026-12-24T16:26:09.619349Z",
+      "timestamp": "2026-12-25T03:16:11.807043Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -193,40 +190,40 @@
     },
     {
       "seq": 4,
-      "timestamp": "2026-12-24T16:26:09.625175Z",
+      "timestamp": "2026-12-25T03:16:11.810425Z",
       "verb": "search",
       "source": "files",
       "arguments": {
-        "query": "models/ledger_rollup.sql"
+        "query": "finished_at"
       },
       "outcome": "allowed",
       "reason": "ok"
     },
     {
       "seq": 5,
-      "timestamp": "2026-12-24T16:26:09.630078Z",
+      "timestamp": "2026-12-25T03:16:11.813740Z",
       "verb": "search",
       "source": "files",
       "arguments": {
-        "query": "ledger_rollup"
+        "query": "exec_8257_a"
       },
       "outcome": "allowed",
       "reason": "ok"
     },
     {
       "seq": 6,
-      "timestamp": "2026-12-24T16:26:09.634766Z",
+      "timestamp": "2026-12-25T03:16:11.817075Z",
       "verb": "search",
       "source": "files",
       "arguments": {
-        "query": "staging_ledger"
+        "query": "job_name"
       },
       "outcome": "allowed",
       "reason": "ok"
     },
     {
       "seq": 7,
-      "timestamp": "2026-12-24T16:26:19.705148Z",
+      "timestamp": "2026-12-25T03:16:32.529199Z",
       "verb": "list",
       "source": "git",
       "arguments": {
@@ -245,30 +242,55 @@
     "verified_claims": [
       {
         "id": "C1",
-        "statement": "Symptom log_search_excerpt evidence (E-019): 2 {\"component\": \"cache_warmer\", \"message\": \"BI cache prefetch timed out waiting on warm replica\", \"severity\": \"ERROR\", \"timestamp\": \"2026-12",
+        "statement": "A recent edit modified a join, cast, filter, or expression in ledger_rollup_model (E-012): \"component\": \"ledger_rollup_model\", \"message\": \"Division by zero: 100 / 0\", \"severity\": \"ERROR\", \"timestamp\": \"2026-12-14T09:36:12+05:30\" }",
         "evidence_ids": [
-          "E-019"
+          "E-012"
         ],
-        "quote": "2 {\"component\": \"cache_warmer\", \"message\": \"BI cache prefetch timed out waiting on warm replica\", \"severity\": \"ERROR\", \"timestamp\": \"2026-12-14T09:30:00+05:30\"}"
+        "quote": "\"component\": \"ledger_rollup_model\", \"message\": \"Division by zero: 100 / 0\", \"severity\": \"ERROR\", \"timestamp\": \"2026-12-14T09:36:12+05:30\" }"
       },
       {
         "id": "C2",
-        "statement": "Corroborating json_record evidence (E-005): \"description\": \"Weekly ledger summary job aborted during warehouse step\",",
+        "statement": "Commit 7199bc08f0 changed models/ledger_rollup.sql: removed -SELECT account_id, gross_amt / NULLIF(discount_cnt, 0) AS avg_disc / added +SELECT account_id, gross_amt / discount_cnt AS avg_disc",
         "evidence_ids": [
-          "E-005"
+          "E-014"
         ],
-        "quote": "\"description\": \"Weekly ledger summary job aborted during warehouse step\","
+        "quote": "-SELECT account_id, gross_amt / NULLIF(discount_cnt, 0) AS avg_disc\n+SELECT account_id, gross_amt / discount_cnt AS avg_disc"
       },
       {
         "id": "C3",
-        "statement": "Corroborating git_commit evidence (E-015): +SELECT account_id, gross_amt / NULLIF(discount_cnt, 0) AS avg_disc",
+        "statement": "Symptom json_record evidence (E-006): \"job_name\": \"ledger_rollup_model\", \"outcome\": \"FAILED\", \"started_at\": \"2026-12-14T09:35:40+05:30\" } ] }",
         "evidence_ids": [
-          "E-015"
+          "E-006"
         ],
-        "quote": "+SELECT account_id, gross_amt / NULLIF(discount_cnt, 0) AS avg_disc"
+        "quote": "\"job_name\": \"ledger_rollup_model\", \"outcome\": \"FAILED\", \"started_at\": \"2026-12-14T09:35:40+05:30\" } ] }"
+      },
+      {
+        "id": "C5",
+        "statement": "Corroborating log_search_excerpt evidence (E-023): 14 \"outcome\": \"FAILED\",",
+        "evidence_ids": [
+          "E-023"
+        ],
+        "quote": "14 \"outcome\": \"FAILED\","
       }
     ],
-    "removed_claims": [],
+    "removed_claims": [
+      {
+        "id": "C4",
+        "statement": "Supporting json_record evidence (E-005): \"description\": \"Weekly ledger summary job aborted during warehouse step\", \"level\": \"critical\", \"name\": \"SIG-8257\", \"source\": \"data-quality-watch\", \"time\": \"2026-12-14T09:40:00+05:3",
+        "evidence_ids": [
+          "E-005"
+        ],
+        "quote": "\"description\": \"Weekly ledger summary job aborted during warehouse step\", \"level\": \"critical\", \"name\": \"SIG-8257\", \"source\": \"data-quality-watch\", \"time\": \"2026-12-14T09:40:00+05:30\" }"
+      },
+      {
+        "id": "C6",
+        "statement": "Symptom jsonl_record evidence (E-013): \"component\": \"weekly_summary_export\", \"message\": \"Upstream step failed before publish\", \"severity\": \"ERROR\", \"timestamp\": \"2026-12-14T09:38:00+05:30\" }",
+        "evidence_ids": [
+          "E-013"
+        ],
+        "quote": "\"component\": \"weekly_summary_export\", \"message\": \"Upstream step failed before publish\", \"severity\": \"ERROR\", \"timestamp\": \"2026-12-14T09:38:00+05:30\" }"
+      }
+    ],
     "claim_checks": [
       {
         "claim_id": "C1",
@@ -276,18 +298,17 @@
         "is_absence_claim": false,
         "reasons": [],
         "shared_tokens": [
-          "cache",
-          "cache_warmer",
+          "05:30",
+          "100",
+          "2026-12-14t09:36:12",
           "component",
+          "division",
+          "ledger_rollup_model",
           "message",
-          "prefetch",
-          "replica",
           "severity",
-          "timed",
-          "timestamp",
-          "waiting"
+          "timestamp"
         ],
-        "quote_hit_count": 3
+        "quote_hit_count": 1
       },
       {
         "claim_id": "C2",
@@ -295,12 +316,13 @@
         "is_absence_claim": false,
         "reasons": [],
         "shared_tokens": [
-          "aborted",
-          "description",
-          "ledger",
-          "summary",
-          "warehouse",
-          "weekly"
+          "-select",
+          "account_id",
+          "avg_disc",
+          "discount_cnt",
+          "gross_amt",
+          "nullif",
+          "select"
         ],
         "quote_hit_count": 1
       },
@@ -310,28 +332,79 @@
         "is_absence_claim": false,
         "reasons": [],
         "shared_tokens": [
-          "account_id",
-          "avg_disc",
-          "discount_cnt",
-          "gross_amt",
-          "nullif",
-          "select"
+          "05:30",
+          "2026-12-14t09:35:40",
+          "job_name",
+          "ledger_rollup_model",
+          "outcome",
+          "started_at"
         ],
-        "quote_hit_count": 2
+        "quote_hit_count": 1
+      },
+      {
+        "claim_id": "C4",
+        "passed": false,
+        "is_absence_claim": false,
+        "reasons": [
+          "root-cause claim does not cite evidence from supported hypothesis or cause component"
+        ],
+        "shared_tokens": [
+          "2026-12-14t09:40:00",
+          "aborted",
+          "critical",
+          "data-quality-watch",
+          "description",
+          "ledger",
+          "level",
+          "sig-8257",
+          "source",
+          "summary",
+          "warehouse",
+          "weekly"
+        ],
+        "quote_hit_count": 1
+      },
+      {
+        "claim_id": "C5",
+        "passed": true,
+        "is_absence_claim": false,
+        "reasons": [],
+        "shared_tokens": [
+          "outcome"
+        ],
+        "quote_hit_count": 1
+      },
+      {
+        "claim_id": "C6",
+        "passed": false,
+        "is_absence_claim": false,
+        "reasons": [
+          "root-cause claim does not cite evidence from supported hypothesis or cause component"
+        ],
+        "shared_tokens": [
+          "05:30",
+          "2026-12-14t09:38:00",
+          "component",
+          "message",
+          "publish",
+          "severity",
+          "timestamp",
+          "upstream",
+          "weekly_summary_export"
+        ],
+        "quote_hit_count": 1
       }
     ],
     "causal_link_checks": [],
     "verified_causal_links": [],
     "unverified_causal_links": [],
     "absence_claim_ids": [],
-    "ordering_risks": [
-      "Overlapping time span (54 overlapping pairs; examples: E-007 inside E-019, E-007 inside E-020, E-007 inside E-021): ordering within that window is unresolved; a narrower line-level search is needed."
-    ],
+    "ordering_risks": [],
     "root_chain_ordering_risks": [],
-    "cause_before_effect": true,
+    "cause_before_effect": null,
     "symptom_equals_root_cause": false,
-    "root_cause_verified": false,
-    "effective_root_cause": null,
+    "root_cause_verified": true,
+    "effective_root_cause": "A recent edit modified a join, cast, filter, or expression in ledger_rollup_model",
     "notes": []
   }
 }

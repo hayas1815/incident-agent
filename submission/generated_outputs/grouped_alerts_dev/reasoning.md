@@ -4,7 +4,7 @@
 - **Failure domain**: `infrastructure_or_configuration_change`
 - **Severity**: `high`
 - **First affected component**: `svc_checkout`
-- **Confidence**: `low` (0.20)
+- **Confidence**: `low` (0.25)
 - **Approval gate**: `PENDING`
 
 ## Initial abnormal signal
@@ -22,28 +22,35 @@
 - **Tool calls**: 47 (files=45, git=2)
 - **Model calls**: 10
 - **Loops**: 1
-- **Hypotheses**: 5 open / 0 closed (total 5)
+- **Hypotheses**: 4 open / 1 closed (total 5)
 
 ## Diagnosis
-- **Symptom**: Checkout API connection pool exhausted causing p99 latency breach; billing, reporting, and sync services experiencing timeouts and failures due to shared resource exhaustion.
-- **Root cause**: None (not verified)
-- **Summary**: A configuration change reduced the shared connection pool limit from 40 to 6, triggering cascading service failures across checkout, billing, reporting, and sync components.
-- **Confidence rationale**: Base 0.15; +0.15 1 verified claim(s) grounded in evidence; +0.15 change or audit event found in plausible window before first failure; -0.15 1 ordering or timezone risk(s) in root-cause chain; -0.10 1 missing evidence item(s); capped at low: no verified root-cause claim; Final 0.20 (low)
+- **Symptom**: Multiple services (checkout, billing, reporting, sync) experienced connection pool exhaustion and request timeouts following a configuration change.
+- **Root cause**: svc_checkout (shared_pool.yaml) root cause: -max_connections: 40 / +max_connections: 6 (removed/omitted) (reduced/lowered limit); connection pool exhausted
+- **Summary**: A recent commit reduced the shared connection pool limit from 40 to 6, causing downstream services to exhaust available connections and fail requests.
+- **Confidence rationale**: Base 0.15; +0.15 5 verified claim(s) grounded in evidence; +0.15 change or audit event found in plausible window before first failure; +0.15 independent evidence kinds corroborate claims (config, git_commit, json_record, log_chunk); -0.15 1 ordering or timezone risk(s) in root-cause chain; -0.20 2 missing evidence item(s); Final 0.25 (low)
 
 ## Verified Claims
-- **C1** (E-004): Symptom log_chunk evidence (E-004): 2026-12-18T15:15:00Z ERROR svc_checkout Checkout API connection pool exhausted | quote: "2026-12-18T15:15:00Z ERROR svc_checkout Checkout API connection pool exhausted"
+- **C1** (E-009): A recent environment flag or endpoint change misrouted svc_billing (E-009): "summary": "Billing worker requests timing out" | quote: ""summary": "Billing worker requests timing out""
+- **C2** (E-014): Commit 104a693144 changed configs/shared_pool.yaml: removed -max_connections: 40 / added +max_connections: 6 | quote: "-max_connections: 40
++max_connections: 6"
+- **C3** (E-002): Config/data evidence config (E-002): max_connections: 6 | quote: "max_connections: 6"
+- **C4** (E-004): Symptom log_chunk evidence (E-004): 2026-12-18T15:15:00Z ERROR svc_checkout Checkout API connection pool exhausted | quote: "2026-12-18T15:15:00Z ERROR svc_checkout Checkout API connection pool exhausted"
+- **C5** (E-011): Supporting json_record evidence (E-011): "summary": "Checkout API p99 latency breached SLO", | quote: ""summary": "Checkout API p99 latency breached SLO","
 
 ## Missing Evidence
-- direct verified evidence establishing root cause
+- verified supporting quote for rejected claim(s)
+- No audit or IAM log evidence found: check administrative, permission, or policy changes before the anomaly
 
 ## Verification Notes
+- Removed claim `C6`
 - Ordering risk: cause and symptom evidence time spans overlap; ordering is unresolved
 
 ## Stage Timing (seconds)
-- intake: 0.064s
+- intake: 0.034s
 - graph_timeline: 0.001s
-- triage: 14.279s
-- investigate: 116.019s
-- diagnose: 15.602s
-- total: 145.987s
+- triage: 10.917s
+- investigate: 31.345s
+- diagnose: 10.371s
+- total: 52.680s
 - Investigation status: COMPLETE (max widening iterations (1) reached)
