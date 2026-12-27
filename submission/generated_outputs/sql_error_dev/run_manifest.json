@@ -9,16 +9,14 @@
     "determinism_note": "Determinism relies on temperature 0, replay, and verification, not on provider seed support.",
     "llm_version": "0.1.0",
     "model_id": "qwen3.5:4b",
-    "model_version": "qwen3.5:4b@7f3251fa6878a78a",
+    "model_version": "qwen3.5:4b",
     "prompt_hashes": [
       "edb02b0083eb21c9f041ba207bd134a4eb8b0b381199eda025a47a833824b17b",
       "85b117d53bbb8386f8a352a27efebdac36e13379f122f1735e7c51b85d146187",
       "eaa7e131cb9615936a5f962a52e6e315242d305d4298a11c74823a540c66fc03"
     ],
     "seed": 0,
-    "temperature": 0,
-    "think": false,
-    "token_calibration_ratio": 0.9367
+    "temperature": 0
   },
   "replay_conditions": {
     "bundle_evidence_sha256": "b36dec0c6bc5fa151e5125fa7a26c725ea72059687c55284fb7158a625b50b23",

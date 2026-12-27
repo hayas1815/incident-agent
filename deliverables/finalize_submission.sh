@@ -8,6 +8,7 @@ for required in \
   "$ROOT/deliverables/Team_EiGen_Presentation.pptx" \
   "$ROOT/deliverables/Team_EiGen_Presentation.pdf" \
   "$ROOT/deliverables/Team_EiGen_Demo.mp4" \
+  "$ROOT/deliverables/Team_EiGen_Final_Demo.mp4" \
   "$ROOT/docs/Technical_Design_Document.pdf" \
   "$ROOT/deliverables/SOURCE_CODE.md" \
   "$ROOT/deliverables/SUBMISSION_CHECKLIST.md" \
@@ -23,6 +24,7 @@ mkdir -p "$SUB/docs" "$SUB/demo"
 cp "$ROOT/deliverables/Team_EiGen_Presentation.pptx" "$SUB/docs/Team_EiGen_Presentation.pptx"
 cp "$ROOT/deliverables/Team_EiGen_Presentation.pdf" "$SUB/docs/Team_EiGen_Presentation.pdf"
 cp "$ROOT/deliverables/Team_EiGen_Demo.mp4" "$SUB/demo/Team_EiGen_Demo.mp4"
+cp "$ROOT/deliverables/Team_EiGen_Final_Demo.mp4" "$SUB/demo/Team_EiGen_Final_Demo.mp4"
 cp "$ROOT/docs/Technical_Design_Document.pdf" "$SUB/docs/Technical_Design_Document.pdf"
 cp "$ROOT/deliverables/SOURCE_CODE.md" "$SUB/SOURCE_CODE.md"
 cp "$ROOT/deliverables/SUBMISSION_CHECKLIST.md" "$SUB/SUBMISSION_CHECKLIST.md"

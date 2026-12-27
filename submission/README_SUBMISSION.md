@@ -9,7 +9,7 @@
 | Presentation (PDF + PPTX) | `docs/Team_EiGen_Presentation.pdf`, `docs/Team_EiGen_Presentation.pptx` |
 | Source code (public GitHub + archive) | `SOURCE_CODE.md`, `incident-agent-source.zip` |
 | README | `docs/README.md` |
-| Demonstration video | `demo/Team_EiGen_Demo.mp4` |
+| Demonstration videos | `demo/Team_EiGen_Final_Demo.mp4` (primary Pass 3); `demo/Team_EiGen_Demo.mp4` (preserved Round 2) |
 | Sample incident inputs (13 bundles, no expected answers) | `sample_incidents.zip` |
 | Generated outputs (JSON, HTML, trace, usage, reasoning) | `generated_outputs/<scenario>/` |
 | Technical design document (3 pages) | `docs/Technical_Design_Document.pdf`, `docs/DESIGN_DOC.md` |

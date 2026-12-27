@@ -164,7 +164,7 @@ class Handler(BaseHTTPRequestHandler):
     def _allowed_origins(self) -> set[str]:
         return {f"http://{host}" for host in self._allowed_hosts()}
 
-    def _host_and_origin_ok(self) -> tuple[bool, str]:
+    def _host_and_origin_ok(self, *, require_origin: bool = True) -> tuple[bool, str]:
         host = (self.headers.get("Host") or "").strip().lower()
         if not host or host not in self._allowed_hosts():
             return False, "invalid Host header"
@@ -180,6 +180,11 @@ class Handler(BaseHTTPRequestHandler):
             if ref_origin in self._allowed_origins():
                 return True, ""
             return False, "cross-origin referrer rejected"
+        if not require_origin:
+            # Top-level browser navigation is a read-only GET with no
+            # Origin/Referer; the Host allowlist protects it. State-changing
+            # POSTs still require same-origin Origin/Referer and a CSRF token.
+            return True, ""
         return False, "missing same-origin Origin/Referer header"
 
     def end_headers(self) -> None:
@@ -207,7 +212,7 @@ class Handler(BaseHTTPRequestHandler):
         if parsed.path != "/":
             self.send_error(404)
             return
-        ok, reason = self._host_and_origin_ok()
+        ok, reason = self._host_and_origin_ok(require_origin=False)
         if not ok:
             body = f"<h1>Request rejected</h1><p>{_escape(reason)}</p>".encode("utf-8")
             self._respond(403, body, "text/html; charset=utf-8")

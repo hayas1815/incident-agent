@@ -238,7 +238,7 @@
   "audit_log": [
     {
       "seq": 1,
-      "timestamp": "2026-12-27T11:41:51.218198Z",
+      "timestamp": "2026-12-27T14:46:23.711920Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -249,7 +249,7 @@
     },
     {
       "seq": 2,
-      "timestamp": "2026-12-27T11:41:51.230662Z",
+      "timestamp": "2026-12-27T14:46:23.719019Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -260,7 +260,7 @@
     },
     {
       "seq": 3,
-      "timestamp": "2026-12-27T11:41:51.237408Z",
+      "timestamp": "2026-12-27T14:46:23.723318Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -271,7 +271,7 @@
     },
     {
       "seq": 4,
-      "timestamp": "2026-12-27T11:41:51.243279Z",
+      "timestamp": "2026-12-27T14:46:23.727495Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -282,7 +282,7 @@
     },
     {
       "seq": 5,
-      "timestamp": "2026-12-27T11:41:51.248617Z",
+      "timestamp": "2026-12-27T14:46:23.731459Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -293,7 +293,7 @@
     },
     {
       "seq": 6,
-      "timestamp": "2026-12-27T11:41:51.253984Z",
+      "timestamp": "2026-12-27T14:46:23.736100Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -304,7 +304,7 @@
     },
     {
       "seq": 7,
-      "timestamp": "2026-12-27T11:42:39.288357Z",
+      "timestamp": "2026-12-27T14:46:40.218899Z",
       "verb": "list",
       "source": "git",
       "arguments": {
@@ -320,7 +320,7 @@
     },
     {
       "seq": 8,
-      "timestamp": "2026-12-27T11:42:39.321034Z",
+      "timestamp": "2026-12-27T14:46:40.245302Z",
       "verb": "list",
       "source": "git",
       "arguments": {
@@ -336,7 +336,7 @@
     },
     {
       "seq": 9,
-      "timestamp": "2026-12-27T11:42:39.327854Z",
+      "timestamp": "2026-12-27T14:46:40.253924Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -374,7 +374,7 @@
       },
       {
         "id": "C5",
-        "statement": "Symptom json_record evidence (E-007): \"component\": \"stg_orders_sql\", \"errorResult\": { \"message\": \"No matching signature for operator = for argument types: INT64, STRING\", \"reason\": \"invalidQuery\" }, \"job_id\": \"bqjob_r6",
+        "statement": "Supporting json_record evidence (E-007): \"component\": \"stg_orders_sql\", \"errorResult\": { \"message\": \"No matching signature for operator = for argument types: INT64, STRING\", \"reason\": \"invalidQuery\" }, \"job_id\": \"bqjob_r6",
         "evidence_ids": [
           "E-007"
         ],

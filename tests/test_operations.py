@@ -425,7 +425,11 @@ def test_ui_security_headers_csrf_host_origin_and_oversized_forms(ui_server_hand
         port, "GET", "/", headers={"Origin": "http://attacker.example"}
     )
     assert bad_origin == 403
-    missing_origin, _, _ = _request(port, "GET", "/")
+    # Direct browser navigation sends no Origin/Referer and must load the
+    # read-only review page; state-changing POSTs remain strictly checked.
+    top_level_get, _, _ = _request(port, "GET", "/")
+    assert top_level_get == 200
+    missing_origin, _, _ = _request(port, "POST", "/review")
     assert missing_origin == 403
 
     form = urlencode(

@@ -179,6 +179,6 @@
     "verified": true
   },
   "package_id": "sql_error_dev",
-  "package_sha256": "5adf7489ba5580e0e289c98740710769076714692c7fd836351d9234e243f728",
-  "run_manifest_sha256": "8080599dac1deca0df7870723e762f62297e549719f9f465f308dfb8abc2f258"
+  "package_sha256": "04f32a5b24271494625d6cd91420d3b991283dd17b0f3e134a7ae2048ac5c590",
+  "run_manifest_sha256": "e0a157641eac7bc0ee8c300dedd78d44f859eb5e86b9c9bb86c7ea78d771cd5b"
 }

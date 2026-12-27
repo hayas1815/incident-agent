@@ -7,7 +7,8 @@ Deadline: 29 Dec 2026, 11:59 PM IST. Submit before 11:50 PM.
 - [x] `docs/Team_EiGen_Presentation.pdf` + `.pptx` — 14-slide presentation covering Q66 sections 1–12 and implemented Level 1 + Level 2
 - [x] `SOURCE_CODE.md` + `incident-agent-source.zip` — public repo link and archive
 - [x] `docs/README.md` — repository README (Q71 headings) updated for Level 1 + Level 2
-- [x] `demo/Team_EiGen_Demo.mp4` — narrated demonstration of the live Level 1 + Level 2 workflow
+- [x] `demo/Team_EiGen_Final_Demo.mp4` — primary Pass 3 narrated 1920×1080 demonstration
+- [x] `demo/Team_EiGen_Demo.mp4` — preserved Round 2 demo
 - [x] `sample_incidents.zip` — 13 incident bundles (no expected answers, no `.env`, no real credentials; synthetic prompt-injection fixtures are clearly fake test data)
 - [x] `generated_outputs/` — package.json/html, trace.json, usage.json, reasoning.md per scenario
 - [x] `docs/DESIGN_DOC.md` + `docs/Technical_Design_Document.pdf` — 3-page design document (≤4 pages)

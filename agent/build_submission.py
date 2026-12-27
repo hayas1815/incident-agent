@@ -30,8 +30,8 @@ def build_submission(
     out_dir: Path = Path("submission"),
 ) -> Path:
     """Assemble ``submission/`` with sample_incidents.zip, generated_outputs/, and docs/."""
-    if out_dir.exists():
-        shutil.rmtree(out_dir)
+    # Rebuild generated content in place without deleting tracked hand-authored
+    # submission documents (for example, compliance/judge materials).
     out_dir.mkdir(parents=True, exist_ok=True)
 
     # 1. sample_incidents.zip (bundles only; never expected answers or .env).

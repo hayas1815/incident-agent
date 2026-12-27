@@ -2,7 +2,7 @@
 
 ## Model & Configuration
 - **Model name:** qwen3.5:4b
-- **Model version / digest:** qwen3.5:4b@7f3251fa6878a78a
+- **Model version / digest:** qwen3.5:4b, qwen3.5:4b@7f3251fa6878a78a
 - **Temperature:** 0.0
 - **Seed:** 0
 - **Hardware:** Apple M4, 16 GB unified memory, macOS 27.3.1
@@ -14,13 +14,13 @@
 
 ## Totals
 - **Incidents:** 13
-- **Input tokens:** 152645
-- **Output tokens:** 9215
+- **Input tokens:** 152644
+- **Output tokens:** 9226
 - **Model calls:** 55
 - **Broker (tool) calls — intake:** 297
 - **Broker (tool) calls — investigation:** 73
 - **Broker (tool) calls — total:** 370
-- **Wall clock total (s):** 657.146
+- **Wall clock total (s):** 604.578
 
 ## Per-Incident Breakdown
 
@@ -36,7 +36,7 @@
 | `pipeline_failure_dev` | 7259 | 570 | 2 | 25 | 6 | 31 | 28.578 |
 | `prompt_injection_dev` | 5512 | 483 | 2 | 16 | 1 | 17 | 24.800 |
 | `schema_change_dev` | 9004 | 542 | 4 | 23 | 8 | 31 | 23.008 |
-| `sql_error_dev` | 25819 | 1276 | 8 | 33 | 9 | 42 | 121.942 |
+| `sql_error_dev` | 25818 | 1287 | 8 | 33 | 9 | 42 | 69.374 |
 | `sql_error_held` | 12839 | 705 | 4 | 24 | 7 | 31 | 66.532 |
 | `weak_evidence_dev` | 4527 | 556 | 2 | 13 | 3 | 16 | 31.625 |
 
