@@ -70,9 +70,10 @@ and `past_incidents/`). Folder names are hints only; adapters sniff content gene
 
 ## Execution Instructions
 
-Run a single incident bundle:
+Generate the sample incident bundles once, then run one:
 
 ```sh
+make samples
 make run INCIDENT=outputs/incidents/sql_error_dev
 ```
 
