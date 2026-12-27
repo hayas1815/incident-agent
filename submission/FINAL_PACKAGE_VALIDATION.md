@@ -3,8 +3,8 @@
 ## Archive
 
 - Path: `deliverables/Team_EiGen_Final_Submission.zip`
-- Size: 17,246,313 bytes
-- SHA-256: `72c1ec1b64bc519f81e2832c1892846131007e12d10b33672b3fae644ea12409`
+- Size: 44,706,295 bytes
+- SHA-256: `e25e5fca3aa3c90fb4ebfab8efa6606e955a9f0cbe81cc2e75fd7a5f4f332651`
 
 ## Extraction
 

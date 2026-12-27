@@ -1,6 +1,5 @@
 # Keep the source-code archive lean and free of stale submission snapshots.
 # Deliverables are shipped separately in submission/ and the final zip.
 submission export-ignore
-deliverables/Team_EiGen_Demo.mp4 export-ignore
 deliverables/Team_EiGen_Presentation.pdf export-ignore
 deliverables/Team_EiGen_Presentation.pptx export-ignore

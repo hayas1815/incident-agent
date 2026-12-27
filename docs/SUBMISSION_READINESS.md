@@ -50,9 +50,8 @@ The project implements the complete Level 1 + Level 2 scope:
 | Presentation PDF | `deliverables/Team_EiGen_Presentation.pdf` |
 | Presentation PPTX | `deliverables/Team_EiGen_Presentation.pptx` |
 | Primary Pass 3 demo video | `deliverables/Team_EiGen_Final_Demo.mp4` |
-| Preserved Round 2 demo | `deliverables/Team_EiGen_Demo.mp4` |
 | Final submission zip | `deliverables/Team_EiGen_Final_Submission.zip` |
-| Submission zip | `deliverables/Team_EiGen_Submission.zip` |
+| Final submission zip | `deliverables/Team_EiGen_Final_Submission.zip` |
 | Expanded submission folder | `submission/` |
 | Generated outputs | `submission/generated_outputs/<scenario>/` |
 | Technical design | `docs/Technical_Design_Document.pdf` |
@@ -67,7 +66,7 @@ The project implements the complete Level 1 + Level 2 scope:
 1. Upload the PDF presentation and PPTX backup.
 2. Upload `Team_EiGen_Final_Demo.mp4` as the primary Pass 3 demonstration; the older Round 2 video remains preserved for reference.
 3. Paste the public GitHub repository link.
-4. Upload `Team_EiGen_Submission.zip` or provide the Drive folder link.
+4. Upload `Team_EiGen_Final_Submission.zip` or provide the Drive folder link.
 5. Share all files as **Anyone with the link → Viewer**.
 6. Submit before the Round 2 deadline (29 Dec 2026, 11:59 PM IST).
 

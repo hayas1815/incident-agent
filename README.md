@@ -11,8 +11,7 @@ Repository: https://github.com/hayas1815/incident-agent
 - **Approval packages, reasoning traces, usage reports (all 13 scenarios):** `submission/generated_outputs/<scenario>/` (`package.json`, `package.html`, `trace.json`, `reasoning.md`, `usage.json`)
 - **Sample incident inputs (no expected answers):** `submission/sample_incidents.zip`
 - **Presentation (PDF + PPTX):** `submission/docs/Team_EiGen_Presentation.pdf` / `.pptx`
-- **Demonstration video (primary Pass 3):** `deliverables/Team_EiGen_Final_Demo.mp4`
-- **Preserved Round 2 demo:** `deliverables/Team_EiGen_Demo.mp4`
+- **Demonstration video:** `deliverables/Team_EiGen_Final_Demo.mp4`
 - **Teammate/project guide:** `docs/TEAMMATE_GUIDE.md`
 - **Full submission summary:** `submission/README_SUBMISSION.md`
 - **Pass 3 audit, plan, operations runbook, and readiness report:** `docs/PASS3_ARCHITECTURE_AUDIT.md`, `docs/PASS3_IMPLEMENTATION_PLAN.md`, `docs/OPERATIONS.md`, `docs/FINAL_10_10_READINESS_REPORT.md`

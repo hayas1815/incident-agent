@@ -8,7 +8,7 @@ Deadline: 29 Dec 2026, 11:59 PM IST. Submit before 11:50 PM.
 - [x] `SOURCE_CODE.md` + `incident-agent-source.zip` — public repo link and archive
 - [x] `docs/README.md` — repository README (Q71 headings) updated for Level 1 + Level 2
 - [x] `demo/Team_EiGen_Final_Demo.mp4` — primary Pass 3 narrated 1920×1080 demonstration
-- [x] `demo/Team_EiGen_Demo.mp4` — preserved Round 2 demo
+
 - [x] `sample_incidents.zip` — 13 incident bundles (no expected answers, no `.env`, no real credentials; synthetic prompt-injection fixtures are clearly fake test data)
 - [x] `generated_outputs/` — package.json/html, trace.json, usage.json, reasoning.md per scenario
 - [x] `docs/DESIGN_DOC.md` + `docs/Technical_Design_Document.pdf` — 3-page design document (≤4 pages)
@@ -25,5 +25,5 @@ Deadline: 29 Dec 2026, 11:59 PM IST. Submit before 11:50 PM.
    - Browser UI: `make level2-ui`, open `http://127.0.0.1:8787`
    - Review record: `.venv/bin/python -m agent.level2_cli review outputs/runs/sql_error_dev/package.json approve --reviewer "Name"`
 4. Confirm every package still shows `approval_gate.decision = "PENDING"` and a recommendation status of `PROPOSED_NOT_APPLIED` (or `null` for false alarm / weak evidence); no change is applied.
-5. Upload `deliverables/Team_EiGen_Submission.zip` or the whole `submission/` folder to Google Drive; set sharing to **Anyone with the link — Viewer**.
+5. Upload `deliverables/Team_EiGen_Final_Submission.zip` or the whole `submission/` folder to Google Drive; set sharing to **Anyone with the link — Viewer**.
 6. Submit the Drive link on Unstop before 11:50 PM IST on 29 Dec 2026.

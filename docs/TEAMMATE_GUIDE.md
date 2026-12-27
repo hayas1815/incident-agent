@@ -308,8 +308,8 @@ Present 150/150 dev, 45/45 held-out, 374 tests, 10/10 and 3/3 root-cause checks,
 
 - `deliverables/Team_EiGen_Presentation.pdf`
 - `deliverables/Team_EiGen_Presentation.pptx`
-- `deliverables/Team_EiGen_Demo.mp4`
-- `deliverables/Team_EiGen_Submission.zip`
+- `deliverables/Team_EiGen_Final_Demo.mp4`
+- `deliverables/Team_EiGen_Final_Submission.zip`
 - `submission/` complete folder
 - `submission/generated_outputs/` 13 package sets
 - `docs/Technical_Design_Document.pdf`

@@ -23,13 +23,13 @@ Copy-paste fields for the Unstop submission form (SHAASTRA 2027 · FedEx SMART C
 | Presentation (PPT/PDF) | Upload `docs/Team_EiGen_Presentation.pdf` (14 professionally designed slides — recommended for viewing) or the editable `.pptx`; covers all 12 FAQ Q66 sections in plain language for non-technical reviewers and shows implemented Level 1 + Level 2 |
 | Source code | GitHub link: https://github.com/hayas1815/incident-agent (public) — archive also in `SOURCE_CODE.md` / `incident-agent-source.zip` |
 | README | `docs/README.md` (also in repo root) |
-| Demonstration video | Upload `demo/Team_EiGen_Final_Demo.mp4` (1920×1080 Pass 3 walkthrough: real package, replay, ledger integrity, uncertainty, injection, safety, recommendation and human review). Preserve `demo/Team_EiGen_Demo.mp4` as the earlier Round 2 asset. |
+| Demonstration video | Upload `demo/Team_EiGen_Final_Demo.mp4` (1920×1080 Pass 3 walkthrough: real package, replay, ledger integrity, uncertainty, injection, safety, recommendation and human review). |
 | Sample incident inputs | `sample_incidents.zip` (13 bundles, no expected answers) |
 | Generated outputs | `generated_outputs/` (package.json, package.html, trace.json, usage.json, reasoning.md per scenario) |
 | Technical design document (≤4 pages) | `docs/Technical_Design_Document.pdf` (3 pages) / `docs/DESIGN_DOC.md` |
 | Usage declaration | `docs/USAGE_DECLARATION.md` (models, digest, tokens, tool calls, wall time, hardware, external services) |
 
-Everything is packaged in `deliverables/Team_EiGen_Submission.zip` as a backup, and the expanded folder is `submission/`.
+Everything is packaged in `deliverables/Team_EiGen_Final_Submission.zip`, and the expanded folder is `submission/`.
 
 ## Suggested form checklist
 1. Make the Google Drive folder / files shared **Anyone with the link can view** if uploading links instead of files.
