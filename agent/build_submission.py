@@ -71,6 +71,11 @@ def build_submission(
         repo_root / "docs" / "BUNDLE_FORMAT.md",
         repo_root / "docs" / "USAGE_DECLARATION.md",
         repo_root / "docs" / "DESIGN_DOC.md",
+        repo_root / "docs" / "LEVEL2_DESIGN.md",
+        repo_root / "docs" / "TEAMMATE_GUIDE.md",
+        repo_root / "docs" / "SUBMISSION_READINESS.md",
+        repo_root / "docs" / "ADD_A_FAILURE_CLASS.md",
+        repo_root / "docs" / "RULES.MD",
     ]
     for src in doc_sources:
         if src.is_file():

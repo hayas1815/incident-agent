@@ -200,7 +200,7 @@ Local browser UI on `127.0.0.1:8787`. It shows packages and writes human review 
 | NetworkX | Dependency graph traversal, upstream/downstream chains, shared ancestors |
 | Jinja2 | Self-contained plain HTML, autoescape, no JavaScript |
 | PyYAML | Safe YAML loading for playbooks/config |
-| pytest | 361 tests covering safety, pipeline, rendering, schema, and Level 2 |
+| pytest | 374 tests covering safety, pipeline, rendering, schema, and Level 2 |
 | Git CLI / read-only source | Inspect commit history without mutating the repository |
 
 ## 7. Safety guarantees
@@ -274,6 +274,18 @@ Open `http://127.0.0.1:8787`.
 9. Explain that no system change occurred.
 10. Run a false-alarm scenario and show that no recommendation is generated.
 
+## 10b. Reproduce the reported scores
+
+The numbers in the presentation and `docs/SUBMISSION_READINESS.md` are computed from the
+stored packages under `outputs/runs/` (the same files copied into `submission/generated_outputs/`):
+
+```sh
+.venv/bin/python -m tests.tools.score_runs
+```
+
+It prints per-scenario check counts, root-cause/verification consistency, gate status,
+and writes `outputs/final_stats.json` and `outputs/score_final.txt`.
+
 ## 11. Teammate assignment guide
 
 ### Person 1 — Demo flow
@@ -290,7 +302,7 @@ Explain masking, injection handling, read-only controls, evidence grounding, PEN
 
 ### Person 4 — Scores and results
 
-Present 150/150 dev, 45/45 held-out, 361 tests, 10/10 and 3/3 root-cause checks, honest limitations.
+Present 150/150 dev, 45/45 held-out, 374 tests, 10/10 and 3/3 root-cause checks, honest limitations.
 
 ## 12. Submission artifacts
 

@@ -55,7 +55,6 @@ def build_package(
     *,
     symptom: str,
     summary: str,
-    root_cause_override: str | None = None,
     missing_evidence: Sequence[str] = (),
     signal_injection_flags: Sequence[InjectionFlag] = (),
     model_id: str | None = None,
@@ -76,15 +75,13 @@ def build_package(
     ]
 
     # Enforce schema invariants cleanly without fabricating evidence.
+    # The verifier report is the single source of truth: never accept a root cause
+    # string that did not pass verification.
     is_real = triage_res.is_real_incident
-    if not is_real:
+    if not is_real or not verification.root_cause_verified:
         root_cause: str | None = None
-    elif root_cause_override is not None:
-        root_cause = root_cause_override
-    elif verification.root_cause_verified:
-        root_cause = verification.effective_root_cause
     else:
-        root_cause = None
+        root_cause = verification.effective_root_cause
     if root_cause is not None and not claims:
         root_cause = None
 
@@ -120,12 +117,15 @@ def build_package(
         wall_clock_seconds=max(0.0, wall_clock_seconds),
     )
 
-    recommendation = build_recommendation(
-        triage_res,
-        verification,
-        playbook,
-        evidence_ids=[eid for claim in verification.verified_claims for eid in claim.evidence_ids],
-        root_cause_verified_override=root_cause is not None,
+    recommendation = (
+        build_recommendation(
+            triage_res,
+            verification,
+            playbook,
+            evidence_ids=[eid for claim in verification.verified_claims for eid in claim.evidence_ids],
+        )
+        if root_cause is not None
+        else None
     )
 
     return Package(

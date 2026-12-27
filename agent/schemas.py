@@ -277,6 +277,11 @@ class Package(_StrictModel):
         if self.diagnosis.root_cause is not None and not self.diagnosis.claims:
             raise ValueError("diagnosis.claims must be non-empty when root_cause is set")
 
+        if self.recommendation is not None and self.diagnosis.root_cause is None:
+            raise ValueError(
+                "recommendation requires a verified root cause (diagnosis.root_cause must not be None)"
+            )
+
         if (
             self.diagnosis.confidence.level == "high"
             and self.diagnosis.missing_evidence

@@ -24,14 +24,13 @@ def build_recommendation(
     playbook: Playbook | None,
     *,
     evidence_ids: tuple[str, ...] | list[str] | None = None,
-    root_cause_verified_override: bool = False,
 ) -> Recommendation | None:
     """Build one conservative recommendation for a real incident with a verified root cause."""
     if not triage.is_real_incident:
         return None
     if triage.first_affected_component is None:
         return None
-    if not verification.root_cause_verified and not root_cause_verified_override:
+    if not verification.root_cause_verified:
         return None
 
     refs = _clean_evidence_ids(evidence_ids)

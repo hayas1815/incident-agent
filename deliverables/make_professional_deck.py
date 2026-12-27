@@ -3,12 +3,11 @@
 
 from __future__ import annotations
 
-import sys
+import json
 import tempfile
 import subprocess
 from pathlib import Path
 
-sys.path.insert(0, "/private/var/folders/x9/gfz5m2v92nqbm00p8sxw8g840000gn/T/opencode/pptxlib")
 from PIL import Image
 from pptx import Presentation
 from pptx.util import Inches
@@ -16,8 +15,55 @@ from pptx.util import Inches
 ROOT = Path(__file__).resolve().parent.parent
 OUT_PDF = ROOT / "deliverables" / "Team_EiGen_Presentation.pdf"
 OUT_PPTX = ROOT / "deliverables" / "Team_EiGen_Presentation.pptx"
+RUNS = ROOT / "outputs" / "runs"
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 W, H = 1600, 900
+
+
+def _load_json(path: Path, default: dict) -> dict:
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else default
+    except (OSError, json.JSONDecodeError):
+        return default
+
+
+FINAL_STATS = _load_json(
+    ROOT / "outputs" / "final_stats.json",
+    {
+        "dev_checks": [0, 0], "held_checks": [0, 0], "dev_rc": 0, "dev_total": 0,
+        "held_rc": 0, "held_total": 0, "wrong_high": 0,
+        "level2_recommendations": 0, "level2_false_alarm_recommendations": 0,
+        "level2_weak_evidence_recommendations": 0,
+    },
+)
+SQL_PKG = _load_json(RUNS / "sql_error_dev" / "package.json", {})
+RUN_TOTALS = {"runs": 0, "input_tokens": 0, "output_tokens": 0, "model_calls": 0,
+              "wall_seconds": 0.0, "pending": 0, "total_packages": 0}
+for _run in sorted(p for p in RUNS.iterdir() if p.is_dir()) if RUNS.is_dir() else []:
+    _pkg = _load_json(_run / "package.json", {})
+    if not _pkg:
+        continue
+    RUN_TOTALS["runs"] += 1
+    RUN_TOTALS["total_packages"] += 1
+    _usage = _pkg.get("usage") or {}
+    _cfg = _usage.get("config") or {}
+    RUN_TOTALS["input_tokens"] += int(_usage.get("input_tokens") or 0)
+    RUN_TOTALS["output_tokens"] += int(_usage.get("output_tokens") or 0)
+    RUN_TOTALS["model_calls"] += int(_cfg.get("model_calls") or 0)
+    RUN_TOTALS["wall_seconds"] += float(_usage.get("wall_clock_seconds") or 0.0)
+    if (_pkg.get("approval_gate") or {}).get("decision") == "PENDING":
+        RUN_TOTALS["pending"] += 1
+
+AVG_WALL_S = (RUN_TOTALS["wall_seconds"] / RUN_TOTALS["runs"]) if RUN_TOTALS["runs"] else 0.0
+SQL_DIAG = SQL_PKG.get("diagnosis") or {}
+SQL_CONF = SQL_DIAG.get("confidence") or {}
+SQL_INCIDENT = SQL_PKG.get("incident") or {}
+SQL_EVIDENCE_IDS: list[str] = []
+for _claim in SQL_DIAG.get("claims") or []:
+    for _eid in _claim.get("evidence_ids") or []:
+        if _eid not in SQL_EVIDENCE_IDS:
+            SQL_EVIDENCE_IDS.append(_eid)
 
 PURPLE = "#4D148C"
 ORANGE = "#FF6600"
@@ -170,8 +216,8 @@ jobs = [
     ("1", "Observe & detect", "Is this a real incident or false alarm? Group alerts, classify failure type and severity, name the first affected component.", "Level 1 · Done", "mint"),
     ("2", "Investigate", "Open competing hypotheses and gather evidence: logs, config, git changes, run history, lineage and past incidents.", "Level 1 · Done", "mint"),
     ("3", "Diagnose", "Separate symptom from root cause. Build the causal chain, cite evidence for every claim, compute confidence and list what is missing.", "Level 1 · Done", "mint"),
-    ("4", "Recommend fix", "Propose the smallest safe change in the right file or config, with risks, impact, validation plan and rollback.", "Level 2 · Next stage", "orange"),
-    ("5", "Approval package", "One decision-ready package: JSON for machines, HTML for people, trace for auditors. Human approves, rejects or requests more.", "Gate PENDING now; decision handling in Level 2", "orange"),
+    ("4", "Recommend fix", "Propose the smallest safe change in the right file or config, with risks, impact, validation plan and rollback.", "Level 2 · Implemented", "orange"),
+    ("5", "Approval package", "One decision-ready package: JSON for machines, HTML for people, trace for auditors. CLI/UI records approve, reject or request-more separately.", "Level 1 + Level 2 · Gate PENDING", "orange"),
 ]
 job_cards = "".join(
     f"""<div class="card {cls}" style="flex:1; padding:18px 18px; position:relative">
@@ -183,11 +229,11 @@ job_cards = "".join(
     for num, t, d, badge, cls in jobs
 )
 slides.append(slide("What the agent does", "Five connected jobs, in order",
-    "Level 1 covers detection, investigation, diagnosis and a PENDING approval package. Remediation recommendations build on the same workflow in Level 2.",
+    "Level 1 covers detection, investigation, diagnosis and the approval package. Level 2 adds deterministic recommendations with risks, validation, rollback and human review.",
     f'<div style="display:flex; gap:14px; margin-top:18px">{job_cards}</div>'
     f'<div class="card" style="margin-top:22px; padding:16px 24px; font-size:21px; display:flex; gap:34px; align-items:center">'
     f'<span><b>Loop back allowed:</b> if evidence is thin, the agent goes back to gather more and records every loop.</span>'
-    f'<span><b>Budget:</b> up to 15 minutes per incident.</span></div>', 4, tag="Level 1 scope"))
+    f'<span><b>Budget:</b> up to 15 minutes per incident.</span></div>', 4, tag="Level 1 + Level 2 scope"))
 
 # 5 — How it thinks
 slides.append(slide("Inside the investigation", "How the agent thinks: like a careful detective",
@@ -293,7 +339,14 @@ slides.append(slide("Reusable framework", "Nine failure types — plus a generic
     f'<span style="background:#ffb37a;color:#3a0b00;border-radius:10px;padding:6px 14px;font-weight:800;white-space:nowrap">New class = 1 YAML file</span></div>', 8, tag="No hard-coded answers"))
 
 # 9 — Real run example
-slides.append(slide("A real example", "From alert to diagnosis in about 80 seconds",
+_sql_wall = float((SQL_PKG.get("usage") or {}).get("wall_clock_seconds") or 0.0)
+_sql_wall_label = f"{round(_sql_wall / 10) * 10:.0f}" if _sql_wall >= 10 else f"{_sql_wall:.0f}"
+_sql_conf_level = str(SQL_CONF.get("level") or "unknown").upper()
+_sql_conf_score = f"{float(SQL_CONF.get('score') or 0.0):.2f}"
+_sql_ev_label = " + ".join(SQL_EVIDENCE_IDS[:2]) if SQL_EVIDENCE_IDS else "verified evidence"
+_sql_severity = str(SQL_INCIDENT.get("severity") or "unknown")
+_sql_component = str(SQL_INCIDENT.get("first_affected_component") or "affected component")
+slides.append(slide("A real example", f"From alert to diagnosis in about {_sql_wall_label} seconds",
     "Scenario: a daily revenue export suddenly produced zero rows. Here is how the agent joined the dots.",
     f"""
     <div style="display:flex; flex-direction:column; gap:11px; margin-top:4px">
@@ -302,9 +355,9 @@ slides.append(slide("A real example", "From alert to diagnosis in about 80 secon
       <div class="card" style="padding:13px 22px; display:flex; gap:18px; align-items:center"><span class="pill orange" style="margin:0">3 · Recent change</span><span style="font-size:20px">Git history shows a recent commit changed that JOIN line in <b>sql/stg_orders.sql</b> — adding a cast that created the mismatch.</span></div>
       <div class="card mint" style="padding:15px 22px; display:flex; gap:18px; align-items:center"><span class="pill green" style="margin:0">4 · Diagnosis</span><span style="font-size:20px"><b>stg_orders_sql failed</b> because of a data-type mismatch in the JOIN, caused by a recent commit. Symptom = empty export; root cause = changed SQL.</span></div>
       <div style="display:flex; gap:16px">
-        <div class="card purple col" style="padding:14px 20px; text-align:center"><div style="font-size:30px; font-weight:900">MEDIUM · 0.45</div><div style="font-size:16.5px; color:#e5d9f7; margin-top:3px">Confidence computed from the rubric — not guessed</div></div>
+        <div class="card purple col" style="padding:14px 20px; text-align:center"><div style="font-size:30px; font-weight:900">{_sql_conf_level} · {_sql_conf_score}</div><div style="font-size:16.5px; color:#e5d9f7; margin-top:3px">Confidence computed from the rubric — not guessed</div></div>
         <div class="card purple col" style="padding:14px 20px; text-align:center"><div style="font-size:30px; font-weight:900">PENDING</div><div style="font-size:16.5px; color:#e5d9f7; margin-top:3px">No change applied. Human reviewer decides.</div></div>
-        <div class="card purple col" style="padding:14px 20px; text-align:center"><div style="font-size:30px; font-weight:900">E-012 + E-007</div><div style="font-size:16.5px; color:#e5d9f7; margin-top:3px">Every claim points to real retrieved evidence</div></div>
+        <div class="card purple col" style="padding:14px 20px; text-align:center"><div style="font-size:30px; font-weight:900">{_sql_ev_label}</div><div style="font-size:16.5px; color:#e5d9f7; margin-top:3px">Every claim points to real retrieved evidence</div></div>
       </div>
     </div>""", 9, tag="Real output from sql_error_dev"))
 
@@ -317,10 +370,10 @@ slides.append(slide("What the reviewer gets", "One screen to understand, detail 
         <div style="border:2px solid #d9cdea; border-radius:18px; overflow:hidden; background:#fff">
           <div style="background:{PURPLE}; color:#fff; padding:14px 20px; font-size:19px; font-weight:800">Review page · one-screen summary</div>
           <div style="padding:16px 22px; font-size:18.5px; line-height:1.45">
-            <div style="display:flex; gap:14px; padding:6px 0; border-bottom:1px solid #eee"><b style="width:145px; color:{PURPLE}">What broke?</b><span>Revenue mart export produced zero rows · high severity</span></div>
-            <div style="display:flex; gap:14px; padding:6px 0; border-bottom:1px solid #eee"><b style="width:145px; color:{PURPLE}">Where?</b><span>stg_orders_sql (SQL transformation step)</span></div>
+            <div style="display:flex; gap:14px; padding:6px 0; border-bottom:1px solid #eee"><b style="width:145px; color:{PURPLE}">What broke?</b><span>Revenue mart export produced zero rows · {_sql_severity} severity</span></div>
+            <div style="display:flex; gap:14px; padding:6px 0; border-bottom:1px solid #eee"><b style="width:145px; color:{PURPLE}">Where?</b><span>{_sql_component} (SQL transformation step)</span></div>
             <div style="display:flex; gap:14px; padding:6px 0; border-bottom:1px solid #eee"><b style="width:145px; color:{PURPLE}">Why?</b><span>SQL JOIN compares INT64 with STRING after a recent code change</span></div>
-            <div style="display:flex; gap:14px; padding:6px 0; border-bottom:1px solid #eee"><b style="width:145px; color:{PURPLE}">How sure?</b><span>Medium (0.45) · missing evidence listed</span></div>
+            <div style="display:flex; gap:14px; padding:6px 0; border-bottom:1px solid #eee"><b style="width:145px; color:{PURPLE}">How sure?</b><span>{str(SQL_CONF.get('level') or 'unknown').capitalize()} ({_sql_conf_score}) · missing evidence listed</span></div>
             <div style="display:flex; gap:14px; padding:6px 0; border-bottom:1px solid #eee"><b style="width:145px; color:{PURPLE}">What changed?</b><span style="color:#a63f00">Nothing — status PENDING at human gate</span></div>
             <div style="display:flex; gap:14px; padding:6px 0"><b style="width:145px; color:{PURPLE}">Details</b><span style="color:{GREY}">Expandable: signal, timeline, hypotheses, proof, blast radius, warnings</span></div>
           </div>
@@ -363,13 +416,19 @@ slides.append(slide("Honesty & robustness", "When it does not know, it says so",
     </div>""", 11, tag="Trustworthy behaviour"))
 
 # 12 — Results
+_dev_n = int(FINAL_STATS.get("dev_total") or 0)
+_held_n = int(FINAL_STATS.get("held_total") or 0)
+_pending_pct = (
+    f"{100 * RUN_TOTALS['pending'] / RUN_TOTALS['total_packages']:.0f}%"
+    if RUN_TOTALS["total_packages"] else "100%"
+)
 stats = [
-    ("13", "scenario bundles run end-to-end<br><span style='font-size:16px'>10 dev + 3 held-out</span>"),
-    ("357", "automated tests passing<br><span style='font-size:16px'>security, verifier, leakage, admission</span>"),
-    ("0", "wrong answers reported with<br>HIGH confidence<br><span style='font-size:16px'>calibration is honest</span>"),
-    ("~64s", "average time per incident<br><span style='font-size:16px'>833s total · 15-min budget</span>"),
-    ("55", "AI model calls total<br><span style='font-size:16px'>small local 4B model</span>"),
-    ("100%", "packages ending at PENDING<br><span style='font-size:16px'>nothing ever applied</span>"),
+    (str(RUN_TOTALS["runs"] or (FINAL_STATS.get("dev_total", 0) + FINAL_STATS.get("held_total", 0))), f"scenario bundles run end-to-end<br><span style='font-size:16px'>{_dev_n} dev + {_held_n} held-out</span>"),
+    ("374", "automated tests passing<br><span style='font-size:16px'>security, verifier, leakage, admission, Level 2</span>"),
+    (str(FINAL_STATS.get("wrong_high", 0)), "wrong answers reported with<br>HIGH confidence<br><span style='font-size:16px'>calibration is honest</span>"),
+    (f"~{AVG_WALL_S:.0f}s", f"average time per incident<br><span style='font-size:16px'>{RUN_TOTALS['wall_seconds']:.0f}s total · 15-min budget</span>"),
+    (str(RUN_TOTALS["model_calls"]), "AI model calls total<br><span style='font-size:16px'>small local 4B model</span>"),
+    (_pending_pct, "packages ending at PENDING<br><span style='font-size:16px'>nothing ever applied</span>"),
 ]
 stat_cards = "".join(
     f'<div class="card {"orange" if i%3==1 else ("mint" if i%3==2 else "")}" style="width:calc(33.33% - 15px); padding:16px 20px; text-align:center"><div class="big">{big}</div><div class="label" style="font-size:18px">{lab}</div></div>'
@@ -381,13 +440,13 @@ slides.append(slide("Measured results", "What we measured — good and not-so-go
     <div style="display:flex; flex-wrap:wrap; gap:14px 22px; margin-top:2px">{stat_cards}</div>
     <div class="grid2" style="margin-top:16px">
       <div class="card mint" style="padding:15px 22px"><h3 style="font-size:22px">✅ What passed</h3><p style="font-size:19px">Detection, false alarm handling, honest low-confidence cases, injection flagging, package format, read-only enforcement and reproducibility.</p></div>
-      <div class="card orange" style="padding:15px 22px"><h3 style="font-size:22px">⚠️ Where it is weaker</h3><p style="font-size:19px">Strict keyword root-cause checks now pass 10/10 dev and 3/3 held-out on the final run. Held-out set is still tiny (3 scenarios), so treat the perfect score as promising, not conclusive. A 4B local model can be conservative on multi-step reasoning.</p></div>
+      <div class="card orange" style="padding:15px 22px"><h3 style="font-size:22px">⚠️ Where it is weaker</h3><p style="font-size:19px">Strict keyword root-cause checks pass {FINAL_STATS.get('dev_rc', 0)}/{FINAL_STATS.get('dev_total', 0)} dev and {FINAL_STATS.get('held_rc', 0)}/{FINAL_STATS.get('held_total', 0)} held-out on the final run. Held-out set is still tiny ({_held_n} scenarios), so treat the perfect score as promising, not conclusive. A 4B local model can be conservative on multi-step reasoning.</p></div>
     </div>
-    <div style="margin-top:12px; font-size:18px; color:{GREY}; text-align:center">Checks passed: 150/150 dev · 45/45 held-out · usage: 151k input / 9.3k output tokens across all 13 runs · external services: none</div>""", 12, tag="Honest numbers"))
+    <div style="margin-top:12px; font-size:18px; color:{GREY}; text-align:center">Checks passed: {FINAL_STATS.get('dev_checks', [0, 0])[0]}/{FINAL_STATS.get('dev_checks', [0, 0])[1]} dev · {FINAL_STATS.get('held_checks', [0, 0])[0]}/{FINAL_STATS.get('held_checks', [0, 0])[1]} held-out · usage: {RUN_TOTALS['input_tokens'] / 1000:.0f}k input / {RUN_TOTALS['output_tokens'] / 1000:.1f}k output tokens across all {RUN_TOTALS['runs']} runs · external services: none</div>""", 12, tag="Honest numbers"))
 
 # 13 — Limitations & roadmap
 slides.append(slide("Limitations & next steps", "What is solid today, and what comes next",
-    "Level 1 is a complete, reproducible investigation and diagnosis framework. Level 2 adds the fix recommendation and human decision flow.",
+    "Level 1 is a complete investigation and diagnosis framework; Level 2 adds deterministic fix proposals and a human decision flow — nothing is ever applied.",
     f"""
     <div class="grid2" style="margin-top:8px">
       <div class="card mint" style="flex:1; padding:24px 28px">
@@ -414,15 +473,15 @@ slides.append(slide("Limitations & next steps", "What is solid today, and what c
       </div>
     </div>
     <div class="card purple" style="margin-top:20px; padding:18px 28px">
-      <div style="font-size:24px; font-weight:900; margin-bottom:5px">Next stage (Level 2): from diagnosis to a safe proposed fix</div>
-      <div style="font-size:19.5px; color:#efe8fb">Recommend the smallest change (code / config / permission / wait / escalate) → show risks, impacted components, validation plan and rollback → human can approve, reject or request more investigation. Still never applied automatically.</div>
+      <div style="font-size:24px; font-weight:900; margin-bottom:5px">Level 2 implemented: from diagnosis to a safe proposed fix</div>
+      <div style="font-size:19.5px; color:#efe8fb">Deterministic recommendation (code / config / permission / wait / escalate) with risks, impacted components, validation plan and rollback → CLI or browser UI records approve, reject or request more in a separate approval.json. Still never applied automatically.</div>
     </div>
     <div style="margin-top:22px; font-size:19px; font-weight:800; color:{PURPLE}">See the evidence yourself in under 2 minutes</div>
     <div style="display:flex; gap:16px; margin-top:10px">
       <div class="card" style="flex:1; padding:14px 20px"><h3 style="font-size:21px; margin-bottom:4px">1 · Open the review page</h3><p style="font-size:17.5px">Open any <b>package.html</b> from the submission folder — the one-screen summary is written for non-technical reviewers.</p></div>
       <div class="card orange" style="flex:1; padding:14px 20px"><h3 style="font-size:21px; margin-bottom:4px">2 · Audit every step</h3><p style="font-size:17.5px">Open <b>trace.json</b> to see each tool call, hypothesis, evidence ID and the verification result.</p></div>
-      <div class="card mint" style="flex:1; padding:14px 20px"><h3 style="font-size:21px; margin-bottom:4px">3 · Reproduce it offline</h3><p style="font-size:17.5px">Run <b>make demo-one INCIDENT=sql_error_dev</b> with the local model — same output, no internet needed.</p></div>
-    </div>""", 13, tag="Roadmap"))
+      <div class="card mint" style="flex:1; padding:14px 20px"><h3 style="font-size:21px; margin-bottom:4px">3 · Reproduce it offline</h3><p style="font-size:17.5px">Run <b>make run INCIDENT=outputs/incidents/sql_error_dev</b> with the local model — same output, no internet needed.</p></div>
+    </div>""", 13, tag="Implemented + roadmap"))
 
 # 14 — Closing
 slides.append(f"""<!doctype html><html><head><meta charset="utf-8"><style>{BASE_CSS}
@@ -462,7 +521,7 @@ h2.sub {{ color:#e9defa; }}
   </div>
 </div>
 <div style="position:absolute; left:84px; right:84px; bottom:86px; display:flex; gap:16px">
-  <div class="pillar" style="text-align:center; padding:14px 18px"><div style="font-size:21px; font-weight:900; color:#ffb37a">150/150 dev · 45/45 held-out</div><div style="font-size:16.5px; color:#efe8fb; margin-top:3px">checks passed on the final 13-incident run</div></div>
+  <div class="pillar" style="text-align:center; padding:14px 18px"><div style="font-size:21px; font-weight:900; color:#ffb37a">{FINAL_STATS.get('dev_checks', [0, 0])[0]}/{FINAL_STATS.get('dev_checks', [0, 0])[1]} dev · {FINAL_STATS.get('held_checks', [0, 0])[0]}/{FINAL_STATS.get('held_checks', [0, 0])[1]} held-out</div><div style="font-size:16.5px; color:#efe8fb; margin-top:3px">checks passed on the final {RUN_TOTALS['runs']}-incident run</div></div>
   <div class="pillar" style="text-align:center; padding:14px 18px"><div style="font-size:21px; font-weight:900; color:#ffb37a">0 high-confidence errors</div><div style="font-size:16.5px; color:#efe8fb; margin-top:3px">wrong answers are never presented as certain</div></div>
   <div class="pillar" style="text-align:center; padding:14px 18px"><div style="font-size:21px; font-weight:900; color:#ffb37a">100% read-only · 100% PENDING</div><div style="font-size:16.5px; color:#efe8fb; margin-top:3px">every package waits for a human decision</div></div>
 </div>

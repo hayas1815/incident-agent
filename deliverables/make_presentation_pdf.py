@@ -7,7 +7,6 @@ import sys
 import tempfile
 from pathlib import Path
 
-sys.path.insert(0, "/private/var/folders/x9/gfz5m2v92nqbm00p8sxw8g840000gn/T/opencode/pptxlib")
 from pptx import Presentation
 
 ROOT = Path(__file__).resolve().parent.parent

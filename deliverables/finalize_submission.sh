@@ -4,6 +4,21 @@ set -e
 cd "$(dirname "$0")/.."
 ROOT="$(pwd)"
 SUB="$ROOT/submission"
+for required in \
+  "$ROOT/deliverables/Team_EiGen_Presentation.pptx" \
+  "$ROOT/deliverables/Team_EiGen_Presentation.pdf" \
+  "$ROOT/deliverables/Team_EiGen_Demo.mp4" \
+  "$ROOT/docs/Technical_Design_Document.pdf" \
+  "$ROOT/deliverables/SOURCE_CODE.md" \
+  "$ROOT/deliverables/SUBMISSION_CHECKLIST.md" \
+  "$ROOT/deliverables/README_SUBMISSION.md" \
+  "$ROOT/deliverables/SUBMISSION_FORM_ANSWERS.md"; do
+  if [ ! -f "$required" ]; then
+    echo "ERROR: missing required deliverable: $required" >&2
+    echo "Rebuild deliverables first (see docs/SUBMISSION_READINESS.md)." >&2
+    exit 1
+  fi
+done
 mkdir -p "$SUB/docs" "$SUB/demo"
 cp "$ROOT/deliverables/Team_EiGen_Presentation.pptx" "$SUB/docs/Team_EiGen_Presentation.pptx"
 cp "$ROOT/deliverables/Team_EiGen_Presentation.pdf" "$SUB/docs/Team_EiGen_Presentation.pdf"

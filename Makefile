@@ -1,11 +1,16 @@
 PYTHON ?= python3.11
 VENV ?= .venv
 
-.PHONY: setup test run check-model samples demo-all submission
+.PHONY: setup test run check-model samples demo-all submission level2-ui level2-cli
 
 setup:
+	@command -v $(PYTHON) >/dev/null 2>&1 || { \
+		echo "ERROR: $(PYTHON) not found. Install Python 3.11+ or run 'make setup PYTHON=python3.12'."; \
+		exit 1; \
+	}
 	$(PYTHON) -m venv $(VENV)
-	$(VENV)/bin/pip install -e ".[dev]"
+	$(VENV)/bin/pip install -r requirements.lock
+	$(VENV)/bin/pip install -c requirements.lock --no-deps -e .
 
 test:
 	$(VENV)/bin/pytest
@@ -31,12 +36,13 @@ demo-all: samples
 	done
 
 level2-ui:
-	.venv/bin/python -m agent.level2_server
+	$(VENV)/bin/python -m agent.level2_server
 
 level2-cli:
-	.venv/bin/python -m agent.level2_cli list
+	$(VENV)/bin/python -m agent.level2_cli list
 
 submission:
 	$(VENV)/bin/python -m agent.schema_doc
 	$(VENV)/bin/python -m agent.usage_declaration outputs/runs --out docs/USAGE_DECLARATION.md
 	$(VENV)/bin/python -m agent.build_submission --out submission
+	sh deliverables/finalize_submission.sh

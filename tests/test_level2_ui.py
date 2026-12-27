@@ -4,6 +4,8 @@ import json
 import threading
 from pathlib import Path
 
+import pytest
+
 from ui.level2_server import Handler, _page
 
 
@@ -40,3 +42,20 @@ def test_ui_review_record_is_displayed(tmp_path: Path, monkeypatch) -> None:
     assert "Review record" in page
     assert "approve" in page
     assert "Asha" in page
+
+
+def test_ui_rejects_package_traversal_and_outside_paths(tmp_path: Path, monkeypatch) -> None:
+    import ui.level2_server as server
+
+    runs = tmp_path / "runs"
+    runs.mkdir()
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    outside_pkg = outside / "package.json"
+    outside_pkg.write_text("{}", encoding="utf-8")
+    monkeypatch.setattr(server, "RUNS", runs)
+    for bad in ("../outside", "..", ".", "a/b", str(outside)):
+        with pytest.raises((ValueError, FileNotFoundError)):
+            server._resolve_package_id(bad)
+    with pytest.raises(ValueError):
+        server._resolve_package_path(outside_pkg)

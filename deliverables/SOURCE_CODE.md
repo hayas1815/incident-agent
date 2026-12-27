@@ -10,7 +10,7 @@ A downloadable archive of the repository (`incident-agent-source.zip`) is also i
 
 ```sh
 make setup          # create .venv and install dependencies (Python 3.11+)
-make test           # 357 tests
+make test           # 374 tests
 make check-model    # verify local Ollama model (qwen3.5:4b)
 make samples        # regenerate 13 synthetic incident bundles into outputs/incidents/
 make run INCIDENT=outputs/incidents/sql_error_dev

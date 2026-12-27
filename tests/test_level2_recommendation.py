@@ -3,6 +3,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import pytest
+
 from agent.approval import apply_review
 from agent.playbooks import load_playbooks
 from agent.recommend import build_recommendation
@@ -96,3 +98,28 @@ def test_approval_rejects_invalid_decision_or_reviewer(tmp_path: Path) -> None:
             raise AssertionError("invalid review must fail")
         except ValueError:
             pass
+
+
+def test_approval_rejects_missing_or_non_proposed_recommendation(tmp_path: Path) -> None:
+    for i, recommendation in enumerate((None, {"id": "R-001", "status": "APPLIED"})):
+        case_dir = tmp_path / f"case-{i}"
+        case_dir.mkdir()
+        pkg = case_dir / "package.json"
+        pkg.write_text(json.dumps({
+            "incident": {"id": "demo"},
+            "recommendation": recommendation,
+            "approval_gate": {"decision": "PENDING"},
+        }), encoding="utf-8")
+        with pytest.raises(ValueError, match="PROPOSED_NOT_APPLIED"):
+            apply_review(pkg, decision="approve", reviewer="Asha")
+        assert not pkg.with_name("approval.json").exists()
+
+
+def test_level2_cli_explain_missing_package_is_a_clean_error(tmp_path: Path, capsys) -> None:
+    from agent.level2_cli import main
+
+    missing = tmp_path / "missing" / "package.json"
+    assert main(["explain", str(missing)]) == 1
+    out = capsys.readouterr().out
+    assert "ERROR: package not found" in out
+    assert "Traceback" not in out

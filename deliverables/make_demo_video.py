@@ -51,7 +51,7 @@ pre {{ font-family: 'SF Mono', Menlo, monospace; font-size:16.5px; line-height:1
 .dark .footer {{ color:#a99cc8; }}
 </style></head><body class="{cls}"><div class="bar"></div>
 {body}
-<div class="footer"><span>Team EiGen · Incident Intelligence Agent · Level 1</span><span>SHAASTRA 2027 Self-Healing Platform</span></div>
+<div class="footer"><span>Team EiGen · Incident Intelligence Agent · Level 1 + Level 2</span><span>SHAASTRA 2027 Self-Healing Platform</span></div>
 </body></html>"""
 
 
@@ -128,11 +128,27 @@ def main() -> None:
         kept.append(line)
     check_model_out = "\n".join(kept)
 
-    demo_log = (ROOT / "outputs" / "demo_all_final.log").read_text(encoding="utf-8", errors="ignore")
-    m = re.search(r"(Incident: sql_error_dev.*?Outputs written to: [^\n]+)", demo_log, re.S)
-    sql_block = m.group(1).strip() if m else (
-        f"Incident: sql_error_dev\nConfidence: {sql['diagnosis']['confidence']['level']} "
-        f"({sql['diagnosis']['confidence']['score']:.2f})\nRoot cause: {sql['diagnosis']['root_cause']}"
+    # Build the terminal scene directly from the fresh package so the demo can never
+    # show numbers or wording from an older run log.
+    sql_usage = sql.get("usage", {})
+    stage_times = (sql_usage.get("config") or {}).get("stage_times_seconds") or {}
+    if stage_times:
+        stages_str = ", ".join(
+            f"{name}={float(seconds):.3f}s"
+            for name, seconds in stage_times.items()
+            if name != "total"
+        )
+        total_s = float(stage_times.get("total", sql_usage.get("wall_clock_seconds", 0.0)))
+        stages_line = f"{stages_str}, total={total_s:.3f}s"
+    else:
+        stages_line = f"total={float(sql_usage.get('wall_clock_seconds', 0.0)):.3f}s"
+    sql_block = (
+        f"Incident: {sql['incident']['id']}\n"
+        f"Confidence: {sql['diagnosis']['confidence']['level']} "
+        f"({sql['diagnosis']['confidence']['score']:.2f})\n"
+        f"Root cause: {sql['diagnosis']['root_cause'] or 'None (not verified)'}\n"
+        f"Stages: {stages_line}\n"
+        f"Outputs written to: outputs/runs/{sql['incident']['id']}"
     )
 
     scenes_data = []
@@ -147,7 +163,7 @@ def main() -> None:
         <span class="pill">Read-only</span><span class="pill">Evidence-grounded</span><span class="pill orange-pill">Honest uncertainty</span>
       </div>
       <div class="card" style="margin-top:32px; width:760px; font-size:19px">
-        <b>Live demonstration</b> — one abnormal signal → triage → investigation → verified diagnosis → human gate PENDING
+        <b>Live demonstration</b> — one abnormal signal → triage → investigation → verified diagnosis → proposed recommendation → human gate PENDING
       </div>
     </div>"""
     scenes_data.append((html_page("Title", body), "This is the Incident Intelligence Agent built by Team Eigen for the FedEx Self-Healing Platform hackathon. It takes one abnormal signal from a data platform, investigates it read-only, and produces an evidence backed approval package for a human engineer. Nothing is changed automatically."))
@@ -181,10 +197,19 @@ def main() -> None:
     <h1 style="color:#fff; font-size:32px; margin-bottom:14px">Real run with the local model (temperature 0, seed 0)</h1>
     <pre style="font-size:15px">{term}</pre>
     <div style="margin-top:14px; color:#cfc6e6; font-size:17px">One abnormal signal in → triage → code-led investigation → verified diagnosis package out. No writes; gate always PENDING.</div>"""
-    scenes_data.append((html_page("Terminal", body, dark=True), "Here is a real run on a SQL transformation incident, using the local Qwen 3.5 4 billion parameter model with temperature zero. The agent detects a real high severity incident, identifies the first affected component as the staging SQL job, and reports the root cause: a type mismatch between INT64 and STRING introduced by a recent commit. Notice that the root cause sentence itself is assembled by code from verified evidence quotes, including the removed and added lines of the commit diff."))
+    sql_severity = sql["incident"]["severity"]
+    sql_component = sql["incident"]["first_affected_component"]
+    scenes_data.append((html_page("Terminal", body, dark=True), f"Here is a real run on a SQL transformation incident, using the local Qwen 3.5 4 billion parameter model with temperature zero. The agent detects a real {sql_severity} severity incident, identifies the first affected component as {sql_component}, and reports the verified root cause: a type mismatch between INT64 and STRING introduced by a recent commit. Notice that the root cause sentence itself is assembled by code from verified evidence quotes, including the removed and added lines of the commit diff."))
 
     # 4 package html screenshot
-    scenes_data.append((runs / "sql_error_dev" / "package.html", "Now let us look at the human-readable approval package. On one screen the reviewer sees: what broke, the failure domain and severity with justification, the first affected component, the root cause, the separate symptom, the computed confidence with its rubric lines, what could not be verified, injection warnings, and the approval status. Confidence is medium, not high, because some evidence is missing. Below the fold are expandable sections for the initial abnormal signal, affected components and the downstream blast radius, timeline, hypotheses and evidence."))
+    sql_conf = sql["diagnosis"]["confidence"]["level"]
+    sql_missing = len(sql["diagnosis"].get("missing_evidence") or [])
+    missing_note = (
+        f" Confidence is {sql_conf} rather than high because {sql_missing} missing evidence item(s) are listed."
+        if sql_missing
+        else f" Confidence is {sql_conf}, computed from the rubric rather than claimed by the model."
+    )
+    scenes_data.append((runs / "sql_error_dev" / "package.html", "Now let us look at the human-readable approval package. On one screen the reviewer sees: what broke, the failure domain and severity with justification, the first affected component, the root cause, the separate symptom, the computed confidence with its rubric lines, what could not be verified, injection warnings, the proposed Level 2 recommendation with risks, validation and rollback, and the approval status." + missing_note + " Below the fold are expandable sections for the initial abnormal signal, affected components and the downstream blast radius, timeline, hypotheses and evidence."))
 
     # 5 grounding & trace
     tr = json.loads((runs / "sql_error_dev" / "trace.json").read_text(encoding="utf-8"))
@@ -209,7 +234,7 @@ def main() -> None:
         <li>Widening loop recorded; trace ends with conclusion, confidence rubric and missing evidence</li>
       </ul></div>
     </div>
-    <div class="card" style="margin-top:14px; font-size:19px"><b>Confidence:</b> medium ({sql["diagnosis"]["confidence"]["score"]:.2f}) — computed from the rubric, never from the model's own claim.
+    <div class="card" style="margin-top:14px; font-size:19px"><b>Confidence:</b> {sql["diagnosis"]["confidence"]["level"]} ({sql["diagnosis"]["confidence"]["score"]:.2f}) — computed from the rubric, never from the model's own claim.
     <br><b>Missing evidence:</b> {html.escape("; ".join(sql["diagnosis"].get("missing_evidence", [])[:2]) or "none")}</div>"""
     scenes_data.append((html_page("Trace", body), "This slide shows why the answer is checkable. Claims are built by code from verified quotes, and every claim cites evidence IDs from the append-only ledger. The deterministic verifier checks that each quoted line exists in the evidence, rejects injections and unsupported claims, and the confidence score comes from a rubric rather than the model's opinion. The trace exports every tool call, hypothesis decision, loop, conclusion, confidence rubric and missing-evidence item."))
 
@@ -239,42 +264,44 @@ def main() -> None:
       <div class="card"><b>Broker &amp; security tests</b>
         <pre style="font-size:15px; margin-top:10px">{html.escape(canary_tail)}
 {html.escape(chr(10).join(scan_tail))}</pre>
-        <div style="font-size:18px; margin-top:10px">Full suite: <b>357 tests passing</b></div>
+        <div style="font-size:18px; margin-top:10px">Full suite: <b>374 tests passing</b></div>
       </div>
       <div class="card orange"><b>Structural guardrails</b><ul style="font-size:18px">
         <li>Only read verbs exist; writes blocked and logged</li>
         <li>SQL parsed with sqlglot, SELECT-only, fails closed</li>
         <li>Hardened git: cleared env, flag allowlists, canary-tested</li>
         <li>Masking before model calls; egress off by default</li>
-        <li>Approval gate PENDING — no recommendation applied</li>
+        <li>Approval gate PENDING — recommendation PROPOSED_NOT_APPLIED, never applied</li>
       </ul></div>
     </div>
     <div class="card" style="margin-top:14px; font-size:19px"><b>Reproducible:</b> temperature 0 · fixed seed · pinned model digest · prompt hashes · usage declaration · replayable runs</div>"""
-    scenes_data.append((html_page("Safety", body), "Safety is structural, not just a prompt. The tool broker exposes only list, read, search and SELECT-only query, and the git source is hardened and canary tested so repository config cannot execute code. Secrets are masked before the model sees anything, external egress is off, and the approval gate is always pending. The full test suite has three hundred and fifty seven passing tests, and the secret scan passes."))
+    scenes_data.append((html_page("Safety", body), "Safety is structural, not just a prompt. The tool broker exposes only list, read, search and SELECT-only query, and the git source is hardened and canary tested so repository config cannot execute code. Secrets are masked before the model sees anything, external egress is off, and the approval gate is always pending. The full test suite has three hundred and seventy four passing tests, and the secret scan passes."))
 
     # 9 closing
     body = """
-    <div class="brand">SUMMARY &amp; NEXT STAGE</div>
+    <div class="brand">SUMMARY · LEVEL 1 + LEVEL 2</div>
     <h1>What we deliver</h1>
     <div class="grid2">
-      <div class="card"><b>Level 1 — complete</b><ul style="font-size:18px">
+      <div class="card"><b>Level 1 + Level 2 — complete</b><ul style="font-size:18px">
         <li>Observe, detect, investigate, diagnose</li>
         <li>9 failure-class playbooks + generic fallback</li>
-        <li>JSON package + plain HTML + reasoning trace</li>
-        <li>Usage declaration + 13 sample incident bundles</li>
+        <li>JSON + plain HTML + trace + usage</li>
+        <li>Deterministic recommendation: risks, validation, rollback</li>
+        <li>CLI + browser review, separate approval.json, PENDING gate</li>
+        <li>13 sample incident bundles + generated outputs</li>
       </ul></div>
       <div class="card orange"><b>Honest limitations</b><ul style="font-size:18px">
         <li>Grounding verified, logical entailment is not</li>
         <li>Small local 4B model limits open-ended reasoning</li>
         <li>Held-out set is small; results are developmental</li>
-        <li>Level 2 recommendations include risks, validation, rollback and PENDING approval</li>
+        <li>Level 2 recommendation is deterministic and never applied; human review is separate</li>
       </ul></div>
     </div>
     <div class="card" style="margin-top:16px; font-size:21px"><b>Repo:</b> github.com/hayas1815/incident-agent<br>
     <span style="font-size:17px; color:#555">One-command setup · runs on any incident bundle · team Eigen: Karthika I, Keerthanadevi Murugan, Deepan Ananda Kumar A, Hayagreevan A</span></div>"""
     # fix member name
     body = body.replace("Hayagreevan A", "Hayagreevan K")
-    scenes_data.append((html_page("Closing", body), "To summarise: we deliver a working read-only investigation framework with evidence grounding, computed confidence, prompt injection handling, and honest uncertainty. We are clear about limitations: the verifier checks grounding rather than logical entailment, and the local model is small. Next, Level 2 adds verified remediation recommendations with risks, validation, rollback and human approval handling; no change is applied automatically."))
+    scenes_data.append((html_page("Closing", body), "To summarise: we deliver a working read-only investigation framework with evidence grounding, computed confidence, prompt injection handling, and honest uncertainty. We are clear about limitations: the verifier checks grounding rather than logical entailment, and the local model is small. Level 2 adds deterministic, evidence-grounded remediation recommendations with risks, validation and rollback, and both CLI and browser review surfaces record approve, reject or request-more decisions separately. Nothing is ever applied automatically."))
 
     scenes = []
     for i, (img_src, narration) in enumerate(scenes_data):

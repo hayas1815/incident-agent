@@ -72,7 +72,12 @@ def _run_split(label: str, scenario_ids: list[str], cfg: dict[str, Any]) -> int:
             res = score(pkg, exp)
             passed = res.passed_count
             total = res.total_count
-            rc_ok = _root_cause_ok(res)
+            verification_ok = (
+                (pkg.diagnosis.root_cause is not None)
+                == bool(diag_bundle.verification.root_cause_verified)
+                and (pkg.recommendation is None or diag_bundle.verification.root_cause_verified)
+            )
+            rc_ok = _root_cause_ok(res) and verification_ok
             conf_lvl = pkg.diagnosis.confidence.level
             conf_score = pkg.diagnosis.confidence.score
             wall_s = stage_times.get("total", 0.0)
@@ -82,6 +87,7 @@ def _run_split(label: str, scenario_ids: list[str], cfg: dict[str, Any]) -> int:
                     "confidence": conf_lvl,
                     "score": conf_score,
                     "rc_ok": rc_ok,
+                    "verification_ok": verification_ok,
                     "passed_checks": passed,
                     "total_checks": total,
                     "wall_s": wall_s,
@@ -89,9 +95,12 @@ def _run_split(label: str, scenario_ids: list[str], cfg: dict[str, Any]) -> int:
             )
             print(
                 f"  {sid:<22} checks={passed}/{total} rc_ok={rc_ok!s:<5} "
+                f"verification_ok={verification_ok!s:<5} "
                 f"conf={conf_lvl:<6} ({conf_score:.2f}) wall={wall_s:.2f}s "
                 f"inv={inv_res.status} claims={len(pkg.diagnosis.claims)}"
             )
+            if not verification_ok:
+                print("    FAIL verification_consistent: package/root-cause verifier mismatch")
             failed_checks = [c for c in res.checks if not c.passed]
             for fc in failed_checks:
                 reason = fc.reason if len(fc.reason) <= 200 else fc.reason[:197] + "..."

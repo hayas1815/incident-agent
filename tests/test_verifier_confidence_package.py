@@ -453,3 +453,79 @@ def test_build_package_level1_and_round_trip() -> None:
     raw = pkg.model_dump_json()
     reloaded = Package.model_validate_json(raw)
     assert reloaded == pkg
+
+
+def test_unverified_root_cause_cannot_leak_into_package_or_recommendation() -> None:
+    """A non-null root_cause_override/effective string must never bypass the verifier."""
+    import inspect
+
+    assert "root_cause_override" not in inspect.signature(build_package).parameters
+    assert "root_cause_verified_override" not in inspect.signature(
+        __import__("agent.recommend", fromlist=["build_recommendation"]).build_recommendation
+    ).parameters
+
+    ledger = _ledger_with_items(
+        [
+            (
+                "git",
+                "git:show:abc1234",
+                "2026-12-18T09:50:00Z transform_orders changed join cast mismatch on customer_id",
+                _T0 - timedelta(minutes=10),
+            ),
+            (
+                "logs",
+                "logs/pipeline.log:1-2",
+                "2026-12-18T10:05:00Z ERROR transform_orders failed type mismatch",
+                _T0 + timedelta(minutes=5),
+            ),
+        ]
+    )
+    graph = build_graph(ledger.all())
+    diag = _diag(
+        [
+            Claim(
+                id="C1",
+                statement="transform_orders changed join cast mismatch on customer_id",
+                evidence_ids=["E-001"],
+                quote="transform_orders changed join cast mismatch",
+            )
+        ],
+        root_cause=None,
+    )
+    rep = verify_claims(diag, ledger, graph, symptom_evidence_ids=["E-002"])
+    assert rep.verified_claims
+    assert rep.root_cause_verified is False
+    # Simulate the old dangerous shape: claims exist and a stale effective string is present.
+    stale_rep = rep.model_copy(update={"root_cause_verified": False, "effective_root_cause": "stale unverified cause"})
+    conf = score_confidence(stale_rep, evidence=ledger.all())
+    triage_res = TriageResult(
+        is_real_incident=True,
+        real_vs_false_reason="observed failure",
+        failure_domain="sql_or_transformation_error",
+        severity="medium",
+        severity_justification="based on evidence",
+        first_affected_component="transform_orders",
+    )
+    inv_res = InvestigationResult(
+        status="COMPLETE",
+        stop_reason="all hypotheses evaluated",
+        intake_broker_calls=2,
+        investigation_broker_calls=1,
+        model_calls=1,
+    )
+    sig = Signal(id="S-001", source="alerts", kind="alert", summary="transform_orders failed", timestamp=_T0)
+    pkg = build_package(
+        "inc_unverified",
+        "Unverified incident",
+        [sig],
+        triage_res,
+        inv_res,
+        ledger,
+        stale_rep,
+        conf,
+        symptom="transform_orders failed",
+        summary="Root cause not verified",
+    )
+    assert pkg.diagnosis.root_cause is None
+    assert pkg.recommendation is None
+    assert pkg.approval_gate.decision == "PENDING"

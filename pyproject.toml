@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "incident-agent"
 version = "0.1.0"
-description = "Read-only incident investigation agent skeleton."
+description = "Read-only incident investigation and remediation-proposal agent."
 requires-python = ">=3.11"
 dependencies = [
     "pydantic",

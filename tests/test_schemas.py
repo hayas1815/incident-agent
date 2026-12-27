@@ -231,6 +231,24 @@ def test_weak_diagnosis_allows_low_confidence_with_missing_evidence():
     assert pkg.recommendation is None
 
 
+def test_recommendation_requires_non_null_root_cause():
+    with pytest.raises(ValidationError, match="recommendation requires a verified root cause"):
+        _make_package(
+            diagnosis=Diagnosis(
+                symptom="Intermittent latency spike",
+                root_cause=None,
+                summary="Insufficient evidence to confirm root cause",
+                claims=[],
+                confidence=Confidence(
+                    level="low",
+                    score=0.2,
+                    rationale="Key telemetry window is missing",
+                ),
+                missing_evidence=["Historical config diff"],
+            )
+        )
+
+
 def test_hypothesis_status_and_evidence_constraints():
     assert Hypothesis(id="h-open", statement="Open hypothesis").status == "open"
     assert (

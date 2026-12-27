@@ -5,15 +5,40 @@ from __future__ import annotations
 import argparse
 import json
 import subprocess
+import sys
 from pathlib import Path
+from typing import Any
 
 from agent.approval import apply_review
 
 ROOT = Path(__file__).resolve().parent.parent
 
 
+def _load_json(path: Path) -> dict[str, Any] | None:
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        print(f"ERROR: cannot read {path}: {exc}")
+        return None
+    if not isinstance(data, dict):
+        print(f"ERROR: {path} does not contain a JSON object")
+        return None
+    return data
+
+
+def _review_record(package_path: Path) -> dict[str, Any] | None:
+    approval_path = package_path.with_name("approval.json")
+    if not approval_path.is_file():
+        return None
+    try:
+        data = json.loads(approval_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {"unreadable": True}
+    return data if isinstance(data, dict) else {"unreadable": True}
+
+
 def _run_incident(bundle: str, debug: bool = False) -> int:
-    cmd = [str(ROOT / ".venv/bin/python"), "-m", "agent.run", bundle]
+    cmd = [sys.executable, "-m", "agent.run", bundle]
     if debug:
         cmd.append("--debug")
     return subprocess.run(cmd, cwd=ROOT, check=False).returncode
@@ -26,39 +51,90 @@ def _list_packages() -> int:
         return 1
     print("Available incident packages:")
     for path in roots:
-        data = json.loads(path.read_text(encoding="utf-8"))
-        inc = data["incident"]
+        data = _load_json(path)
+        if data is None:
+            continue
+        inc = data.get("incident", {})
         rec = data.get("recommendation")
         state = "PROPOSED_NOT_APPLIED" if rec else "NONE"
-        print(f"- {inc['id']}: {inc['failure_domain']} · recommendation={state} · gate=PENDING")
+        review = _review_record(path)
+        review_state = (
+            f" · review={review.get('decision')} by {review.get('reviewer')}"
+            if review and not review.get("unreadable") and review.get("decision")
+            else ""
+        )
+        print(
+            f"- {inc.get('id', path.parent.name)}: "
+            f"{inc.get('failure_domain', 'unknown')} · recommendation={state} · "
+            f"gate=PENDING{review_state}"
+        )
     return 0
 
 
 def _explain(package_path: str) -> int:
     path = Path(package_path).resolve(strict=True)
-    data = json.loads(path.read_text(encoding="utf-8"))
-    inc = data["incident"]
-    diag = data["diagnosis"]
+    data = _load_json(path)
+    if data is None:
+        return 1
+    inc = data.get("incident", {})
+    diag = data.get("diagnosis", {})
     rec = data.get("recommendation")
-    print(f"Incident: {inc['title']}")
-    print(f"Real incident: {inc['is_real_incident']}")
-    print(f"Failure domain: {inc['failure_domain']}")
+    conf = diag.get("confidence") or {}
+    print(f"Incident: {inc.get('title', 'unknown')}")
+    print(f"Real incident: {inc.get('is_real_incident')}")
+    print(f"Failure domain: {inc.get('failure_domain', 'unknown')}")
+    print(f"Severity: {inc.get('severity', 'unknown')} — {inc.get('severity_justification', '')}")
     print(f"Component: {inc.get('first_affected_component') or 'unknown'}")
     print(f"Root cause: {diag.get('root_cause') or 'Not verified'}")
+    print(f"Summary: {diag.get('summary') or 'not available'}")
+    print(
+        "Confidence: "
+        f"{conf.get('level', 'unknown')} ({conf.get('score', '?')}) — "
+        f"{conf.get('rationale', '')}"
+    )
+    if diag.get("missing_evidence"):
+        print("Missing evidence:")
+        for item in diag["missing_evidence"]:
+            print(f"  - {item}")
+    claims = diag.get("claims") or []
+    if claims:
+        print(f"\nVerified claims ({len(claims)}):")
+        for claim in claims:
+            ids = ", ".join(claim.get("evidence_ids") or [])
+            print(f"  - {claim.get('id', '?')} [{ids}]: {claim.get('statement', '')}")
     if rec:
-        print("\nRecommended action (NOT APPLIED):")
-        print(f"- Target: {rec['target']}")
-        print(f"- Change: {rec['proposed_change']}")
-        print(f"- Why: {rec['rationale']}")
+        print("\nRecommended action (PROPOSED_NOT_APPLIED — no change was made):")
+        print(f"- Status: {rec.get('status', 'PROPOSED_NOT_APPLIED')}")
+        print(f"- Action type: {rec.get('action_type', 'unknown')}")
+        print(f"- Target: {rec.get('target', 'unknown')}")
+        print(f"- Change: {rec.get('proposed_change', '')}")
+        print(f"- Why: {rec.get('rationale', '')}")
+        print("- Impacted components: " + ", ".join(rec.get("impacted_components") or []))
         print("- Risks:")
-        for risk in rec["risks"]:
+        for risk in rec.get("risks") or []:
             print(f"  • {risk}")
-        print(f"- Validation: {rec['validation_plan']}")
-        print(f"- Rollback: {rec['rollback']}")
-        print("- Evidence: " + ", ".join(rec["evidence_ids"]))
+        print(f"- Validation: {rec.get('validation_plan', '')}")
+        print(f"- Rollback: {rec.get('rollback', '')}")
+        print("- Evidence: " + ", ".join(rec.get("evidence_ids") or []))
     else:
-        print("\nNo recommendation: the incident is false alarm or root cause remains unverified.")
-    print("\nApproval gate: PENDING — no change was applied")
+        print(
+            "\nNo recommendation: the incident is a false alarm or the root cause "
+            "remains unverified."
+        )
+    review = _review_record(path)
+    if review:
+        if review.get("unreadable"):
+            print("\nReview record (separate approval.json): unreadable")
+        else:
+            print("\nReview record (separate approval.json; package unchanged):")
+            print(f"- Decision: {review.get('decision')}")
+            print(f"- Reviewer: {review.get('reviewer')}")
+            print(f"- Notes: {review.get('notes') or '(none)'}")
+            print(f"- Decided at: {review.get('decided_at', '')}")
+            print(f"- Recorded status: {review.get('status', 'PROPOSED_NOT_APPLIED')}")
+    else:
+        print("\nNo human review record yet.")
+    print("\nPackage approval gate: PENDING — no change was applied")
     return 0
 
 
@@ -87,9 +163,22 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "list":
         return _list_packages()
     if args.command == "explain":
-        return _explain(args.package)
+        try:
+            return _explain(args.package)
+        except FileNotFoundError:
+            print(f"ERROR: package not found: {args.package}")
+            return 1
     if args.command == "review":
-        record = apply_review(args.package, decision=args.decision, reviewer=args.reviewer, notes=args.notes)
+        try:
+            record = apply_review(
+                args.package,
+                decision=args.decision,
+                reviewer=args.reviewer,
+                notes=args.notes,
+            )
+        except (FileNotFoundError, ValueError) as exc:
+            print(f"ERROR: {exc}")
+            return 1
         out = str(Path(args.package).resolve().with_name("approval.json"))
         print(json.dumps(record.model_dump(mode="json"), indent=2))
         print(f"Review record written to {out}")

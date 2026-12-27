@@ -199,6 +199,7 @@ Do not edit by hand; rerun the command after schema changes.
 - Every evidence ID cited by `claims`, `causal_links`, `hypotheses`, `timeline`, and `recommendation` must exist in `investigation.evidence`.
 - Every `security.injection_flags[].evidence_id` must exist in `investigation.evidence` or `incident.signals`.
 - When `diagnosis.root_cause` is not `None`, `diagnosis.claims` must be non-empty.
+- When `recommendation` is not `None`, `diagnosis.root_cause` must not be `None`.
 - When `diagnosis.confidence.level` is `high`, `diagnosis.missing_evidence` must be empty.
 - When `incident.is_real_incident` is `False`, both `diagnosis.root_cause` and `recommendation` must be `None`.
 - A `Hypothesis` with status `supported` requires `supporting_evidence_ids`; status `rejected` requires `refuting_evidence_ids`.

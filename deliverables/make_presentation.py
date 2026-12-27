@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build Team EiGen Level 1 presentation (PPTX) from live outputs."""
+"""Build Team EiGen Level 1 + Level 2 presentation (PPTX) from live outputs."""
 
 from __future__ import annotations
 
@@ -8,7 +8,6 @@ import re
 import sys
 from pathlib import Path
 
-sys.path.insert(0, "/private/var/folders/x9/gfz5m2v92nqbm00p8sxw8g840000gn/T/opencode/pptxlib")
 
 from pptx import Presentation
 from pptx.dml.color import RGBColor
@@ -82,7 +81,7 @@ def header(slide, title, subtitle=None):
     txbox(slide, 0.55, 0.32, 12.2, 0.7, title, size=30, color=PURPLE, bold=True)
     if subtitle:
         txbox(slide, 0.57, 1.02, 12.2, 0.45, subtitle, size=15, color=GREY)
-    txbox(slide, 0.55, 7.08, 9.5, 0.3, "Team EiGen · Incident Intelligence Agent · Level 1 Submission", size=10, color=GREY)
+    txbox(slide, 0.55, 7.08, 9.5, 0.3, "Team EiGen · Incident Intelligence Agent · Level 1 + Level 2 Submission", size=10, color=GREY)
     txbox(slide, 11.3, 7.08, 1.5, 0.3, "SHAASTRA 2027", size=10, color=GREY, align=PP_ALIGN.RIGHT)
 
 
@@ -195,7 +194,7 @@ def main() -> None:
     accent.fill.solid(); accent.fill.fore_color.rgb = ORANGE; accent.line.fill.background()
     txbox(s, 0.8, 1.45, 11.7, 1.0, "Incident Intelligence Agent", size=48, color=WHITE, bold=True)
     txbox(s, 0.82, 2.55, 11.6, 0.8, "A read-only, evidence-grounded investigation framework for data-platform incidents", size=22, color=RGBColor(0xE8, 0xDF, 0xF7))
-    txbox(s, 0.82, 3.7, 11.6, 0.5, "Level 1: Observe → Detect → Investigate → Diagnose", size=18, color=ORANGE, bold=True)
+    txbox(s, 0.82, 3.7, 11.6, 0.5, "Level 1 + Level 2: Observe → Detect → Investigate → Diagnose → Recommend → Human Gate", size=18, color=ORANGE, bold=True)
     txbox(s, 0.82, 4.35, 11.6, 0.5, "Team EiGen · IITM FedEx SMART Center Hackathon · SHAASTRA 2027 Self-Healing Platform", size=15, color=WHITE)
     txbox(s, 0.82, 5.75, 11.6, 0.4, "Karthika I · Keerthanadevi Murugan · Deepan Ananda Kumar A · Hayagreevan K", size=15, color=WHITE)
     txbox(s, 0.82, 6.2, 11.6, 0.4, "github.com/hayas1815/incident-agent", size=14, color=RGBColor(0xE8, 0xDF, 0xF7))
@@ -217,12 +216,12 @@ def main() -> None:
 
     # 3. Scope
     s = add_slide(prs)
-    header(s, "What We Built (Level 1)", "Complete Observe → Detect → Investigate → Diagnose pipeline; schema ready for Level 2")
+    header(s, "What We Built (Level 1 + Level 2)", "Complete Observe → Detect → Investigate → Diagnose → Recommend → Human gate; nothing is applied")
     cols = [
         ("1 · Observe & Detect", "Read-only bundle intake\nSignal + alerts parsing\nFalse-alarm check\nFailure-class & severity\nFirst affected component"),
         ("2 · Investigate", "Code-built hypotheses\nPlaybook-guided gathers\nRead-only broker tools\nLiteral search, paged reads,\ngit diffs, run history\nRecorded loops"),
         ("3 · Diagnose", "Claims assembled by code\nVerbatim-quote verifier\nCausal chain & timeline\nDependency/blast radius\nRubric-based confidence\nMissing-evidence list"),
-        ("4 · Approval Package", "Machine JSON (Pydantic)\nHuman HTML (no JS)\nReasoning trace\nUsage declaration\nrecommendation = null\napproval_gate = PENDING"),
+        ("4 · Recommend & Approve", "Level 2 deterministic recommendation\nPROPOSED_NOT_APPLIED\nRisks, validation, rollback\nMachine JSON + plain HTML + trace\napproval_gate = PENDING"),
     ]
     for i, (t, b) in enumerate(cols):
         card(s, 0.55 + i * 3.13, 1.6, 2.92, 4.85, t, b, body_size=13.5)
@@ -234,7 +233,7 @@ def main() -> None:
         ("INPUT", "Incident bundle: logs · metadata · lineage · configs · audit · git repo · SQLite · past incidents", RGBColor(0xEE, 0xEA, 0xF7)),
         ("1 · SAFE INTAKE", "Content-sniffing adapters → whole-text masker → quarantine + injection scan → evidence ledger", RGBColor(0xE3, 0xDF, 0xF4)),
         ("2 · MEMORY", "Append-only evidence ledger (E-001…) · dependency graph · timeline · past-incident search", RGBColor(0xD8, 0xD2, 0xF0)),
-        ("3 · INVESTIGATION LOOP", "Triage → Hypothesize → Plan → Gather → Evaluate → Diagnose → Verify (code) → Confidence (rubric)", RGBColor(0xCE, 0xC5, 0xEB)),
+        ("3 · INVESTIGATION LOOP", "Triage → Hypothesize → Gather → Evaluate → Diagnose → Verify (code) → Confidence → Recommend (Level 2)", RGBColor(0xCE, 0xC5, 0xEB)),
         ("4 · READ-ONLY BROKER", "list · read · search · query(SELECT-only via sqlglot) · hardened git source · every call audited", RGBColor(0xFF, 0xE0, 0xCC)),
     ]
     y = 1.55
@@ -245,7 +244,7 @@ def main() -> None:
         txbox(s, 0.95, y + 0.1, 2.7, 0.55, title, size=14, color=PURPLE, bold=True)
         txbox(s, 3.65, y + 0.14, 8.8, 0.55, body, size=13.5, color=DARK)
         y += 0.92
-    txbox(s, 0.7, 6.2, 11.95, 0.6, "OUTPUT: package.json + package.html + trace.json + reasoning.md + usage.json   →   HUMAN GATE: PENDING (agent stops here, always)",
+    txbox(s, 0.7, 6.2, 11.95, 0.6, "OUTPUT: package.json + package.html + trace.json + reasoning.md + usage.json   →   HUMAN GATE: PENDING (recommendation PROPOSED_NOT_APPLIED, never applied)",
           size=14, color=ORANGE, bold=True)
 
     # 5. Workflow
@@ -256,7 +255,7 @@ def main() -> None:
         ("Triage (1 model call)", "Real vs false alarm, failure class from playbook enum, severity + justification, first affected component; code supplies grouping and first-failure candidates."),
         ("Investigate (code-led)", "Up to 5 hypotheses from change candidates, upstream anomalies, playbook templates; fixed read-only gathers; model returns supports/refutes/inconclusive with evidence ID + quote."),
         ("Diagnose & verify", "Claims assembled by code from verified quotes; removed/added diff-line pair; wording guard rejects generic or invented identifiers; failing claims removed."),
-        ("Confidence & package", "Confidence computed by rubric (never model-stated), capped low without verified root cause; JSON + HTML + trace + usage; gate PENDING."),
+        ("Confidence, recommendation & package", "Confidence computed by rubric (never model-stated), capped low without verified root cause; deterministic Level 2 recommendation when verified; JSON + HTML + trace + usage; gate PENDING."),
         ("Budgets", "900 s / incident · 10 investigation model calls · 40 broker calls · explicit context-overflow handling; partial low-confidence package instead of exception."),
     ]
     for i, (t, b) in enumerate(items):
@@ -345,7 +344,7 @@ def main() -> None:
         "Secret scan over all git-tracked files; expected answers live only under tests/expected; bundle guard refuses those roots.",
     ], size=14.5)
     card(s, 7.25, 1.55, 5.4, 2.25, "Read-only proof",
-         "Any attempted write is blocked and logged in the broker audit trail.\nOutputs always show: recommendation NOT applied (null) and approval_gate.decision = PENDING.", body_size=14)
+         "Any attempted write is blocked and logged in the broker audit trail.\nOutputs always show: recommendation status PROPOSED_NOT_APPLIED (or null) and approval_gate.decision = PENDING.", body_size=14)
     card(s, 7.25, 4.0, 5.4, 2.35, "Privacy by construction",
          "Masking happens before any model call; the model client re-masks and blocks on any difference.\nNo API key is stored in files, logs or manifests.\nExternal services used: none (local Ollama).", body_size=14, fill=RGBColor(0xFF, 0xF2, 0xE6), title_color=ORANGE)
 
@@ -376,7 +375,7 @@ def main() -> None:
         "Efficiency: audit trail records model, tokens, tool calls by phase, wall time and hardware.",
     ], size=14)
     card(s, 8.3, 4.45, 4.35, 2.25, "Honest report",
-         "Strict keyword-based root-cause checks pass on 4/10 dev and 0/3 held-out; held-out set is small and untuned. Known gap: 4B model reasoning; grounding is verified, logical entailment is not.", body_size=12.5, fill=RGBColor(0xFF, 0xF2, 0xE6), title_color=ORANGE)
+         f"Strict keyword-based root-cause checks pass {stats['dev_rc']}/{stats['dev_total']} dev and {stats['held_rc']}/{stats['held_total']} held-out; the {stats['held_total']} held-out scenarios are a small untuned sample. Known gap: 4B model reasoning; grounding is verified, logical entailment is not.", body_size=12.5, fill=RGBColor(0xFF, 0xF2, 0xE6), title_color=ORANGE)
 
     # 11. Output
     s = add_slide(prs)
@@ -387,10 +386,10 @@ def main() -> None:
         "Expandable detail: initial abnormal signal, timeline, causal chain, hypotheses opened/closed, evidence snippets, dependency map & blast radius.",
         "trace.json — every step, tool call, evidence ID, hypothesis decision, loop, verification result; ends with conclusion, confidence rubric and missing evidence.",
         "usage.json — model digest/version, seed, temperature, prompt hashes, tokens, tool calls by phase, wall time.",
-        "recommendation = null and approval_gate.decision = PENDING: the agent stops at the human gate.",
+        "Recommendation status is PROPOSED_NOT_APPLIED when root cause is verified and null otherwise; approval_gate.decision = PENDING: the agent stops at the human gate.",
     ], size=14.5)
-    card(s, 7.35, 1.55, 5.3, 2.25, "Level 2-ready schema",
-         "Level 2 is implemented deterministically: evidence-grounded recommendation, risks, impacted components, validation and rollback are proposed; no change is applied and a separate human decision record is written.", body_size=13.5)
+    card(s, 7.35, 1.55, 5.3, 2.25, "Level 2 review surface",
+         "Deterministic recommendation with risks, impacted components, validation and rollback (PROPOSED_NOT_APPLIED). CLI and local browser UI record approve / reject / request-more as a separate approval.json; no change is applied.", body_size=13.5)
     card(s, 7.35, 4.0, 5.3, 2.35, "Reproducible runs",
          "Temperature 0, fixed seed, pinned model tag & digest, prompt-template hashes recorded per run. Runs can be recorded and replayed; deterministic scenarios regenerate identically.", body_size=13.5, fill=RGBColor(0xFF, 0xF2, 0xE6), title_color=ORANGE)
 
@@ -403,10 +402,10 @@ def main() -> None:
         "Dev scenarios were partly used to tune generic rules; held-out set is small (3 scenarios) — results do not establish general accuracy.",
         "Masking and injection detection are pattern-based; structural controls (envelope, no model-chosen tools, verifier) are the primary defence.",
         "One declared timezone applies to un-zoned evidence; undated evidence cannot be ordered; binary/spreadsheets are reported unparsed.",
-        "Large-log retrieval exists (search/paged read) but benefit is only lightly demonstrated; live cloud connectors are future work.",
+        "The synthetic large-log scenario exercises deferred-file search and paged reads; production multi-gigabyte logs and live cloud connectors remain future work.",
     ], size=14.5)
-    card(s, 7.3, 1.55, 5.35, 2.25, "Level 2 (next stage)",
-         "Add remediation recommendation: proposed patch/config change clearly NOT applied, with risks, impacted components, validation plan, rollback and human approve/reject/request-more decision handling.", body_size=13.5)
+    card(s, 7.3, 1.55, 5.35, 2.25, "Level 2 (implemented)",
+         "Deterministic remediation recommendation (PROPOSED_NOT_APPLIED) with risks, impacted components, validation plan and rollback. CLI + local browser UI record approve/reject/request-more in a separate approval.json; gate remains PENDING.", body_size=13.5)
     card(s, 7.3, 4.0, 5.35, 2.35, "Engineering roadmap",
          "Larger local model option behind the same GovernedClient; richer log paging/large-file retrieval; more held-out scenarios; optional read-only HTTP/cloud connectors behind the same broker interface.", body_size=13.5, fill=RGBColor(0xFF, 0xF2, 0xE6), title_color=ORANGE)
 
@@ -415,7 +414,7 @@ def main() -> None:
     header(s, "Reproducibility & Submission", "One-command setup and run on any incident bundle")
     add_bullets(s, 0.65, 1.55, 6.9, 4.6, [
         "Repo: github.com/hayas1815/incident-agent (public; full commit history from the hackathon).",
-        "Setup: make setup && make test  (357 tests passing).",
+        "Setup: make setup && make test  (374 tests passing).",
         "Run one incident: make run INCIDENT=outputs/incidents/sql_error_dev",
         "Regenerate all: make samples && make demo-all; build folder: make submission.",
         "Governed model config in config/llm.yaml: local Ollama default; any OpenAI-compatible endpoint via env-var key and explicit egress allowlist.",
