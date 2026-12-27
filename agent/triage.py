@@ -11,6 +11,15 @@ from pydantic import BaseModel, ConfigDict, Field, create_model
 from agent.context import TriageContext
 from agent.ledger import EvidenceLedger
 from agent.playbooks import Playbook
+from adapters.semantics import (
+    component_names,
+    identifier_variants,
+    is_anomaly_evidence,
+    is_change_evidence,
+    is_failure_evidence,
+    is_recovery_evidence,
+    structured_maintenance_windows,
+)
 from agent.schemas import IncidentSummary, Signal
 from graph.dependency import DependencyGraph
 from llm.client import GovernedClient
@@ -31,13 +40,8 @@ MAX_FREE_TEXT_LEN = 300
 MAX_EVIDENCE_IDS = 8
 _CONTROL_CHARS_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 _SEVERITY_VALUES = ("critical", "high", "medium", "low", "none", "unknown")
-_ANOMALY_LEVEL_RE = re.compile(r"\b(WARN|WARNING|ERROR|FATAL|CRITICAL)\b")
 _LOG_LINE_COMP_RE = re.compile(
     r"(?m)\b(?:WARN|WARNING|ERROR|FATAL|CRITICAL)\s+([A-Za-z0-9_.-]{2,64})\b"
-)
-_FAILED_RUN_STATES = frozenset({"failed", "error", "aborted", "timeout", "timed_out", "delayed"})
-_MUTATING_CHANGE_RE = re.compile(
-    r"(?i)^(?:set|update|create|delete|remove|disable|enable|grant|revoke|patch|deploy|rename|alter|insert|restart|rotate)"
 )
 _EV_ID_RE = re.compile(r"\bE-\d+\b")
 _SLA_TERM_RE = re.compile(r"(?i)\b(?:sla|slo|service[- ]level)\b")
@@ -177,9 +181,7 @@ def _format_playbook_catalog(playbooks: dict[str, Playbook]) -> str:
 
 def _node_has_supporting_evidence(node: str, ledger: EvidenceLedger) -> tuple[bool, set[str]]:
     """Return True if ``node`` appears in ledger as an error, change, or config event."""
-    tokens = {node.lower()}
-    if node.lower().endswith("_cfg"):
-        tokens.add(node.lower()[:-4])
+    tokens = identifier_variants(node.lower())
     ev_ids: set[str] = set()
     for ev in ledger.all():
         ref_low = str(ev.metadata.get("reference", "")).lower()
@@ -187,13 +189,7 @@ def _node_has_supporting_evidence(node: str, ledger: EvidenceLedger) -> tuple[bo
         content_low = ev.content.lower()
         if not any(tok in ref_low or tok in comp_low or tok in content_low for tok in tokens):
             continue
-        is_change_or_cfg = ev.kind in ("git_commit", "config")
-        action = ev.metadata.get("action")
-        is_mutating = isinstance(action, str) and bool(_MUTATING_CHANGE_RE.match(action.strip()))
-        is_error = bool(_ANOMALY_LEVEL_RE.search(ev.content)) or str(
-            ev.metadata.get("severity", "")
-        ).upper() in ("WARN", "WARNING", "ERROR", "FATAL", "CRITICAL")
-        if is_change_or_cfg or is_mutating or is_error:
+        if is_change_evidence(ev) or is_anomaly_evidence(ev):
             ev_ids.add(ev.id)
     return bool(ev_ids), ev_ids
 
@@ -269,17 +265,9 @@ def _extract_anomaly_entries(ev) -> list[tuple[str, datetime | None]]:
     from adapters.timestamps import parse_timestamp_in_line
 
     entries: list[tuple[str, datetime | None]] = []
-    comp_meta = ev.metadata.get("component")
-    if isinstance(comp_meta, str) and comp_meta.strip():
-        entries.append((comp_meta.strip(), ev.timestamp))
-
-    if ev.kind == "json_record":
-        low_content = ev.content.lower()
-        if any(f'"{st}"' in low_content for st in _FAILED_RUN_STATES):
-            for key in ("task", "job_name", "component"):
-                m = re.search(rf'"{key}"\s*:\s*"([^"]+)"', ev.content)
-                if m:
-                    entries.append((m.group(1), ev.timestamp))
+    if is_anomaly_evidence(ev):
+        for comp in component_names(ev):
+            entries.append((comp, ev.timestamp))
 
     for line in ev.content.splitlines():
         m = _LOG_LINE_COMP_RE.search(line)
@@ -315,18 +303,7 @@ def compute_first_failure_candidates(
 
     by_comp: dict[str, tuple[datetime | None, set[str]]] = {}
     for ev in ledger.all():
-        sev = str(ev.metadata.get("severity", "")).upper()
-        is_level_anomaly = bool(_ANOMALY_LEVEL_RE.search(ev.content)) or sev in (
-            "WARN",
-            "WARNING",
-            "ERROR",
-            "FATAL",
-            "CRITICAL",
-        )
-        is_failed_run = ev.kind == "json_record" and any(
-            f'"{st}"' in ev.content.lower() for st in _FAILED_RUN_STATES
-        )
-        if not is_level_anomaly and not is_failed_run:
+        if not is_anomaly_evidence(ev):
             continue
 
         for comp_clean, entry_ts in _extract_anomaly_entries(ev):
@@ -482,6 +459,75 @@ def _cap_evidence_ids(
     return tuple(ordered)
 
 
+def _maintenance_false_alarm_evidence(ledger: EvidenceLedger) -> tuple[str, ...]:
+    """Return supporting evidence IDs when all anomalies fit a declared maintenance window.
+
+    Requires a structured maintenance window record, at least one anomaly
+    timestamp inside the window, no anomaly timestamp outside every declared
+    window, and recovery evidence for the window component. Uses structural
+    semantics only (no incident IDs or error-message vocabulary).
+    """
+    flagged = {f.evidence_id for f in ledger.injection_flags()}
+    evidence = [ev for ev in ledger.all() if ev.kind != "empty_result" and ev.id not in flagged]
+    windows: list[tuple[str, datetime, datetime, set[str]]] = []
+    for ev in evidence:
+        comps = {c.lower() for c in component_names(ev)}
+        for start, end in structured_maintenance_windows(ev):
+            windows.append((ev.id, start, end, comps))
+    if not windows:
+        return ()
+
+    anomaly_evidence = [ev for ev in evidence if is_anomaly_evidence(ev)]
+    if not anomaly_evidence:
+        return ()
+    recovery_evidence = [ev for ev in evidence if is_recovery_evidence(ev)]
+    if not recovery_evidence:
+        return ()
+
+    def _matches_component(ev, comps: set[str]) -> bool:
+        if not comps:
+            return False
+        blob = (
+            " ".join(component_names(ev))
+            + " "
+            + str(ev.metadata.get("reference", ""))
+            + " "
+            + ev.content
+        ).lower()
+        return any(comp and comp in blob for comp in comps)
+
+    for window_id, start, end, comps in windows:
+        if not comps:
+            continue
+        timed_anomalies = [
+            ev for ev in anomaly_evidence
+            if ev.timestamp is not None
+            and start <= ev.timestamp.astimezone(timezone.utc) <= end
+        ]
+        if not timed_anomalies:
+            continue
+        if any(
+            ev.timestamp is not None
+            and not (start <= ev.timestamp.astimezone(timezone.utc) <= end)
+            for ev in anomaly_evidence
+        ):
+            continue
+        if not any(_matches_component(ev, comps) for ev in timed_anomalies):
+            continue
+        timed_recovery = [
+            ev for ev in recovery_evidence
+            if ev.timestamp is None
+            or (start <= ev.timestamp.astimezone(timezone.utc) <= end)
+        ]
+        if not any(_matches_component(ev, comps) for ev in timed_recovery):
+            continue
+        support = [window_id]
+        support.extend(ev.id for ev in timed_anomalies)
+        support.extend(ev.id for ev in timed_recovery)
+        return tuple(dict.fromkeys(support))
+    return ()
+
+
 def _finalize_result(
     parsed: BaseModel,
     *,
@@ -502,22 +548,6 @@ def _finalize_result(
     final_domain = f"other:{other_label}" if raw_domain == "other" and other_label else raw_domain
     runner_up = _clean_model_text(parsed.runner_up_domain, mask_session) or None  # type: ignore[attr-defined]
 
-    # Deterministic evidence-based domain correction: memory exhaustion during a
-    # distributed shuffle/aggregation step is a pipeline failure, not a SQL error.
-    if "sql" in final_domain.lower() and "data_pipeline_failure" in playbooks:
-        blob = " ".join(
-            ev.content.lower()
-            for ev in ledger.all()
-            if ev.id not in {f.evidence_id for f in ledger.injection_flags()}
-        )
-        if ("outofmemory" in blob or "java heap space" in blob) and any(
-            k in blob for k in ("beam.", "groupbykey", "combineperkey", "shuffle", "dataflow")
-        ):
-            notes.append(
-                "domain corrected by code: out-of-memory during distributed aggregation indicates data pipeline failure"
-            )
-            final_domain = "data_pipeline_failure"
-
     # playbook_ids derived strictly by CODE from failure_domain / runner_up_domain.
     derived_playbooks = _derive_playbook_ids(final_domain, runner_up, playbooks)
 
@@ -532,6 +562,28 @@ def _finalize_result(
     missing_info = [
         _clean_model_text(m, mask_session) for m in parsed.missing_information  # type: ignore[attr-defined]
     ]
+
+    # Deterministic false-alarm guard: all observed anomalies fall inside a
+    # declared structured maintenance window with recovery evidence for the
+    # window component. The model cannot turn such a window into a real incident.
+    maintenance_ids = _maintenance_false_alarm_evidence(ledger)
+    if maintenance_ids and is_real:
+        is_real = False
+        final_domain = "none"
+        runner_up = None
+        derived_playbooks = _derive_playbook_ids(final_domain, runner_up, playbooks)
+        severity = "none"
+        sev_just = "not available in evidence (planned maintenance window with recovery)"
+        real_reason = _truncate_word_boundary(
+            "all observed anomalies fall within a declared maintenance window and recovery evidence is present",
+            MAX_FREE_TEXT_LEN,
+        )
+        for eid in maintenance_ids:
+            if eid not in raw_ev_ids:
+                raw_ev_ids.append(eid)
+        notes.append(
+            "overridden: anomalies fit a declared maintenance window with recovery evidence"
+        )
 
     # Merge any valid ledger E-### IDs written inside severity_justification.
     sev_id_set = list(dict.fromkeys(raw_sev_ids))

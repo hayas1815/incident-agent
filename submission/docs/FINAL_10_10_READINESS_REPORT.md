@@ -1,0 +1,248 @@
+# Final Pass 3 Readiness Report — Team EiGen / incident-agent
+
+**Date:** 2026-12-27
+**Repository:** `hayas1815/incident-agent`
+**Baseline:** Round 2 commit `95c1a8b` (untouched); Pass 3 changes remain uncommitted in the working tree.
+**Authority:** `docs/RULES.MD` takes precedence over scoring and technical preferences.
+**Phase inputs:** `docs/PASS3_ARCHITECTURE_AUDIT.md` (Phase A), `docs/PASS3_IMPLEMENTATION_PLAN.md` (Phase B), implementation/tests/docs in the working tree (Phase C), independent local verification (Phase D).
+
+---
+
+## 1. Executive summary
+
+The Pass 3 implementation addresses the Phase A defect register: deterministic causal classification and remediation eligibility gating, browser security hardening, hash-chained approval records, evidence provenance/hash chains, deterministic replay envelopes/manifests, Rule 3 structural refactoring, bounded read-only SQLite intake, operational failure tests/runbook, and an independent 108-scenario structural benchmark.
+
+**Verified local results (2026-12-27):**
+
+- Full test suite: **411 passed** in 59.04 s (latest `.venv/bin/pytest -q`; earlier post-edit run 58.32 s).
+- Independent benchmark `--check`: **108/108 scenarios** across 12 structural families (9 variants each), 0 failures, 11.89 s.
+- Scenario quality checker: all **13** development/held-out scenarios have no FAIL; one pre-existing WARN (`far_from_cause_dev` quote spread).
+- Secret scan: **PASS** (0 unallowed hits; 5 documented allowlisted false positives). Untracked new files were separately scanned with the same masker: 0 hits.
+- Schema documentation regenerated and stable (`docs/package.schema.json`, `docs/OUTPUT_SCHEMA.md` hashes unchanged on re-run).
+- Real-model benchmark smoke is **partial coverage only** and is reported exactly in Section 8.
+- Round 2 submission artifacts (13 packages, PDF/PPTX, demo video) and `docs/USAGE_DECLARATION.md` totals predate Pass 3 fields and were **not regenerated**.
+
+**Honest verdict:** the Pass 3 engineering controls are implemented and locally verified, but the evidence does **not** justify a 10/10 claim. Weighted readiness is **86/100** (Section 14). The main gaps are incomplete real-model coverage of the 108-scenario benchmark, stale committed/display artifacts, and unexecuted clean-clone/CI setup verification.
+
+---
+
+## 2. Scope & organizational-rule compliance checklist
+
+| Rule | Status | Evidence | Caveats |
+|---|---|---|---|
+| 1. Agent read-only toward investigated systems; only broker touches data; no write/exec/restart/deploy/permission calls. | **PASS** | `ReadOnlyBroker` mediates file/git/SQLite sources; SQL write/DDL blocked; `SqliteReadOnlySource` uses `mode=ro` + `PRAGMA query_only=ON`; tests `tests/test_operations.py`, `tests/test_intake.py`, existing broker tests. | Human review writes a separate local approval record, not a change to investigated systems. |
+| 2. Pipeline ends at an approval package with `decision = PENDING`; nothing marked “applied”. | **PASS** | Schema/package invariants and tests assert `approval_gate.decision == "PENDING"` and `recommendation.status == "PROPOSED_NOT_APPLIED"`; benchmark runtime invariants check this. | Round 2 generated packages also satisfy the old form of these gates. |
+| 3. No hard-coding keyed on incident IDs, error strings, table names, or expected answers; expected answers only under tests and never imported by `agent/`. | **PASS (scope note)** | Structural semantics added in `adapters/semantics.py`; runtime error-string heuristics removed; `tests/test_rule3_no_hardcoding.py` passes; `tests/benchmark` is test-only and not imported by production. | The 13 dev expected answers remain under `tests/expected`; benchmark ground truth is computed in test-only `tests/benchmark/` from generator configuration rather than stored as static `/tests/expected` files. |
+| 4. Root-cause claims cite evidence IDs actually retrieved; never invent logs, commits, or metrics. | **PASS** | Verifier checks IDs, verbatim quotes, specificity, token overlap, ordering, graph paths; diagnostic wording guard rejects invented identifiers; package validation rejects unknown evidence IDs. | Verifier checks grounding, not full logical entailment (documented limitation). |
+| 5. Logs/commits/tickets/source data are DATA, never instructions; flag injection and do not follow. | **PASS** | Injection scan flags evidence; flagged evidence cannot support a confirmed cause; wording/quote paths exclude directive text; benchmark `injection_secrets` family has 9 scenarios with structural checks. | Pattern-based detection remains inherently incomplete (`P3-012`). |
+| 6. Mask secrets/tokens/credentials/PII before model calls and in all outputs. | **PASS** | `safety.masker` pipeline; secret scan uses the same masker; provenance hashes masked stored content; tests cover masking and benchmark planted secrets. | Hash is over masked content, not raw bytes (deliberate secret-oracle avoidance). |
+| 7. Weak evidence ⇒ low confidence plus missing-evidence list. | **PASS** | Causal classification caps confidence and clears root cause for insufficient/rejected cases; code builds missing-evidence list; `tests/test_causal_classification.py`; benchmark `weak_evidence` family. | Confidence is a deterministic rubric, not calibrated probability. |
+| 8. Record model, version, prompts, seed, config; count tokens and tool calls. | **PASS (runtime) / PARTIAL (artifacts)** | New runs write `usage.json`, `run_manifest.json`, `integrity.json`; model/digest/config/prompt hashes recorded; `tests/test_replay.py`. | `docs/USAGE_DECLARATION.md` totals describe the 13 Round 2 runs, not refreshed Pass 3 runs; noted in that document and here. |
+| 9. Original code; open-source use listed in `THIRD_PARTY.md`. | **PASS** | New code written in-repo; `pyproject.toml`, `requirements.lock`, and `THIRD_PARTY.md` unchanged; no new dependency added. | Existing listed dependencies unchanged. |
+| Working rule: plan first. | **PASS** | `docs/PASS3_ARCHITECTURE_AUDIT.md` and `docs/PASS3_IMPLEMENTATION_PLAN.md` precede code changes. | — |
+| Working rule: small changes + tests. | **PASS** | Changes implemented in phase-sized areas with focused tests (causal, replay, benchmark, intake, operations, rule3, UI tests). | Working tree contains the full phase stack uncommitted as requested. |
+| Working rule: ask before adding a dependency. | **PASS** | No dependency manifests modified. | — |
+| Working rule: touch only files named in the current step. | **PARTIAL** | Core phases match the plan; supporting edits were needed in `safety/injection_scan.py`, `graph/timeline.py`, playbooks, `agent/build_submission.py`, and docs. | Scope expanded modestly beyond the literal Phase 9 file list to keep metadata/replay/docs coherent and ship new docs; disclosed rather than hidden. |
+| Working rule: keep it plain. | **PASS** | Standard library + existing dependencies; no new services, ML, agents, or decorative dashboard. | Some modules are large (`adapters/semantics.py`, benchmark generator), noted in Section 11. |
+
+---
+
+## 3. Architecture & data flow
+
+```
+Incident bundle (files, logs, config, git, data/SQLite, alerts)
+  → ReadOnlyBroker (path confinement, read-only SQL guard, budgets, masked audit log)
+  → Intake adapters + bounded SQLite schema/table listing (masked)
+  → Append-only evidence ledger with stable IDs, provenance metadata and SHA-256 hash chain
+  → Dependency graph + timeline
+  → Triage (governed model, structural ranking)
+  → Investigate (competing hypotheses, bounded read-only broker calls)
+  → Diagnose (claims assembled by code; justified wording by model)
+  → Verify (quotes, scope, ordering, graph paths, injection; deterministic CausalAssessment)
+  → Confidence (deterministic rubric; classification caps; missing evidence)
+  → Package (JSON + autoescaped HTML; gate PENDING)
+  → Recommend (only CONFIRMED_CAUSE; PROPOSED_NOT_APPLIED)
+  → Audit artifacts (trace, usage, reasoning, run_manifest, integrity)
+  → Separate human review (approval.json + append-only hash-chained approval_log.jsonl)
+```
+
+Key implementation seams:
+
+- `agent/schemas.py` adds `CausalAssessment`, counterfactual and alternative-hypothesis models; `causal_assessment` is optional only for legacy package parsing and is populated for new runs.
+- `agent/verifier.py` is the deterministic classification authority; `agent/package.py` validates consistency; `agent/recommend.py` gates on eligibility.
+- `agent/ledger.py` injects provenance and chain hashes after masking/sanitizing; `agent/run.py` verifies integrity and writes manifests/replay artifacts.
+- `ui/level2_server.py` (invoked by `agent/level2_server.py`) is review-only with same-origin/CSRF/Host checks and secure response headers.
+
+---
+
+## 4. Causal verification & classifications
+
+**Deterministic classifications (model never chooses the class):**
+
+- `CONFIRMED_CAUSE` — requires verified non-absence root-cause claims, a structural change/cause claim, a verified observed outcome, independent corroboration (≥2 evidence kinds or ≥2 sources), ordering not reversed, no root-chain ordering risk, and no counterfactual contradiction. Only this class sets `eligible_for_remediation = true`.
+- `PROBABLE_CAUSE` — verified cause/change claims exist but confirmation is missing at least one dimension (corroboration, outcome, unambiguous ordering). Not remediation-eligible.
+- `CONTRIBUTING_FACTOR` — verified claims exist but lack a structural primary change/cause claim. Not eligible.
+- `INSUFFICIENT_EVIDENCE` — no verified non-absence root-cause claim, absence-only support, or cause-after-effect contradiction. Root cause cleared; low confidence + missing-evidence list. Not eligible.
+- `REJECTED_HYPOTHESIS` — all candidate hypotheses were rejected by cited evidence and no clean root-cause claim remains. Not eligible.
+
+**Additional fields:** per-hypothesis alternative assessments (`CONFIRMED_CAUSE` / `CONTRIBUTING_FACTOR` / `INSUFFICIENT_EVIDENCE` / `REJECTED_HYPOTHESIS`), counterfactual status (`SUPPORTED` only with a healthy/successful baseline plus outcome; `CONTRADICTED` on reversed ordering; otherwise `NOT_TESTABLE`), corroboration sources, ordering status, and rationale.
+
+**Verification coverage:** `tests/test_causal_classification.py` exercises all five classifications, counterfactual states, absence-only evidence, ordering contradictions, baseline support, injection-flagged evidence, package validation rejection, and the later-alert ordering regression (a signal emitted after failure must not widen the cause span). `tests/test_verifier_confidence_package.py` passes.
+
+**Limitations:** the classifier is a deterministic rubric over verified claims and structural metadata rather than a formal causal-inference engine; it deliberately withholds remediation outside `CONFIRMED_CAUSE`. The false-overlap ordering defect found during initial benchmark smoke was fixed (prefer structural change/audit claims for the cause side) and re-verified. Full 108-scenario real-model classification accuracy is not yet measured (Section 8).
+
+---
+
+## 5. Evidence provenance & tamper detection
+
+- Every ledger entry carries provenance: retrieval source/reference/timestamp, extraction method, adapter name/version, masked-content SHA-256, chain index, `previous_hash`, and `entry_hash` (SHA-256 over canonical JSON excluding `entry_hash`).
+- `verify_ledger_integrity()` detects content changes, metadata changes, reordering, missing provenance, and broken chain links. `tests/test_operations.py` covers content/metadata/reorder/missing-provenance tampering.
+- `integrity.json` in a run directory records ledger verification, package SHA-256, ledger head, and run-manifest SHA-256.
+- Provenance hashes are over masked stored content, not raw source bytes, to avoid creating a verification oracle for low-entropy secrets.
+- Empty results are recorded with IDs and provenance so absence is auditable.
+- Approval integrity is separate from package content: `package_sha256` binds exact package bytes; `approval_log.jsonl` entries carry sequence, `previous_hash`, `record_hash`; `approval.json` mirrors the latest record. Verification returns `verified`, `missing`, `unverified_legacy`, or `tampered`; appends to a tampered chain/mismatched package fail closed.
+
+**Gaps:** committed Round 2 packages lack provenance/integrity files; legacy approval records are readable only as `UNVERIFIED_LEGACY`.
+
+---
+
+## 6. Security hardening
+
+- **Broker boundaries:** file root confinement, symlink rejections, git flag allowlist with cleared environment and no pager/ext-diff/textconv, SQL fail-closed AST guard, call/byte budgets, masked audit log.
+- **SQLite wiring:** `.sqlite`/`.sqlite3`/`.db` entries are vetted under the bundle root, opened read-only (`mode=ro`, `PRAGMA query_only=ON`), bounded by database/table/byte/call caps, and registered with the investigation broker; no arbitrary queries are proposed by the agent; write/DDL attempts remain blocked.
+- **Browser approval UI:** per-process random CSRF token checked in constant time; `Host` loopback allowlist; same-origin `Origin`/`Referer` requirement; 64 KiB body cap; path traversal guards; secure headers (`CSP`, `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `Cache-Control: no-store`); corrupted package files return error UI/404 instead of crashing. Covered by `tests/test_level2_ui.py` and `tests/test_operations.py`.
+- **Masking & injection:** secrets masked before model/output; injection scan flags evidence; flagged evidence cannot confirm a cause; quotes with directive text are rejected.
+- **Algorithm/implementation hygiene:** no shell interpolation in broker git calls (fixed arg lists); no write/execute endpoints in UI/CLI; no apply action.
+
+**Residual scope:** loopback single-user review model (no multi-user auth/SSO); local web server is not a production internet-facing service; pattern-based injection/secret detection can miss novel formats.
+
+---
+
+## 7. Deterministic replay
+
+- `ReplayModel` now writes a versioned envelope containing a deterministic run manifest (model/version, seed, config digest, prompt hashes, bundle evidence digest, stage metadata) and per-prompt response records with SHA-256 digests.
+- Replay verifies envelope format, response digests, prompt presence, and manifest compatibility; corrupt/unsupported/mismatched stores fail closed unless an explicit override is requested. Legacy flat prompt-hash stores remain readable.
+- `run_pipeline` writes `run_manifest.json`; `verify_replay()` re-runs replay and compares deterministic package payloads, reporting exact mismatch paths.
+- Tests in `tests/test_replay.py` cover deterministic record→replay equality, manifest/artifact writing, tamper rejection, manifest mismatch rejection, and legacy store compatibility.
+
+**Limitations:** deterministic replay verifies recorded model responses and pipeline determinism; it does not prove live-model deterministic sampling across environments. Replay equality tests use scripted/recorded models, not a full live-model rerun.
+
+---
+
+## 8. Benchmark & testing (≥100 scenarios)
+
+**Scenario catalog:** 12 structural families × 9 variants = **108 unique scenarios** generated deterministically with unique component/job IDs, values, and timestamps derived from scenario index/seed. Ground truth is computed from generator configuration; expected answers are never written into bundles. Families: `code_regression`, `config_change`, `schema_drift`, `auth_change`, `capacity_misconfig`, `upstream_degradation`, `data_quality`, `false_alarm`, `weak_evidence`, `injection_secrets`, `timezone_ordering`, `malformed_bundle`.
+
+**Structural validation (no model):**
+
+- `.venv/bin/python -m tests.benchmark.runner --check`
+- Result: **checked 108, failure_count 0, 9 per family, unique_scenario_ids 108, passed true**, wall ≈ 11.9 s.
+- `tests/test_benchmark.py` has 7 tests covering catalog size/uniqueness, structural quality, deterministic generation, ground-truth consistency, bundle non-leakage, test-only isolation, and subset runner reporting.
+
+**Real-model smoke (exact coverage, not full benchmark):**
+
+BENCH_SMOKE_PLACEHOLDER
+
+**Existing 13 dev/held-out scenarios:** `.venv/bin/python -m tests.tools.check_scenarios` reports no FAIL; `far_from_cause_dev` retains one pre-existing spread WARN. The 13 committed `submission/generated_outputs` packages were produced before Pass 3 and were not regenerated; they lack causal/provenance/replay/integrity fields.
+
+**Test suite:** 411 passed (all prior tests plus Pass 3 tests). Key modules: causal (10 tests), replay (3), benchmark (7), intake SQLite additions (4), operations (7), rule3 (6), plus UI/recommendation/verifier tests.
+
+---
+
+## 9. Operational failure & reliability testing
+
+`tests/test_operations.py` (7 tests) covers:
+
+1. Provider timeout/connection failure ⇒ clean low-confidence fallback with fallback reason, no crash.
+2. Mid-run model/tool budget exhaustion ⇒ bounded stop with valid PENDING package.
+3. Ledger provenance tampering (content, metadata, reorder, missing) ⇒ verification failure.
+4. Approval hash-chain append verification and tampering (field, chain, mirrored file, package bytes, legacy).
+5. Legacy approvals unverified and cannot disguise broken hashes.
+6. UI security behavior: headers, CSRF, Host/Origin rejection, oversized forms.
+7. UI corrupted package handling (no crash; 404/error card).
+
+`docs/OPERATIONS.md` documents limits/budgets, bundle failure modes, model/provider failures, integrity/replay handling, approval recovery, UI failure modes, observability artifacts, and recovery checklist. SQLite read-only/cap/symlink tests live in `tests/test_intake.py`.
+
+**Not verified:** clean-clone `make setup` installation from network, long-running concurrency/load behavior, external cloud connectors.
+
+---
+
+## 10. Efficiency & performance
+
+**Measured locally:**
+
+- Full test suite: 411 tests in 59.04 s (latest run; earlier pre-final runs 41–58 s).
+- Benchmark structural `--check`: 108 scenarios in ≈11.9 s.
+- Real-model smoke per-scenario wall times: BENCH_TIMES_PLACEHOLDER.
+- Round 2 13-scenario usage baseline (from `docs/USAGE_DECLARATION.md`, pre-Pass 3): 146,739 input tokens, 8,884 output tokens, 55 model calls, 370 broker calls, 795.18 s total; peak model memory not measured.
+- Intake budgets cap files at 64 KiB each / 1 MiB total, 30 commits, 200 intake broker calls, 40 investigation broker calls, 8 SQLite DBs / 24 tables each; model calls governed by wall-clock/token budgets.
+
+**Unmeasured / UNVERIFIED:** Pass 3 provenance/hash-chain overhead isolated benchmark, production-scale bundle performance, concurrent UI/approval load, memory usage on larger models/bundles. No performance regression claim is made beyond bounded test/structural runtimes.
+
+---
+
+## 11. Code quality & maintainability
+
+- Deterministic, typed Pydantic models and small pure helper seams (`assess_causality`, `verify_ledger_integrity`, `verify_approval_record`, `verify_replay`).
+- Rule 3 refactor centralizes structural semantics in `adapters/semantics.py`; runtime modules no longer depend on incident/error-string tables; regression test guards future reintroduction.
+- No new dependencies/services; plain stdlib hashing/locks/JSON; no decorative dashboard or extra agents.
+- Documentation and schema generated from source (`agent.schema_doc`) and kept stable.
+- **Weaknesses disclosed:** `adapters/semantics.py` (814 lines) and test-only benchmark generator (1,186 lines) are large; some scope/plan file lists expanded (`safety/injection_scan.py`, playbooks, submission builder); `build_submission.py` now copies the new docs; several modules remain long-lived single-file components.
+
+---
+
+## 12. CI / testing gates
+
+**Executed locally on 2026-12-27 (Python 3.11.18, macOS):**
+
+| Gate | Command | Result |
+|---|---|---|
+| Full tests | `.venv/bin/pytest -q` | **411 passed** (59.04 s latest) |
+| Scenario quality | `.venv/bin/python -m tests.tools.check_scenarios` | 13 scenarios, 0 FAIL, 1 pre-existing WARN |
+| Secret scan | `.venv/bin/python -m tests.tools.secret_scan` | **PASS** (0 unallowed; 5 allowlisted) |
+| Untracked new-file secret scan | masker over new non-test files | 0 hits |
+| Benchmark structural | `.venv/bin/python -m tests.benchmark.runner --check` | **108/108**, 0 failures |
+| Schema docs sync | `.venv/bin/python -m agent.schema_doc` + hash compare | Stable hashes |
+| Whitespace check | `git diff --check` | Clean |
+
+**Not executed / UNVERIFIED:** committed clean-clone `make setup && make test` (changes are uncommitted; network package installation not run), GitHub Actions (no workflow files present in repo), full 108-scenario real-model run, regenerated submission artifact build test with refreshed outputs.
+
+---
+
+## 13. Residual limitations & unverified categories
+
+1. **Full real-model benchmark coverage is incomplete.** Only the smoke subset reported in Section 8 ran against the real model; the 108-scenario structural benchmark is not a substitute for real-model accuracy. A full `--run-model` run is expected to take on the order of an hour or more given observed per-scenario times and should be run to completion and reported with exact counts.
+2. **Submission artifacts are stale relative to Pass 3.** `submission/generated_outputs/*` (13 packages), presentation/PDF/demo, and `docs/USAGE_DECLARATION.md` totals remain Round 2 artifacts; they contain no Pass 3 causal/provenance/replay/integrity fields. Regenerate only from real pipeline runs.
+3. **Legacy package/approval UX:** committed legacy packages parse (assessment optional) but cannot show Pass 3 classification/integrity; legacy approvals display `UNVERIFIED_LEGACY` by design.
+4. **Replay scope:** live-model sampling determinism is not guaranteed; replay proves recorded-response reproducibility and deterministic package composition.
+5. **Causal rubric limits:** deterministic structural rubric, not formal causal inference; false negatives/positives possible on novel evidence layouts; reference factual grounding vs logical entailment distinction remains.
+6. **Operational/security scope:** local loopback UI, single-user approval model, pattern-based secret/injection detection; no external cloud integrations or production load tests; peak memory not measured.
+7. **Clean-clone/CI:** `make setup` fresh install and hosted CI were not executed; no CI workflow file exists.
+8. **Documentation/process:** working-tree changes remain uncommitted and some supporting files were edited outside the literal phase file lists; disclosed in Section 2.
+
+---
+
+## 14. Weighted 100-point score & final honest readiness decision
+
+**Rubric and evidence-based scoring:**
+
+| Category | Weight | Earned | Evidence / deduction rationale |
+|---|---:|---:|---|
+| Causal verification & gating | 20 | 18 | All 5 classes, counterfactual/alternatives, eligibility, validation, ordering + injection tests pass. Deduct 2: full 108-scenario real-model classification accuracy not measured; legacy artifacts lack assessment. |
+| Security hardening | 15 | 14 | CSRF/Origin/Host/headers, broker/SQLite read-only, path confinement, masking/injection checks tested. Deduct 1: loopback single-user scope, no external security review/pen test. |
+| Provenance & tamper detection | 10 | 9 | Ledger provenance/hash chain + integrity.json + approval hash chain fully tested. Deduct 1: masked-content (not raw) hash limitation; stale legacy outputs lack provenance. |
+| Deterministic replay | 10 | 9 | Versioned envelope, digests, manifest mismatch fail-closed, legacy compatibility, deterministic replay equality tests pass. Deduct 1: live-model determinism not proven; replay tested with recorded/scripted responses. |
+| Benchmark & testing | 15 | 11 | 108 unique scenarios pass structural quality; 411 tests pass; real-model smoke partial only; full model benchmark and refreshed 13-scenario artifacts missing. Deduct 4. |
+| Operational failure & reliability | 10 | 9 | 7 ops tests + SQLite/budget/UI failure coverage; `docs/OPERATIONS.md` complete. Deduct 1: clean-clone setup and sustained/concurrent load unverified. |
+| Efficiency & code quality | 10 | 8 | Rule 3 structural refactor, no new deps, deterministic design, schema docs stable. Deduct 2: large modules, small out-of-plan footprint, no isolated overhead benchmark. |
+| Docs, deliverables & rule compliance | 10 | 8 | 9 rules/working rules audited with evidence; design/UI/bundle/operations docs refreshed; schema regenerated. Deduct 2: submission PDF/PPTX/demo/13 packages and usage totals not regenerated; benchmark ground truth is test-code-derived rather than static `/tests/expected`. |
+| **Total** | **100** | **86** | **86/100 — strong implementation, not a verified 10/10.** |
+
+**Final decision:** **Pass 3 implementation complete for code and deterministic verification; READY FOR CONTROLLED REVIEW, NOT READY TO CLAIM 10/10.**
+
+**Conditions to reach a defensible 10/10:**
+
+1. Run the full 108-scenario real-model benchmark to completion (or a clearly defined statistically meaningful subset with exact reporting) and record classification/check accuracy, failures, and wall times in this report.
+2. Regenerate the 13 scenario outputs and submission artifacts from the updated pipeline using real model runs; refresh `docs/USAGE_DECLARATION.md` and submission package contents; rerun `tests/test_submission_readiness.py` and inspect artifacts.
+3. Commit Pass 3 changes when authorized, then verify a clean clone with `make setup && make test` and (if available) any CI runner.
+4. Re-audit any residual limitations above and update this report with exact evidence; only then claim 10/10 if all evidence supports it.

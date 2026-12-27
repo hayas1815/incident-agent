@@ -55,7 +55,15 @@ def build_submission(
         for rdir in sorted(p for p in runs_dir.iterdir() if p.is_dir()):
             dest = gen_dir / rdir.name
             dest.mkdir(parents=True, exist_ok=True)
-            for fname in ("package.json", "package.html", "trace.json", "usage.json", "reasoning.md"):
+            for fname in (
+                "package.json",
+                "package.html",
+                "trace.json",
+                "usage.json",
+                "reasoning.md",
+                "run_manifest.json",
+                "integrity.json",
+            ):
                 src = rdir / fname
                 if src.is_file():
                     shutil.copy2(src, dest / fname)
@@ -76,6 +84,10 @@ def build_submission(
         repo_root / "docs" / "SUBMISSION_READINESS.md",
         repo_root / "docs" / "ADD_A_FAILURE_CLASS.md",
         repo_root / "docs" / "RULES.MD",
+        repo_root / "docs" / "OPERATIONS.md",
+        repo_root / "docs" / "PASS3_ARCHITECTURE_AUDIT.md",
+        repo_root / "docs" / "PASS3_IMPLEMENTATION_PLAN.md",
+        repo_root / "docs" / "FINAL_10_10_READINESS_REPORT.md",
     ]
     for src in doc_sources:
         if src.is_file():

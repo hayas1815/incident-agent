@@ -17,6 +17,7 @@ marked safe for downstream HTML rendering).
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import time
 from pathlib import Path
@@ -27,6 +28,7 @@ from agent.cli_triage import _build_client_from_config, _load_config
 from agent.context import build_triage_context
 from agent.diagnose import DiagnosisBundle, diagnose
 from agent.intake import run_intake
+from agent.ledger import verify_ledger_integrity
 from agent.investigate import InvestigationResult, investigate
 from agent.package import build_package
 from agent.playbooks import load_playbooks
@@ -41,6 +43,163 @@ from safety.masker import MaskSession
 
 DEFAULT_WALL_CLOCK_BUDGET_S = 900.0
 _REPO_ROOT = Path(__file__).resolve().parent.parent
+
+
+def _sha256_text(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def _canonical_json(payload: Any) -> str:
+    return json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False, default=str)
+
+
+def _bundle_evidence_digest(evidence: Any) -> str:
+    items = []
+    for ev in evidence:
+        meta = {
+            k: v
+            for k, v in ev.metadata.items()
+            if k != "provenance"
+        }
+        items.append(
+            {
+                "id": ev.id,
+                "source": ev.source,
+                "kind": ev.kind,
+                "content": ev.content,
+                "metadata": meta,
+            }
+        )
+    return _sha256_text(_canonical_json(items))
+
+
+def _prompt_template_hashes(repo_root: Path) -> dict[str, str]:
+    prompt_dir = repo_root / "llm" / "prompts"
+    out: dict[str, str] = {}
+    if prompt_dir.is_dir():
+        for path in sorted(prompt_dir.glob("*.txt")):
+            out[path.name] = hashlib.sha256(path.read_bytes()).hexdigest()
+    return out
+
+
+def build_replay_manifest(
+    bundle_id: str,
+    cfg: dict[str, Any],
+    ledger: Any,
+    repo_root: Path,
+) -> dict[str, Any]:
+    """Build the deterministic conditions manifest used to bind a replay file."""
+    config_payload = {
+        k: v for k, v in cfg.items()
+    }
+    return {
+        "manifest_version": "1",
+        "bundle_id": bundle_id,
+        "provider": cfg.get("provider"),
+        "model": cfg.get("model"),
+        "seed": cfg.get("seed", 0),
+        "temperature": float(cfg.get("temperature", 0.0)),
+        "bundle_evidence_sha256": _bundle_evidence_digest(ledger.all()),
+        "config_sha256": _sha256_text(_canonical_json(config_payload)),
+        "prompt_template_hashes": _prompt_template_hashes(repo_root),
+    }
+
+
+def deterministic_package_payload(pkg: Package) -> dict[str, Any]:
+    """Return package JSON without wall-clock/timing fields for replay comparison."""
+    data = pkg.model_dump(mode="json")
+    usage = data.get("usage") or {}
+    usage.pop("wall_clock_seconds", None)
+    cfg = usage.get("config") or {}
+    cfg.pop("stage_times_seconds", None)
+    for ev in (data.get("investigation") or {}).get("evidence") or []:
+        prov = (ev.get("metadata") or {}).get("provenance")
+        if isinstance(prov, dict):
+            prov.pop("retrieved_at", None)
+    return data
+
+
+def _diff_payload_paths(
+    expected: Any,
+    actual: Any,
+    *,
+    prefix: str = "",
+    limit: int = 50,
+) -> list[str]:
+    """Return deterministic JSON paths where two payloads differ (bounded)."""
+    diffs: list[str] = []
+
+    def _walk(left: Any, right: Any, path: str) -> None:
+        if len(diffs) >= limit:
+            return
+        if type(left) is not type(right):
+            diffs.append(path or "<root>")
+            return
+        if isinstance(left, dict) and isinstance(right, dict):
+            for key in sorted(set(left) | set(right)):
+                if len(diffs) >= limit:
+                    return
+                child = f"{path}.{key}" if path else str(key)
+                if key not in left or key not in right:
+                    diffs.append(child)
+                else:
+                    _walk(left[key], right[key], child)
+            return
+        if isinstance(left, list) and isinstance(right, list):
+            if len(left) != len(right):
+                diffs.append(f"{path or '<root>'}.length")
+                return
+            for idx, (l_item, r_item) in enumerate(zip(left, right)):
+                if len(diffs) >= limit:
+                    return
+                _walk(l_item, r_item, f"{path}[{idx}]")
+            return
+        if left != right:
+            diffs.append(path or "<root>")
+
+    _walk(expected, actual, prefix)
+    return diffs
+
+
+def verify_replay(
+    bundle_dir: str | Path,
+    cfg: dict[str, Any],
+    replay_path: Path,
+    *,
+    expected_payload: dict[str, Any] | None = None,
+    repo_root: Path = _REPO_ROOT,
+    wall_clock_budget_s: float = DEFAULT_WALL_CLOCK_BUDGET_S,
+    allow_manifest_mismatch: bool = False,
+) -> dict[str, Any]:
+    """Execute a recorded replay and optionally compare deterministic package payloads."""
+    pkg, _inv_res, _diag_bundle, _stage_times = run_pipeline(
+        bundle_dir,
+        cfg,
+        repo_root=repo_root,
+        replay_path=replay_path,
+        wall_clock_budget_s=wall_clock_budget_s,
+        allow_manifest_mismatch=allow_manifest_mismatch,
+    )
+    actual = deterministic_package_payload(pkg)
+    actual_sha = _sha256_text(_canonical_json(actual))
+    mismatches: list[str] = []
+    matches_expected: bool | None = None
+    if expected_payload is not None:
+        mismatches = _diff_payload_paths(expected_payload, actual)
+        matches_expected = not mismatches
+    return {
+        "replay_check_version": "1",
+        "schema_ok": True,
+        "matches_expected": matches_expected,
+        "mismatch_paths": mismatches,
+        "deterministic_package_sha256": actual_sha,
+        "evidence_count": len(pkg.investigation.evidence),
+        "classification": (
+            pkg.diagnosis.causal_assessment.classification
+            if pkg.diagnosis.causal_assessment is not None
+            else None
+        ),
+    }
 
 
 def _format_reasoning_md(
@@ -147,6 +306,7 @@ def run_pipeline(
     record_path: Path | None = None,
     replay_path: Path | None = None,
     wall_clock_budget_s: float = DEFAULT_WALL_CLOCK_BUDGET_S,
+    allow_manifest_mismatch: bool = False,
 ) -> tuple[Package, InvestigationResult, DiagnosisBundle, dict[str, float]]:
     """Run intake -> graph/timeline -> triage -> investigate -> diagnose -> package."""
     resolved = Path(bundle_dir).resolve(strict=True)
@@ -176,6 +336,9 @@ def run_pipeline(
         token_budget=token_budget,
     )
 
+    replay_manifest = build_replay_manifest(
+        resolved.name, cfg, ledger, repo_root
+    )
     if client_override is not None:
         gov = client_override
     else:
@@ -183,6 +346,9 @@ def run_pipeline(
             cfg,
             record_path=record_path,
             replay_path=replay_path,
+            manifest=replay_manifest if record_path is not None else None,
+            expected_manifest=replay_manifest if replay_path is not None else None,
+            allow_manifest_mismatch=allow_manifest_mismatch,
         )
         budget = LLMBudget(max_wall_clock_seconds=wall_clock_budget_s)
         gov = GovernedClient(inner, session, config=gov_cfg, budget=budget)
@@ -234,6 +400,13 @@ def run_pipeline(
         else f"Incident {resolved.name}"
     )
     manifest = gov.run_manifest()
+    run_manifest = {
+        "manifest_version": "1",
+        "bundle_id": resolved.name,
+        "replay_conditions": replay_manifest,
+        "model_manifest": manifest,
+    }
+    diag_bundle.debug_info["run_manifest"] = run_manifest
     selected_playbook = None
     for pid in triage_res.playbook_ids:
         if pid in playbooks:
@@ -269,11 +442,14 @@ def run_pipeline(
             "egress_enabled": bool(cfg.get("egress_enabled", False)),
             "allowed_hosts": list(cfg.get("allowed_hosts") or []),
             "tool_calls_by_source": _count_calls_by_source(inv_res, intake_report.audit_log),
+            "bundle_evidence_sha256": replay_manifest["bundle_evidence_sha256"],
+            "config_sha256": replay_manifest["config_sha256"],
         },
         playbook=selected_playbook,
         input_tokens=gov.usage.input_tokens,
         output_tokens=gov.usage.output_tokens,
         wall_clock_seconds=total_wall,
+        causal_assessment=diag_bundle.diagnosis.causal_assessment,
     )
     return pkg, inv_res, diag_bundle, stage_times
 
@@ -300,8 +476,9 @@ def _write_outputs(
     debug: bool = False,
 ) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
+    package_text = pkg.model_dump_json(indent=2)
     (out_dir / "package.json").write_text(
-        pkg.model_dump_json(indent=2),
+        package_text,
         encoding="utf-8",
     )
     (out_dir / "package.html").write_text(
@@ -362,6 +539,53 @@ def _write_outputs(
     )
     (out_dir / "reasoning.md").write_text(
         _format_reasoning_md(pkg, dummy_triage, inv_res, diag_bundle, stage_times),
+        encoding="utf-8",
+    )
+    run_manifest_payload = diag_bundle.debug_info.get("run_manifest")
+    if not isinstance(run_manifest_payload, dict):
+        run_manifest_payload = {
+            "manifest_version": "1",
+            "bundle_id": pkg.incident.id,
+            "model_manifest": {
+                "model_id": pkg.usage.model,
+                "model_version": pkg.usage.version,
+                "seed": pkg.usage.seed,
+                "prompt_hashes": list(pkg.usage.prompt_hashes),
+            },
+            "replay_conditions": {
+                "bundle_evidence_sha256": pkg.usage.config.get("bundle_evidence_sha256", ""),
+                "config_sha256": pkg.usage.config.get("config_sha256", ""),
+            },
+        }
+    (out_dir / "run_manifest.json").write_text(
+        json.dumps(run_manifest_payload, indent=2, sort_keys=True, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
+    ledger_integrity = verify_ledger_integrity(pkg.investigation.evidence)
+    integrity_payload = {
+        "integrity_version": "1",
+        "package_sha256": _sha256_text(package_text),
+        "package_id": pkg.incident.id,
+        "ledger": {
+            "verified": ledger_integrity.verified,
+            "entry_count": ledger_integrity.entry_count,
+            "head_hash": ledger_integrity.head_hash,
+            "errors": list(ledger_integrity.errors),
+        },
+        "evidence": [
+            {
+                "id": ev.id,
+                "content_sha256": (ev.metadata.get("provenance") or {}).get("content_sha256"),
+                "entry_hash": (ev.metadata.get("provenance") or {}).get("entry_hash"),
+            }
+            for ev in pkg.investigation.evidence
+        ],
+        "run_manifest_sha256": _sha256_text(
+            json.dumps(run_manifest_payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+        ),
+    }
+    (out_dir / "integrity.json").write_text(
+        json.dumps(integrity_payload, indent=2, sort_keys=True, ensure_ascii=False) + "\n",
         encoding="utf-8",
     )
     if debug:

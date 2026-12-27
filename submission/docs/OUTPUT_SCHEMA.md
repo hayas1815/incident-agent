@@ -18,6 +18,16 @@ Do not edit by hand; rerun the command after schema changes.
 
 ## Nested Models
 
+### `AlternativeHypothesisAssessment`
+
+| Field | Type | Required |
+|---|---|---|
+| `hypothesis_id` | `string` | yes |
+| `statement` | `string` | yes |
+| `classification` | `'CONFIRMED_CAUSE' | 'PROBABLE_CAUSE' | 'CONTRIBUTING_FACTOR' | 'INSUFFICIENT_EVIDENCE' | 'REJECTED_HYPOTHESIS'` | yes |
+| `evidence_ids` | `list[string]` | no |
+| `rationale` | `string` | yes |
+
 ### `ApprovalGate`
 
 | Field | Type | Required |
@@ -26,6 +36,19 @@ Do not edit by hand; rerun the command after schema changes.
 | `reviewer` | `string | null` | no |
 | `decided_at` | `string | null` | no |
 | `notes` | `string | null` | no |
+
+### `CausalAssessment`
+
+| Field | Type | Required |
+|---|---|---|
+| `classification` | `'CONFIRMED_CAUSE' | 'PROBABLE_CAUSE' | 'CONTRIBUTING_FACTOR' | 'INSUFFICIENT_EVIDENCE' | 'REJECTED_HYPOTHESIS'` | yes |
+| `rationale` | `string` | yes |
+| `root_cause_claim_ids` | `list[string]` | no |
+| `corroboration` | `list[CorroborationSource]` | no |
+| `counterfactual` | `CounterfactualAssessment` | yes |
+| `alternative_hypotheses` | `list[AlternativeHypothesisAssessment]` | no |
+| `ordering_status` | `'ok' | 'risk' | 'reversed' | 'unknown'` | no |
+| `eligible_for_remediation` | `boolean` | no |
 
 ### `CausalLink`
 
@@ -53,6 +76,23 @@ Do not edit by hand; rerun the command after schema changes.
 | `score` | `number` | yes |
 | `rationale` | `string` | yes |
 
+### `CorroborationSource`
+
+| Field | Type | Required |
+|---|---|---|
+| `kind` | `string` | yes |
+| `source` | `string` | yes |
+| `evidence_ids` | `list[string]` | no |
+
+### `CounterfactualAssessment`
+
+| Field | Type | Required |
+|---|---|---|
+| `status` | `'SUPPORTED' | 'NOT_TESTABLE' | 'CONTRADICTED'` | yes |
+| `basis_claim_ids` | `list[string]` | no |
+| `basis_evidence_ids` | `list[string]` | no |
+| `rationale` | `string` | yes |
+
 ### `DependencyTrace`
 
 | Field | Type | Required |
@@ -70,6 +110,7 @@ Do not edit by hand; rerun the command after schema changes.
 | `claims` | `list[Claim]` | no |
 | `confidence` | `Confidence` | yes |
 | `missing_evidence` | `list[string]` | no |
+| `causal_assessment` | `CausalAssessment | null` | no |
 
 ### `Evidence`
 
@@ -91,6 +132,7 @@ Do not edit by hand; rerun the command after schema changes.
 | `status` | `'supported' | 'rejected' | 'open'` | no |
 | `supporting_evidence_ids` | `list[string]` | no |
 | `refuting_evidence_ids` | `list[string]` | no |
+| `cause_kind` | `'change' | 'failure' | 'generic' | null` | no |
 
 ### `IncidentSummary`
 

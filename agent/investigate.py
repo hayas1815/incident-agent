@@ -5,15 +5,26 @@ from __future__ import annotations
 import re
 import time
 from datetime import datetime, timedelta, timezone
+from functools import lru_cache
 from pathlib import Path, PurePosixPath, PureWindowsPath
 from typing import Annotated, Any, Callable, Literal, Sequence
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 
+from adapters.semantics import (
+    component_names,
+    identifier_variants,
+    is_anomaly_evidence,
+    is_audit_evidence,
+    is_change_evidence,
+    is_failure_evidence,
+    is_success_evidence,
+    json_field_values,
+)
 from agent.bundle_guard import check_bundle_root, make_bundle_source
 from agent.intake import IntakeReport
 from agent.ledger import EvidenceLedger
-from agent.playbooks import Playbook
+from agent.playbooks import Playbook, load_playbooks
 from agent.schemas import (
     DependencyTrace,
     Evidence,
@@ -25,6 +36,7 @@ from agent.schemas import (
 from agent.triage import TriageResult, compute_first_failure_candidates
 from broker.broker import AuditEntry, ReadOnlyBroker
 from broker.git_source import GitReadOnlySource
+from broker.sql_source import SqliteReadOnlySource
 from broker.sources import (
     BlockedOperation,
     BudgetExceeded as BrokerBudgetExceeded,
@@ -68,11 +80,6 @@ _SHA_HEX_RE = re.compile(r"^[0-9a-fA-F]{7,40}$")
 _TOKEN_RE = re.compile(r"[A-Za-z0-9_.:/-]{3,}")
 _DIFF_PATH_RE = re.compile(r"^(?:\+\+\+\s+b/|---\s+a/|diff\s+--git\s+a/\S+\s+b/)(.+)$", re.MULTILINE)
 _STAT_PATH_RE = re.compile(r"^\s*([A-Za-z0-9_./-]+\.[A-Za-z0-9]+)\s+\|\s+\d+", re.MULTILINE)
-_ANOMALY_LEVEL_RE = re.compile(r"\b(?:ERROR|FATAL|CRITICAL)\b")
-_FAILED_RUN_STATES = frozenset({"failed", "error", "aborted", "timeout", "timed_out", "delayed"})
-_MUTATING_ACTION_RE = re.compile(
-    r"(?i)^(?:set|update|create|delete|remove|disable|enable|grant|revoke|patch|deploy|rename|alter|insert|restart|rotate)"
-)
 
 
 class TraceEntry(BaseModel):
@@ -260,10 +267,7 @@ def validate_commit_sha(sha: str, ledger: EvidenceLedger) -> tuple[bool, str | N
 
 
 def _is_change_like(ev: Evidence) -> bool:
-    if ev.kind in ("git_commit", "config"):
-        return True
-    action = ev.metadata.get("action")
-    return isinstance(action, str) and bool(_MUTATING_ACTION_RE.match(action.strip()))
+    return is_change_evidence(ev)
 
 
 def _extract_git_paths(ev: Evidence) -> list[str]:
@@ -691,6 +695,20 @@ def _build_investigation_broker(
             max_bytes=max_file_bytes,
             clock=clock,
         )
+    for idx, db_rel in enumerate(intake_report.sqlite_sources):
+        try:
+            db_path = (resolved_bundle / db_rel).resolve(strict=True)
+        except OSError:
+            continue
+        if not db_path.is_relative_to(resolved_bundle) or not db_path.is_file():
+            continue
+        src_name = "sqlite" if idx == 0 else f"sqlite_{idx}"
+        sources[src_name] = SqliteReadOnlySource(
+            db_path,
+            name=src_name,
+            max_bytes=max_file_bytes,
+            clock=clock,
+        )
     return ReadOnlyBroker(
         sources,
         mask_session,
@@ -719,12 +737,7 @@ def _earliest_failure_ts(
     for ev in ledger.all():
         if ev.id in flagged_ids or ev.timestamp is None:
             continue
-        sev = str(ev.metadata.get("severity", "")).upper()
-        is_err = bool(_ANOMALY_LEVEL_RE.search(ev.content)) or sev in ("ERROR", "FATAL", "CRITICAL")
-        is_failed_run = ev.kind == "json_record" and any(
-            f'"{st}"' in ev.content.lower() for st in _FAILED_RUN_STATES
-        )
-        if not is_err and not is_failed_run:
+        if not is_failure_evidence(ev):
             continue
         any_times.append(ev.timestamp)
         if comp_low and (
@@ -850,10 +863,10 @@ def generate_hypotheses(
     if not components:
         components.append("the affected component")
 
-    statements: list[str] = []
+    statements: list[tuple[str, str]] = []
     seen: set[str] = set()
 
-    def _add_stmt(raw: str) -> None:
+    def _add_stmt(raw: str, cause_kind: str) -> None:
         clean = " ".join(raw.split()).strip()
         if not clean:
             return
@@ -861,21 +874,27 @@ def generate_hypotheses(
         if low in seen:
             return
         seen.add(low)
-        statements.append(clean)
+        statements.append((clean, cause_kind))
 
     if not triage_result.is_real_incident:
         _add_stmt(
-            f"The alert on {components[0]} reflects planned maintenance or transient noise that recovered."
+            f"The alert on {components[0]} reflects planned maintenance or transient noise that recovered.",
+            "generic",
         )
 
+    def _pb_kind(pb: Playbook, idx: int) -> str:
+        if idx < len(pb.hypothesis_kinds):
+            return pb.hypothesis_kinds[idx]
+        return "failure"
+
     for pb in selected_pbs:
-        for tmpl in pb.hypothesis_templates:
+        for idx, tmpl in enumerate(pb.hypothesis_templates):
             target_comp = components[0]
             try:
                 stmt = tmpl.format(component=target_comp)
             except (KeyError, ValueError, IndexError):
                 stmt = tmpl.replace("{component}", target_comp)
-            _add_stmt(stmt)
+            _add_stmt(stmt, _pb_kind(pb, idx))
             if len(statements) >= max_hypotheses:
                 break
         if len(statements) >= max_hypotheses:
@@ -885,12 +904,12 @@ def generate_hypotheses(
     if len(statements) < max_hypotheses and len(components) > 1:
         for comp in components[1:]:
             for pb in selected_pbs:
-                for tmpl in pb.hypothesis_templates:
+                for idx, tmpl in enumerate(pb.hypothesis_templates):
                     try:
                         stmt = tmpl.format(component=comp)
                     except (KeyError, ValueError, IndexError):
                         stmt = tmpl.replace("{component}", comp)
-                    _add_stmt(stmt)
+                    _add_stmt(stmt, _pb_kind(pb, idx))
                     if len(statements) >= max_hypotheses:
                         break
                 if len(statements) >= max_hypotheses:
@@ -899,33 +918,40 @@ def generate_hypotheses(
                 break
 
     return tuple(
-        Hypothesis(id=f"H-{idx:03d}", statement=stmt, status="open")
-        for idx, stmt in enumerate(statements[:max_hypotheses], start=1)
+        Hypothesis(id=f"H-{idx:03d}", statement=stmt, status="open", cause_kind=kind)
+        for idx, (stmt, kind) in enumerate(statements[:max_hypotheses], start=1)
     )
 
 
-def _is_change_hypothesis(statement: str) -> bool:
+@lru_cache(maxsize=1)
+def _template_kind_patterns() -> tuple[tuple[re.Pattern[str], str], ...]:
+    """Compile playbook hypothesis templates to categorize unannotated hypotheses."""
+    try:
+        pbs, _ = load_playbooks(Path(__file__).resolve().parent.parent / "playbooks")
+    except Exception:
+        return ()
+    out: list[tuple[re.Pattern[str], str]] = []
+    for pb in pbs.values():
+        for idx, tmpl in enumerate(pb.hypothesis_templates):
+            kind = pb.hypothesis_kinds[idx] if idx < len(pb.hypothesis_kinds) else "failure"
+            escaped = re.escape(tmpl).replace(r"\{component\}", r".+?")
+            out.append((re.compile(rf"^{escaped}$", re.IGNORECASE), kind))
+    return tuple(out)
+
+
+def _resolved_cause_kind(hypothesis: Hypothesis) -> str | None:
+    if hypothesis.cause_kind is not None:
+        return hypothesis.cause_kind
+    text = " ".join(hypothesis.statement.split())
+    for pattern, kind in _template_kind_patterns():
+        if pattern.match(text):
+            return kind
+    return None
+
+
+def _is_change_hypothesis(hypothesis: Hypothesis) -> bool:
     """True for hypotheses anchored on a code/config/policy/credential change."""
-    if _is_generic_template_statement(statement):
-        return False
-    low = statement.lower()
-    return any(
-        kw in low
-        for kw in (
-            "recent edit",
-            "recent change",
-            "modified",
-            "policy or role change",
-            "credential or key",
-            "disabled, rotated, or expired",
-            "schema",
-            "contract",
-            "config",
-            "deployment",
-            "rollback",
-            "commit",
-        )
-    )
+    return _resolved_cause_kind(hypothesis) == "change"
 
 
 def _slice_commit_hunks_for_component(
@@ -940,10 +966,7 @@ def _slice_commit_hunks_for_component(
         return ev
 
     comp_low = component.strip().lower()
-    tokens = {comp_low}
-    for suffix in ("_sql", "_csv", "_task", "_job", "_py", "_yaml", "_json", "_cfg"):
-        if comp_low.endswith(suffix) and len(comp_low) > len(suffix) + 2:
-            tokens.add(comp_low[: -len(suffix)])
+    tokens = identifier_variants(comp_low)
 
     lines = ev.content.splitlines()
     header: list[str] = []
@@ -1022,8 +1045,8 @@ def rank_snippets_for_hypothesis(
         }
     )
     comp = _hypothesis_component(hypothesis.statement, known_comps)
-    is_generic = _is_generic_template_statement(hypothesis.statement)
-    is_change_hyp = _is_change_hypothesis(hypothesis.statement)
+    is_generic = _is_generic_template_statement(hypothesis)
+    is_change_hyp = _is_change_hypothesis(hypothesis)
     chg_ids = change_candidate_ids or set()
 
     reserved: list[Evidence] = []
@@ -1090,15 +1113,7 @@ def rank_snippets_for_hypothesis(
         hyp_hits = sum(1 for tok in hyp_tokens if tok in blob)
         sig_hits = sum(1 for tok in sig_tokens if tok in blob)
         is_chg = 0 if _is_change_like(ev) else 1
-        has_err = (
-            0
-            if (
-                _ANOMALY_LEVEL_RE.search(ev.content)
-                or str(ev.metadata.get("severity", "")).upper()
-                in ("WARN", "WARNING", "ERROR", "FATAL", "CRITICAL")
-            )
-            else 1
-        )
+        has_err = 0 if is_anomaly_evidence(ev) else 1
         dist = (
             abs((earliest_sig_ts - ev.timestamp).total_seconds())
             if earliest_sig_ts is not None and ev.timestamp is not None
@@ -1327,13 +1342,14 @@ def _evidence_matches_checklist_source(
     if source_name == "run_history":
         return "run_history" in ref_low or (
             ev.kind in ("json_record", "jsonl_record")
-            and any(k in ev.content.lower() for k in ('"run_id"', '"outcome"', '"started_at"'))
+            and bool(
+                json_field_values(
+                    ev, frozenset({"run_id", "job_name", "outcome", "started_at", "finished_at"})
+                )
+            )
         )
     if source_name == "audit":
-        return "audit" in ref_low or "iam" in ref_low or (
-            ev.kind in ("json_record", "jsonl_record")
-            and any(k in ev.content.lower() for k in ('"protopayload"', '"methodname"', '"bindingdeltas"'))
-        )
+        return "audit" in ref_low or "iam" in ref_low or is_audit_evidence(ev)
     if source_name == "past_incidents":
         return "past_incidents" in ref_low
     return False
@@ -1367,10 +1383,7 @@ def _evidence_directly_attributes_component(
     if not comp_low or comp_low in ("unknown", "the affected component"):
         return False
     # Strip common file/role suffixes so path stems match normalized node names.
-    tokens = {comp_low}
-    for suffix in ("_sql", "_csv", "_task", "_job", "_py", "_yaml", "_json"):
-        if comp_low.endswith(suffix) and len(comp_low) > len(suffix) + 2:
-            tokens.add(comp_low[: -len(suffix)])
+    tokens = identifier_variants(comp_low)
     for key in ("component", "job", "table", "service", "task", "resource"):
         val = ev.metadata.get(key)
         if isinstance(val, str) and val.strip():
@@ -1398,26 +1411,13 @@ def _evidence_directly_attributes_component(
     return False
 
 
-def _is_generic_template_statement(statement: str) -> bool:
-    """True for broad template statements with no change/edit/permission/schema anchor."""
-    low = statement.lower()
-    return any(
-        phrase in low
-        for phrase in ("edge-case input values", "transient", "intermittent", "general issue")
-    )
+def _is_generic_template_statement(hypothesis: Hypothesis) -> bool:
+    """True for broad template hypotheses with no specific cause anchor."""
+    return _resolved_cause_kind(hypothesis) == "generic"
 
 
 def _is_error_evidence(ev: Evidence) -> bool:
-    sev = str(ev.metadata.get("severity", "")).upper()
-    if sev in ("ERROR", "FATAL", "CRITICAL"):
-        return True
-    if _ANOMALY_LEVEL_RE.search(ev.content):
-        return True
-    if ev.kind == "json_record":
-        low = ev.content.lower()
-        if any(f'"{st}"' in low for st in _FAILED_RUN_STATES):
-            return True
-    return False
+    return is_failure_evidence(ev)
 
 
 def _deduplicate_hypotheses(
@@ -1448,6 +1448,7 @@ def _deduplicate_hypotheses(
                 status=status,
                 supporting_evidence_ids=sup,
                 refuting_evidence_ids=ref,
+                cause_kind=prev.cause_kind,
             )
     return [merged[k] for k in order]
 
@@ -1498,7 +1499,7 @@ def discriminate_hypotheses(
         if cited_ev is None:
             continue
         comp = _hypothesis_component(hyp.statement, known_comps)
-        is_generic = _is_generic_template_statement(hyp.statement)
+        is_generic = _is_generic_template_statement(hyp)
 
         direct_attr = bool(
             comp and _evidence_directly_attributes_component(cited_ev, comp, ev_rec.quote)
@@ -1609,9 +1610,9 @@ def discriminate_hypotheses(
             extra = len(kinds) - 1
             score += extra
             breakdown.append(f"+{extra} additional independent evidence kind(s)")
-        is_generic = _is_generic_template_statement(hyp.statement)
+        is_generic = _is_generic_template_statement(hyp)
         has_comp_ev = bool(comp and _evidence_directly_attributes_component(cited_ev, comp, ev_rec.quote))
-        if _is_change_hypothesis(hyp.statement) and (has_comp_ev or cited_ev.id in change_ids):
+        if _is_change_hypothesis(hyp) and (has_comp_ev or cited_ev.id in change_ids):
             score += 1
             breakdown.append("+1 specific change hypothesis with attributed change evidence")
         if is_generic and not has_comp_ev:
@@ -1648,6 +1649,7 @@ def discriminate_hypotheses(
                     statement=hyp.statement,
                     status="supported",
                     supporting_evidence_ids=[ev_rec.evidence_id],
+                    cause_kind=hyp.cause_kind,
                 )
             )
             continue
@@ -1663,6 +1665,7 @@ def discriminate_hypotheses(
                         statement=hyp.statement,
                         status="supported",
                         supporting_evidence_ids=[ev_rec.evidence_id],
+                        cause_kind=hyp.cause_kind,
                     )
                 )
                 scores_by_id[hyp.id] = s_obj.model_copy(
@@ -1672,7 +1675,7 @@ def discriminate_hypotheses(
                 outrank_note = f"outranked by {primary_id} (score {s_obj.score} vs {primary_score})"
                 scores_by_id[hyp.id] = s_obj.model_copy(update={"note": outrank_note})
                 notes.append(f"{hyp.id}: {outrank_note}")
-                final_hyps.append(Hypothesis(id=hyp.id, statement=hyp.statement, status="open"))
+                final_hyps.append(Hypothesis(id=hyp.id, statement=hyp.statement, status="open", cause_kind=hyp.cause_kind))
             continue
 
         if ev_rec is not None and ev_rec.verdict == "refutes" and ev_rec.evidence_id:
@@ -1682,6 +1685,7 @@ def discriminate_hypotheses(
                     statement=hyp.statement,
                     status="rejected",
                     refuting_evidence_ids=[ev_rec.evidence_id],
+                    cause_kind=hyp.cause_kind,
                 )
             )
             continue
@@ -1694,7 +1698,7 @@ def discriminate_hypotheses(
                 _is_error_evidence(ev) and _evidence_directly_attributes_component(ev, comp)
                 for ev in ledger.all()
             )
-            has_attributed_change = _is_change_hypothesis(hyp.statement) and any(
+            has_attributed_change = _is_change_hypothesis(hyp) and any(
                 ev.id in change_ids
                 and (
                     _evidence_directly_attributes_component(ev, comp)
@@ -1709,8 +1713,10 @@ def discriminate_hypotheses(
                 for ev in ledger.all():
                     if ev.kind not in ("json_record", "jsonl_record"):
                         continue
-                    low = ev.content.lower()
-                    if comp.lower() in low and '"success"' in low and '"state"' in low:
+                    if not is_success_evidence(ev):
+                        continue
+                    comps = [c.lower() for c in component_names(ev)]
+                    if any(comp.lower() in c or c in comp.lower() for c in comps):
                         if first_failure_ts is None or ev.timestamp is None or ev.timestamp < first_failure_ts:
                             refuted_ev_id = ev.id
                             break
@@ -1722,10 +1728,11 @@ def discriminate_hypotheses(
                     statement=hyp.statement,
                     status="rejected",
                     refuting_evidence_ids=[refuted_ev_id],
+                    cause_kind=hyp.cause_kind,
                 )
             )
         else:
-            final_hyps.append(Hypothesis(id=hyp.id, statement=hyp.statement, status="open"))
+            final_hyps.append(Hypothesis(id=hyp.id, statement=hyp.statement, status="open", cause_kind=hyp.cause_kind))
 
     ordered_scores = tuple(
         scores_by_id[hid] for hid in supported_ids if hid in scores_by_id
@@ -1934,9 +1941,15 @@ def _widen_retrieval(
                 seen_dt.add(low)
                 deferred_terms.append(m.group(1).strip())
     deferred_terms = deferred_terms[:8]
+    sqlite_deferred_paths = set(intake_report.sqlite_sources)
     for def_entry in intake_report.deferred[:max_searches_per_iteration]:
         ok_p, _ = validate_relative_path(def_entry.path)
-        if not ok_p or def_entry.path.endswith("/.git"):
+        if (
+            not ok_p
+            or def_entry.path.endswith("/.git")
+            or def_entry.path in sqlite_deferred_paths
+            or def_entry.path.endswith((".sqlite", ".sqlite3", ".db"))
+        ):
             continue
         if not deferred_terms:
             continue
@@ -1982,6 +1995,7 @@ def _build_hypothesis_models(
                     statement=hyp.statement,
                     status="supported",
                     supporting_evidence_ids=[ev.evidence_id],
+                    cause_kind=hyp.cause_kind,
                 )
             )
         elif ev.verdict == "refutes" and ev.evidence_id is not None:
@@ -1991,10 +2005,11 @@ def _build_hypothesis_models(
                     statement=hyp.statement,
                     status="rejected",
                     refuting_evidence_ids=[ev.evidence_id],
+                    cause_kind=hyp.cause_kind,
                 )
             )
         else:
-            out.append(Hypothesis(id=hyp.id, statement=hyp.statement, status="open"))
+            out.append(Hypothesis(id=hyp.id, statement=hyp.statement, status="open", cause_kind=hyp.cause_kind))
     return tuple(out)
 
 

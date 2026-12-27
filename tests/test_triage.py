@@ -13,6 +13,7 @@ from agent.schemas import Signal
 from agent.triage import (
     MAX_EVIDENCE_IDS,
     MAX_FREE_TEXT_LEN,
+    _maintenance_false_alarm_evidence,
     build_triage_output_model,
     compute_first_failure_candidates,
     compute_grouping_candidates,
@@ -319,3 +320,73 @@ def test_triage_has_no_network_imports():
                 assert alias.name.split(".")[0] not in forbidden
         elif isinstance(node, ast.ImportFrom) and node.module:
             assert node.module.split(".")[0] not in forbidden
+
+
+def test_triage_overrides_real_verdict_inside_declared_maintenance_window(tmp_path):
+    session, ledger, report, graph, ctx, playbooks = _setup_scenario(tmp_path, "false_alarm_dev")
+    maintenance = next(
+        ev for ev in ledger.all() if "maintenance_window.json" in ev.metadata.get("reference", "")
+    )
+    reply = json.dumps(
+        {
+            "is_real_incident": True,
+            "real_vs_false_reason": "Error rate alert is real.",
+            "failure_domain": "gcp_service_degradation_or_misconfiguration",
+            "severity": "high",
+            "severity_justification": "Elevated error rate reported.",
+            "first_affected_component": "ingest_proxy_pool",
+            "evidence_ids": [maintenance.id],
+            "severity_evidence_ids": [maintenance.id],
+            "missing_information": [],
+        }
+    )
+    gov = GovernedClient(ScriptedModel([reply]), session)
+    res = triage(report.signals, ctx, playbooks, gov, ledger=ledger, mask_session=session, graph=graph)
+    assert res.is_real_incident is False
+    assert res.failure_domain == "none"
+    assert res.playbook_ids == ("generic_fallback",)
+    assert res.severity == "none"
+    assert any("maintenance window" in n for n in res.notes)
+
+
+def test_maintenance_guard_requires_all_anomalies_inside_window():
+    session = MaskSession()
+    ledger = EvidenceLedger(session, clock=_fixed_clock)
+    ledger.ingest(
+        RetrievalResult(
+            source_name="files",
+            reference="maintenance/window.json",
+            content=json.dumps(
+                {
+                    "component": "widget_gateway",
+                    "window_start": "2026-12-19T10:00:00Z",
+                    "window_end": "2026-12-19T11:00:00Z",
+                }
+            ),
+            truncated=False,
+            retrieved_at=_fixed_clock(),
+        )
+    )
+    ledger.ingest(
+        RetrievalResult(
+            source_name="files",
+            reference="logs/widget_gateway.log",
+            content=(
+                "2026-12-19T10:10:00Z WARN widget_gateway upstream returned HTTP 503\n"
+                "2026-12-19T10:20:00Z INFO widget_gateway all nodes healthy HTTP 200"
+            ),
+            truncated=False,
+            retrieved_at=_fixed_clock(),
+        )
+    )
+    assert _maintenance_false_alarm_evidence(ledger)
+    ledger.ingest(
+        RetrievalResult(
+            source_name="files",
+            reference="logs/widget_gateway.log [lines 3-3]",
+            content="2026-12-19T11:30:00Z ERROR widget_gateway worker crashed",
+            truncated=False,
+            retrieved_at=_fixed_clock(),
+        )
+    )
+    assert _maintenance_false_alarm_evidence(ledger) == ()

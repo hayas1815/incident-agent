@@ -7,6 +7,7 @@ typical_symptoms:
 hypothesis_templates:
   - "An upstream dependency called by {component} began throttling or failing"
   - "Retry or timeout settings in {component} amplified upstream instability"
+hypothesis_kinds: [failure, failure]
 evidence_checklist:
   - source: logs
     purpose: Count upstream status codes, latency spikes, and retry loops

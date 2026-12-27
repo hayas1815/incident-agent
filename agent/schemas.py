@@ -65,6 +65,8 @@ class Hypothesis(_StrictModel):
     status: Literal["supported", "rejected", "open"] = "open"
     supporting_evidence_ids: StrListNoBlanks = Field(default_factory=list)
     refuting_evidence_ids: StrListNoBlanks = Field(default_factory=list)
+    # Structural template category assigned by template-driven hypothesis generation.
+    cause_kind: Literal["change", "failure", "generic"] | None = None
 
     @model_validator(mode="after")
     def _validate_status_evidence(self) -> Hypothesis:
@@ -87,6 +89,56 @@ class CausalLink(_StrictModel):
     effect: str
     relation: str
     evidence_ids: NonEmptyStrList
+
+
+CausalClassification = Literal[
+    "CONFIRMED_CAUSE",
+    "PROBABLE_CAUSE",
+    "CONTRIBUTING_FACTOR",
+    "INSUFFICIENT_EVIDENCE",
+    "REJECTED_HYPOTHESIS",
+]
+
+
+class CounterfactualAssessment(_StrictModel):
+    status: Literal["SUPPORTED", "NOT_TESTABLE", "CONTRADICTED"]
+    basis_claim_ids: list[str] = Field(default_factory=list)
+    basis_evidence_ids: list[str] = Field(default_factory=list)
+    rationale: str
+
+
+class AlternativeHypothesisAssessment(_StrictModel):
+    hypothesis_id: str
+    statement: str
+    classification: CausalClassification
+    evidence_ids: list[str] = Field(default_factory=list)
+    rationale: str
+
+
+class CorroborationSource(_StrictModel):
+    kind: str
+    source: str
+    evidence_ids: list[str] = Field(default_factory=list)
+
+
+class CausalAssessment(_StrictModel):
+    classification: CausalClassification
+    rationale: str
+    root_cause_claim_ids: list[str] = Field(default_factory=list)
+    corroboration: list[CorroborationSource] = Field(default_factory=list)
+    counterfactual: CounterfactualAssessment
+    alternative_hypotheses: list[AlternativeHypothesisAssessment] = Field(default_factory=list)
+    ordering_status: Literal["ok", "risk", "reversed", "unknown"] = "unknown"
+    eligible_for_remediation: bool = False
+
+    @model_validator(mode="after")
+    def _validate_eligibility(self) -> CausalAssessment:
+        expected = self.classification == "CONFIRMED_CAUSE"
+        if self.eligible_for_remediation != expected:
+            raise ValueError(
+                "eligible_for_remediation must be true only for CONFIRMED_CAUSE"
+            )
+        return self
 
 
 class Confidence(_StrictModel):
@@ -176,6 +228,7 @@ class Diagnosis(_StrictModel):
     claims: list[Claim] = Field(default_factory=list)
     confidence: Confidence
     missing_evidence: list[str] = Field(default_factory=list)
+    causal_assessment: CausalAssessment | None = None
 
 
 class InjectionFlag(_StrictModel):
@@ -281,6 +334,16 @@ class Package(_StrictModel):
             raise ValueError(
                 "recommendation requires a verified root cause (diagnosis.root_cause must not be None)"
             )
+
+        if self.recommendation is not None:
+            assessment = self.diagnosis.causal_assessment
+            if assessment is not None and (
+                assessment.classification != "CONFIRMED_CAUSE"
+                or not assessment.eligible_for_remediation
+            ):
+                raise ValueError(
+                    "recommendation requires an eligible CONFIRMED_CAUSE causal assessment"
+                )
 
         if (
             self.diagnosis.confidence.level == "high"

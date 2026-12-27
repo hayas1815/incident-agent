@@ -7,6 +7,7 @@ typical_symptoms:
 hypothesis_templates:
   - "A quota, reservation, or service configuration change throttled {component}"
   - "Regional managed service capacity degraded around {component}"
+hypothesis_kinds: [change, failure]
 evidence_checklist:
   - source: audit
     purpose: Inspect administrative updates to quotas, reservations, or service settings

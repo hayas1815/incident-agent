@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sqlite3
 from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -13,12 +14,15 @@ from agent.schemas import InjectionFlag, Signal
 from broker.broker import AuditEntry, ReadOnlyBroker
 from broker.git_source import GitReadOnlySource
 from broker.sources import BlockedOperation, BudgetExceeded, Clock, GitSourceError
+from broker.sql_source import SqliteReadOnlySource
 from safety.masker import MaskSession
 
 DEFAULT_MAX_FILE_BYTES = 65_536
 DEFAULT_MAX_TOTAL_BYTES = 1_048_576
 DEFAULT_MAX_INTAKE_CALLS = 200
 DEFAULT_GIT_LOG_LIMIT = 30
+DEFAULT_MAX_SQLITE_DBS = 8
+DEFAULT_MAX_SQLITE_TABLES = 24
 
 
 class DeferredEntry(BaseModel):
@@ -49,6 +53,7 @@ class IntakeReport(BaseModel):
     deferred: tuple[DeferredEntry, ...] = ()
     unparsed: tuple[UnparsedEntry, ...] = ()
     git_repos: tuple[str, ...] = ()
+    sqlite_sources: tuple[str, ...] = ()
     timezone_hint: str | None = None
     timezone_hint_applied: bool = False
     signals: tuple[Signal, ...] = ()
@@ -73,6 +78,8 @@ def run_intake(
     max_total_bytes: int = DEFAULT_MAX_TOTAL_BYTES,
     max_calls: int = DEFAULT_MAX_INTAKE_CALLS,
     git_log_limit: int = DEFAULT_GIT_LOG_LIMIT,
+    max_sqlite_dbs: int = DEFAULT_MAX_SQLITE_DBS,
+    max_sqlite_tables: int = DEFAULT_MAX_SQLITE_TABLES,
     use_manifest_timezone: bool = True,
 ) -> tuple[EvidenceLedger, IntakeReport]:
     """Run inventory + broad intake using its own ``ReadOnlyBroker`` instance."""
@@ -128,6 +135,10 @@ def run_intake(
     for entry in inv.entries:
         if entry.parsed:
             parsed_entries.append(entry)
+        elif entry.adapter == "sqlite":
+            # Ingested below through the read-only SQLITE broker source/schema
+            # path; do not report it as an unparsed file unless SQL ingestion fails.
+            continue
         else:
             unparsed.append(
                 UnparsedEntry(path=entry.path, reason=entry.reason or "not parsed")
@@ -246,12 +257,164 @@ def run_intake(
                 )
             )
 
-    all_audit = tuple(inv_broker.audit_log()) + tuple(git_audit)
+    # Bounded SQLite schema metadata through strictly read-only SqliteReadOnlySource.
+    sqlite_audit: list[AuditEntry] = []
+    sqlite_calls = 0
+    sqlite_blocked = 0
+    sqlite_errors = 0
+    sqlite_sources: list[str] = []
+    sqlite_paths = sorted(
+        entry.path for entry in inv.entries if entry.adapter == "sqlite"
+    )
+    table_limit = max(0, max_sqlite_tables)
+    for idx, db_rel in enumerate(sqlite_paths):
+        if idx >= max(0, max_sqlite_dbs):
+            deferred.append(
+                DeferredEntry(
+                    path=db_rel,
+                    size=None,
+                    reason="deferred: sqlite source cap reached",
+                )
+            )
+            continue
+        try:
+            db_path = (resolved_bundle / db_rel).resolve(strict=True)
+        except OSError as exc:
+            errors.append(f"sqlite intake failed for {db_rel}: {exc}")
+            unparsed.append(
+                UnparsedEntry(
+                    path=db_rel,
+                    reason=f"sqlite database unavailable: {type(exc).__name__}",
+                )
+            )
+            continue
+        if not db_path.is_relative_to(resolved_bundle) or not db_path.is_file():
+            errors.append(f"sqlite intake rejected for {db_rel}: path outside bundle root")
+            unparsed.append(
+                UnparsedEntry(
+                    path=db_rel,
+                    reason="sqlite database path escapes bundle root",
+                )
+            )
+            continue
+        remaining = max_total_bytes - total_bytes
+        if remaining <= 0:
+            deferred.append(
+                DeferredEntry(
+                    path=db_rel,
+                    size=None,
+                    reason="deferred: total intake cap reached",
+                )
+            )
+            continue
+
+        src_name = "sqlite" if idx == 0 else f"sqlite_{idx}"
+        db_cap = min(max_file_bytes, remaining)
+        sql_broker: ReadOnlyBroker | None = None
+        list_ok = False
+        try:
+            sql_src = SqliteReadOnlySource(
+                db_path,
+                name=src_name,
+                max_rows=min(200, max(1, table_limit)),
+                max_bytes=db_cap,
+                clock=clock,
+            )
+            sql_broker = ReadOnlyBroker(
+                {src_name: sql_src},
+                mask_session,
+                max_calls=max_calls,
+                max_bytes_per_call=db_cap,
+                clock=clock,
+            )
+            list_res = sql_broker.call("list", src_name)
+            list_ok = True
+            total_bytes += len(list_res.content.encode("utf-8"))
+            stored = ledger.ingest(
+                list_res, extra_metadata={"sqlite_source": db_rel}
+            )
+            for ev in stored:
+                if ev.id not in ingested_ids:
+                    ingested_ids.append(ev.id)
+
+            tables = [
+                line.strip()
+                for line in list_res.content.splitlines()
+                if line.strip()
+            ]
+            if len(tables) > table_limit or list_res.truncated:
+                deferred.append(
+                    DeferredEntry(
+                        path=db_rel,
+                        size=None,
+                        reason="deferred: sqlite table cap reached",
+                    )
+                )
+                tables = tables[:table_limit]
+
+            for table in tables:
+                remaining = max_total_bytes - total_bytes
+                if remaining <= 0:
+                    deferred.append(
+                        DeferredEntry(
+                            path=db_rel,
+                            size=None,
+                            reason="deferred: total intake cap reached",
+                        )
+                    )
+                    break
+                table_res = sql_broker.call(
+                    "read",
+                    src_name,
+                    path=table,
+                    max_bytes=min(db_cap, remaining),
+                )
+                total_bytes += len(table_res.content.encode("utf-8"))
+                table_stored = ledger.ingest(
+                    table_res, extra_metadata={"sqlite_source": db_rel}
+                )
+                for ev in table_stored:
+                    if ev.id not in ingested_ids:
+                        ingested_ids.append(ev.id)
+                if table_res.truncated:
+                    deferred.append(
+                        DeferredEntry(
+                            path=db_rel,
+                            size=None,
+                            reason=f"sqlite schema truncated for table {table}",
+                        )
+                    )
+        except (
+            BlockedOperation,
+            BudgetExceeded,
+            OSError,
+            ValueError,
+            sqlite3.Error,
+        ) as exc:
+            errors.append(f"sqlite intake failed for {db_rel}: {exc}")
+            if not list_ok:
+                unparsed.append(
+                    UnparsedEntry(
+                        path=db_rel,
+                        reason=f"sqlite database intake failed: {type(exc).__name__}",
+                    )
+                )
+        finally:
+            if sql_broker is not None:
+                sqlite_audit.extend(sql_broker.audit_log())
+                sqlite_calls += sql_broker.tool_call_count
+                sqlite_blocked += sql_broker.blocked_count
+                sqlite_errors += sql_broker.error_count
+        if list_ok:
+            sqlite_sources.append(db_rel)
+
+    all_audit = tuple(inv_broker.audit_log()) + tuple(git_audit) + tuple(sqlite_audit)
     report = IntakeReport(
         ingested_evidence_ids=tuple(ingested_ids),
         deferred=tuple(deferred),
         unparsed=tuple(unparsed),
         git_repos=tuple(sorted(inv.git_repos)),
+        sqlite_sources=tuple(sqlite_sources),
         timezone_hint=tz_hint,
         timezone_hint_applied=apply_tz,
         signals=sig_res.signals,
@@ -260,9 +423,9 @@ def run_intake(
         total_bytes_ingested=total_bytes,
         budget_max_calls=max_calls,
         budget_total_bytes=max_total_bytes,
-        tool_call_count=inv_broker.tool_call_count + git_calls,
-        blocked_count=inv_broker.blocked_count + git_blocked,
-        error_count=inv_broker.error_count + git_errors,
+        tool_call_count=inv_broker.tool_call_count + git_calls + sqlite_calls,
+        blocked_count=inv_broker.blocked_count + git_blocked + sqlite_blocked,
+        error_count=inv_broker.error_count + git_errors + sqlite_errors,
         audit_log=all_audit,
     )
     return ledger, report

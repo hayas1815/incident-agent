@@ -7,6 +7,7 @@ typical_symptoms:
 hypothesis_templates:
   - "Source records delivered to {component} introduced unexpected values or duplicates"
   - "An upstream business rule change shifted value distributions entering {component}"
+hypothesis_kinds: [failure, change]
 evidence_checklist:
   - source: data
     purpose: Inspect sample source records for nulls, duplicates, or out-of-range values

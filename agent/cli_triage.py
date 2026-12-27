@@ -63,6 +63,9 @@ def _build_client_from_config(
     *,
     record_path: Path | None = None,
     replay_path: Path | None = None,
+    manifest: dict[str, Any] | None = None,
+    expected_manifest: dict[str, Any] | None = None,
+    allow_manifest_mismatch: bool = False,
 ) -> tuple[ModelClient, GovernedConfig]:
     provider = str(cfg.get("provider", "ollama"))
     model = str(cfg.get("model", "qwen3.5:4b"))
@@ -75,7 +78,12 @@ def _build_client_from_config(
     api_key_env = cfg.get("api_key_env")
 
     if replay_path is not None:
-        inner: ModelClient = ReplayModel(replay_path, mode="replay")
+        inner: ModelClient = ReplayModel(
+            replay_path,
+            mode="replay",
+            expected_manifest=expected_manifest,
+            allow_manifest_mismatch=allow_manifest_mismatch,
+        )
     elif provider == "ollama":
         inner = OllamaClient(
             model,
@@ -100,7 +108,7 @@ def _build_client_from_config(
         raise ValueError(f"Unknown provider: {provider!r}")
 
     if record_path is not None and replay_path is None:
-        inner = ReplayModel(record_path, mode="record", inner=inner)
+        inner = ReplayModel(record_path, mode="record", inner=inner, manifest=manifest)
 
     gov_cfg = GovernedConfig(
         egress_enabled=bool(cfg.get("egress_enabled", False)),

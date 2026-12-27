@@ -7,6 +7,7 @@ typical_symptoms:
 hypothesis_templates:
   - "A shared configuration change lowered a critical limit used by {component}"
   - "A recent environment flag or endpoint change misrouted {component}"
+hypothesis_kinds: [change, change]
 evidence_checklist:
   - source: config
     purpose: Inspect active configuration values for pools, timeouts, or limits

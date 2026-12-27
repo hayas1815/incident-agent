@@ -6,9 +6,11 @@ record. It never applies remediation to source code, data, or infrastructure.
 
 from __future__ import annotations
 
+import hmac
 import html
 import json
 import re
+import secrets
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
@@ -17,6 +19,17 @@ ROOT = Path(__file__).resolve().parent.parent
 RUNS = ROOT / "outputs/runs"
 _MAX_FORM_BYTES = 64 * 1024
 _PACKAGE_ID_RE = re.compile(r"^[A-Za-z0-9._-]+$")
+_CSRF_VALUE = secrets.token_urlsafe(32)
+_SECURITY_HEADERS = {
+    "Content-Security-Policy": (
+        "default-src 'self'; style-src 'unsafe-inline'; form-action 'self'; "
+        "frame-ancestors 'none'; base-uri 'none'"
+    ),
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "no-referrer",
+    "Cache-Control": "no-store",
+}
 
 
 def _escape(value: object) -> str:
@@ -46,16 +59,16 @@ def _resolve_package_id(sid: str) -> Path:
 
 def _review_html(path: Path) -> str:
     approval_path = path.with_name("approval.json")
-    if not approval_path.is_file():
+    if not approval_path.is_file() and not path.with_name("approval_log.jsonl").is_file():
         return ""
-    try:
-        ar = json.loads(approval_path.read_text(encoding="utf-8"))
-        if not isinstance(ar, dict):
-            raise ValueError("approval record is not an object")
-    except (OSError, json.JSONDecodeError, ValueError):
-        return "<div class='approval'><b>Review record</b><p>Unreadable approval.json</p></div>"
+    from agent.approval import verify_approval_record
+
+    verification = verify_approval_record(path)
+    ar = verification.record or {}
+    status = verification.status.upper()
     return (
         "<div class='approval'><b>Review record (separate approval.json; package unchanged)</b>"
+        f"<p><b>Integrity:</b> {_escape(status)} — {_escape(verification.reason)}</p>"
         f"<p><b>{_escape(ar.get('decision'))}</b> by {_escape(ar.get('reviewer'))}"
         f" at {_escape(ar.get('decided_at') or 'unknown time')}</p>"
         f"<p>{_escape(ar.get('notes') or 'No notes provided.')}</p>"
@@ -63,7 +76,8 @@ def _review_html(path: Path) -> str:
     )
 
 
-def _page() -> str:
+def _page(csrf_value: str | None = None) -> str:
+    csrf_value = csrf_value or _CSRF_VALUE
     cards: list[str] = []
     for path in sorted(RUNS.glob("*/package.json")):
         try:
@@ -110,6 +124,7 @@ def _page() -> str:
         <details><summary>Human review (records a separate decision only)</summary>
           <form method="POST" action="/review">
             <input type="hidden" name="package" value="{_escape(path.parent.name)}">
+            <input type="hidden" name="csrf_token" value="{_escape(csrf_value)}">
             <label>Reviewer <input name="reviewer" required maxlength="200"></label>
             <label>Notes <input name="notes" maxlength="1000"></label>
             <label>Decision
@@ -136,6 +151,42 @@ def _page() -> str:
 
 
 class Handler(BaseHTTPRequestHandler):
+    def _allowed_hosts(self) -> set[str]:
+        host, port = self.server.server_address[:2]
+        names = ["127.0.0.1", "localhost", "[::1]"]
+        if host not in ("127.0.0.1", "::1", "localhost"):
+            names.append(str(host))
+        allowed = {f"{name}:{port}" for name in names}
+        if port == 80:
+            allowed.update(names)
+        return allowed
+
+    def _allowed_origins(self) -> set[str]:
+        return {f"http://{host}" for host in self._allowed_hosts()}
+
+    def _host_and_origin_ok(self) -> tuple[bool, str]:
+        host = (self.headers.get("Host") or "").strip().lower()
+        if not host or host not in self._allowed_hosts():
+            return False, "invalid Host header"
+        origin = (self.headers.get("Origin") or "").strip().lower()
+        if origin:
+            if origin not in self._allowed_origins():
+                return False, "cross-origin request rejected"
+            return True, ""
+        referer = (self.headers.get("Referer") or "").strip()
+        if referer:
+            parsed_ref = urlparse(referer)
+            ref_origin = f"{parsed_ref.scheme}://{parsed_ref.netloc}".lower()
+            if ref_origin in self._allowed_origins():
+                return True, ""
+            return False, "cross-origin referrer rejected"
+        return False, "missing same-origin Origin/Referer header"
+
+    def end_headers(self) -> None:
+        for name, value in _SECURITY_HEADERS.items():
+            self.send_header(name, value)
+        super().end_headers()
+
     def do_GET(self):
         parsed = urlparse(self.path)
         if parsed.path == "/health":
@@ -146,15 +197,20 @@ class Handler(BaseHTTPRequestHandler):
             sid = parsed.path.split("/", 2)[-1]
             try:
                 path = _resolve_package_id(sid)
-            except (ValueError, FileNotFoundError):
+                data = json.loads(path.read_text(encoding="utf-8"))
+            except (ValueError, FileNotFoundError, OSError, json.JSONDecodeError):
                 self.send_error(404)
                 return
-            data = json.loads(path.read_text(encoding="utf-8"))
             body = json.dumps(data, ensure_ascii=False, indent=2).encode("utf-8")
             self._respond(200, body, "application/json")
             return
         if parsed.path != "/":
             self.send_error(404)
+            return
+        ok, reason = self._host_and_origin_ok()
+        if not ok:
+            body = f"<h1>Request rejected</h1><p>{_escape(reason)}</p>".encode("utf-8")
+            self._respond(403, body, "text/html; charset=utf-8")
             return
         body = _page().encode("utf-8")
         self._respond(200, body, "text/html; charset=utf-8")
@@ -170,6 +226,11 @@ class Handler(BaseHTTPRequestHandler):
         if urlparse(self.path).path != "/review":
             self.send_error(404)
             return
+        ok, reason = self._host_and_origin_ok()
+        if not ok:
+            body = f"<h1>Review rejected</h1><p>{_escape(reason)}</p>".encode("utf-8")
+            self._respond(403, body, "text/html; charset=utf-8")
+            return
         try:
             length = int(self.headers.get("Content-Length", "0"))
         except ValueError:
@@ -179,7 +240,12 @@ class Handler(BaseHTTPRequestHandler):
             self._respond(400, body, "text/html; charset=utf-8")
             return
         form = parse_qs(self.rfile.read(length).decode("utf-8", errors="replace"))
-        from agent.approval import apply_review
+        supplied_value = form.get("csrf_token", [""])[0]
+        if not supplied_value or not hmac.compare_digest(supplied_value, _CSRF_VALUE):
+            body = b"<h1>Review rejected</h1><p>Invalid or missing CSRF token.</p>"
+            self._respond(403, body, "text/html; charset=utf-8")
+            return
+        from agent.approval import ApprovalIntegrityError, apply_review
 
         try:
             package_id = form["package"][0]
@@ -192,6 +258,12 @@ class Handler(BaseHTTPRequestHandler):
             )
             body = b'<h1>Decision recorded</h1><p>No remediation was applied. <a href="/">Back</a></p>'
             self._respond(200, body, "text/html; charset=utf-8")
+        except ApprovalIntegrityError as exc:
+            body = (
+                f"<h1>Review rejected</h1><p>Approval integrity error: {_escape(exc)}</p>"
+                "<a href='/'>Back</a>"
+            ).encode("utf-8")
+            self._respond(409, body, "text/html; charset=utf-8")
         except (KeyError, ValueError, FileNotFoundError) as exc:
             body = (f"<h1>Review rejected</h1><p>{_escape(exc)}</p><a href='/'>Back</a>").encode("utf-8")
             self._respond(400, body, "text/html; charset=utf-8")

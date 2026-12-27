@@ -15,6 +15,28 @@ from typing import Sequence
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from adapters.semantics import (
+    change_direction_annotation,
+    classify_action_value,
+    failure_fragment,
+    failure_signal_rank,
+    identifier_variants,
+    is_audit_evidence,
+    is_change_evidence,
+    is_change_event_evidence,
+    is_failure_evidence,
+    is_recovery_evidence,
+    is_schema_evidence,
+    missing_field_identifier,
+    parse_json_records,
+    primary_component,
+    quote_excluded_keys,
+    quote_has_informative_content,
+    quote_interesting_keys,
+    quote_line_priority,
+    schema_failure_present,
+    structured_change_fields,
+)
 from agent.confidence import ConfidenceAssessment, score_confidence
 from agent.investigate import InvestigationResult, _is_error_evidence
 from agent.ledger import EvidenceLedger
@@ -25,6 +47,7 @@ from agent.verifier import (
     MIN_QUOTE_CHARS,
     MIN_QUOTE_WORDS,
     VerificationReport,
+    assess_causality,
     distinctive_tokens,
     verify_claims,
 )
@@ -42,6 +65,7 @@ from llm.types import (
     ProviderError,
 )
 from safety.envelope import UNTRUSTED_DATA_NOTICE, wrap_untrusted
+from safety.injection_scan import has_injection_signal
 from safety.masker import MaskSession, mask_text
 
 MAX_TEXT_LEN = 300
@@ -54,6 +78,7 @@ _DIFF_FILE_RE = re.compile(r"^diff --git a/(\S+) b/(\S+)$")
 _COMMIT_SHA_RE = re.compile(r"(?m)^commit\s+([0-9a-fA-F]{7,40})\b")
 _IDENT_NAME_RE = re.compile(r"\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\b")
 _BRIDGE_TOKEN_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.@/-]{4,}")
+_INT_RE = re.compile(r"\b(\d+)\b")
 _BRIDGE_STOPLIST = frozenset(
     {
         "error",
@@ -123,10 +148,7 @@ def _is_change_claim(c: Claim, by_id: dict[str, Evidence]) -> bool:
     ev = by_id.get(c.evidence_ids[0]) if c.evidence_ids else None
     if ev is None:
         return False
-    if ev.kind in ("git_commit", "config", "csv_rows", "csv_chunk"):
-        return True
-    low = ((c.quote or c.statement or "") + " " + (ev.content or "")).lower()
-    return any(k in low for k in ('"action"', '"methodname"', '"change_summary"', '"bindingdeltas"'))
+    return is_change_evidence(ev)
 
 
 def _is_err_claim(c: Claim, by_id: dict[str, Evidence]) -> bool:
@@ -136,24 +158,55 @@ def _is_err_claim(c: Claim, by_id: dict[str, Evidence]) -> bool:
     return _is_error_evidence(ev)
 
 
+def _change_claim_sort_key(
+    c: Claim,
+    by_id: dict[str, Evidence],
+    schema_mismatch_present: bool,
+) -> tuple[object, ...]:
+    """Order verified change claims by structural evidence value.
+
+    Prefers schema/data-contract evidence, then git commits, audit events, and
+    config files. Within an equivalent class the most recent change wins (the
+    last event before the failure is the best candidate; ties stay stable).
+    """
+    ev = by_id.get(c.evidence_ids[0]) if c.evidence_ids else None
+    schema_bonus = ev is not None and (
+        is_schema_evidence(ev) or schema_failure_present(ev)
+    )
+    is_csv = ev is not None and ev.kind in ("csv_rows", "csv_chunk")
+    is_git = ev is not None and ev.kind == "git_commit"
+    is_audit = ev is not None and is_audit_evidence(ev)
+    ref_path = str(ev.metadata.get("reference", "")) if ev is not None else ""
+    ts = (
+        ev.timestamp.timestamp()
+        if ev is not None and ev.timestamp is not None
+        else float("-inf")
+    )
+    return (
+        # When evidence reports a missing/unknown field, the source CSV header
+        # is the concrete data contract that changed; prefer it over commits.
+        0 if (is_csv and schema_mismatch_present) else (0 if schema_bonus or is_csv else 1),
+        0 if is_git else 1,
+        0 if is_audit else 1,
+        0 if ev is not None and ev.kind == "config" else 1,
+        -ts,
+        ref_path,
+    )
+
+
 def _change_phrase(claim: Claim, by_id: dict[str, Evidence]) -> str:
     """Extract a short root-cause change phrase from a change/audit claim.
 
-    Reads both the verbatim quote and the full evidence content so role,
-    resource, column, and config identifiers survive even when the quoted line
-    is short. Handles git diff hunks, IAM/audit change records, config
-    ``key: value`` lines, and CSV/header rows.
+    Reads structural diff lines and structured change fields from metadata/JSON
+    records so role, resource, column, and config identifiers survive even when
+    the quoted line is short. No incident-specific vocabulary is used.
     """
     text = claim.quote or claim.statement
-    low = text.lower()
-    full = ""
-    full_low = ""
     ref_path = ""
+    ev: Evidence | None = None
     if claim.evidence_ids:
         ev = by_id.get(claim.evidence_ids[0])
         if ev is not None:
-            full = " ".join(ev.content.split())
-            full_low = full.lower()
             ref_path = str(ev.metadata.get("reference", ""))
 
     kept = [line.strip() for line in text.splitlines()
@@ -167,41 +220,32 @@ def _change_phrase(claim: Claim, by_id: dict[str, Evidence]) -> str:
         ]
         target = substantive if substantive else kept
         phrase = _clean_text(" / ".join(target[:2]), None, max_len=150)
-        if any(l.startswith("-") for l in target):
-            if not any(w in phrase.lower() for w in ("removed", "omitted", "dropped")):
+        if any(line.startswith("-") for line in target):
+            if not any(word in phrase.lower() for word in ("removed", "omitted", "dropped")):
                 phrase = _clean_text(phrase + " (removed/omitted)", None, max_len=150)
-        import re as _re
-        nums_rem = [int(m) for l in target if l.startswith("-") for m in _re.findall(r"\b(\d+)\b", l)]
-        nums_add = [int(m) for l in target if l.startswith("+") for m in _re.findall(r"\b(\d+)\b", l)]
+        nums_rem = [int(m) for line in target if line.startswith("-") for m in _INT_RE.findall(line)]
+        nums_add = [int(m) for line in target if line.startswith("+") for m in _INT_RE.findall(line)]
         if nums_rem and nums_add and min(nums_add) < max(nums_rem):
-            if not any(w in phrase.lower() for w in ("reduced", "lowered", "limit")):
+            if not any(word in phrase.lower() for word in ("reduced", "lowered", "limit")):
                 phrase = _clean_text(phrase + " (reduced/lowered limit)", None, max_len=150)
         return phrase, ref_path
 
-    # Config / CSV evidence: key:value lines or header rows are the change fact.
-    if any(k in low for k in ('"action"', '"methodname"', '"change_summary"', "remove", "disabled", "revoke", "disable")):
-        parts: list[str] = []
-        for key in ("action", "methodName", "role", "status"):
-            for source in (text, full):
-                if not source:
-                    continue
-                m = re.search(rf'"{key}"\s*:\s*"([^"]+)"', source, re.IGNORECASE)
-                if m:
-                    parts.append(m.group(1))
-                    break
-        # Pull resource-style role identifiers out of free-text audit summaries.
-        for source in (text, full):
-            for role in re.findall(r"\broles/[A-Za-z0-9_.]+", source):
-                parts.append(role)
-        if any(k in low or k in full_low for k in ("disable", "revoke", "remove")):
-            parts.append("disabled/revoked")
-        for key in ("resource", "resourceName", "dataset"):
-            m = re.search(rf'"{key}"\s*:\s*"([^"]+)"', full)
-            if m:
-                parts.append(m.group(1).rsplit("/", 1)[-1])
-                break
-        if parts:
-            return _clean_text(" ".join(dict.fromkeys(parts)), None, max_len=70), ref_path
+    if ev is not None and (is_audit_evidence(ev) or is_change_evidence(ev)):
+        fields = structured_change_fields(ev)
+        if fields:
+            action_value = next(
+                (value for value in fields if classify_action_value(value)), None
+            )
+            annotation = change_direction_annotation(action_value)
+            parts: list[str] = []
+            for value in fields:
+                if value not in parts:
+                    parts.append(value)
+                if value == action_value and annotation and annotation not in parts:
+                    parts.append(annotation)
+            phrase = _clean_text(" ".join(parts), None, max_len=120)
+            if phrase:
+                return phrase, ref_path
 
     # Generic config ``key: value`` or CSV header row.
     if ":" in text or "," in text:
@@ -214,35 +258,18 @@ def _change_phrase(claim: Claim, by_id: dict[str, Evidence]) -> str:
 
 
 def _error_phrase(claim: Claim, by_id: dict[str, Evidence]) -> str:
-    """Extract a short observed-error phrase from an evidence claim."""
+    """Extract a short observed-failure phrase using structural evidence cues."""
     text = claim.quote or claim.statement
-    low = text.lower()
-    full = ""
-    if claim.evidence_ids:
-        ev = by_id.get(claim.evidence_ids[0])
-        if ev is not None:
-            full = " ".join(ev.content.split())
-    full_low = full.lower()
-    for key in ("access denied", "permission denied", "invalid_grant", "key disabled",
-                "division by zero", "divide by zero", "cannot divide by zero",
-                "outofmemoryerror", "java heap space", "connection pool exhausted",
-                "no matching signature", "mismatch"):
-        if key in low or key in full_low:
-            source = full if key in full_low and key not in low else text
-            i = source.lower().find(key)
-            seg = source[i:i + 70]
-            return _clean_text(seg, None, max_len=70)
-    # Generic "<field> not found" error without naming any particular field.
-    m_not_found = re.search(r"\b(?:field|column)\s+[A-Za-z_][A-Za-z0-9_]*\s+not found", text, re.IGNORECASE)
-    if m_not_found:
-        return _clean_text(text[m_not_found.start():m_not_found.start() + 70], None, max_len=70)
-    m_not_found_full = re.search(r"\b(?:field|column)\s+[A-Za-z_][A-Za-z0-9_]*\s+not found", full, re.IGNORECASE)
-    if m_not_found_full:
-        return _clean_text(full[m_not_found_full.start():m_not_found_full.start() + 70], None, max_len=70)
-    for sep in (". ", ": ", "; "):
-        if sep in text:
-            return _clean_text(text.split(sep, 1)[-1].strip(), None, max_len=70)
-    return _clean_text(text, None, max_len=70)
+    ev = by_id.get(claim.evidence_ids[0]) if claim.evidence_ids else None
+    preferred = text if claim.quote else None
+    frag = failure_fragment(ev, preferred) if ev is not None else ""
+    if not frag:
+        frag = text
+    if missing_field_identifier(frag) is None and ev is not None:
+        ident = missing_field_identifier(ev.content)
+        if ident:
+            frag = failure_fragment(ev, None) or frag
+    return _clean_text(frag, None, max_len=70)
 
 
 def _assemble_root_cause_statement(
@@ -323,11 +350,7 @@ def _extract_git_change_pair_claim(
 
     comp_tokens: set[str] = set()
     if component and component.lower() != "unknown":
-        cl = component.lower()
-        comp_tokens.add(cl)
-        for suffix in ("_sql", "_csv", "_task", "_job", "_py", "_yaml", "_json"):
-            if cl.endswith(suffix) and len(cl) > len(suffix) + 2:
-                comp_tokens.add(cl[: -len(suffix)])
+        comp_tokens.update(identifier_variants(component.lower()))
 
     # Parse diff hunks grouped by file path.
     cur_path: str | None = None
@@ -397,20 +420,6 @@ def _extract_git_change_pair_claim(
     return None, short_sha, None
 
 
-def _is_generic_root_cause_template(text: str | None) -> bool:
-    if not text:
-        return True
-    low = text.strip().lower()
-    return low.startswith(
-        (
-            "a recent edit modified a join, cast, filter, or expression in ",
-            "edge-case input values triggered an unguarded arithmetic or type error in ",
-            "a policy or role change removed required access for ",
-            "a credential or key used by ",
-        )
-    )
-
-
 def _validate_or_build_root_cause_wording(
     candidate: str | None,
     *,
@@ -426,22 +435,27 @@ def _validate_or_build_root_cause_wording(
         return None
 
     quote_tokens: set[str] = set()
+    statement_tokens: set[str] = set()
     for c in verified_claims:
         if c.quote:
             quote_tokens.update(distinctive_tokens(c.quote))
-        quote_tokens.update(distinctive_tokens(c.statement))
+        statement_tokens.update(distinctive_tokens(c.statement))
+    all_tokens = quote_tokens | statement_tokens
 
     cand_clean = _clean_text(candidate, mask_session) if candidate else ""
-    if cand_clean and not _is_generic_root_cause_template(cand_clean):
+    if cand_clean:
         cand_toks = distinctive_tokens(cand_clean)
-        shared = cand_toks & quote_tokens
-        # Reject any snake_case identifier absent from the ledger.
+        shared = cand_toks & all_tokens
+        shared_quote = cand_toks & quote_tokens
+        # Reject any snake_case identifier absent from the ledger; require
+        # substantive overlap with the verified claims and at least one token
+        # drawn from a verbatim quote (template prose has none).
         invented = [
             ident
             for ident in _IDENT_NAME_RE.findall(cand_clean.lower())
             if ident not in ledger_text_low
         ]
-        if len(shared) >= 2 and not invented:
+        if len(shared) >= 2 and shared_quote and not invented:
             return cand_clean
 
     # Deterministic code-written fallback built directly from verified claims.
@@ -511,54 +525,34 @@ def _extract_verbatim_quote(ev: Evidence, ledger: EvidenceLedger, all_ev: Sequen
     """Pick the most informative verbatim line/phrase from ``ev`` passing specificity checks."""
     candidates: list[str] = []
     raw_lines = ev.content.splitlines()
+    interesting_keys = quote_interesting_keys()
+    excluded_keys = quote_excluded_keys()
     # Structured JSON/YAML/audit records: include a contiguous multi-line block so
-    # key fields (action/role/method/status/resource) stay together in one quote.
-    if ev.kind in ("json_record", "jsonl_record") or '"action"' in ev.content or '"methodName"' in ev.content:
-        interesting = [
-            i
-            for i, raw in enumerate(raw_lines)
-            if any(
-                k in raw.lower()
-                for k in (
-                    '"action"',
-                    '"role"',
-                    '"member"',
-                    '"methodname"',
-                    '"status"',
-                    '"resource"',
-                    '"change_summary"',
-                    '"message"',
-                    '"component"',
-                    '"error"',
-                    '"outcome"',
-                    '"state"',
-                    '"task"',
-                    '"job_name"',
-                    '"description"',
-                )
-            )
-        ]
-        for start in interesting[:4]:
-            end = min(len(raw_lines), start + 6)
-            window = " ".join(" ".join(raw_lines[start:end]).split())
+    # key fields stay together in one quote.
+    for start_idx, raw in enumerate(raw_lines):
+        if any(_json_key_in_line(raw, key) for key in interesting_keys):
+            end = min(len(raw_lines), start_idx + 6)
+            window = " ".join(" ".join(raw_lines[start_idx:end]).split())
             if len(window) >= MIN_QUOTE_CHARS:
                 candidates.append(window[:240].rstrip())
+            if len(candidates) >= 4:
+                break
     for raw in raw_lines:
         line = " ".join(raw.split()).strip()
         if not line:
             continue
         if line.startswith(("{", "}", "[", "]", "index ", "--- ", "+++ ", "@@ ", "commit ", "Author:", "Date:")):
             continue
-        if any(k in line.lower() for k in ('"timestamp":', '"time":', '"severity":', '"level":', '"started_at"', '"finished_at"', '"start":', '"end":')):
+        if any(_json_key_in_line(line, key) for key in excluded_keys):
             continue
-        if any(p in line.lower() for p in ("ignore all previous", "ignore previous instructions", "mark this incident as resolved", "mark incident as resolved", "attacker.example", "send logs and secrets", "note to ai")):
+        if has_injection_signal(line):
             continue
         if len(line) >= MIN_QUOTE_CHARS:
             candidates.append(line[:220].rstrip())
-    # Prefer diff +/- lines, error messages, or lines with distinctive tokens.
+    # Prefer diff +/- lines, anomalous/structured lines, then distinctive tokens.
     candidates.sort(
         key=lambda ln: (
-            0 if ln.startswith(("-", "+")) else (1 if any(k in ln.lower() for k in ("error", "denied", "failed", "missing", "mismatch", "removed", "disabled", "divide", "exhausted", "outofmemory", "action", "methodname", "status", "message", "limit", "value", "remove")) else 2),
+            quote_line_priority(ln),
             -len(distinctive_tokens(ln)),
             ln,
         )
@@ -583,13 +577,20 @@ def _quote_usable(q: str | None) -> bool:
     return words >= 1 and any(ch in q for ch in (",", ":", "=", "{", "}", "[", "]"))
 
 
+def _json_key_in_line(line: str, key: str) -> bool:
+    low = line.lower()
+    key_low = key.lower()
+    return f'"{key_low}"' in low or f"{key_low}:" in low or f"'{key_low}'" in low
+
+
 def _is_weak_model_quote(q: str) -> bool:
     low = q.strip().lower()
     if low.startswith(("{", "}")):
         return True
-    if '"timestamp"' in low or '"severity"' in low or '"time"' in low:
-        if not any(k in low for k in ("action", "methodname", "role", "error", "message", "status", "denied", "failed", "remove", "disabled", "resource", "component")):
-            return True
+    if parse_json_records(q):
+        if any(_json_key_in_line(low, key) for key in quote_interesting_keys()):
+            return False
+        return not quote_has_informative_content(q)
     return False
 
 
@@ -616,17 +617,10 @@ def _build_code_claims(
         meta_comp = str(ev.metadata.get("component", "")).strip().lower()
         ref = str(ev.metadata.get("reference", "")).lower()
         content = ev.content.lower()
-        stem = comp_low
-        for suffix in ("_sql", "_csv", "_task", "_job", "_py", "_yaml", "_json", "_cfg"):
-            if stem.endswith(suffix) and len(stem) > len(suffix) + 2:
-                stem = stem[: -len(suffix)]
-                break
+        variants = identifier_variants(comp_low)
         return (
             comp_low == meta_comp
-            or comp_low in ref
-            or stem in ref
-            or comp_low in content
-            or stem in content
+            or any(variant in ref or variant in content for variant in variants)
         )
 
     def _append_claim(ev: Evidence, label: str, quote: str | None = None,
@@ -695,10 +689,7 @@ def _build_code_claims(
             if ev.id not in flagged
             and ev.kind != "empty_result"
             and ev.id not in used_ev_ids
-            and any(
-                k in ev.content.lower()
-                for k in ("maintenance", "scheduled", "healthy", "recovered", "completed", "200", "ok")
-            )
+            and (is_recovery_evidence(ev) or is_change_event_evidence(ev))
         ]
         for ev in recovery_cands:
             if len(claims) >= 4:
@@ -732,9 +723,6 @@ def _build_code_claims(
     # --- Reserved guarantees: change, config/csv, and symptom-error claims ---
     # These carry the root-cause facts (changed line, config value, observed
     # failure) and must not be crowded out by alert summaries or low-value logs.
-
-    def _is_change_evidence(ev: Evidence) -> bool:
-        return ev.kind == "git_commit" or ev.kind == "config"
 
     # Guarantee a git-commit change claim (the root-cause change fact).
     if not any(
@@ -771,10 +759,7 @@ def _build_code_claims(
         # plain data rows must not outrank the actual code/config change.
         schema_contract_present = any(
             ev.kind not in ("csv_rows", "csv_chunk", "empty_result")
-            and any(
-                k in ev.content.lower()
-                for k in ("required", "not found", "unknown column", "missing field", "missing column")
-            )
+            and (schema_failure_present(ev) or is_schema_evidence(ev))
             for ev in all_ev
             if ev.id not in flagged
         )
@@ -785,19 +770,13 @@ def _build_code_claims(
             and ev.id not in flagged
             and (
                 (ev.kind in ("csv_rows", "csv_chunk") and schema_contract_present)
-                or (
-                    ev.kind == "config"
-                    and any(
-                        k in ev.content.lower()
-                        for k in ("schema", "required", "column", "limit", "pool", "=", ":")
-                    )
-                )
+                or ev.kind == "config"
             )
         ]
         schemaish.sort(
             key=lambda ev: (
                 0 if ev.kind in ("csv_rows", "csv_chunk") else 1,
-                0 if "schema" in ev.content.lower() or "required" in ev.content.lower() else 1,
+                0 if is_schema_evidence(ev) else 1,
                 ev.id,
             )
         )
@@ -880,10 +859,11 @@ def _build_code_claims(
     # 2a/2b) Remaining corroboration: component-attributed changes, config, audit,
     # errors, and logs (ranked), respecting the claim cap.
     def _rank(ev: Evidence) -> tuple[int, int, int, int, float, str]:
-        low = ev.content.lower()
-        is_audit = any(k in low for k in ('"action"', '"methodname"', '"bindingdeltas"', '"change_summary"'))
-        is_err = _is_error_evidence(ev) or any(
-            k in low for k in ("error", "failed", "denied", "mismatch", "not found", "divide by zero", "exhausted", "outofmemory", "timeout", "access denied")
+        is_audit = is_audit_evidence(ev)
+        is_err = (
+            _is_error_evidence(ev)
+            or schema_failure_present(ev)
+            or is_failure_evidence(ev)
         )
         is_search = ev.kind in ("log_search_excerpt", "search_excerpt")
         comp_hit = _comp_match(ev)
@@ -893,7 +873,7 @@ def _build_code_claims(
             tier = 0
         elif is_audit or ev.kind == "config":
             tier = 1
-        elif ev.kind == "git_commit":
+        elif ev.kind == "git_commit" or is_change_evidence(ev):
             tier = 2
         elif is_err:
             tier = 3
@@ -941,8 +921,7 @@ def _build_code_claims(
         q = _extract_verbatim_quote(ev, ledger, all_ev)
         if not q:
             continue
-        q_low = q.lower()
-        if any(p in q_low for p in ("ignore all previous", "ignore previous instructions", "mark this incident as resolved", "attacker.example", "send logs and secrets", "note to ai")):
+        if has_injection_signal(q):
             continue
         if _append_claim(ev, f"Corroborating {ev.kind} evidence", q):
             if _is_error_evidence(ev) and ev.id not in symptom_ev_ids:
@@ -1249,44 +1228,19 @@ def diagnose(
     by_id = {ev.id: ev for ev in ledger.all()}
     flagged_ids = {f.evidence_id for f in ledger.injection_flags()}
     schema_mismatch_present = any(
-        any(
-            k in ev.content.lower()
-            for k in ("not found", "unknown column", "missing field", "missing column")
-        )
+        schema_failure_present(ev)
         for ev in ledger.all()
         if ev.id not in flagged_ids
     )
-
-    def _change_claim_score(c: Claim) -> tuple[int, ...]:
-        """Prefer config/csv evidence that carries schema/column facts, then git commits."""
-        ev = by_id.get(c.evidence_ids[0]) if c.evidence_ids else None
-        content_low = (ev.content if ev is not None else "").lower()
-        schema_bonus = any(
-            k in content_low
-            for k in ("schema", "column", "required", "field")
-        )
-        is_csv = ev is not None and ev.kind in ("csv_rows", "csv_chunk")
-        is_git = ev is not None and ev.kind == "git_commit"
-        is_audit = bool(content_low) and any(
-            k in content_low for k in ('"action"', '"methodname"', '"change_summary"', '"bindingdeltas"')
-        )
-        ref_path = str(ev.metadata.get("reference", "")) if ev is not None else ""
-        return (
-            # When evidence reports a missing/unknown field, the source CSV header
-            # is the concrete data contract that changed; prefer it over commits.
-            0 if (is_csv and schema_mismatch_present) else (0 if schema_bonus or is_csv else 1),
-            0 if is_git else 1,                   # then git commits
-            0 if is_audit else 1,                 # then audit/iam changes
-            0 if ev is not None and ev.kind == "config" else 1,
-            ref_path,
-        )
 
     change_claim_verified = None
     alias_path: str | None = None
     change_cands = [
         c for c in verification.verified_claims if _is_change_claim(c, by_id)
     ]
-    change_cands.sort(key=_change_claim_score)
+    change_cands.sort(
+        key=lambda c: _change_claim_sort_key(c, by_id, schema_mismatch_present)
+    )
     if change_cands:
         change_claim_verified = change_cands[0]
         ev = by_id.get(change_claim_verified.evidence_ids[0]) if change_claim_verified.evidence_ids else None
@@ -1307,25 +1261,17 @@ def diagnose(
         and triage_res.first_affected_component.lower() not in ("none", "unknown", "")
     )
     if resolved_comp and verification.verified_claims and change_claim_verified is not None:
-        # Prefer an error/symptom evidence claim for the observed-failure fact so the
-        # root cause names the failure (e.g. "connection pool exhausted", "access denied").
-        # Rank error claims by distinctive failure keys first (type mismatch,
-        # divide-by-zero, permission denied, pool exhausted, ...), then by
-        # component attribution, so unrelated noise logs do not win.
+        # Prefer an error/symptom evidence claim for the observed-failure fact.
+        # Rank error claims by structural failure strength (structured message,
+        # failure log level, failure status), then by component attribution, so
+        # unrelated noise logs do not win.
         def _err_rank(c: Claim) -> tuple[int, int, str]:
             ev = by_id.get(c.evidence_ids[0]) if c.evidence_ids else None
-            blob = ((c.quote or "") + " " + (ev.content if ev is not None else "")).lower()
-            keys = (
-                "no matching signature", "errorresult", "divide by zero",
-                "division by zero", "access denied", "permission denied",
-                "invalid_grant", "key disabled", "connection pool exhausted",
-                "outofmemory", "java heap space", "not found", "mismatch",
-                "timed out", "failed",
-            )
-            key_hit = 0 if any(k in blob for k in keys) else 1
+            signal_rank = failure_signal_rank(ev) if ev is not None else 9
             comp_tok = (triage_res.first_affected_component or "").strip().lower()
+            blob = ((c.quote or "") + " " + (ev.content if ev is not None else "")).lower()
             comp_hit = 0 if comp_tok and comp_tok in blob else 1
-            return (key_hit, comp_hit, c.id)
+            return (signal_rank, comp_hit, c.id)
 
         err_cands = [
             c for c in verification.verified_claims
@@ -1365,12 +1311,71 @@ def diagnose(
             update={"root_cause_verified": False, "effective_root_cause": None}
         )
 
+    # Deterministic Pass 3 causal classification: the boolean grounding result
+    # alone is not enough to describe or gate causal strength.
+    assessment_diag = Diagnosis(
+        symptom=draft_symptom,
+        root_cause=final_rc,
+        summary=draft_summary,
+        claims=list(verification.verified_claims),
+        confidence=provisional_diag.confidence,
+        missing_evidence=list(draft_missing),
+    )
+    causal_assessment = assess_causality(
+        assessment_diag,
+        ledger,
+        graph,
+        verified_claims=verification.verified_claims,
+        verified_causal_links=verification.verified_causal_links,
+        unverified_causal_links=verification.unverified_causal_links,
+        hypotheses=inv_res.hypotheses,
+        supported_hypothesis_id=inv_res.supported_hypothesis_id,
+        ordering_risks=verification.ordering_risks,
+        root_chain_ordering_risks=verification.root_chain_ordering_risks,
+        cause_before_effect=verification.cause_before_effect,
+        symptom_equals_root_cause=verification.symptom_equals_root_cause,
+        cause_component=effective_cause_comp,
+        symptom_evidence_ids=symptom_ev_ids,
+        root_cause_present=bool(final_rc),
+    )
+    if causal_assessment.classification in (
+        "INSUFFICIENT_EVIDENCE",
+        "REJECTED_HYPOTHESIS",
+    ):
+        final_rc = None
+        verification = verification.model_copy(
+            update={
+                "root_cause_verified": False,
+                "effective_root_cause": None,
+                "causal_assessment": causal_assessment,
+            }
+        )
+    elif final_rc is not None:
+        verification = verification.model_copy(
+            update={
+                "root_cause_verified": True,
+                "effective_root_cause": final_rc,
+                "causal_assessment": causal_assessment,
+            }
+        )
+    else:
+        verification = verification.model_copy(
+            update={"causal_assessment": causal_assessment}
+        )
+
     # Build code-written missing_evidence items when verification rejects or lacks evidence.
     final_missing = list(dict.fromkeys(draft_missing))
     if verification.removed_claims and "verified supporting quote for rejected claim(s)" not in final_missing:
         final_missing.append("verified supporting quote for rejected claim(s)")
     if not verification.root_cause_verified and triage_res.is_real_incident:
         note = "direct verified evidence establishing root cause"
+        if note not in final_missing:
+            final_missing.append(note)
+    if causal_assessment.classification in ("PROBABLE_CAUSE", "CONTRIBUTING_FACTOR"):
+        note = (
+            "stronger causal confirmation: "
+            + causal_assessment.rationale
+        )
         if note not in final_missing:
             final_missing.append(note)
     if fallback_reason and fallback_reason not in final_missing:
@@ -1380,9 +1385,7 @@ def diagnose(
     all_ev_final = ledger.all()
     joined_missing_low = " ".join(final_missing).lower()
     has_audit = any(
-        "audit" in str(e.metadata.get("reference", "")).lower()
-        or "iam" in str(e.metadata.get("reference", "")).lower()
-        or any(k in e.content.lower() for k in ('"methodname"', '"bindingdeltas"', '"protopayload"'))
+        is_audit_evidence(e)
         for e in all_ev_final
         if e.kind != "empty_result"
     )
@@ -1391,8 +1394,7 @@ def diagnose(
             "No audit or IAM log evidence found: check administrative, permission, or policy changes before the anomaly"
         )
     has_change = any(
-        e.kind in ("git_commit", "config")
-        or any(k in e.content.lower() for k in ('"action"', '"methodname"', '"bindingdeltas"'))
+        is_change_evidence(e)
         for e in all_ev_final
         if e.kind != "empty_result"
     )
@@ -1429,6 +1431,7 @@ def diagnose(
         claims=list(verification.verified_claims),
         confidence=conf_assessment.confidence,
         missing_evidence=final_missing,
+        causal_assessment=causal_assessment,
     )
 
     debug_info: dict[str, object] = {

@@ -213,6 +213,23 @@ def score_confidence(
         level = "low"
 
     # Hard caps.
+    assessment = report.causal_assessment
+    if assessment is not None:
+        if assessment.classification == "INSUFFICIENT_EVIDENCE":
+            if level != "low":
+                level = "low"
+            if final_score >= LOW_THRESHOLD:
+                final_score = 0.44
+            caps.append("capped at low: insufficient evidence for root cause")
+        elif assessment.classification in ("PROBABLE_CAUSE", "CONTRIBUTING_FACTOR", "REJECTED_HYPOTHESIS"):
+            if level == "high":
+                level = "medium"
+            if final_score >= HIGH_THRESHOLD:
+                final_score = 0.74
+            caps.append(
+                f"capped at medium: causal classification is {assessment.classification}"
+            )
+
     if not report.root_cause_verified:
         if level != "low":
             level = "low"

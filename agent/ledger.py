@@ -2,7 +2,12 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 from datetime import datetime, timezone
+from typing import Any, Sequence
+
+from pydantic import BaseModel, ConfigDict
 
 from adapters import AdapterRegistry, default_registry
 from agent.schemas import Evidence, InjectionFlag
@@ -11,10 +16,97 @@ from safety.masker import MaskSession, mask_text
 from safety.pipeline import sanitize_evidence
 
 _MAX_EMPTY_DESC_LEN = 300
+PROVENANCE_VERSION = "1"
+LEDGER_GENESIS_HASH = "0" * 64
 
 
 def _normalize_ws(text: str) -> str:
     return " ".join(text.split())
+
+
+def canonical_json(payload: Any) -> str:
+    return json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+
+
+def sha256_hex(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def _extraction_method(result: RetrievalResult) -> str:
+    ref = result.reference
+    src = result.source_name.lower()
+    if "git" in src or ref.startswith("git:"):
+        if "diff" in ref or "show" in ref:
+            return "git_read"
+        if "log" in ref:
+            return "git_log"
+        if "grep" in ref or "search" in ref:
+            return "git_search"
+        return "git"
+    if "[lines " in ref:
+        return "search"
+    if "[entries " in ref:
+        return "list"
+    if "[bytes " in ref:
+        return "read"
+    if ref.startswith("query "):
+        return "sql_query"
+    if ref.startswith("schema"):
+        return "sql_schema"
+    return "read"
+
+
+def _entry_hash(evidence: Evidence) -> str:
+    """Hash canonical evidence fields except the provenance entry_hash itself."""
+    data = evidence.model_dump(mode="json")
+    meta = dict(data.get("metadata") or {})
+    prov = dict(meta.get("provenance") or {})
+    prov.pop("entry_hash", None)
+    # Retrieval wall-clock time is recorded for audit but excluded from the
+    # deterministic content chain so replay produces identical hashes.
+    prov.pop("retrieved_at", None)
+    if prov:
+        meta["provenance"] = prov
+    data["metadata"] = meta
+    return sha256_hex(canonical_json(data))
+
+
+class LedgerIntegrityReport(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    verified: bool
+    entry_count: int
+    head_hash: str
+    errors: tuple[str, ...] = ()
+
+
+def verify_ledger_integrity(evidence: Sequence[Evidence]) -> LedgerIntegrityReport:
+    """Recompute the provenance hash chain for evidence stored in a package."""
+    errors: list[str] = []
+    previous = LEDGER_GENESIS_HASH
+    for index, ev in enumerate(evidence, start=1):
+        prov = ev.metadata.get("provenance")
+        if not isinstance(prov, dict):
+            errors.append(f"{ev.id}: missing provenance")
+            continue
+        if prov.get("schema_version") != PROVENANCE_VERSION:
+            errors.append(f"{ev.id}: unsupported provenance schema_version")
+        if prov.get("entry_index") != index:
+            errors.append(f"{ev.id}: entry_index mismatch (expected {index})")
+        if prov.get("previous_hash") != previous:
+            errors.append(f"{ev.id}: previous_hash mismatch")
+        if prov.get("content_sha256") != sha256_hex(ev.content):
+            errors.append(f"{ev.id}: content_sha256 mismatch")
+        expected_hash = _entry_hash(ev)
+        if prov.get("entry_hash") != expected_hash:
+            errors.append(f"{ev.id}: entry_hash mismatch")
+        previous = str(prov.get("entry_hash") or "")
+    return LedgerIntegrityReport(
+        verified=not errors and len(evidence) >= 0,
+        entry_count=len(evidence),
+        head_hash=previous if evidence else LEDGER_GENESIS_HASH,
+        errors=tuple(errors),
+    )
 
 
 class EvidenceLedger:
@@ -97,7 +189,7 @@ class EvidenceLedger:
             }
         )
 
-        drafts = registry.parse(masked_result)
+        adapter_name, drafts = registry.parse_with_adapter(masked_result)
         stored: list[Evidence] = []
         for draft in drafts:
             dedup_key = (draft.source, draft.reference, draft.content, tz_key)
@@ -116,6 +208,23 @@ class EvidenceLedger:
             if extra_metadata:
                 meta.update(extra_metadata)
             meta["reference"] = draft.reference
+            previous_hash = (
+                self._entries[-1].metadata["provenance"]["entry_hash"]
+                if self._entries
+                else LEDGER_GENESIS_HASH
+            )
+            meta["provenance"] = {
+                "schema_version": PROVENANCE_VERSION,
+                "retrieval_source": draft.source,
+                "retrieval_reference": draft.reference,
+                "retrieved_at": result.retrieved_at.isoformat(),
+                "extraction_method": _extraction_method(result),
+                "adapter": adapter_name,
+                "adapter_version": "1",
+                "entry_index": len(self._entries) + 1,
+                "previous_hash": previous_hash,
+                "content_sha256": sha256_hex(draft.content),
+            }
             provisional = Evidence(
                 id=ev_id,
                 source=draft.source,
@@ -126,7 +235,27 @@ class EvidenceLedger:
             )
             sanitized, flags, s_count = sanitize_evidence(provisional, self._mask_session)
             self._masked_count += s_count
-            stored.append(self._store_entry(sanitized, flags, effective_tz=tz_key))
+            # Hash the sanitized/masked content and re-bind provenance after masking.
+            prov = dict(sanitized.metadata.get("provenance") or {})
+            prov["content_sha256"] = sha256_hex(sanitized.content)
+            prov.pop("entry_hash", None)
+            meta2 = dict(sanitized.metadata)
+            meta2["provenance"] = prov
+            without_hash = Evidence.model_validate(
+                {
+                    **sanitized.model_dump(),
+                    "metadata": meta2,
+                }
+            )
+            prov["entry_hash"] = _entry_hash(without_hash)
+            meta2["provenance"] = prov
+            hashed = Evidence.model_validate(
+                {
+                    **sanitized.model_dump(),
+                    "metadata": meta2,
+                }
+            )
+            stored.append(self._store_entry(hashed, flags, effective_tz=tz_key))
         return stored
 
     def record_empty_result(
@@ -146,13 +275,40 @@ class EvidenceLedger:
         if existing is not None:
             return Evidence.model_validate(existing.model_dump())
 
+        now = self._now()
+        previous_hash = (
+            self._entries[-1].metadata["provenance"]["entry_hash"]
+            if self._entries
+            else LEDGER_GENESIS_HASH
+        )
+        metadata = {
+            "reference": masked_ref,
+            "provenance": {
+                "schema_version": PROVENANCE_VERSION,
+                "retrieval_source": source,
+                "retrieval_reference": masked_ref,
+                "retrieved_at": now.isoformat(),
+                "extraction_method": "synthesized_empty_result",
+                "adapter": "ledger",
+                "adapter_version": "1",
+                "entry_index": len(self._entries) + 1,
+                "previous_hash": previous_hash,
+                "content_sha256": sha256_hex(capped_desc),
+            },
+        }
         entry = Evidence(
             id=self._next_id(),
             source=source,
             kind="empty_result",
             content=capped_desc,
-            timestamp=self._now(),
-            metadata={"reference": masked_ref},
+            timestamp=now,
+            metadata=metadata,
+        )
+        prov = dict(entry.metadata["provenance"])
+        prov["entry_hash"] = _entry_hash(entry)
+        metadata["provenance"] = prov
+        entry = Evidence.model_validate(
+            {**entry.model_dump(), "metadata": metadata}
         )
         return self._store_entry(entry, [], effective_tz="")
 

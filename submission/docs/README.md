@@ -14,6 +14,7 @@ Repository: https://github.com/hayas1815/incident-agent
 - **Demonstration video:** `submission/demo/Team_EiGen_Demo.mp4`
 - **Teammate/project guide:** `docs/TEAMMATE_GUIDE.md`
 - **Full submission summary:** `submission/README_SUBMISSION.md`
+- **Pass 3 audit, plan, operations runbook, and readiness report:** `docs/PASS3_ARCHITECTURE_AUDIT.md`, `docs/PASS3_IMPLEMENTATION_PLAN.md`, `docs/OPERATIONS.md`, `docs/FINAL_10_10_READINESS_REPORT.md`
 
 ## Overview
 
@@ -22,10 +23,12 @@ remediation-proposal agent. It ingests incident bundles solely through a `ReadOn
 masks secrets and personal data before any model call or output, flags prompt-injection attempts
 as untrusted data, constructs a deterministic dependency graph and timeline, evaluates playbook
 hypotheses, verifies claims against verbatim ledger quotes, and produces a human-readable approval
-package. When a real incident has a verified root cause, deterministic code adds a recommendation
-with `status = "PROPOSED_NOT_APPLIED"`; every package still ends at
+package. When a real incident has a verified root cause classified as `CONFIRMED_CAUSE`,
+deterministic code adds a recommendation with `status = "PROPOSED_NOT_APPLIED"`; every package still ends at
 `approval_gate.decision = "PENDING"`, and false alarms or unverified cases receive
 `recommendation = null`.
+
+The Pass 3 hardening adds explicit causal classification (`CONFIRMED_CAUSE`, `PROBABLE_CAUSE`, `CONTRIBUTING_FACTOR`, `INSUFFICIENT_EVIDENCE`, `REJECTED_HYPOTHESIS`), evidence provenance and a hash-chained ledger, deterministic replay envelopes and run manifests, hash-chained approval records, browser CSRF/Origin/Host protections, and an independent 108-scenario benchmark generator. Only a `CONFIRMED_CAUSE` is eligible for a remediation recommendation.
 
 ## System Requirements
 
@@ -99,6 +102,8 @@ Each run writes `outputs/runs/<name>/`:
 - `trace.json` — investigation trace, broker audit log, verification report, and closing diagnosis/confidence/missing-evidence entries
 - `usage.json` — model, tokens, tool calls by source/phase, wall clock, hardware, memory, prompt hashes
 - `reasoning.md` — concise Markdown report mirroring the HTML sections
+- `run_manifest.json` — deterministic replay conditions and model manifest
+- `integrity.json` — evidence-chain verification plus package/run-manifest hashes
 
 ## Sample Incident Execution
 
@@ -137,10 +142,33 @@ Record a human review without applying changes:
 .venv/bin/python -m agent.level2_cli review outputs/runs/sql_error_dev/package.json approve --reviewer "Your Name" --notes "Validated in staging"
 ```
 
-The CLI records `approval.json` beside the package. The live pipeline always writes
+The CLI records `approval.json` (latest verified view) and appends each decision to
+the hash-chained `approval_log.jsonl` beside the package, binding it to the exact
+package bytes. The browser review UI requires a same-origin `Host`/`Origin` (or
+`Referer`) and a per-process CSRF token, and sends CSP, `nosniff`,
+`X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, and `Cache-Control: no-store`
+headers. The live pipeline always writes
 `approval_gate.decision = "PENDING"`; the project never executes a proposed change.
 
 - The deterministic claim verifier (`agent/verifier.py`) checks **evidence grounding** (ID existence, verbatim quote match, quote specificity, distinctive token overlap, injection flags, span ordering, and graph path direction), **not logical entailment**.
 - Development (`dev`) scenario results are partly tuned during engineering; the `held-out` split is small (3 scenarios) and is reported separately without tuning.
 - Small local models (4B class) can conservatively return `inconclusive` on multi-hop investigations; code-built claims and wording guards ensure outputs never invent evidence or quotes.
-- Real incidents with a verified root cause receive deterministic, evidence-grounded remediation proposals (`PROPOSED_NOT_APPLIED`) with risks, validation and rollback. False alarms and weak or unverified evidence receive `recommendation: null`. No package leaves the human approval gate (`PENDING`); review decisions are written separately to `approval.json` and never applied.
+- Real incidents receive deterministic, evidence-grounded remediation proposals (`PROPOSED_NOT_APPLIED`) with risks, validation and rollback only when the deterministic verifier classifies the cause as `CONFIRMED_CAUSE` (sufficient corroboration and no ordering contradiction). `PROBABLE_CAUSE`, `CONTRIBUTING_FACTOR`, `INSUFFICIENT_EVIDENCE`, `REJECTED_HYPOTHESIS`, false alarms, and weak evidence receive `recommendation: null`. No package leaves the human approval gate (`PENDING`); review decisions are written separately to `approval.json`/`approval_log.jsonl` and never applied.
+
+## Pass 3 Verification Commands
+
+```sh
+.venv/bin/pytest -q
+.venv/bin/python -m tests.tools.check_scenarios
+.venv/bin/python -m tests.tools.secret_scan
+.venv/bin/python -m tests.benchmark.runner --check
+.venv/bin/python -m tests.benchmark.runner --run-model \
+  --report-json outputs/benchmark/benchmark_report.json \
+  --report-md outputs/benchmark/benchmark_report.md
+```
+
+`--check` validates all 108 generated scenarios without a model. `--run-model`
+executes the real model on the selected subset (or all 108) and records exact
+counts, checks, classifications, and wall times. See `docs/OPERATIONS.md` for
+failure modes and recovery, and `docs/FINAL_10_10_READINESS_REPORT.md` for the
+honest weighted readiness assessment.

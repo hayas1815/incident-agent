@@ -32,6 +32,14 @@ def build_recommendation(
         return None
     if not verification.root_cause_verified:
         return None
+    assessment = verification.causal_assessment
+    if assessment is None:
+        return None
+    if (
+        assessment.classification != "CONFIRMED_CAUSE"
+        or not assessment.eligible_for_remediation
+    ):
+        return None
 
     refs = _clean_evidence_ids(evidence_ids)
     if not refs:

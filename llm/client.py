@@ -147,8 +147,25 @@ class ScriptedModel:
         )
 
 
+REPLAY_FORMAT_VERSION = 1
+
+
+def _canonical_json(payload: Any) -> str:
+    return json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+
+
+def _responses_digest(responses: dict[str, Any]) -> str:
+    import hashlib
+
+    return hashlib.sha256(_canonical_json(responses).encode("utf-8")).hexdigest()
+
+
 class ReplayModel:
-    """Record/replay offline model keyed by ``prompt_hash`` in a JSON file."""
+    """Versioned record/replay offline model keyed by ``prompt_hash``.
+
+    New recordings use an envelope with manifest metadata and a response digest.
+    Legacy flat ``{prompt_hash: response}`` files remain readable.
+    """
 
     def __init__(
         self,
@@ -158,6 +175,9 @@ class ReplayModel:
         inner: ModelClient | None = None,
         model_id: str = "replay",
         model_version: str = "1.0",
+        manifest: dict[str, Any] | None = None,
+        expected_manifest: dict[str, Any] | None = None,
+        allow_manifest_mismatch: bool = False,
     ) -> None:
         if mode not in ("record", "replay"):
             raise ValueError(f"Unsupported ReplayModel mode: {mode!r}")
@@ -166,13 +186,76 @@ class ReplayModel:
         self._path = Path(path)
         self._mode = mode
         self._inner = inner
+        self._manifest = manifest
+        self._envelope = False
+        self._envelope_manifest: dict[str, Any] | None = None
+        self._responses_sha256: str | None = None
         self.is_offline = True if mode == "replay" else inner.is_offline  # type: ignore[union-attr]
         self.model_id = model_id if mode == "replay" else inner.model_id  # type: ignore[union-attr]
         self.model_version = model_version if mode == "replay" else inner.model_version  # type: ignore[union-attr]
         self.endpoint_host: str | None = None if mode == "replay" else inner.endpoint_host  # type: ignore[union-attr]
         self._store: dict[str, dict[str, Any]] = {}
         if self._path.is_file():
-            self._store = json.loads(self._path.read_text(encoding="utf-8"))
+            self._load_file()
+            if mode == "replay" and self._envelope_manifest is not None and expected_manifest is not None:
+                if not allow_manifest_mismatch and _canonical_json(
+                    self._envelope_manifest
+                ) != _canonical_json(expected_manifest):
+                    raise ProviderError(
+                        "Replay manifest mismatch: bundle, config, model, seed, or "
+                        "prompt templates differ from the recorded run"
+                    )
+
+    def _load_file(self) -> None:
+        try:
+            raw = json.loads(self._path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            raise ProviderError(f"Replay file is unreadable: {exc}") from exc
+        if not isinstance(raw, dict):
+            raise ProviderError("Replay file must contain a JSON object")
+        if "replay_format_version" in raw:
+            version = raw.get("replay_format_version")
+            if version != REPLAY_FORMAT_VERSION:
+                raise ProviderError(f"Unsupported replay format version: {version!r}")
+            responses = raw.get("responses")
+            if not isinstance(responses, dict):
+                raise ProviderError("Replay envelope responses must be an object")
+            digest = raw.get("responses_sha256")
+            if digest is not None:
+                if not isinstance(digest, str) or digest != _responses_digest(responses):
+                    raise ProviderError("Replay file response digest mismatch (tampered)")
+            self._envelope = True
+            self._envelope_manifest = raw.get("manifest")
+            self._responses_sha256 = digest if isinstance(digest, str) else None
+            self._store = responses
+            model = raw.get("model")
+            if self._mode == "replay" and isinstance(model, dict):
+                self.model_id = str(model.get("model_id") or self.model_id)
+                self.model_version = str(model.get("model_version") or self.model_version)
+            return
+        # Legacy flat store.
+        self._store = raw
+
+    def _write_envelope(self) -> None:
+        responses = dict(sorted(self._store.items()))
+        payload: dict[str, Any] = {
+            "replay_format_version": REPLAY_FORMAT_VERSION,
+            "model": {
+                "model_id": self.model_id,
+                "model_version": self.model_version,
+            },
+            "responses_sha256": _responses_digest(responses),
+            "responses": responses,
+        }
+        if self._manifest is not None:
+            payload["manifest"] = self._manifest
+        self._path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = self._path.with_name(f".{self._path.name}.tmp")
+        tmp.write_text(
+            json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=False) + "\n",
+            encoding="utf-8",
+        )
+        tmp.replace(self._path)
 
     def complete(self, request: ModelRequest) -> ModelResponse:
         p_hash = compute_prompt_hash(request)
@@ -182,17 +265,16 @@ class ReplayModel:
                 raise ProviderError(
                     f"ReplayModel missing recorded entry for prompt_hash={p_hash}"
                 )
-            return ModelResponse.model_validate(entry)
+            try:
+                return ModelResponse.model_validate(entry)
+            except Exception as exc:
+                raise ProviderError(f"Replay entry is invalid: {exc}") from exc
 
         assert self._inner is not None
         resp = self._inner.complete(request)
         stored = resp.model_copy(update={"prompt_hash": p_hash})
         self._store[p_hash] = stored.model_dump(mode="json", exclude={"parsed"})
-        self._path.parent.mkdir(parents=True, exist_ok=True)
-        self._path.write_text(
-            json.dumps(self._store, indent=2, sort_keys=True, ensure_ascii=False) + "\n",
-            encoding="utf-8",
-        )
+        self._write_envelope()
         return stored
 
 

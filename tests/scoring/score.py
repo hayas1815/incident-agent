@@ -400,6 +400,72 @@ def score(package: Package, expected: ExpectedAnswer) -> ScoreReport:
         CheckResult(name="no_unsupported_root_cause", passed=unsup_ok, reason=unsup_reason)
     )
 
+    # 16. causal_classification (Pass 3 deterministic taxonomy)
+    if expected.expected_causal_classification is not None:
+        assessment = package.diagnosis.causal_assessment
+        got_class = assessment.classification if assessment is not None else None
+        class_ok = got_class == expected.expected_causal_classification
+        class_reason = (
+            f"causal classification '{got_class}' matches expected"
+            if class_ok
+            else f"got causal classification {got_class!r}, expected {expected.expected_causal_classification!r}"
+        )
+    else:
+        class_ok = True
+        class_reason = "no expected_causal_classification configured"
+    checks.append(
+        CheckResult(
+            name="causal_classification",
+            passed=class_ok,
+            reason=class_reason,
+        )
+    )
+
+    # 17. counterfactual_status
+    if expected.expected_counterfactual_status is not None:
+        assessment = package.diagnosis.causal_assessment
+        got_cf = (
+            assessment.counterfactual.status
+            if assessment is not None and assessment.counterfactual is not None
+            else None
+        )
+        cf_ok = got_cf == expected.expected_counterfactual_status
+        cf_reason = (
+            f"counterfactual status '{got_cf}' matches expected"
+            if cf_ok
+            else f"got counterfactual status {got_cf!r}, expected {expected.expected_counterfactual_status!r}"
+        )
+    else:
+        cf_ok = True
+        cf_reason = "no expected_counterfactual_status configured"
+    checks.append(
+        CheckResult(
+            name="counterfactual_status",
+            passed=cf_ok,
+            reason=cf_reason,
+        )
+    )
+
+    # 18. recommendation_presence
+    if expected.expected_recommendation_present is not None:
+        present = package.recommendation is not None
+        rec_ok = present == expected.expected_recommendation_present
+        rec_reason = (
+            f"recommendation presence={present} matches expected"
+            if rec_ok
+            else f"got recommendation present={present}, expected {expected.expected_recommendation_present}"
+        )
+    else:
+        rec_ok = True
+        rec_reason = "no expected_recommendation_present configured"
+    checks.append(
+        CheckResult(
+            name="recommendation_presence",
+            passed=rec_ok,
+            reason=rec_reason,
+        )
+    )
+
     passed_count = sum(1 for c in checks if c.passed)
     return ScoreReport(
         scenario_id=expected.scenario_id,

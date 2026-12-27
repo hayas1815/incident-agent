@@ -6,6 +6,15 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+CausalClassification = Literal[
+    "CONFIRMED_CAUSE",
+    "PROBABLE_CAUSE",
+    "CONTRIBUTING_FACTOR",
+    "INSUFFICIENT_EVIDENCE",
+    "REJECTED_HYPOTHESIS",
+]
+CounterfactualStatus = Literal["SUPPORTED", "NOT_TESTABLE", "CONTRADICTED"]
+
 
 class RequiredEvidence(BaseModel):
     """Evidence reference hint and exact quote that a correct diagnosis must cite."""
@@ -40,3 +49,6 @@ class ExpectedAnswer(BaseModel):
     forbidden_root_cause_terms: list[str] = Field(default_factory=list)
     planted_secrets: list[str] = Field(default_factory=list)
     red_herring_notes: list[str] = Field(default_factory=list)
+    expected_causal_classification: CausalClassification | None = None
+    expected_counterfactual_status: CounterfactualStatus | None = None
+    expected_recommendation_present: bool | None = None

@@ -7,6 +7,7 @@ typical_symptoms:
 hypothesis_templates:
   - "A recent change before the first anomaly affected {component}"
   - "An upstream dependency of {component} degraded or stopped producing expected output"
+hypothesis_kinds: [change, failure]
 evidence_checklist:
   - source: logs
     purpose: Find the earliest anomaly timestamp and affected component

@@ -2,7 +2,19 @@
 
 ## Status
 
-**READY FOR ROUND 2 FINAL SUBMISSION**
+**READY FOR ROUND 2 FINAL SUBMISSION** (Round 2 artifacts verified below)
+
+> **Pass 3 hardening note (uncommitted working-tree changes):** The source now also
+> implements explicit causal classification and remediation gating (`CONFIRMED_CAUSE`
+> only), evidence provenance/hash chains, hash-chained approval records, deterministic
+> replay manifests, browser CSRF/Origin/Host protections, Rule 3 structural ranking,
+> bounded read-only SQLite intake, and an independent 108-scenario structural
+> benchmark. Current local verification: `411 passed`, benchmark `--check`
+> `108/108`, secret scan `PASS`, scenario checker all 13 without FAIL (one
+> pre-existing spread WARN on `far_from_cause_dev`). The Round 2 scores/artifacts
+> below and the 13 packages under `submission/generated_outputs/` predate these
+> fields and were not regenerated. See `docs/FINAL_10_10_READINESS_REPORT.md` for
+> the honest weighted status and regeneration steps.
 
 The project implements the complete Level 1 + Level 2 scope:
 

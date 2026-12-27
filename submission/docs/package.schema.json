@@ -1,5 +1,48 @@
 {
   "$defs": {
+    "AlternativeHypothesisAssessment": {
+      "additionalProperties": false,
+      "properties": {
+        "classification": {
+          "enum": [
+            "CONFIRMED_CAUSE",
+            "PROBABLE_CAUSE",
+            "CONTRIBUTING_FACTOR",
+            "INSUFFICIENT_EVIDENCE",
+            "REJECTED_HYPOTHESIS"
+          ],
+          "title": "Classification",
+          "type": "string"
+        },
+        "evidence_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Evidence Ids",
+          "type": "array"
+        },
+        "hypothesis_id": {
+          "title": "Hypothesis Id",
+          "type": "string"
+        },
+        "rationale": {
+          "title": "Rationale",
+          "type": "string"
+        },
+        "statement": {
+          "title": "Statement",
+          "type": "string"
+        }
+      },
+      "required": [
+        "hypothesis_id",
+        "statement",
+        "classification",
+        "rationale"
+      ],
+      "title": "AlternativeHypothesisAssessment",
+      "type": "object"
+    },
     "ApprovalGate": {
       "additionalProperties": false,
       "properties": {
@@ -53,6 +96,73 @@
         }
       },
       "title": "ApprovalGate",
+      "type": "object"
+    },
+    "CausalAssessment": {
+      "additionalProperties": false,
+      "properties": {
+        "alternative_hypotheses": {
+          "items": {
+            "$ref": "#/$defs/AlternativeHypothesisAssessment"
+          },
+          "title": "Alternative Hypotheses",
+          "type": "array"
+        },
+        "classification": {
+          "enum": [
+            "CONFIRMED_CAUSE",
+            "PROBABLE_CAUSE",
+            "CONTRIBUTING_FACTOR",
+            "INSUFFICIENT_EVIDENCE",
+            "REJECTED_HYPOTHESIS"
+          ],
+          "title": "Classification",
+          "type": "string"
+        },
+        "corroboration": {
+          "items": {
+            "$ref": "#/$defs/CorroborationSource"
+          },
+          "title": "Corroboration",
+          "type": "array"
+        },
+        "counterfactual": {
+          "$ref": "#/$defs/CounterfactualAssessment"
+        },
+        "eligible_for_remediation": {
+          "default": false,
+          "title": "Eligible For Remediation",
+          "type": "boolean"
+        },
+        "ordering_status": {
+          "default": "unknown",
+          "enum": [
+            "ok",
+            "risk",
+            "reversed",
+            "unknown"
+          ],
+          "title": "Ordering Status",
+          "type": "string"
+        },
+        "rationale": {
+          "title": "Rationale",
+          "type": "string"
+        },
+        "root_cause_claim_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Root Cause Claim Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "classification",
+        "rationale",
+        "counterfactual"
+      ],
+      "title": "CausalAssessment",
       "type": "object"
     },
     "CausalLink": {
@@ -157,6 +267,70 @@
       "title": "Confidence",
       "type": "object"
     },
+    "CorroborationSource": {
+      "additionalProperties": false,
+      "properties": {
+        "evidence_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Evidence Ids",
+          "type": "array"
+        },
+        "kind": {
+          "title": "Kind",
+          "type": "string"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "source"
+      ],
+      "title": "CorroborationSource",
+      "type": "object"
+    },
+    "CounterfactualAssessment": {
+      "additionalProperties": false,
+      "properties": {
+        "basis_claim_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Basis Claim Ids",
+          "type": "array"
+        },
+        "basis_evidence_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Basis Evidence Ids",
+          "type": "array"
+        },
+        "rationale": {
+          "title": "Rationale",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "SUPPORTED",
+            "NOT_TESTABLE",
+            "CONTRADICTED"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "rationale"
+      ],
+      "title": "CounterfactualAssessment",
+      "type": "object"
+    },
     "DependencyTrace": {
       "additionalProperties": false,
       "properties": {
@@ -181,6 +355,17 @@
     "Diagnosis": {
       "additionalProperties": false,
       "properties": {
+        "causal_assessment": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CausalAssessment"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "claims": {
           "items": {
             "$ref": "#/$defs/Claim"
@@ -277,6 +462,23 @@
     "Hypothesis": {
       "additionalProperties": false,
       "properties": {
+        "cause_kind": {
+          "anyOf": [
+            {
+              "enum": [
+                "change",
+                "failure",
+                "generic"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cause Kind"
+        },
         "id": {
           "title": "Id",
           "type": "string"

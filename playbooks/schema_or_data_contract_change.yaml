@@ -7,6 +7,7 @@ typical_symptoms:
 hypothesis_templates:
   - "An upstream producer renamed, dropped, or retyped a field consumed by {component}"
   - "The target schema of {component} drifted from incoming source files"
+hypothesis_kinds: [change, change]
 evidence_checklist:
   - source: data
     purpose: Inspect incoming file headers or sample records for structure changes

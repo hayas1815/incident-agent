@@ -7,6 +7,7 @@ typical_symptoms:
 hypothesis_templates:
   - "A recent code change introduced a runtime defect in {component}"
   - "An unhandled edge case in {component} triggers an exception"
+hypothesis_kinds: [change, generic]
 evidence_checklist:
   - source: logs
     purpose: Read the exception type, stack frame, and triggering context

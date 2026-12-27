@@ -7,6 +7,7 @@ typical_symptoms:
 hypothesis_templates:
   - "A recent edit modified a join, cast, filter, or expression in {component}"
   - "Edge-case input values triggered an unguarded arithmetic or type error in {component}"
+hypothesis_kinds: [change, generic]
 evidence_checklist:
   - source: logs
     purpose: Capture the exact query engine error location and expression

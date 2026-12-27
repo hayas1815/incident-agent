@@ -22,6 +22,7 @@ _COMPONENT_KEYS = frozenset(
 _SEVERITY_KEYS = frozenset({"severity", "level", "log_level", "priority"})
 _ACTOR_KEYS = frozenset({"principalemail", "user", "actor", "caller", "author", "email"})
 _ACTION_KEYS = frozenset({"methodname", "action", "event", "event_name", "operation"})
+_STATUS_KEYS = frozenset({"status", "state", "outcome", "result_status", "run_state"})
 
 
 def _extract_nested_metadata(
@@ -64,6 +65,8 @@ def _extract_nested_metadata(
                 meta["actor"] = value
             if "action" not in meta and low in _ACTION_KEYS and isinstance(value, str):
                 meta["action"] = value
+            if "status" not in meta and low in _STATUS_KEYS and isinstance(value, str):
+                meta["status"] = value
             if depth + 1 <= _MAX_METADATA_DEPTH and isinstance(value, dict):
                 queue.append((value, depth + 1))
 

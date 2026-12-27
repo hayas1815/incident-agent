@@ -7,6 +7,7 @@ typical_symptoms:
 hypothesis_templates:
   - "A policy or role change removed required access for {component}"
   - "A credential or key used by {component} was disabled, rotated, or expired"
+hypothesis_kinds: [change, change]
 evidence_checklist:
   - source: audit
     purpose: Check identity, policy, and key-lifecycle events preceding the failure

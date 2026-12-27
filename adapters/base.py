@@ -67,15 +67,15 @@ class AdapterRegistry:
         assert best_adapter is not None
         return best_adapter
 
-    def parse(self, result: RetrievalResult) -> list[EvidenceDraft]:
-        """Dispatch ``result`` to the highest-scoring adapter, failing safely to text."""
+    def parse_with_adapter(self, result: RetrievalResult) -> tuple[str, list[EvidenceDraft]]:
+        """Dispatch ``result`` and return ``(adapter_name, drafts)``."""
         adapter = self.select(result.reference, result.content)
         try:
-            return adapter.parse(result)
+            return adapter.name, adapter.parse(result)
         except BaseException as exc:
             if not isinstance(exc, (Exception, RecursionError, MemoryError)):
                 raise
-            return [
+            return adapter.name, [
                 EvidenceDraft(
                     source=result.source_name,
                     kind="text_chunk",
@@ -87,6 +87,11 @@ class AdapterRegistry:
                     },
                 )
             ]
+
+    def parse(self, result: RetrievalResult) -> list[EvidenceDraft]:
+        """Dispatch ``result`` to the highest-scoring adapter, failing safely to text."""
+        _name, drafts = self.parse_with_adapter(result)
+        return drafts
 
 
 def extract_byte_offset(reference: str) -> int:

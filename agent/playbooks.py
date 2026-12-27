@@ -7,7 +7,9 @@ from pathlib import Path
 from typing import Literal
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 MAX_PLAYBOOK_BYTES = 16_384
 _SOURCE_NAME_RE = re.compile(r"^[a-z_]{2,30}$")
@@ -68,11 +70,24 @@ class Playbook(BaseModel):
     description: str
     typical_symptoms: list[str]
     hypothesis_templates: list[str]
+    hypothesis_kinds: list[Literal["change", "failure", "generic"]] = Field(
+        default_factory=list
+    )
     evidence_checklist: list[ChecklistItem]
     confirm_if: list[str]
     reject_if: list[str]
     recommendation_options: list[str]
     commonly_confused_with: list[ConfusionNote] = Field(default_factory=list, max_length=2)
+
+    @model_validator(mode="after")
+    def _validate_hypothesis_kinds(self) -> Playbook:
+        if self.hypothesis_kinds and len(self.hypothesis_kinds) != len(
+            self.hypothesis_templates
+        ):
+            raise ValueError(
+                "hypothesis_kinds must match hypothesis_templates length when provided"
+            )
+        return self
 
 
 def _has_alias_or_anchor(text: str) -> bool:

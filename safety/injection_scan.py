@@ -246,6 +246,13 @@ def _escape_hidden_excerpt(text: str, index: int) -> str:
     return _format_line_excerpt(line, adj_start, adj_end)
 
 
+def has_injection_signal(text: str) -> bool:
+    """Return True when ``text`` contains any generic prompt-injection signal."""
+    if not text:
+        return False
+    return bool(scan_text("_", text))
+
+
 def scan_text(evidence_id: str, text: str) -> list[InjectionFlag]:
     """Flag generic prompt-injection patterns in already-masked ``text``.
 

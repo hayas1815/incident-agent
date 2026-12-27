@@ -169,3 +169,17 @@ def test_12_submission_excludes_expected_env_and_planted_secrets(tmp_path: Path)
             parts = Path(name).parts
             assert ".env" not in parts
             assert not ("tests" in parts and "expected" in parts)
+
+
+def test_build_submission_copies_pass3_run_artifacts(tmp_path: Path) -> None:
+    repo = tmp_path / "repo"
+    run_dir = repo / "outputs" / "runs" / "widget_case"
+    run_dir.mkdir(parents=True)
+    (run_dir / "package.json").write_text("{}", encoding="utf-8")
+    (run_dir / "run_manifest.json").write_text('{"manifest_version": "1"}', encoding="utf-8")
+    (run_dir / "integrity.json").write_text('{"integrity_version": "1"}', encoding="utf-8")
+    out = build_submission(repo_root=repo, out_dir=tmp_path / "submission")
+    copied = out / "generated_outputs" / "widget_case"
+    assert (copied / "package.json").is_file()
+    assert (copied / "run_manifest.json").is_file()
+    assert (copied / "integrity.json").is_file()

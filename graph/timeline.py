@@ -12,32 +12,12 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from typing import Sequence
 
+from adapters.semantics import classify_action_value
 from agent.schemas import Evidence, TimelineEvent
 
 MAX_DESCRIPTION_LEN = 160
 
-_MUTATING_VERBS = (
-    "set",
-    "update",
-    "create",
-    "delete",
-    "remove",
-    "disable",
-    "enable",
-    "grant",
-    "revoke",
-    "patch",
-    "deploy",
-    "rename",
-    "alter",
-    "insert",
-    "restart",
-    "rotate",
-)
-_MUTATING_VERB_RE = re.compile(
-    rf"(?i)^(?:{'|'.join(_MUTATING_VERBS)})(?=[A-Z_ -]|$)"
-)
-_ACTION_META_KEYS = ("action", "method", "methodname", "event")
+_ACTION_META_KEYS = ("action", "method", "methodname", "event", "operation")
 _DIFF_MARKER_RE = re.compile(r"(?m)^(?:diff --git |@@ |\+\+\+ )")
 
 
@@ -183,9 +163,9 @@ def _change_reason(ev: Evidence) -> str | None:
         return "config_or_diff"
     for key, val in ev.metadata.items():
         if key.lower() in _ACTION_META_KEYS and isinstance(val, str):
-            match = _MUTATING_VERB_RE.match(val.strip())
-            if match:
-                return f"mutating_action:{match.group(0).lower()}"
+            category = classify_action_value(val)
+            if category is not None:
+                return f"mutating_action:{category}"
     return None
 
 

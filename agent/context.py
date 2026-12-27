@@ -8,6 +8,11 @@ from typing import Sequence
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from adapters.semantics import (
+    evidence_levels,
+    is_change_evidence,
+    line_level,
+)
 from agent.intake import IntakeReport
 from agent.ledger import EvidenceLedger
 from agent.schemas import Evidence, Signal, TimelineEvent
@@ -22,12 +27,8 @@ _MAX_DIGEST_LINE_CHARS = 240  # ~80 tokens
 _MAX_FACT_LINE_CHARS = 200
 _MAX_OMITTED_IDS = 20
 
-_ERROR_LINE_RE = re.compile(r"\b(FATAL|CRITICAL|ERROR)\b")
-_WARN_LINE_RE = re.compile(r"\bWARN(?:ING)?\b")
+_FAILURE_LEVELS = frozenset({"ERROR", "FATAL", "CRITICAL"})
 _SIGNAL_TOKEN_RE = re.compile(r"[A-Za-z0-9_.-]{3,}")
-_MUTATING_ACTION_RE = re.compile(
-    r"(?i)^(?:set|update|create|delete|remove|disable|enable|grant|revoke|patch|deploy|rename|alter|insert|restart|rotate)"
-)
 
 
 class TriageContext(BaseModel):
@@ -71,12 +72,7 @@ def _earliest_signal_ts(signals: Sequence[Signal]) -> datetime | None:
 
 
 def _is_change_like(ev: Evidence) -> bool:
-    if ev.kind in ("git_commit", "config"):
-        return True
-    action = ev.metadata.get("action")
-    if isinstance(action, str) and _MUTATING_ACTION_RE.match(action.strip()):
-        return True
-    return False
+    return is_change_evidence(ev)
 
 
 def _relevance_key(
@@ -90,8 +86,9 @@ def _relevance_key(
     comp = str(ev.metadata.get("component", "")).lower()
     ref_low = str(ev.metadata.get("reference", "")).lower()
 
-    has_error = 0 if _ERROR_LINE_RE.search(ev.content) else 1
-    has_warn = 0 if _WARN_LINE_RE.search(ev.content) else 1
+    levels = evidence_levels(ev)
+    has_error = 0 if levels & _FAILURE_LEVELS else 1
+    has_warn = 0 if "WARN" in levels else 1
     is_change = 0 if _is_change_like(ev) else 1
     comp_hit = (
         0
@@ -134,7 +131,9 @@ def _digest_line(ev: Evidence, flagged_ids: set[str]) -> str:
     flag_tag = " [flagged]" if ev.id in flagged_ids else ""
 
     lines = [ln.strip() for ln in ev.content.splitlines() if ln.strip()]
-    err_lines = [ln[:100] for ln in lines if _ERROR_LINE_RE.search(ln)][:2]
+    err_lines = [
+        ln[:100] for ln in lines if line_level(ln) in _FAILURE_LEVELS
+    ][:2]
     preview = " / ".join(err_lines) if err_lines else (lines[0][:100] if lines else "")
     full = f"{ev.id} | {ev.kind} | {ref} | {span} | {comp} | {lvl_str}{flag_tag} | {preview}"
     return _cap_line(full, _MAX_DIGEST_LINE_CHARS)

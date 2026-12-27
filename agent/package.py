@@ -15,6 +15,7 @@ from agent.investigate import InvestigationResult
 from agent.ledger import EvidenceLedger
 from agent.schemas import (
     ApprovalGate,
+    CausalAssessment,
     Claim,
     Diagnosis,
     IncidentSummary,
@@ -66,6 +67,7 @@ def build_package(
     input_tokens: int = 0,
     output_tokens: int = 0,
     wall_clock_seconds: float = 0.0,
+    causal_assessment: CausalAssessment | None = None,
 ) -> Package:
     """Assemble and validate a Package (recommendation when verified, PENDING)."""
     all_evidence = ledger.to_investigation_evidence()
@@ -117,6 +119,13 @@ def build_package(
         wall_clock_seconds=max(0.0, wall_clock_seconds),
     )
 
+    assessment = causal_assessment or verification.causal_assessment
+    if assessment is not None and assessment.classification in (
+        "INSUFFICIENT_EVIDENCE",
+        "REJECTED_HYPOTHESIS",
+    ):
+        root_cause = None
+
     recommendation = (
         build_recommendation(
             triage_res,
@@ -156,6 +165,7 @@ def build_package(
             claims=claims,
             confidence=conf,
             missing_evidence=final_missing,
+            causal_assessment=assessment,
         ),
         security=SecuritySummary(
             injection_flags=all_flags,

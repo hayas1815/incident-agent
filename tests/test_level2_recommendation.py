@@ -8,7 +8,12 @@ import pytest
 from agent.approval import apply_review
 from agent.playbooks import load_playbooks
 from agent.recommend import build_recommendation
-from agent.schemas import Claim
+from agent.schemas import (
+    CausalAssessment,
+    Claim,
+    CorroborationSource,
+    CounterfactualAssessment,
+)
 from agent.verifier import VerificationReport
 from agent.triage import TriageResult
 
@@ -35,11 +40,27 @@ def _triage(domain: str = "sql_or_transformation_error", real: bool = True) -> T
     )
 
 
+def _confirmed_assessment() -> CausalAssessment:
+    return CausalAssessment(
+        classification="CONFIRMED_CAUSE",
+        rationale="verified change and corroborating outcome",
+        root_cause_claim_ids=["C1"],
+        corroboration=[CorroborationSource(kind="git_commit", source="git", evidence_ids=["E-001"])],
+        counterfactual=CounterfactualAssessment(
+            status="NOT_TESTABLE",
+            rationale="no baseline evidence",
+        ),
+        ordering_status="ok",
+        eligible_for_remediation=True,
+    )
+
+
 def _verified() -> VerificationReport:
     return VerificationReport(
         verified_claims=(Claim(id="C1", statement="orders SQL expression changed", evidence_ids=["E-001"], quote="-JOIN x"),),
         root_cause_verified=True,
         effective_root_cause="orders_sql expression changed",
+        causal_assessment=_confirmed_assessment(),
     )
 
 
