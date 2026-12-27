@@ -3,7 +3,7 @@
 **Project:** Incident Intelligence Agent — Team EiGen  
 **Hackathon:** IITM FedEx SMART Center Hackathon · SHAASTRA 2027 Self-Healing Platform  
 **Repository:** https://github.com/hayas1815/incident-agent  
-**Verified against:** Commit `f3d9b9c` (main), 427 tests passing
+**Verified against:** Commit `f544e6b0090d391d31cf1986764fe21791e0e33d` (main), 427 tests passing; final Pass 3 demo is 1920×1080 H.264
 
 ---
 
@@ -123,5 +123,5 @@
 
 ## Q20: What are the known limitations?
 
-**A:** (1) Pattern-based secret/injection detection can miss novel formats. (2) The deterministic causal rubric is not formal causal inference — false negatives/positives possible on novel evidence layouts. (3) Replay proves recorded-response reproducibility, not live-model determinism. (4) 99/99 classification accuracy covers only 99 scenarios with expected classification; the 4B model can be conservative on multi-step reasoning. (5) No external security review/penetration test performed. (6) CI workflow added but not yet executed on GitHub. (7) Presentation/demo are Round 2 assets — presentation regenerated with Pass 3 data, demo video remains Round 2.
+**A:** (1) Pattern-based secret/injection detection can miss novel formats. (2) The deterministic causal rubric is not formal causal inference — false negatives/positives possible on novel evidence layouts. (3) Replay proves recorded-response reproducibility, not live-model determinism. (4) 99/99 classification accuracy covers only 99 scenarios with expected classification; the 4B model can be conservative on multi-step reasoning. (5) No external security review/penetration test performed. (6) Hosted CI execution was not independently confirmed. (7) The primary final demo is 1920×1080 H.264 and is generated from real Pass 3 outputs; the old Round 2 demo remains preserved separately.
 

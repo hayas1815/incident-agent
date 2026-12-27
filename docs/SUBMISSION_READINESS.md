@@ -1,8 +1,8 @@
-# Round 2 Submission Readiness — Team EiGen
+# Submission Readiness — Team EiGen
 
 ## Status
 
-**READY FOR ROUND 2 FINAL SUBMISSION** (Round 2 artifacts verified below)
+**READY WITH VERIFIED PASS 3 UPDATES** (review official upload restrictions before submission)
 
 > **Pass 3 hardening note (uncommitted working-tree changes):** The source now also
 > implements explicit causal classification and remediation gating (`CONFIRMED_CAUSE`
@@ -49,7 +49,9 @@ The project implements the complete Level 1 + Level 2 scope:
 |---|---|
 | Presentation PDF | `deliverables/Team_EiGen_Presentation.pdf` |
 | Presentation PPTX | `deliverables/Team_EiGen_Presentation.pptx` |
-| Demo video | `deliverables/Team_EiGen_Demo.mp4` |
+| Primary Pass 3 demo video | `deliverables/Team_EiGen_Final_Demo.mp4` |
+| Preserved Round 2 demo | `deliverables/Team_EiGen_Demo.mp4` |
+| Final submission zip | `deliverables/Team_EiGen_Final_Submission.zip` |
 | Submission zip | `deliverables/Team_EiGen_Submission.zip` |
 | Expanded submission folder | `submission/` |
 | Generated outputs | `submission/generated_outputs/<scenario>/` |
@@ -63,7 +65,7 @@ The project implements the complete Level 1 + Level 2 scope:
 ## Submission upload steps
 
 1. Upload the PDF presentation and PPTX backup.
-2. Upload the demo video.
+2. Upload `Team_EiGen_Final_Demo.mp4` as the primary Pass 3 demonstration; the older Round 2 video remains preserved for reference.
 3. Paste the public GitHub repository link.
 4. Upload `Team_EiGen_Submission.zip` or provide the Drive folder link.
 5. Share all files as **Anyone with the link → Viewer**.

@@ -3,7 +3,7 @@
 **Project:** Incident Intelligence Agent — Team EiGen  
 **Hackathon:** IITM FedEx SMART Center Hackathon · SHAASTRA 2027 Self-Healing Platform  
 **Repository:** https://github.com/hayas1815/incident-agent  
-**Latest commit:** f3d9b9c (main)  
+**Latest commit:** f544e6b0090d391d31cf1986764fe21791e0e33d (main)
 **Date:** 2026-12-27
 
 ## Compliance Status Legend
@@ -24,10 +24,10 @@
 | 2 | Approval packages (JSON + HTML) | For every practice incident and every evaluation incident | `submission/generated_outputs/*/package.json`, `package.html` | COMPLIANT | None | 13 packages, all PENDING gate |
 | 3 | Design document (≤4 pages) | Architecture, investigation framework, templates, new failure class addition, tools, guardrails, limits | `docs/DESIGN_DOC.md`, `docs/Technical_Design_Document.pdf` | COMPLIANT | None | 3-page PDF, DESIGN_DOC.md present |
 | 4 | Reasoning traces | Exported step-by-step trace per incident | `submission/generated_outputs/*/trace.json` | COMPLIANT | None | 13 trace.json files present |
-| 5 | Demonstration video | Narrated demo of live Level 1 + Level 2 workflow | `deliverables/Team_EiGen_Demo.mp4`, `submission/demo/Team_EiGen_Demo.mp4` | COMPLIANT | NEEDS REVIEW | 6.5 MB MP4 present; Round 2 asset |
+| 5 | Demonstration video | Narrated demo of live Level 1 + Level 2 workflow | `deliverables/Team_EiGen_Final_Demo.mp4`, `submission/demo/Team_EiGen_Final_Demo.mp4` | COMPLIANT | None | H.264 MP4 verified 1920×1080, 30 fps, 314.296 s, neural narration, real outputs; old Round 2 asset preserved separately |
 | 6 | Usage declaration | Models, versions, token/tool-call totals, external services | `docs/USAGE_DECLARATION.md` | COMPLIANT | None | Regenerated from Pass 3 runs |
 | 7 | Sample incident inputs (no expected answers) | 13 incident bundles, no expected answers | `submission/sample_incidents.zip` | COMPLIANT | None | 13 bundles, no tests/expected |
-| 8 | Presentation (PDF + PPTX) | Covering Q66 sections 1–12, Level 1 + Level 2 | `deliverables/Team_EiGen_Presentation.pdf`, `.pptx` | COMPLIANT | NEEDS REVIEW | Round 2 assets; Pass 3 content not reflected |
+| 8 | Presentation (PDF + PPTX) | Covering Q66 sections 1–12, Level 1 + Level 2 | `deliverables/Team_EiGen_Presentation.pdf`, `.pptx` | COMPLIANT | None | 14-slide presentation verified; PDF 14 pages; regenerated from live Pass 3 data and synchronized in submission |
 | 9 | Source code archive | Public repo link + archive | `SOURCE_CODE.md`, `incident-agent-source.zip` | COMPLIANT | None | Archive present, repo public |
 | 10 | Submission checklist | Final readiness checklist | `SUBMISSION_CHECKLIST.md` | COMPLIANT | None | Updated with Pass 3 verification results |
 | 11 | Submission form answers | Unstop form fields | `SUBMISSION_FORM_ANSWERS.md` | COMPLIANT | None | Updated with Pass 3 description |
@@ -63,13 +63,13 @@
 
 | Item | Status | Notes |
 |------|--------|-------|
-| Presentation refresh | NEEDS REVIEW | Round 2 assets; Pass 3 content not reflected in slides |
-| Demo video refresh | NEEDS REVIEW | Round 2 asset; Pass 3 content not reflected |
+| Presentation refresh | VERIFIED | 14-slide PDF/PPTX regenerated from live Pass 3 data |
+| Demo video refresh | VERIFIED | Primary 1920×1080 Pass 3 video present; Round 2 video preserved separately |
 | External security review | UNVERIFIED | Pattern-based detection only; no pen test performed |
 | CI pipeline execution | NEEDS REVIEW | Workflow added but not yet triggered on GitHub |
 
 ## Compliance Gate
 
-**All mandatory deliverables are present.** All 25 compliance requirements are either COMPLIANT or NEEDS REVIEW (presentation/demo are Round 2 assets that function correctly but do not reflect Pass 3 content). No mandatory requirement is MISSING.
+**All mandatory deliverables are present.** The locally available official FAQ/checklist indicates that this set meets the stated deliverable types. The external official portal, upload limit and exact file restrictions could not be independently viewed and are marked NEEDS REVIEW where applicable. No mandatory local deliverable is MISSING.
 
-**Status: READY FOR SUBMISSION with noted review items.**
+**Status: READY WITH NON-BLOCKING LIMITATIONS — external portal-specific restrictions and a hosted CI run are not independently verifiable locally.**
