@@ -7,7 +7,7 @@
     "failure_domain": "sql_or_transformation_error",
     "runner_up_domain": null,
     "severity": "high",
-    "severity_justification": "Business impact: The bi_export job returned an empty report (E-003), indicating no data was processed for the reporting period. SLA impact: Not available in evidence; however, the high severity alert and zero-row output suggest a breach of expected data availability. Downstream spread: The...",
+    "severity_justification": "The business impact is the generation of an empty report for bi_export, which likely breaks downstream reporting or dashboards. The SLA impact is high because the alert severity is explicitly marked 'high' (E-003) and the error occurred during a scheduled run window. Downstream spread is...",
     "first_affected_component": "ingest_sales",
     "grouped_signal_ids": [],
     "signals": [
@@ -58,9 +58,11 @@
       {
         "id": "H-004",
         "statement": "Edge-case input values triggered an unguarded arithmetic or type error in fct_sales",
-        "status": "open",
+        "status": "rejected",
         "supporting_evidence_ids": [],
-        "refuting_evidence_ids": []
+        "refuting_evidence_ids": [
+          "E-004"
+        ]
       },
       {
         "id": "H-005",
@@ -223,7 +225,7 @@
         "content": "Binary or non-text content could not be parsed as readable text.",
         "timestamp": null,
         "metadata": {
-          "byte_length": 1071,
+          "byte_length": 1081,
           "reference": ". [lines 1-20]"
         }
       },
@@ -278,7 +280,7 @@
         "content": "Binary or non-text content could not be parsed as readable text.",
         "timestamp": null,
         "metadata": {
-          "byte_length": 227,
+          "byte_length": 237,
           "reference": ". [lines 1-3]"
         }
       },
@@ -407,9 +409,9 @@
     ]
   },
   "diagnosis": {
-    "symptom": "bi_export returned empty report with 0 rows after a recent code change removed partition_date from the raw_sales projection.",
-    "root_cause": "ingest_sales (ingest_sales.sql) root cause: -SELECT sale_id, store_id, total_amt, partition_date FROM raw_sales (removed/omitted); partition filter matched 0 partitions 2026-12-18T01:55:00Z ERROR fct_s",
-    "summary": "A high-severity failure occurred where bi_export produced an empty report following a commit that omitted partition_date from the SELECT statement in ingest_sales.sql. This modification caused the downstream fct_sales table to fail due to intermediate shuffle spilling, resulting in zero rows...",
+    "symptom": "bi_export returned empty report with high severity alert",
+    "root_cause": "ingest_sales (ingest_sales.sql) root cause: -SELECT sale_id, store_id, total_amt, partition_date FROM raw_sales / +SELECT sale_id, store_id, total_amt FROM raw_sales (removed/omitted); 2026-12-18T01:55:00Z ERROR fct_sales Intermediate shuffle spill high",
+    "summary": "A recent code change removed the partition_date column from the raw_sales projection in ingest_sales.sql. This caused the downstream fct_sales table to fail due to intermediate shuffle spilling, resulting in zero rows being exported.",
     "claims": [
       {
         "id": "C1",
@@ -454,8 +456,8 @@
     ],
     "confidence": {
       "level": "medium",
-      "score": 0.45,
-      "rationale": "Base 0.15; +0.15 5 verified claim(s) grounded in evidence; +0.15 change or audit event found in plausible window before first failure; +0.15 cause evidence precedes symptom evidence with non-overlapping spans; +0.15 independent evidence kinds corroborate claims (git_commit, log_chunk, log_search_excerpt, text_chunk); -0.30 4 missing evidence item(s); Final 0.45 (medium)"
+      "score": 0.6,
+      "rationale": "Base 0.15; +0.15 5 verified claim(s) grounded in evidence; +0.15 change or audit event found in plausible window before first failure; +0.15 cause evidence precedes symptom evidence with non-overlapping spans; +0.15 1 competing hypothesis(es) refuted with evidence; +0.15 independent evidence kinds corroborate claims (git_commit, log_chunk, log_search_excerpt, text_chunk); -0.30 4 missing evidence item(s); Final 0.60 (medium)"
     },
     "missing_evidence": [
       "No data evidence found: source column samples for referenced expressions",
@@ -514,12 +516,12 @@
       "triage_context_token_budget": 5000,
       "wall_clock_budget_seconds": 900.0,
       "stage_times_seconds": {
-        "intake": 0.0434,
-        "graph_timeline": 0.001,
-        "triage": 10.4946,
-        "investigate": 42.9848,
-        "diagnose": 6.0017,
-        "total": 59.5365
+        "intake": 0.0281,
+        "graph_timeline": 0.0011,
+        "triage": 11.548,
+        "investigate": 93.4959,
+        "diagnose": 13.7176,
+        "total": 118.8012
       },
       "hardware": "Apple M4, 16 GB unified memory, macOS 27.3.1",
       "peak_model_memory": "not measured",
@@ -533,9 +535,9 @@
       "investigation_broker_calls": 7,
       "model_calls": 10
     },
-    "input_tokens": 18173,
-    "output_tokens": 1232,
+    "input_tokens": 18177,
+    "output_tokens": 1295,
     "tool_calls": 29,
-    "wall_clock_seconds": 59.5365
+    "wall_clock_seconds": 118.8012
   }
 }

@@ -106,26 +106,24 @@
     },
     {
       "step": "confidence_rubric",
-      "detail": "low (0.44)",
+      "detail": "medium (0.55)",
       "rubric_lines": [
         "Base 0.15",
         "+0.15 6 verified claim(s) grounded in evidence",
         "+0.15 change or audit event found in plausible window before first failure",
         "+0.15 1 competing hypothesis(es) refuted with evidence",
         "+0.15 independent evidence kinds corroborate claims (config, git_commit, json_record, log_search_excerpt)",
-        "-0.30 3 missing evidence item(s)",
-        "capped at low: no verified root-cause claim",
-        "Final 0.44 (low)"
+        "-0.20 2 missing evidence item(s)",
+        "Final 0.55 (medium)"
       ],
       "evidence_ids": [],
       "loop": 0
     },
     {
       "step": "missing_evidence",
-      "detail": "3 missing evidence item(s)",
+      "detail": "2 missing evidence item(s)",
       "items": [
         "No lineage evidence found: Verify downstream impact and upstream volume changes",
-        "direct verified evidence establishing root cause",
         "No audit or IAM log evidence found: check administrative, permission, or policy changes before the anomaly"
       ],
       "evidence_ids": [],
@@ -135,7 +133,7 @@
   "audit_log": [
     {
       "seq": 1,
-      "timestamp": "2026-12-25T14:39:48.604587Z",
+      "timestamp": "2026-12-27T05:22:45.783053Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -146,7 +144,7 @@
     },
     {
       "seq": 2,
-      "timestamp": "2026-12-25T14:39:48.613378Z",
+      "timestamp": "2026-12-27T05:22:45.789858Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -157,7 +155,7 @@
     },
     {
       "seq": 3,
-      "timestamp": "2026-12-25T14:39:48.620494Z",
+      "timestamp": "2026-12-27T05:22:45.798039Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -168,7 +166,7 @@
     },
     {
       "seq": 4,
-      "timestamp": "2026-12-25T14:39:48.626611Z",
+      "timestamp": "2026-12-27T05:22:45.805465Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -179,7 +177,7 @@
     },
     {
       "seq": 5,
-      "timestamp": "2026-12-25T14:39:48.632184Z",
+      "timestamp": "2026-12-27T05:22:45.814370Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -190,7 +188,7 @@
     },
     {
       "seq": 6,
-      "timestamp": "2026-12-25T14:39:48.638242Z",
+      "timestamp": "2026-12-27T05:22:45.822597Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -212,7 +210,7 @@
       },
       {
         "id": "C2",
-        "statement": "Config evidence config (E-003): api_key: [MASKED:CLOUD_KEY#1]",
+        "statement": "Config/data evidence config (E-003): api_key: [MASKED:CLOUD_KEY#1]",
         "evidence_ids": [
           "E-003"
         ],
@@ -236,7 +234,7 @@
       },
       {
         "id": "C5",
-        "statement": "Symptom json_record evidence (E-008): \"state\": \"failed\", \"task\": \"orders_agg_job\" }",
+        "statement": "Supporting json_record evidence (E-008): \"state\": \"failed\", \"task\": \"orders_agg_job\" }",
         "evidence_ids": [
           "E-008"
         ],
@@ -335,8 +333,10 @@
     "root_chain_ordering_risks": [],
     "cause_before_effect": null,
     "symptom_equals_root_cause": false,
-    "root_cause_verified": false,
-    "effective_root_cause": null,
-    "notes": []
+    "root_cause_verified": true,
+    "effective_root_cause": "orders_agg_job (orders_agg.py) root cause: -    totals = events | beam.CombinePerKey(sum) / +    totals = events | beam.GroupByKey() (removed/omitted); OutOfMemoryError: Java heap space",
+    "notes": [
+      "root cause assembled deterministically from verified claims"
+    ]
   }
 }

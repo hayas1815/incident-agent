@@ -91,7 +91,7 @@
       color: #993300;
       font-weight: 600;
     }
-    .placeholder {
+    .level2 {
       border: 1px dashed #666;
       padding: 10px 14px;
       margin-top: 18px;
@@ -115,7 +115,7 @@
       </div>
 
       <div class="label">Severity</div>
-      <div>high — Business impact: The bi_export job returned an empty report (E-003), indicating no data was processed for the reporting period. SLA impact: Not available in evidence; however, the high severity alert and zero-row output suggest a breach of expected data availability. Downstream spread: The...</div>
+      <div>high — The business impact is the generation of an empty report for bi_export, which likely breaks downstream reporting or dashboards. The SLA impact is high because the alert severity is explicitly marked &#39;high&#39; (E-003) and the error occurred during a scheduled run window. Downstream spread is...</div>
 
       <div class="label">First affected component</div>
       <div>
@@ -124,16 +124,16 @@
       </div>
 
       <div class="label">ROOT CAUSE</div>
-      <div><strong>ingest_sales (ingest_sales.sql) root cause: -SELECT sale_id, store_id, total_amt, partition_date FROM raw_sales (removed/omitted); partition filter matched 0 partitions 2026-12-18T01:55:00Z ERROR fct_s</strong></div>
+      <div><strong>ingest_sales (ingest_sales.sql) root cause: -SELECT sale_id, store_id, total_amt, partition_date FROM raw_sales / +SELECT sale_id, store_id, total_amt FROM raw_sales (removed/omitted); 2026-12-18T01:55:00Z ERROR fct_sales Intermediate shuffle spill high</strong></div>
 
       <div class="label">SYMPTOM</div>
-      <div>bi_export returned empty report with 0 rows after a recent code change removed partition_date from the raw_sales projection.</div>
+      <div>bi_export returned empty report with high severity alert</div>
 
       <div class="label">CONFIDENCE</div>
       <div>
         <strong>medium</strong>
-        (0.45) —
-        Base 0.15; Final 0.45 (medium)
+        (0.60) —
+        Base 0.15; Final 0.60 (medium)
       </div>
 
       <div class="label">What we could not verify</div>
@@ -238,7 +238,7 @@
       <div class="label">Loops executed</div>
       <div class="mono">1</div>
       <div class="label">Hypotheses (opened / closed)</div>
-      <div class="mono">4 open / 1 closed (total 5)</div>
+      <div class="mono">3 open / 2 closed (total 5)</div>
     </div>
   </details>
 
@@ -329,12 +329,12 @@
             </tr>
             <tr>
               <td class="mono">H-004</td>
-              <td>open</td>
+              <td>rejected</td>
               <td>Edge-case input values triggered an unguarded arithmetic or type error in fct_sales</td>
               <td>
 -              </td>
               <td>
--              </td>
+                  <a href="#ev-E-004" class="mono">E-004</a>              </td>
             </tr>
             <tr>
               <td class="mono">H-005</td>
@@ -827,9 +827,10 @@ index 0000000..cba0276
         <li>+0.15 5 verified claim(s) grounded in evidence</li>
         <li>+0.15 change or audit event found in plausible window before first failure</li>
         <li>+0.15 cause evidence precedes symptom evidence with non-overlapping spans</li>
+        <li>+0.15 1 competing hypothesis(es) refuted with evidence</li>
         <li>+0.15 independent evidence kinds corroborate claims (git_commit, log_chunk, log_search_excerpt, text_chunk)</li>
         <li>-0.30 4 missing evidence item(s)</li>
-        <li>Final 0.45 (medium)</li>
+        <li>Final 0.60 (medium)</li>
     </ul>
   </details>
 
@@ -863,7 +864,7 @@ index 0000000..cba0276
       <div class="label">Model version / digest</div>
       <div class="mono">qwen3.5:4b@7f3251fa6878a78a</div>
       <div class="label">Tokens (in / out)</div>
-      <div class="mono">18173 / 1232</div>
+      <div class="mono">18177 / 1295</div>
       <div class="label">Tool calls (total)</div>
       <div class="mono">29</div>
       <div class="label">Intake broker calls</div>
@@ -873,7 +874,7 @@ index 0000000..cba0276
       <div class="label">Model calls</div>
       <div class="mono">10</div>
       <div class="label">Wall clock (s)</div>
-      <div class="mono">59.536</div>
+      <div class="mono">118.801</div>
       <div class="label">Seed</div>
       <div class="mono">0</div>
       <div class="label">Prompt hashes</div>
@@ -881,7 +882,7 @@ index 0000000..cba0276
     </div>
   </details>
 
-  <section class="placeholder" id="level2">
+  <section class="level2" id="level2">
     <h2>Level 2 Recommendation</h2>
       <div class="grid2">
         <div><h3>Proposed action — NOT APPLIED</h3><p><strong>Restore the last verified expression/contract for ingest_sales, or add an explicit guard, then deploy through a bounded review.</strong></p>

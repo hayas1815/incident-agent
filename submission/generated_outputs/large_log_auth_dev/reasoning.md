@@ -28,7 +28,7 @@
 
 ## Verified Claims
 - **C1** (E-007): A credential or key used by billing_exporter was disabled, rotated, or expired (E-007): "action": "REMOVE", "member": "serviceAccount:billing-exp@demo-proj.iam.gserviceaccount.com" | quote: ""action": "REMOVE", "member": "serviceAccount:billing-exp@demo-proj.iam.gserviceaccount.com""
-- **C2** (E-002): Config evidence config (E-002): service_account: billing-exp@demo-proj.iam.gserviceaccount.com | quote: "service_account: billing-exp@demo-proj.iam.gserviceaccount.com"
+- **C2** (E-002): Config/data evidence config (E-002): service_account: billing-exp@demo-proj.iam.gserviceaccount.com | quote: "service_account: billing-exp@demo-proj.iam.gserviceaccount.com"
 - **C3** (E-031): Symptom log_search_excerpt evidence (E-031): 40004> 2026-12-20T09:35:01Z ERROR billing_exporter Access denied: HTTP 403 on dataset finance_ledger | quote: "40004> 2026-12-20T09:35:01Z ERROR billing_exporter Access denied: HTTP 403 on dataset finance_ledger"
 - **C4** (E-004): Supporting json_record evidence (E-004): "summary": "Billing export job billing_exporter returned HTTP 403", | quote: ""summary": "Billing export job billing_exporter returned HTTP 403","
 - **C5** (E-006): Symptom json_record evidence (E-006): "state": "failed", "task": "billing_exporter" } | quote: ""state": "failed", "task": "billing_exporter" }"
@@ -42,10 +42,10 @@
 - Ordering risk: cause and symptom evidence time spans overlap; ordering is unresolved
 
 ## Stage Timing (seconds)
-- intake: 0.060s
-- graph_timeline: 0.004s
-- triage: 11.885s
-- investigate: 8.188s
-- diagnose: 3.558s
-- total: 23.708s
+- intake: 0.054s
+- graph_timeline: 0.003s
+- triage: 37.858s
+- investigate: 16.195s
+- diagnose: 10.617s
+- total: 64.741s
 - Investigation status: COMPLETE (supported hypothesis found with others refuted or inconclusive)

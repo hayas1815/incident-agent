@@ -18,12 +18,12 @@
 - **Tool calls**: 31 (files=29, git=2)
 - **Model calls**: 4
 - **Loops**: 1
-- **Hypotheses**: 0 open / 2 closed (total 2)
+- **Hypotheses**: 1 open / 1 closed (total 2)
 
 ## Diagnosis
 - **Symptom**: Weekly ledger summary job failed with a division by zero error in the warehouse step.
 - **Root cause**: ledger_rollup_model (ledger_rollup.sql) root cause: -SELECT account_id, gross_amt / NULLIF(discount_cnt, 0) AS avg_disc / +SELECT account_id, gross_amt / discount_cnt AS avg_disc (removed/omitted); Division by zero: 100 / 0", "severity": "ERROR", "timestamp": "2026-12
-- **Summary**: A recent code change removed NULLIF protection for discount_cnt, causing a division by zero error when processing accounts with zero discounts.
+- **Summary**: A recent code change removed a NULLIF guard around a discount count column, causing a division by zero error when input data contained zero values.
 - **Confidence rationale**: Base 0.15; +0.15 4 verified claim(s) grounded in evidence; +0.15 change or audit event found in plausible window before first failure; +0.15 independent evidence kinds corroborate claims (git_commit, json_record, jsonl_record, log_search_excerpt); -0.30 3 missing evidence item(s); Final 0.30 (low)
 
 ## Verified Claims
@@ -45,8 +45,8 @@
 ## Stage Timing (seconds)
 - intake: 0.031s
 - graph_timeline: 0.001s
-- triage: 11.240s
-- investigate: 14.393s
-- diagnose: 4.804s
-- total: 30.481s
+- triage: 21.261s
+- investigate: 25.138s
+- diagnose: 13.278s
+- total: 59.720s
 - Investigation status: COMPLETE (max widening iterations (1) reached)

@@ -91,7 +91,7 @@
       color: #993300;
       font-weight: 600;
     }
-    .placeholder {
+    .level2 {
       border: 1px dashed #666;
       padding: 10px 14px;
       margin-top: 18px;
@@ -117,19 +117,19 @@ Downstream publish lagged 42 minutes on 2026-12-18.</h1>
       </div>
 
       <div class="label">Severity</div>
-      <div>medium — Business impact: Downstream publishing was delayed for 42 minutes, causing data unavailability for consumers. SLA impact: The delay exceeds typical operational thresholds (e.g., &lt;15 min) but does not indicate a critical service outage or complete system failure. Downstream spread: The delay...</div>
+      <div>medium — Business impact: Downstream publishing was delayed for 42 minutes, causing data unavailability for consumers. SLA impact: The delay exceeds typical operational thresholds (e.g., &lt;15 min) but does not indicate a critical service outage or SLO breach requiring immediate escalation. Downstream...</div>
 
       <div class="label">First affected component</div>
       <div>
-        unknown
-        (unverified)
+        downstream_publish
+        (verified)
       </div>
 
       <div class="label">ROOT CAUSE</div>
       <div><strong>Not determined</strong></div>
 
       <div class="label">SYMPTOM</div>
-      <div>Downstream publish task (run_id: pub_77) entered a delayed state with a 42-minute lag on 2026-12-18.</div>
+      <div>Downstream publish task (run_id: pub_77) entered delayed state with a 42-minute duration on 2026-12-18.</div>
 
       <div class="label">CONFIDENCE</div>
       <div>
@@ -182,9 +182,10 @@ Downstream publish lagged 42 minutes on 2026-12-18.</td>
     <summary>Affected components</summary>
     <p>
       <strong>First affected component:</strong>
-      unknown
-      (unverified)
-    </p>
+      downstream_publish
+      (verified)
+        —
+          <a href="#ev-E-004" class="mono">E-004</a>,           <a href="#ev-E-006" class="mono">E-006</a>    </p>
       <p>Dependency graph: not available in evidence.</p>
   </details>
 
@@ -218,17 +219,17 @@ Downstream publish lagged 42 minutes on 2026-12-18.</td>
         <tbody>
             <tr>
               <td class="mono">C1</td>
-              <td>Supporting text_chunk evidence (E-002): Downstream publish lagged 42 minutes on 2026-12-18.</td>
-              <td>
-                  <a href="#ev-E-002" class="mono">E-002</a>              </td>
-              <td>Downstream publish lagged 42 minutes on 2026-12-18.</td>
-            </tr>
-            <tr>
-              <td class="mono">C2</td>
               <td>Symptom json_record evidence (E-004): &#34;run_id&#34;: &#34;pub_77&#34;,</td>
               <td>
                   <a href="#ev-E-004" class="mono">E-004</a>              </td>
               <td>&#34;run_id&#34;: &#34;pub_77&#34;,</td>
+            </tr>
+            <tr>
+              <td class="mono">C2</td>
+              <td>Supporting text_chunk evidence (E-002): Downstream publish lagged 42 minutes on 2026-12-18.</td>
+              <td>
+                  <a href="#ev-E-002" class="mono">E-002</a>              </td>
+              <td>Downstream publish lagged 42 minutes on 2026-12-18.</td>
             </tr>
             <tr>
               <td class="mono">C3</td>
@@ -246,17 +247,17 @@ Downstream publish lagged 42 minutes on 2026-12-18.</td>
             </tr>
             <tr>
               <td class="mono">C5</td>
-              <td>Corroborating log_search_excerpt evidence (E-005): 4&gt; &#34;run_id&#34;: &#34;pub_77&#34;,</td>
-              <td>
-                  <a href="#ev-E-005" class="mono">E-005</a>              </td>
-              <td>4&gt; &#34;run_id&#34;: &#34;pub_77&#34;,</td>
-            </tr>
-            <tr>
-              <td class="mono">C6</td>
               <td>Corroborating log_search_excerpt evidence (E-006): 6 &#34;state&#34;: &#34;delayed&#34;,</td>
               <td>
                   <a href="#ev-E-006" class="mono">E-006</a>              </td>
               <td>6 &#34;state&#34;: &#34;delayed&#34;,</td>
+            </tr>
+            <tr>
+              <td class="mono">C6</td>
+              <td>Corroborating log_search_excerpt evidence (E-005): 4&gt; &#34;run_id&#34;: &#34;pub_77&#34;,</td>
+              <td>
+                  <a href="#ev-E-005" class="mono">E-005</a>              </td>
+              <td>4&gt; &#34;run_id&#34;: &#34;pub_77&#34;,</td>
             </tr>
         </tbody>
       </table>
@@ -272,7 +273,7 @@ Downstream publish lagged 42 minutes on 2026-12-18.</td>
             <tr>
               <td class="mono">H-001</td>
               <td>open</td>
-              <td>A recent change altered batching, parallelism, or memory usage in the affected component</td>
+              <td>A recent change altered batching, parallelism, or memory usage in downstream_publish</td>
               <td>
 -              </td>
               <td>
@@ -281,7 +282,7 @@ Downstream publish lagged 42 minutes on 2026-12-18.</td>
             <tr>
               <td class="mono">H-002</td>
               <td>open</td>
-              <td>Volume or key skew overwhelmed worker resources in the affected component</td>
+              <td>Volume or key skew overwhelmed worker resources in downstream_publish</td>
               <td>
 -              </td>
               <td>
@@ -436,7 +437,7 @@ Last quarter a short DNS TTL misconfiguration caused publish lag.</pre>
       <div class="label">Model version / digest</div>
       <div class="mono">qwen3.5:4b@7f3251fa6878a78a</div>
       <div class="label">Tokens (in / out)</div>
-      <div class="mono">4488 / 465</div>
+      <div class="mono">4486 / 408</div>
       <div class="label">Tool calls (total)</div>
       <div class="mono">16</div>
       <div class="label">Intake broker calls</div>
@@ -446,7 +447,7 @@ Last quarter a short DNS TTL misconfiguration caused publish lag.</pre>
       <div class="label">Model calls</div>
       <div class="mono">2</div>
       <div class="label">Wall clock (s)</div>
-      <div class="mono">22.819</div>
+      <div class="mono">36.337</div>
       <div class="label">Seed</div>
       <div class="mono">0</div>
       <div class="label">Prompt hashes</div>
@@ -454,7 +455,7 @@ Last quarter a short DNS TTL misconfiguration caused publish lag.</pre>
     </div>
   </details>
 
-  <section class="placeholder" id="level2">
+  <section class="level2" id="level2">
     <h2>Level 2 Recommendation</h2>
       <p>No recommendation was generated because the incident is false alarm or the root cause remains unverified.</p>
     <div class="gate"><strong>Human approval gate:</strong> PENDING — decision options are approve | reject | request more investigation.</div>

@@ -126,7 +126,7 @@
   "audit_log": [
     {
       "seq": 1,
-      "timestamp": "2026-12-25T14:35:55.102575Z",
+      "timestamp": "2026-12-27T05:15:39.625482Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -137,7 +137,7 @@
     },
     {
       "seq": 2,
-      "timestamp": "2026-12-25T14:35:55.103710Z",
+      "timestamp": "2026-12-27T05:15:39.628672Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -148,7 +148,7 @@
     },
     {
       "seq": 3,
-      "timestamp": "2026-12-25T14:35:55.104602Z",
+      "timestamp": "2026-12-27T05:15:39.631091Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -159,7 +159,7 @@
     },
     {
       "seq": 4,
-      "timestamp": "2026-12-25T14:35:55.105236Z",
+      "timestamp": "2026-12-27T05:15:39.632623Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -170,7 +170,7 @@
     },
     {
       "seq": 5,
-      "timestamp": "2026-12-25T14:35:55.106447Z",
+      "timestamp": "2026-12-27T05:15:39.635780Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -192,7 +192,7 @@
       },
       {
         "id": "C2",
-        "statement": "Config evidence config (E-002): service_account: orders-ext@demo-proj.iam.gserviceaccount.com",
+        "statement": "Config/data evidence config (E-002): service_account: orders-ext@demo-proj.iam.gserviceaccount.com",
         "evidence_ids": [
           "E-002"
         ],
@@ -342,7 +342,7 @@
     "cause_before_effect": null,
     "symptom_equals_root_cause": false,
     "root_cause_verified": true,
-    "effective_root_cause": "A credential or key used by orders_extractor was disabled, rotated, or expired",
+    "effective_root_cause": "orders_extractor (cloud_audit.json [bytes 0..542] [record 1]) root cause: REMOVE SetIamPolicy roles/bigquery.dataViewer disabled/revoked...; Access denied: HTTP 403 on dataset orders_curated",
     "notes": []
   }
 }

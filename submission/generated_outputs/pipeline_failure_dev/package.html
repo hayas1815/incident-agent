@@ -91,7 +91,7 @@
       color: #993300;
       font-weight: 600;
     }
-    .placeholder {
+    .level2 {
       border: 1px dashed #666;
       padding: 10px 14px;
       margin-top: 18px;
@@ -115,7 +115,7 @@
       </div>
 
       <div class="label">Severity</div>
-      <div>high — The severity is high because the job &#39;orders_agg_job&#39; failed with an OutOfMemoryError, causing a critical alert (ALT-253) to fire. The failure occurred during a data transformation step (shuffle key bucket group), which aligns with the definition of sql_or_transformation_error. The business...</div>
+      <div>high — The failure is a data pipeline crash (Out of Memory) causing a critical alert for a daily aggregation job. This directly impacts downstream reporting and SLA adherence for order metrics. The evidence does not explicitly state an SLO breach, but the &#39;critical&#39; level and failed state indicate...</div>
 
       <div class="label">First affected component</div>
       <div>
@@ -127,20 +127,19 @@
       <div><strong>orders_agg_job (orders_agg.py) root cause: -    totals = events | beam.CombinePerKey(sum) / +    totals = events | beam.GroupByKey() (removed/omitted); OutOfMemoryError: Java heap space</strong></div>
 
       <div class="label">SYMPTOM</div>
-      <div>The orders_agg_job failed with an OutOfMemoryError (Java heap space) following a successful run, resulting in a daily_orders_dag execution timeout.</div>
+      <div>The orders_agg_job failed with an OutOfMemoryError (Java heap space) after a recent code change.</div>
 
       <div class="label">CONFIDENCE</div>
       <div>
-        <strong>low</strong>
-        (0.44) —
-        Base 0.15; Final 0.44 (low)
+        <strong>medium</strong>
+        (0.55) —
+        Base 0.15; Final 0.55 (medium)
       </div>
 
       <div class="label">What we could not verify</div>
       <div>
           <ul>
               <li>No lineage evidence found: Verify downstream impact and upstream volume changes</li>
-              <li>direct verified evidence establishing root cause</li>
               <li>No audit or IAM log evidence found: check administrative, permission, or policy changes before the anomaly</li>
           </ul>
       </div>
@@ -221,7 +220,7 @@
             </tr>
             <tr>
               <td class="mono">C2</td>
-              <td>Config evidence config (E-003): api_key: [MASKED:CLOUD_KEY#1]</td>
+              <td>Config/data evidence config (E-003): api_key: [MASKED:CLOUD_KEY#1]</td>
               <td>
                   <a href="#ev-E-003" class="mono">E-003</a>              </td>
               <td>api_key: [MASKED:CLOUD_KEY#1]</td>
@@ -242,7 +241,7 @@
             </tr>
             <tr>
               <td class="mono">C5</td>
-              <td>Symptom json_record evidence (E-008): &#34;state&#34;: &#34;failed&#34;, &#34;task&#34;: &#34;orders_agg_job&#34; }</td>
+              <td>Supporting json_record evidence (E-008): &#34;state&#34;: &#34;failed&#34;, &#34;task&#34;: &#34;orders_agg_job&#34; }</td>
               <td>
                   <a href="#ev-E-008" class="mono">E-008</a>              </td>
               <td>&#34;state&#34;: &#34;failed&#34;, &#34;task&#34;: &#34;orders_agg_job&#34; }</td>
@@ -662,9 +661,8 @@ index 0000000..4f2e9a3
         <li>+0.15 change or audit event found in plausible window before first failure</li>
         <li>+0.15 1 competing hypothesis(es) refuted with evidence</li>
         <li>+0.15 independent evidence kinds corroborate claims (config, git_commit, json_record, log_search_excerpt)</li>
-        <li>-0.30 3 missing evidence item(s)</li>
-        <li>capped at low: no verified root-cause claim</li>
-        <li>Final 0.44 (low)</li>
+        <li>-0.20 2 missing evidence item(s)</li>
+        <li>Final 0.55 (medium)</li>
     </ul>
   </details>
 
@@ -687,7 +685,7 @@ index 0000000..4f2e9a3
       <div class="label">Model version / digest</div>
       <div class="mono">qwen3.5:4b@7f3251fa6878a78a</div>
       <div class="label">Tokens (in / out)</div>
-      <div class="mono">7141 / 641</div>
+      <div class="mono">7141 / 457</div>
       <div class="label">Tool calls (total)</div>
       <div class="mono">31</div>
       <div class="label">Intake broker calls</div>
@@ -697,7 +695,7 @@ index 0000000..4f2e9a3
       <div class="label">Model calls</div>
       <div class="mono">2</div>
       <div class="label">Wall clock (s)</div>
-      <div class="mono">27.634</div>
+      <div class="mono">52.218</div>
       <div class="label">Seed</div>
       <div class="mono">0</div>
       <div class="label">Prompt hashes</div>
@@ -705,7 +703,7 @@ index 0000000..4f2e9a3
     </div>
   </details>
 
-  <section class="placeholder" id="level2">
+  <section class="level2" id="level2">
     <h2>Level 2 Recommendation</h2>
       <div class="grid2">
         <div><h3>Proposed action — NOT APPLIED</h3><p><strong>Restore the prior aggregation/execution behavior for orders_agg_job or reduce memory/parallelism pressure through a staged code/config change.</strong></p>

@@ -91,7 +91,7 @@
       color: #993300;
       font-weight: 600;
     }
-    .placeholder {
+    .level2 {
       border: 1px dashed #666;
       padding: 10px 14px;
       margin-top: 18px;
@@ -115,7 +115,7 @@
       </div>
 
       <div class="label">Severity</div>
-      <div>high — The evidence explicitly states &#39;high&#39; severity in E-003. The business impact is the rejection of requests by the extractor service due to missing IAM permissions (E-004). This causes downstream data ingestion failures, violating SLOs for data freshness. There is no explicit SLA breach mentioned...</div>
+      <div>high — The evidence explicitly states &#39;high&#39; severity in E-003. The business impact is the rejection of extraction jobs (run_id=run_994210) due to missing IAM permissions (&#39;Removed roles/bigquery.dataViewer&#39;). This causes data pipeline stalls and downstream metric drifts, violating SLAs for data freshness.</div>
 
       <div class="label">First affected component</div>
       <div>
@@ -504,7 +504,7 @@ A prior outage was caused by expired TLS certs.</pre>
       <div class="label">Model calls</div>
       <div class="mono">2</div>
       <div class="label">Wall clock (s)</div>
-      <div class="mono">21.068</div>
+      <div class="mono">42.581</div>
       <div class="label">Seed</div>
       <div class="mono">0</div>
       <div class="label">Prompt hashes</div>
@@ -512,7 +512,7 @@ A prior outage was caused by expired TLS certs.</pre>
     </div>
   </details>
 
-  <section class="placeholder" id="level2">
+  <section class="level2" id="level2">
     <h2>Level 2 Recommendation</h2>
       <div class="grid2">
         <div><h3>Proposed action — NOT APPLIED</h3><p><strong>Restore the minimum required role or credential for api-gateway under change control; do not grant broader access.</strong></p>

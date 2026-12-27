@@ -91,7 +91,7 @@
       color: #993300;
       font-weight: 600;
     }
-    .placeholder {
+    .level2 {
       border: 1px dashed #666;
       padding: 10px 14px;
       margin-top: 18px;
@@ -115,7 +115,7 @@
       </div>
 
       <div class="label">Severity</div>
-      <div>high — Multiple high-severity alerts (E-011, E-009, E-012, E-008) indicate SLO breaches and operational degradation. The configuration change reduced capacity by ~85%, causing immediate downstream failures in checkout, billing, reporting, and sync services. No explicit SLA text exists in evidence, but...</div>
+      <div>high — Multiple downstream services (checkout, billing, reporting, sync) are experiencing failures due to a shared configuration change. The error messages explicitly reference connection pool exhaustion and timeout after the config update. This is a high-severity incident because it affects multiple...</div>
 
       <div class="label">First affected component</div>
       <div>
@@ -127,19 +127,18 @@
       <div><strong>svc_checkout (shared_pool.yaml) root cause: -max_connections: 40 / +max_connections: 6 (removed/omitted) (reduced/lowered limit); connection pool exhausted</strong></div>
 
       <div class="label">SYMPTOM</div>
-      <div>Multiple services (checkout, billing, reporting, sync) experienced connection pool exhaustion and request timeouts following a configuration change.</div>
+      <div>Checkout API connection pool exhausted and p99 latency breached SLO; billing worker requests timing out.</div>
 
       <div class="label">CONFIDENCE</div>
       <div>
         <strong>low</strong>
-        (0.25) —
-        Base 0.15; Final 0.25 (low)
+        (0.35) —
+        Base 0.15; Final 0.35 (low)
       </div>
 
       <div class="label">What we could not verify</div>
       <div>
           <ul>
-              <li>verified supporting quote for rejected claim(s)</li>
               <li>No audit or IAM log evidence found: check administrative, permission, or policy changes before the anomaly</li>
           </ul>
       </div>
@@ -231,7 +230,7 @@
   </details>
 
   <details open>
-    <summary>Causal Chain &amp; Verified Claims (0 link(s), 5 claim(s))</summary>
+    <summary>Causal Chain &amp; Verified Claims (0 link(s), 6 claim(s))</summary>
     <h2>Causal Links</h2>
       <p>No verified causal links recorded.</p>
 
@@ -276,6 +275,13 @@
               <td>
                   <a href="#ev-E-011" class="mono">E-011</a>              </td>
               <td>&#34;summary&#34;: &#34;Checkout API p99 latency breached SLO&#34;,</td>
+            </tr>
+            <tr>
+              <td class="mono">C6</td>
+              <td>Supporting config evidence (E-003): max_connections: 6</td>
+              <td>
+                  <a href="#ev-E-003" class="mono">E-003</a>              </td>
+              <td>max_connections: 6</td>
             </tr>
         </tbody>
       </table>
@@ -1078,12 +1084,12 @@ index 0000000..bf8af21
     <summary>Confidence Rubric</summary>
     <ul>
         <li>Base 0.15</li>
-        <li>+0.15 5 verified claim(s) grounded in evidence</li>
+        <li>+0.15 6 verified claim(s) grounded in evidence</li>
         <li>+0.15 change or audit event found in plausible window before first failure</li>
         <li>+0.15 independent evidence kinds corroborate claims (config, git_commit, json_record, log_chunk)</li>
         <li>-0.15 1 ordering or timezone risk(s) in root-cause chain</li>
-        <li>-0.20 2 missing evidence item(s)</li>
-        <li>Final 0.25 (low)</li>
+        <li>-0.10 1 missing evidence item(s)</li>
+        <li>Final 0.35 (low)</li>
     </ul>
   </details>
 
@@ -1117,7 +1123,7 @@ index 0000000..bf8af21
       <div class="label">Model version / digest</div>
       <div class="mono">qwen3.5:4b@7f3251fa6878a78a</div>
       <div class="label">Tokens (in / out)</div>
-      <div class="mono">19071 / 1078</div>
+      <div class="mono">19108 / 1111</div>
       <div class="label">Tool calls (total)</div>
       <div class="mono">47</div>
       <div class="label">Intake broker calls</div>
@@ -1127,7 +1133,7 @@ index 0000000..bf8af21
       <div class="label">Model calls</div>
       <div class="mono">10</div>
       <div class="label">Wall clock (s)</div>
-      <div class="mono">47.475</div>
+      <div class="mono">81.157</div>
       <div class="label">Seed</div>
       <div class="mono">0</div>
       <div class="label">Prompt hashes</div>
@@ -1135,7 +1141,7 @@ index 0000000..bf8af21
     </div>
   </details>
 
-  <section class="placeholder" id="level2">
+  <section class="level2" id="level2">
     <h2>Level 2 Recommendation</h2>
       <div class="grid2">
         <div><h3>Proposed action — NOT APPLIED</h3><p><strong>Revert or stage the limiting configuration change for svc_checkout and retain a bounded increase only after review.</strong></p>
@@ -1146,7 +1152,7 @@ index 0000000..bf8af21
       </div>
       <h3>Validation plan</h3><p>Apply the proposal only in a controlled window; verify svc_checkout latency, queue depth, saturation, and successful reruns against baseline.</p>
       <h3>Rollback</h3><p>Restore the exact prior configuration revision for svc_checkout and confirm the known-good baseline before reopening traffic.</p>
-      <h3>Evidence IDs</h3><p>E-009, E-014, E-002, E-004, E-011</p>
+      <h3>Evidence IDs</h3><p>E-009, E-014, E-002, E-004, E-011, E-003</p>
       <p><strong>Status:</strong> PROPOSED_NOT_APPLIED — no system or data change was applied.</p>
     <div class="gate"><strong>Human approval gate:</strong> PENDING — decision options are approve | reject | request more investigation.</div>
   </section>

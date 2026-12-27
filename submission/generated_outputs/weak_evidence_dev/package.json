@@ -7,8 +7,8 @@
     "failure_domain": "data_pipeline_failure",
     "runner_up_domain": null,
     "severity": "medium",
-    "severity_justification": "Business impact: Downstream publishing was delayed for 42 minutes, causing data unavailability for consumers. SLA impact: The delay exceeds typical operational thresholds (e.g., <15 min) but does not indicate a critical service outage or complete system failure. Downstream spread: The delay...",
-    "first_affected_component": "unknown",
+    "severity_justification": "Business impact: Downstream publishing was delayed for 42 minutes, causing data unavailability for consumers. SLA impact: The delay exceeds typical operational thresholds (e.g., <15 min) but does not indicate a critical service outage or SLO breach requiring immediate escalation. Downstream...",
+    "first_affected_component": "downstream_publish",
     "grouped_signal_ids": [],
     "signals": [
       {
@@ -27,14 +27,14 @@
     "hypotheses": [
       {
         "id": "H-001",
-        "statement": "A recent change altered batching, parallelism, or memory usage in the affected component",
+        "statement": "A recent change altered batching, parallelism, or memory usage in downstream_publish",
         "status": "open",
         "supporting_evidence_ids": [],
         "refuting_evidence_ids": []
       },
       {
         "id": "H-002",
-        "statement": "Volume or key skew overwhelmed worker resources in the affected component",
+        "statement": "Volume or key skew overwhelmed worker resources in downstream_publish",
         "status": "open",
         "supporting_evidence_ids": [],
         "refuting_evidence_ids": []
@@ -117,25 +117,25 @@
     ]
   },
   "diagnosis": {
-    "symptom": "Downstream publish task (run_id: pub_77) entered a delayed state with a 42-minute lag on 2026-12-18.",
+    "symptom": "Downstream publish task (run_id: pub_77) entered delayed state with a 42-minute duration on 2026-12-18.",
     "root_cause": null,
-    "summary": "A data pipeline failure occurred where the downstream publish task experienced significant latency due to an unknown cause; historical context suggests similar issues may stem from DNS TTL misconfigurations or resource overload.",
+    "summary": "A downstream publish job experienced significant latency due to an unknown cause; historical context suggests similar delays may stem from DNS TTL misconfigurations or resource constraints.",
     "claims": [
       {
         "id": "C1",
-        "statement": "Supporting text_chunk evidence (E-002): Downstream publish lagged 42 minutes on 2026-12-18.",
-        "evidence_ids": [
-          "E-002"
-        ],
-        "quote": "Downstream publish lagged 42 minutes on 2026-12-18."
-      },
-      {
-        "id": "C2",
         "statement": "Symptom json_record evidence (E-004): \"run_id\": \"pub_77\",",
         "evidence_ids": [
           "E-004"
         ],
         "quote": "\"run_id\": \"pub_77\","
+      },
+      {
+        "id": "C2",
+        "statement": "Supporting text_chunk evidence (E-002): Downstream publish lagged 42 minutes on 2026-12-18.",
+        "evidence_ids": [
+          "E-002"
+        ],
+        "quote": "Downstream publish lagged 42 minutes on 2026-12-18."
       },
       {
         "id": "C3",
@@ -155,19 +155,19 @@
       },
       {
         "id": "C5",
-        "statement": "Corroborating log_search_excerpt evidence (E-005): 4> \"run_id\": \"pub_77\",",
-        "evidence_ids": [
-          "E-005"
-        ],
-        "quote": "4> \"run_id\": \"pub_77\","
-      },
-      {
-        "id": "C6",
         "statement": "Corroborating log_search_excerpt evidence (E-006): 6 \"state\": \"delayed\",",
         "evidence_ids": [
           "E-006"
         ],
         "quote": "6 \"state\": \"delayed\","
+      },
+      {
+        "id": "C6",
+        "statement": "Corroborating log_search_excerpt evidence (E-005): 4> \"run_id\": \"pub_77\",",
+        "evidence_ids": [
+          "E-005"
+        ],
+        "quote": "4> \"run_id\": \"pub_77\","
       }
     ],
     "confidence": {
@@ -210,12 +210,12 @@
       "triage_context_token_budget": 5000,
       "wall_clock_budget_seconds": 900.0,
       "stage_times_seconds": {
-        "intake": 0.0031,
+        "intake": 0.003,
         "graph_timeline": 0.0002,
-        "triage": 13.2358,
-        "investigate": 5.2052,
-        "diagnose": 4.3638,
-        "total": 22.8187
+        "triage": 14.8336,
+        "investigate": 12.2291,
+        "diagnose": 9.2607,
+        "total": 36.337
       },
       "hardware": "Apple M4, 16 GB unified memory, macOS 27.3.1",
       "peak_model_memory": "not measured",
@@ -228,9 +228,9 @@
       "investigation_broker_calls": 3,
       "model_calls": 2
     },
-    "input_tokens": 4488,
-    "output_tokens": 465,
+    "input_tokens": 4486,
+    "output_tokens": 408,
     "tool_calls": 16,
-    "wall_clock_seconds": 22.8187
+    "wall_clock_seconds": 36.337
   }
 }

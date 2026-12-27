@@ -91,7 +91,7 @@
       color: #993300;
       font-weight: 600;
     }
-    .placeholder {
+    .level2 {
       border: 1px dashed #666;
       padding: 10px 14px;
       margin-top: 18px;
@@ -115,7 +115,7 @@
       </div>
 
       <div class="label">Severity</div>
-      <div>high — The failure caused a &#39;critical&#39; level alert (E-005) and resulted in a failed job outcome (E-006). The error message explicitly states &#39;Division by zero: 100 / 0&#39; (E-012), which is a direct consequence of the code change removing NULLIF protection. This impacts downstream reporting reliability for...</div>
+      <div>high — The failure caused a critical job (&#39;weekly_summary_export&#39;) to abort during its warehouse step, impacting downstream reporting and likely violating SLAs for timely data delivery. The error &#39;Division by zero: 100 / 0&#39; directly stems from the removal of NULLIF in E-014, confirming a code defect...</div>
 
       <div class="label">First affected component</div>
       <div>
@@ -196,7 +196,7 @@
       <div class="label">Loops executed</div>
       <div class="mono">1</div>
       <div class="label">Hypotheses (opened / closed)</div>
-      <div class="mono">0 open / 2 closed (total 2)</div>
+      <div class="mono">1 open / 1 closed (total 2)</div>
     </div>
   </details>
 
@@ -262,10 +262,10 @@
             </tr>
             <tr>
               <td class="mono">H-002</td>
-              <td>supported</td>
+              <td>open</td>
               <td>Edge-case input values triggered an unguarded arithmetic or type error in ledger_rollup_model</td>
               <td>
-                  <a href="#ev-E-020" class="mono">E-020</a>              </td>
+-              </td>
               <td>
 -              </td>
             </tr>
@@ -888,7 +888,7 @@ index 0000000..3645b90
       <div class="label">Model version / digest</div>
       <div class="mono">qwen3.5:4b@7f3251fa6878a78a</div>
       <div class="label">Tokens (in / out)</div>
-      <div class="mono">12553 / 683</div>
+      <div class="mono">12443 / 651</div>
       <div class="label">Tool calls (total)</div>
       <div class="mono">31</div>
       <div class="label">Intake broker calls</div>
@@ -898,7 +898,7 @@ index 0000000..3645b90
       <div class="label">Model calls</div>
       <div class="mono">4</div>
       <div class="label">Wall clock (s)</div>
-      <div class="mono">30.481</div>
+      <div class="mono">59.720</div>
       <div class="label">Seed</div>
       <div class="mono">0</div>
       <div class="label">Prompt hashes</div>
@@ -906,7 +906,7 @@ index 0000000..3645b90
     </div>
   </details>
 
-  <section class="placeholder" id="level2">
+  <section class="level2" id="level2">
     <h2>Level 2 Recommendation</h2>
       <div class="grid2">
         <div><h3>Proposed action — NOT APPLIED</h3><p><strong>Restore the last verified expression/contract for ledger_rollup_model, or add an explicit guard, then deploy through a bounded review.</strong></p>

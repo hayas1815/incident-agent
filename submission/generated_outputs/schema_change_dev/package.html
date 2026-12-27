@@ -91,7 +91,7 @@
       color: #993300;
       font-weight: 600;
     }
-    .placeholder {
+    .level2 {
       border: 1px dashed #666;
       padding: 10px 14px;
       margin-top: 18px;
@@ -115,7 +115,7 @@
       </div>
 
       <div class="label">Severity</div>
-      <div>high — The severity is high because the job &#39;customers_bq_load&#39; failed (E-008) with an explicit error about missing fields (E-006), and the signal metadata explicitly tags this as &#39;high&#39; severity (E-005). The business impact involves a nightly ingest failure, which likely delays downstream analytics....</div>
+      <div>high — The job state changed from success (E-007) to failed (E-008) within minutes. The error message in E-006 (&#39;Field customer_id not found&#39;) directly correlates with the schema requirement added in E-010. This is a data contract violation where the source data format no longer matches the expected...</div>
 
       <div class="label">First affected component</div>
       <div>
@@ -127,7 +127,7 @@
       <div><strong>customers_bq_load (customers_extract.csv [bytes 0..56] [rows 1-2]) root cause: cust_id,region,segment; Field customer_id not found in source file&#34;</strong></div>
 
       <div class="label">SYMPTOM</div>
-      <div>BigQuery customers load job failed with error &#39;Field customer_id not found in source file&#39;</div>
+      <div>BigQuery customers_bq_load job failed with error &#39;Field customer_id not found in source file&#39;</div>
 
       <div class="label">CONFIDENCE</div>
       <div>
@@ -141,7 +141,6 @@
           <ul>
               <li>No logs evidence found: Check load or validator output for column mismatch details</li>
               <li>No lineage evidence found: Identify the upstream producer feeding the failing loader</li>
-              <li>verified supporting quote for rejected claim(s)</li>
               <li>No audit or IAM log evidence found: check administrative, permission, or policy changes before the anomaly</li>
           </ul>
       </div>
@@ -202,7 +201,7 @@
   </details>
 
   <details open>
-    <summary>Causal Chain &amp; Verified Claims (0 link(s), 5 claim(s))</summary>
+    <summary>Causal Chain &amp; Verified Claims (0 link(s), 6 claim(s))</summary>
     <h2>Causal Links</h2>
       <p>No verified causal links recorded.</p>
 
@@ -247,6 +246,13 @@
               <td>
                   <a href="#ev-E-011" class="mono">E-011</a>              </td>
               <td>3 &#34;message&#34;: &#34;Field customer_id not found in source file&#34;,</td>
+            </tr>
+            <tr>
+              <td class="mono">C6</td>
+              <td>Supporting json_record evidence (E-008): &#34;state&#34;: &#34;failed&#34;, &#34;task&#34;: &#34;customers_bq_load&#34; }</td>
+              <td>
+                  <a href="#ev-E-008" class="mono">E-008</a>              </td>
+              <td>&#34;state&#34;: &#34;failed&#34;, &#34;task&#34;: &#34;customers_bq_load&#34; }</td>
             </tr>
         </tbody>
       </table>
@@ -624,7 +630,7 @@ index 0000000..f863b76
             <span class="tag">unparsed_binary</span>
           </div>
           <div class="mono">
-            ref: . [lines 2-6]
+            ref: . [lines 1-4]
             | time: none          </div>
           <pre>Binary or non-text content could not be parsed as readable text.</pre>
         </div>
@@ -703,10 +709,10 @@ index 0000000..f863b76
     <summary>Confidence Rubric</summary>
     <ul>
         <li>Base 0.15</li>
-        <li>+0.15 5 verified claim(s) grounded in evidence</li>
+        <li>+0.15 6 verified claim(s) grounded in evidence</li>
         <li>+0.15 change or audit event found in plausible window before first failure</li>
         <li>+0.15 independent evidence kinds corroborate claims (config, csv_rows, git_commit, json_record, log_search_excerpt)</li>
-        <li>-0.30 4 missing evidence item(s)</li>
+        <li>-0.30 3 missing evidence item(s)</li>
         <li>Final 0.30 (low)</li>
     </ul>
   </details>
@@ -741,7 +747,7 @@ index 0000000..f863b76
       <div class="label">Model version / digest</div>
       <div class="mono">qwen3.5:4b@7f3251fa6878a78a</div>
       <div class="label">Tokens (in / out)</div>
-      <div class="mono">8912 / 716</div>
+      <div class="mono">9075 / 650</div>
       <div class="label">Tool calls (total)</div>
       <div class="mono">31</div>
       <div class="label">Intake broker calls</div>
@@ -751,7 +757,7 @@ index 0000000..f863b76
       <div class="label">Model calls</div>
       <div class="mono">4</div>
       <div class="label">Wall clock (s)</div>
-      <div class="mono">31.522</div>
+      <div class="mono">29.135</div>
       <div class="label">Seed</div>
       <div class="mono">0</div>
       <div class="label">Prompt hashes</div>
@@ -759,7 +765,7 @@ index 0000000..f863b76
     </div>
   </details>
 
-  <section class="placeholder" id="level2">
+  <section class="level2" id="level2">
     <h2>Level 2 Recommendation</h2>
       <div class="grid2">
         <div><h3>Proposed action — NOT APPLIED</h3><p><strong>Restore the last verified expression/contract for customers_bq_load, or add an explicit guard, then deploy through a bounded review.</strong></p>
@@ -770,7 +776,7 @@ index 0000000..f863b76
       </div>
       <h3>Validation plan</h3><p>Run the failing customers_bq_load job on a bounded copy of the last known-good and failing input slices; compare rows, nulls, types, and downstream totals.</p>
       <h3>Rollback</h3><p>Restore the exact prior customers_bq_load revision or contract and rerun the bounded validation slice before any broader rollout.</p>
-      <h3>Evidence IDs</h3><p>E-006, E-009, E-004, E-001, E-011</p>
+      <h3>Evidence IDs</h3><p>E-006, E-009, E-004, E-001, E-011, E-008</p>
       <p><strong>Status:</strong> PROPOSED_NOT_APPLIED — no system or data change was applied.</p>
     <div class="gate"><strong>Human approval gate:</strong> PENDING — decision options are approve | reject | request more investigation.</div>
   </section>

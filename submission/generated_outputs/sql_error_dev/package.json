@@ -7,7 +7,7 @@
     "failure_domain": "sql_or_transformation_error",
     "runner_up_domain": null,
     "severity": "high",
-    "severity_justification": "Business impact: Zero rows produced for the daily revenue mart export, blocking downstream BI reporting. SLA impact: The 'high' severity alert (E-006) explicitly classifies this as a high-severity incident; no specific SLA minutes are stated in evidence. Downstream spread: The failure propagated...",
+    "severity_justification": "The failure caused zero rows in the daily export (E-006, E-011), which is a direct SLO breach for data freshness and completeness. The error message 'No matching signature for operator = for argument types: INT64, STRING' confirms a type mismatch in the transformation logic (E-007). This is a...",
     "first_affected_component": "stg_orders_sql",
     "grouped_signal_ids": [],
     "signals": [
@@ -556,9 +556,9 @@
     ]
   },
   "diagnosis": {
-    "symptom": "Revenue mart daily export produced zero rows with a type mismatch error in stg_orders_sql",
+    "symptom": "Revenue mart daily export produced zero rows with task failure",
     "root_cause": "stg_orders_sql (stg_orders.sql) root cause: -JOIN dim_customers c ON CAST(o.customer_id AS STRING) = c.customer_code / +JOIN dim_customers c ON o.customer_id = c.customer_code (removed/omitted); No matching signature for operator = for argument types: INT64, STRING",
-    "summary": "A recent commit removed a CAST operation around o.customer_id before the join condition, causing a type mismatch between INT64 and STRING that resulted in query failure and zero exported rows.",
+    "summary": "A recent commit removed a CAST operation from the join condition in stg_orders.sql, causing a type mismatch error that resulted in zero rows being exported.",
     "claims": [
       {
         "id": "C1",
@@ -570,7 +570,7 @@
       },
       {
         "id": "C2",
-        "statement": "Config evidence config (E-002): level: DEBUG",
+        "statement": "Config/data evidence config (E-002): level: DEBUG",
         "evidence_ids": [
           "E-002"
         ],
@@ -586,7 +586,7 @@
       },
       {
         "id": "C5",
-        "statement": "Symptom json_record evidence (E-007): \"component\": \"stg_orders_sql\", \"errorResult\": { \"message\": \"No matching signature for operator = for argument types: INT64, STRING\", \"reason\": \"invalidQuery\" }, \"job_id\": \"bqjob_r6",
+        "statement": "Supporting json_record evidence (E-007): \"component\": \"stg_orders_sql\", \"errorResult\": { \"message\": \"No matching signature for operator = for argument types: INT64, STRING\", \"reason\": \"invalidQuery\" }, \"job_id\": \"bqjob_r6",
         "evidence_ids": [
           "E-007"
         ],
@@ -602,9 +602,9 @@
       }
     ],
     "confidence": {
-      "level": "medium",
-      "score": 0.45,
-      "rationale": "Base 0.15; +0.15 5 verified claim(s) grounded in evidence; +0.15 change or audit event found in plausible window before first failure; +0.15 cause evidence precedes symptom evidence with non-overlapping spans; +0.15 independent evidence kinds corroborate claims (config, git_commit, json_record, log_chunk); -0.30 4 missing evidence item(s); Final 0.45 (medium)"
+      "level": "low",
+      "score": 0.15,
+      "rationale": "Base 0.15; +0.15 5 verified claim(s) grounded in evidence; +0.15 change or audit event found in plausible window before first failure; +0.15 independent evidence kinds corroborate claims (config, git_commit, json_record, log_chunk); -0.15 1 ordering or timezone risk(s) in root-cause chain; -0.30 4 missing evidence item(s); Final 0.15 (low)"
     },
     "missing_evidence": [
       "No data evidence found: source column samples for referenced expressions",
@@ -663,12 +663,12 @@
       "triage_context_token_budget": 5000,
       "wall_clock_budget_seconds": 900.0,
       "stage_times_seconds": {
-        "intake": 0.0335,
-        "graph_timeline": 0.0017,
-        "triage": 18.6637,
-        "investigate": 32.4791,
-        "diagnose": 5.4093,
-        "total": 56.5985
+        "intake": 0.0311,
+        "graph_timeline": 0.0018,
+        "triage": 23.0922,
+        "investigate": 60.29,
+        "diagnose": 10.2948,
+        "total": 93.72
       },
       "hardware": "Apple M4, 16 GB unified memory, macOS 27.3.1",
       "peak_model_memory": "not measured",
@@ -682,9 +682,9 @@
       "investigation_broker_calls": 9,
       "model_calls": 8
     },
-    "input_tokens": 25808,
-    "output_tokens": 1272,
+    "input_tokens": 21409,
+    "output_tokens": 1136,
     "tool_calls": 42,
-    "wall_clock_seconds": 56.5985
+    "wall_clock_seconds": 93.72
   }
 }

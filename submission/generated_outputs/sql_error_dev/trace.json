@@ -209,15 +209,15 @@
     },
     {
       "step": "confidence_rubric",
-      "detail": "medium (0.45)",
+      "detail": "low (0.15)",
       "rubric_lines": [
         "Base 0.15",
         "+0.15 5 verified claim(s) grounded in evidence",
         "+0.15 change or audit event found in plausible window before first failure",
-        "+0.15 cause evidence precedes symptom evidence with non-overlapping spans",
         "+0.15 independent evidence kinds corroborate claims (config, git_commit, json_record, log_chunk)",
+        "-0.15 1 ordering or timezone risk(s) in root-cause chain",
         "-0.30 4 missing evidence item(s)",
-        "Final 0.45 (medium)"
+        "Final 0.15 (low)"
       ],
       "evidence_ids": [],
       "loop": 1
@@ -238,7 +238,7 @@
   "audit_log": [
     {
       "seq": 1,
-      "timestamp": "2026-12-25T14:41:13.498890Z",
+      "timestamp": "2026-12-27T05:11:05.765383Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -249,7 +249,7 @@
     },
     {
       "seq": 2,
-      "timestamp": "2026-12-25T14:41:13.510832Z",
+      "timestamp": "2026-12-27T05:11:05.776121Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -260,7 +260,7 @@
     },
     {
       "seq": 3,
-      "timestamp": "2026-12-25T14:41:13.518451Z",
+      "timestamp": "2026-12-27T05:11:05.783027Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -271,7 +271,7 @@
     },
     {
       "seq": 4,
-      "timestamp": "2026-12-25T14:41:13.525231Z",
+      "timestamp": "2026-12-27T05:11:05.789257Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -282,7 +282,7 @@
     },
     {
       "seq": 5,
-      "timestamp": "2026-12-25T14:41:13.531215Z",
+      "timestamp": "2026-12-27T05:11:05.794720Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -293,7 +293,7 @@
     },
     {
       "seq": 6,
-      "timestamp": "2026-12-25T14:41:13.536957Z",
+      "timestamp": "2026-12-27T05:11:05.800107Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -304,7 +304,7 @@
     },
     {
       "seq": 7,
-      "timestamp": "2026-12-25T14:41:29.631585Z",
+      "timestamp": "2026-12-27T05:11:38.112182Z",
       "verb": "list",
       "source": "git",
       "arguments": {
@@ -320,7 +320,7 @@
     },
     {
       "seq": 8,
-      "timestamp": "2026-12-25T14:41:29.658852Z",
+      "timestamp": "2026-12-27T05:11:38.136420Z",
       "verb": "list",
       "source": "git",
       "arguments": {
@@ -336,7 +336,7 @@
     },
     {
       "seq": 9,
-      "timestamp": "2026-12-25T14:41:29.664847Z",
+      "timestamp": "2026-12-27T05:11:38.144314Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -358,7 +358,7 @@
       },
       {
         "id": "C2",
-        "statement": "Config evidence config (E-002): level: DEBUG",
+        "statement": "Config/data evidence config (E-002): level: DEBUG",
         "evidence_ids": [
           "E-002"
         ],
@@ -374,7 +374,7 @@
       },
       {
         "id": "C5",
-        "statement": "Symptom json_record evidence (E-007): \"component\": \"stg_orders_sql\", \"errorResult\": { \"message\": \"No matching signature for operator = for argument types: INT64, STRING\", \"reason\": \"invalidQuery\" }, \"job_id\": \"bqjob_r6",
+        "statement": "Supporting json_record evidence (E-007): \"component\": \"stg_orders_sql\", \"errorResult\": { \"message\": \"No matching signature for operator = for argument types: INT64, STRING\", \"reason\": \"invalidQuery\" }, \"job_id\": \"bqjob_r6",
         "evidence_ids": [
           "E-007"
         ],
@@ -496,13 +496,16 @@
     "unverified_causal_links": [],
     "absence_claim_ids": [],
     "ordering_risks": [
-      "Overlapping time span (1 overlapping pairs; examples: E-007 inside E-011): ordering within that window is unresolved; a narrower line-level search is needed."
+      "Overlapping time span (1 overlapping pairs; examples: E-007 inside E-011): ordering within that window is unresolved; a narrower line-level search is needed.",
+      "cause and symptom evidence time spans overlap; ordering is unresolved"
     ],
-    "root_chain_ordering_risks": [],
-    "cause_before_effect": true,
+    "root_chain_ordering_risks": [
+      "cause and symptom evidence time spans overlap; ordering is unresolved"
+    ],
+    "cause_before_effect": null,
     "symptom_equals_root_cause": false,
     "root_cause_verified": true,
-    "effective_root_cause": "A recent edit modified a join, cast, filter, or expression in stg_orders_sql",
+    "effective_root_cause": "stg_orders_sql (stg_orders.sql) root cause: -JOIN dim_customers c ON CAST(o.customer_id AS STRING) = c.customer_code / +JOIN dim_customers c ON o.customer_id = c.customer_code (removed/omitted); No matching signature for operator = for argument types: INT64, STRING",
     "notes": []
   }
 }

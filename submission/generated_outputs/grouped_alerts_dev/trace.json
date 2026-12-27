@@ -201,6 +201,7 @@
       "detail": "svc_checkout (shared_pool.yaml) root cause: -max_connections: 40 / +max_connections: 6 (removed/omitted) (reduced/lowered limit); connection pool exhausted",
       "evidence_ids": [
         "E-002",
+        "E-003",
         "E-004",
         "E-009",
         "E-011",
@@ -210,24 +211,23 @@
     },
     {
       "step": "confidence_rubric",
-      "detail": "low (0.25)",
+      "detail": "low (0.35)",
       "rubric_lines": [
         "Base 0.15",
-        "+0.15 5 verified claim(s) grounded in evidence",
+        "+0.15 6 verified claim(s) grounded in evidence",
         "+0.15 change or audit event found in plausible window before first failure",
         "+0.15 independent evidence kinds corroborate claims (config, git_commit, json_record, log_chunk)",
         "-0.15 1 ordering or timezone risk(s) in root-cause chain",
-        "-0.20 2 missing evidence item(s)",
-        "Final 0.25 (low)"
+        "-0.10 1 missing evidence item(s)",
+        "Final 0.35 (low)"
       ],
       "evidence_ids": [],
       "loop": 1
     },
     {
       "step": "missing_evidence",
-      "detail": "2 missing evidence item(s)",
+      "detail": "1 missing evidence item(s)",
       "items": [
-        "verified supporting quote for rejected claim(s)",
         "No audit or IAM log evidence found: check administrative, permission, or policy changes before the anomaly"
       ],
       "evidence_ids": [],
@@ -237,7 +237,7 @@
   "audit_log": [
     {
       "seq": 1,
-      "timestamp": "2026-12-25T14:38:02.434944Z",
+      "timestamp": "2026-12-27T05:14:05.635512Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -248,7 +248,7 @@
     },
     {
       "seq": 2,
-      "timestamp": "2026-12-25T14:38:02.444722Z",
+      "timestamp": "2026-12-27T05:14:05.642887Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -259,7 +259,7 @@
     },
     {
       "seq": 3,
-      "timestamp": "2026-12-25T14:38:02.452257Z",
+      "timestamp": "2026-12-27T05:14:05.650988Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -270,7 +270,7 @@
     },
     {
       "seq": 4,
-      "timestamp": "2026-12-25T14:38:02.458701Z",
+      "timestamp": "2026-12-27T05:14:05.659082Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -281,7 +281,7 @@
     },
     {
       "seq": 5,
-      "timestamp": "2026-12-25T14:38:02.464489Z",
+      "timestamp": "2026-12-27T05:14:05.667018Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -292,7 +292,7 @@
     },
     {
       "seq": 6,
-      "timestamp": "2026-12-25T14:38:02.469116Z",
+      "timestamp": "2026-12-27T05:14:05.674248Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -303,7 +303,7 @@
     },
     {
       "seq": 7,
-      "timestamp": "2026-12-25T14:38:18.302033Z",
+      "timestamp": "2026-12-27T05:14:44.508438Z",
       "verb": "list",
       "source": "git",
       "arguments": {
@@ -359,18 +359,17 @@
           "E-011"
         ],
         "quote": "\"summary\": \"Checkout API p99 latency breached SLO\","
-      }
-    ],
-    "removed_claims": [
+      },
       {
         "id": "C6",
-        "statement": "Supporting json_record evidence (E-012): \"summary\": \"Reporting jobs failing to return results\",",
+        "statement": "Supporting config evidence (E-003): max_connections: 6",
         "evidence_ids": [
-          "E-012"
+          "E-003"
         ],
-        "quote": "\"summary\": \"Reporting jobs failing to return results\","
+        "quote": "max_connections: 6"
       }
     ],
+    "removed_claims": [],
     "claim_checks": [
       {
         "claim_id": "C1",
@@ -437,17 +436,11 @@
       },
       {
         "claim_id": "C6",
-        "passed": false,
+        "passed": true,
         "is_absence_claim": false,
-        "reasons": [
-          "root-cause claim does not cite evidence from supported hypothesis or cause component"
-        ],
+        "reasons": [],
         "shared_tokens": [
-          "failing",
-          "reporting",
-          "results",
-          "return",
-          "summary"
+          "max_connections"
         ],
         "quote_hit_count": 2
       }
@@ -465,7 +458,7 @@
     "cause_before_effect": null,
     "symptom_equals_root_cause": false,
     "root_cause_verified": true,
-    "effective_root_cause": "A recent environment flag or endpoint change misrouted svc_billing",
+    "effective_root_cause": "svc_checkout (shared_pool.yaml) root cause: -max_connections: 40 / +max_connections: 6 (removed/omitted) (reduced/lowered limit); connection pool exhausted",
     "notes": []
   }
 }

@@ -46,8 +46,8 @@
 ## Stage Timing (seconds)
 - intake: 0.004s
 - graph_timeline: 0.000s
-- triage: 6.941s
-- investigate: 16.711s
-- diagnose: 0.004s
-- total: 23.671s
+- triage: 15.598s
+- investigate: 27.419s
+- diagnose: 0.003s
+- total: 43.033s
 - Investigation status: COMPLETE (no new evidence found during widening)

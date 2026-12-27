@@ -3,7 +3,7 @@
 - **Is real incident**: `True`
 - **Failure domain**: `data_pipeline_failure`
 - **Severity**: `medium`
-- **First affected component**: `unknown`
+- **First affected component**: `downstream_publish`
 - **Confidence**: `low` (0.15)
 - **Approval gate**: `PENDING`
 
@@ -13,7 +13,7 @@
 Downstream publish lagged 42 minutes on 2026-12-18.
 
 ## Affected components
-- **First affected component**: `unknown`
+- **First affected component**: `downstream_publish`
 - **Dependency graph**: not available in evidence
 
 ## Investigation activities
@@ -23,18 +23,18 @@ Downstream publish lagged 42 minutes on 2026-12-18.
 - **Hypotheses**: 2 open / 0 closed (total 2)
 
 ## Diagnosis
-- **Symptom**: Downstream publish task (run_id: pub_77) entered a delayed state with a 42-minute lag on 2026-12-18.
+- **Symptom**: Downstream publish task (run_id: pub_77) entered delayed state with a 42-minute duration on 2026-12-18.
 - **Root cause**: None (not verified)
-- **Summary**: A data pipeline failure occurred where the downstream publish task experienced significant latency due to an unknown cause; historical context suggests similar issues may stem from DNS TTL misconfigurations or resource overload.
+- **Summary**: A downstream publish job experienced significant latency due to an unknown cause; historical context suggests similar delays may stem from DNS TTL misconfigurations or resource constraints.
 - **Confidence rationale**: Base 0.15; +0.15 6 verified claim(s) grounded in evidence; +0.15 independent evidence kinds corroborate claims (json_record, log_search_excerpt, text_chunk); -0.30 5 missing evidence item(s); capped at low: no verified root-cause claim; Final 0.15 (low)
 
 ## Verified Claims
-- **C1** (E-002): Supporting text_chunk evidence (E-002): Downstream publish lagged 42 minutes on 2026-12-18. | quote: "Downstream publish lagged 42 minutes on 2026-12-18."
-- **C2** (E-004): Symptom json_record evidence (E-004): "run_id": "pub_77", | quote: ""run_id": "pub_77","
+- **C1** (E-004): Symptom json_record evidence (E-004): "run_id": "pub_77", | quote: ""run_id": "pub_77","
+- **C2** (E-002): Supporting text_chunk evidence (E-002): Downstream publish lagged 42 minutes on 2026-12-18. | quote: "Downstream publish lagged 42 minutes on 2026-12-18."
 - **C3** (E-001): Corroborating json_record evidence (E-001): "timezone": "UTC" | quote: ""timezone": "UTC""
 - **C4** (E-003): Corroborating text_chunk evidence (E-003): Last quarter a short DNS TTL misconfiguration caused publish lag. | quote: "Last quarter a short DNS TTL misconfiguration caused publish lag."
-- **C5** (E-005): Corroborating log_search_excerpt evidence (E-005): 4> "run_id": "pub_77", | quote: "4> "run_id": "pub_77","
-- **C6** (E-006): Corroborating log_search_excerpt evidence (E-006): 6 "state": "delayed", | quote: "6 "state": "delayed","
+- **C5** (E-006): Corroborating log_search_excerpt evidence (E-006): 6 "state": "delayed", | quote: "6 "state": "delayed","
+- **C6** (E-005): Corroborating log_search_excerpt evidence (E-005): 4> "run_id": "pub_77", | quote: "4> "run_id": "pub_77","
 
 ## Missing Evidence
 - No logs evidence found: Inspect worker logs for resource exhaustion or task crash markers
@@ -48,8 +48,8 @@ Downstream publish lagged 42 minutes on 2026-12-18.
 ## Stage Timing (seconds)
 - intake: 0.003s
 - graph_timeline: 0.000s
-- triage: 13.236s
-- investigate: 5.205s
-- diagnose: 4.364s
-- total: 22.819s
+- triage: 14.834s
+- investigate: 12.229s
+- diagnose: 9.261s
+- total: 36.337s
 - Investigation status: COMPLETE (no new evidence found during widening)

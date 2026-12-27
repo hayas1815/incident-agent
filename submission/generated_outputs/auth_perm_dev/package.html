@@ -91,7 +91,7 @@
       color: #993300;
       font-weight: 600;
     }
-    .placeholder {
+    .level2 {
       border: 1px dashed #666;
       padding: 10px 14px;
       margin-top: 18px;
@@ -115,7 +115,7 @@
       </div>
 
       <div class="label">Severity</div>
-      <div>high — The evidence explicitly states &#39;Access denied: HTTP 403&#39; (E-006) and the alert summary confirms &#39;Extractor job orders_extractor returned HTTP 403&#39; (E-003). The root cause is a policy change removing the &#39;roles/bigquery.dataViewer&#39; role for the service account (E-007), which directly prevents the...</div>
+      <div>high — The incident involves an explicit &#39;Access denied: HTTP 403&#39; error caused by a policy removal (E-007) affecting the service account used by the orders_extractor job. This is a direct IAM permission failure, not a capacity or code issue. The severity is high because the job failed after previously...</div>
 
       <div class="label">First affected component</div>
       <div>
@@ -233,7 +233,7 @@
             </tr>
             <tr>
               <td class="mono">C2</td>
-              <td>Config evidence config (E-002): service_account: orders-ext@demo-proj.iam.gserviceaccount.com</td>
+              <td>Config/data evidence config (E-002): service_account: orders-ext@demo-proj.iam.gserviceaccount.com</td>
               <td>
                   <a href="#ev-E-002" class="mono">E-002</a>              </td>
               <td>service_account: orders-ext@demo-proj.iam.gserviceaccount.com</td>
@@ -656,7 +656,7 @@ service_account: orders-ext@demo-proj.iam.gserviceaccount.com
       <div class="label">Model version / digest</div>
       <div class="mono">qwen3.5:4b@7f3251fa6878a78a</div>
       <div class="label">Tokens (in / out)</div>
-      <div class="mono">6982 / 639</div>
+      <div class="mono">6983 / 600</div>
       <div class="label">Tool calls (total)</div>
       <div class="mono">26</div>
       <div class="label">Intake broker calls</div>
@@ -666,7 +666,7 @@ service_account: orders-ext@demo-proj.iam.gserviceaccount.com
       <div class="label">Model calls</div>
       <div class="mono">2</div>
       <div class="label">Wall clock (s)</div>
-      <div class="mono">25.809</div>
+      <div class="mono">53.674</div>
       <div class="label">Seed</div>
       <div class="mono">0</div>
       <div class="label">Prompt hashes</div>
@@ -674,7 +674,7 @@ service_account: orders-ext@demo-proj.iam.gserviceaccount.com
     </div>
   </details>
 
-  <section class="placeholder" id="level2">
+  <section class="level2" id="level2">
     <h2>Level 2 Recommendation</h2>
       <div class="grid2">
         <div><h3>Proposed action — NOT APPLIED</h3><p><strong>Restore the minimum required role or credential for orders_extractor under change control; do not grant broader access.</strong></p>

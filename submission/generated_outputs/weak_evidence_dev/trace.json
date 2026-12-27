@@ -106,7 +106,7 @@
   "audit_log": [
     {
       "seq": 1,
-      "timestamp": "2026-12-25T14:42:35.826243Z",
+      "timestamp": "2026-12-27T05:13:31.548779Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -117,7 +117,7 @@
     },
     {
       "seq": 2,
-      "timestamp": "2026-12-25T14:42:35.828311Z",
+      "timestamp": "2026-12-27T05:13:31.550447Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -128,7 +128,7 @@
     },
     {
       "seq": 3,
-      "timestamp": "2026-12-25T14:42:35.829519Z",
+      "timestamp": "2026-12-27T05:13:31.551636Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -142,19 +142,19 @@
     "verified_claims": [
       {
         "id": "C1",
-        "statement": "Supporting text_chunk evidence (E-002): Downstream publish lagged 42 minutes on 2026-12-18.",
-        "evidence_ids": [
-          "E-002"
-        ],
-        "quote": "Downstream publish lagged 42 minutes on 2026-12-18."
-      },
-      {
-        "id": "C2",
         "statement": "Symptom json_record evidence (E-004): \"run_id\": \"pub_77\",",
         "evidence_ids": [
           "E-004"
         ],
         "quote": "\"run_id\": \"pub_77\","
+      },
+      {
+        "id": "C2",
+        "statement": "Supporting text_chunk evidence (E-002): Downstream publish lagged 42 minutes on 2026-12-18.",
+        "evidence_ids": [
+          "E-002"
+        ],
+        "quote": "Downstream publish lagged 42 minutes on 2026-12-18."
       },
       {
         "id": "C3",
@@ -174,25 +174,36 @@
       },
       {
         "id": "C5",
-        "statement": "Corroborating log_search_excerpt evidence (E-005): 4> \"run_id\": \"pub_77\",",
-        "evidence_ids": [
-          "E-005"
-        ],
-        "quote": "4> \"run_id\": \"pub_77\","
-      },
-      {
-        "id": "C6",
         "statement": "Corroborating log_search_excerpt evidence (E-006): 6 \"state\": \"delayed\",",
         "evidence_ids": [
           "E-006"
         ],
         "quote": "6 \"state\": \"delayed\","
+      },
+      {
+        "id": "C6",
+        "statement": "Corroborating log_search_excerpt evidence (E-005): 4> \"run_id\": \"pub_77\",",
+        "evidence_ids": [
+          "E-005"
+        ],
+        "quote": "4> \"run_id\": \"pub_77\","
       }
     ],
     "removed_claims": [],
     "claim_checks": [
       {
         "claim_id": "C1",
+        "passed": true,
+        "is_absence_claim": false,
+        "reasons": [],
+        "shared_tokens": [
+          "pub_77",
+          "run_id"
+        ],
+        "quote_hit_count": 2
+      },
+      {
+        "claim_id": "C2",
         "passed": true,
         "is_absence_claim": false,
         "reasons": [],
@@ -204,17 +215,6 @@
           "publish"
         ],
         "quote_hit_count": 1
-      },
-      {
-        "claim_id": "C2",
-        "passed": true,
-        "is_absence_claim": false,
-        "reasons": [],
-        "shared_tokens": [
-          "pub_77",
-          "run_id"
-        ],
-        "quote_hit_count": 2
       },
       {
         "claim_id": "C3",
@@ -245,10 +245,9 @@
         "is_absence_claim": false,
         "reasons": [],
         "shared_tokens": [
-          "pub_77",
-          "run_id"
+          "delayed"
         ],
-        "quote_hit_count": 1
+        "quote_hit_count": 2
       },
       {
         "claim_id": "C6",
@@ -256,9 +255,10 @@
         "is_absence_claim": false,
         "reasons": [],
         "shared_tokens": [
-          "delayed"
+          "pub_77",
+          "run_id"
         ],
-        "quote_hit_count": 2
+        "quote_hit_count": 1
       }
     ],
     "causal_link_checks": [],

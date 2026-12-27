@@ -142,6 +142,7 @@
         "E-001",
         "E-004",
         "E-006",
+        "E-008",
         "E-009",
         "E-011"
       ],
@@ -152,10 +153,10 @@
       "detail": "low (0.30)",
       "rubric_lines": [
         "Base 0.15",
-        "+0.15 5 verified claim(s) grounded in evidence",
+        "+0.15 6 verified claim(s) grounded in evidence",
         "+0.15 change or audit event found in plausible window before first failure",
         "+0.15 independent evidence kinds corroborate claims (config, csv_rows, git_commit, json_record, log_search_excerpt)",
-        "-0.30 4 missing evidence item(s)",
+        "-0.30 3 missing evidence item(s)",
         "Final 0.30 (low)"
       ],
       "evidence_ids": [],
@@ -163,11 +164,10 @@
     },
     {
       "step": "missing_evidence",
-      "detail": "4 missing evidence item(s)",
+      "detail": "3 missing evidence item(s)",
       "items": [
         "No logs evidence found: Check load or validator output for column mismatch details",
         "No lineage evidence found: Identify the upstream producer feeding the failing loader",
-        "verified supporting quote for rejected claim(s)",
         "No audit or IAM log evidence found: check administrative, permission, or policy changes before the anomaly"
       ],
       "evidence_ids": [],
@@ -177,7 +177,7 @@
   "audit_log": [
     {
       "seq": 1,
-      "timestamp": "2026-12-25T14:40:36.482181Z",
+      "timestamp": "2026-12-27T05:27:29.796741Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -188,7 +188,7 @@
     },
     {
       "seq": 2,
-      "timestamp": "2026-12-25T14:40:36.491839Z",
+      "timestamp": "2026-12-27T05:27:29.806099Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -199,7 +199,7 @@
     },
     {
       "seq": 3,
-      "timestamp": "2026-12-25T14:40:36.498616Z",
+      "timestamp": "2026-12-27T05:27:29.813349Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -210,7 +210,7 @@
     },
     {
       "seq": 4,
-      "timestamp": "2026-12-25T14:40:36.504671Z",
+      "timestamp": "2026-12-27T05:27:29.819527Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -221,7 +221,7 @@
     },
     {
       "seq": 5,
-      "timestamp": "2026-12-25T14:40:36.509752Z",
+      "timestamp": "2026-12-27T05:27:29.824705Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -232,7 +232,7 @@
     },
     {
       "seq": 6,
-      "timestamp": "2026-12-25T14:40:36.514471Z",
+      "timestamp": "2026-12-27T05:27:29.829660Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -243,7 +243,7 @@
     },
     {
       "seq": 7,
-      "timestamp": "2026-12-25T14:40:43.178526Z",
+      "timestamp": "2026-12-27T05:27:35.625509Z",
       "verb": "list",
       "source": "git",
       "arguments": {
@@ -259,7 +259,7 @@
     },
     {
       "seq": 8,
-      "timestamp": "2026-12-25T14:40:43.205789Z",
+      "timestamp": "2026-12-27T05:27:35.651031Z",
       "verb": "list",
       "source": "git",
       "arguments": {
@@ -315,18 +315,17 @@
           "E-011"
         ],
         "quote": "3 \"message\": \"Field customer_id not found in source file\","
-      }
-    ],
-    "removed_claims": [
+      },
       {
         "id": "C6",
-        "statement": "Supporting json_record evidence (E-005): \"description\": \"BigQuery customers load job failed during nightly ingest\", \"name\": \"MON-852\", \"severity\": \"high\", \"time\": \"2026-12-18T07:20:00Z\" }",
+        "statement": "Supporting json_record evidence (E-008): \"state\": \"failed\", \"task\": \"customers_bq_load\" }",
         "evidence_ids": [
-          "E-005"
+          "E-008"
         ],
-        "quote": "\"description\": \"BigQuery customers load job failed during nightly ingest\", \"name\": \"MON-852\", \"severity\": \"high\", \"time\": \"2026-12-18T07:20:00Z\" }"
+        "quote": "\"state\": \"failed\", \"task\": \"customers_bq_load\" }"
       }
     ],
+    "removed_claims": [],
     "claim_checks": [
       {
         "claim_id": "C1",
@@ -388,20 +387,11 @@
       },
       {
         "claim_id": "C6",
-        "passed": false,
+        "passed": true,
         "is_absence_claim": false,
-        "reasons": [
-          "root-cause claim does not cite evidence from supported hypothesis or cause component"
-        ],
+        "reasons": [],
         "shared_tokens": [
-          "2026-12-18t07:20:00z",
-          "bigquery",
-          "customers",
-          "description",
-          "ingest",
-          "mon-852",
-          "nightly",
-          "severity"
+          "customers_bq_load"
         ],
         "quote_hit_count": 1
       }
@@ -415,7 +405,7 @@
     "cause_before_effect": null,
     "symptom_equals_root_cause": false,
     "root_cause_verified": true,
-    "effective_root_cause": "An upstream producer renamed, dropped, or retyped a field consumed by customers_bq_load",
+    "effective_root_cause": "customers_bq_load (customers_extract.csv [bytes 0..56] [rows 1-2]) root cause: cust_id,region,segment; Field customer_id not found in source file\"",
     "notes": []
   }
 }

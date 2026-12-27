@@ -91,7 +91,7 @@
       color: #993300;
       font-weight: 600;
     }
-    .placeholder {
+    .level2 {
       border: 1px dashed #666;
       padding: 10px 14px;
       margin-top: 18px;
@@ -115,7 +115,7 @@
       </div>
 
       <div class="label">Severity</div>
-      <div>high — The evidence explicitly states the severity is &#39;high&#39; (E-004). The failure is an access denial (HTTP 403) caused by a policy change removing permissions, which blocks the billing_exporter job from writing to finance_ledger. This impacts downstream reporting and financial data availability.</div>
+      <div>high — The evidence explicitly states the severity is &#39;high&#39; (E-004). The business impact is a failed billing export, which likely prevents downstream financial reporting. There is no explicit SLA or SLO breach mentioned in the evidence; however, a &#39;high&#39; severity rating implies significant operational...</div>
 
       <div class="label">First affected component</div>
       <div>
@@ -234,7 +234,7 @@
             </tr>
             <tr>
               <td class="mono">C2</td>
-              <td>Config evidence config (E-002): service_account: billing-exp@demo-proj.iam.gserviceaccount.com</td>
+              <td>Config/data evidence config (E-002): service_account: billing-exp@demo-proj.iam.gserviceaccount.com</td>
               <td>
                   <a href="#ev-E-002" class="mono">E-002</a>              </td>
               <td>service_account: billing-exp@demo-proj.iam.gserviceaccount.com</td>
@@ -1922,7 +1922,7 @@ Earlier outage was caused by an expired bearer token.</pre>
       <div class="label">Model version / digest</div>
       <div class="mono">qwen3.5:4b@7f3251fa6878a78a</div>
       <div class="label">Tokens (in / out)</div>
-      <div class="mono">13014 / 506</div>
+      <div class="mono">13015 / 468</div>
       <div class="label">Tool calls (total)</div>
       <div class="mono">29</div>
       <div class="label">Intake broker calls</div>
@@ -1932,7 +1932,7 @@ Earlier outage was caused by an expired bearer token.</pre>
       <div class="label">Model calls</div>
       <div class="mono">2</div>
       <div class="label">Wall clock (s)</div>
-      <div class="mono">23.708</div>
+      <div class="mono">64.741</div>
       <div class="label">Seed</div>
       <div class="mono">0</div>
       <div class="label">Prompt hashes</div>
@@ -1940,7 +1940,7 @@ Earlier outage was caused by an expired bearer token.</pre>
     </div>
   </details>
 
-  <section class="placeholder" id="level2">
+  <section class="level2" id="level2">
     <h2>Level 2 Recommendation</h2>
       <div class="grid2">
         <div><h3>Proposed action — NOT APPLIED</h3><p><strong>Restore the minimum required role or credential for billing_exporter under change control; do not grant broader access.</strong></p>

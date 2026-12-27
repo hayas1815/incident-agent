@@ -91,7 +91,7 @@
       color: #993300;
       font-weight: 600;
     }
-    .placeholder {
+    .level2 {
       border: 1px dashed #666;
       padding: 10px 14px;
       margin-top: 18px;
@@ -115,7 +115,7 @@
       </div>
 
       <div class="label">Severity</div>
-      <div>high — The incident involves a critical data ingestion job failing due to an invalid grant caused by a disabled service account key. This is a direct access control failure (credential expiration/disabling) rather than a capacity or code issue. The downstream impact includes the saturation of retry...</div>
+      <div>high — The incident involves a critical data ingestion job failing due to credential revocation. This is a direct access control failure, not a capacity or code issue. The downstream impact includes the saturation of retry backoff windows (E-003), indicating immediate operational degradation. While...</div>
 
       <div class="label">First affected component</div>
       <div>
@@ -124,7 +124,7 @@
       </div>
 
       <div class="label">ROOT CAUSE</div>
-      <div><strong>spark_ingest_driver (sa_keys.jsonl [bytes 0..323] [record 1]) root cause: DisableServiceAccountKey disabled/revoked key99; invalid_grant key disabled</strong></div>
+      <div><strong>spark_ingest_driver (sa_keys.jsonl [bytes 0..323] [record 1]) root cause: DisableServiceAccountKey KEY_DISABLED disabled/revoked key99; invalid_grant key disabled</strong></div>
 
       <div class="label">SYMPTOM</div>
       <div>spark_ingest_driver job failed with authentication error indicating the service account key was disabled</div>
@@ -580,7 +580,7 @@
       <div class="label">Model version / digest</div>
       <div class="mono">qwen3.5:4b@7f3251fa6878a78a</div>
       <div class="label">Tokens (in / out)</div>
-      <div class="mono">6318 / 486</div>
+      <div class="mono">6318 / 513</div>
       <div class="label">Tool calls (total)</div>
       <div class="mono">22</div>
       <div class="label">Intake broker calls</div>
@@ -590,7 +590,7 @@
       <div class="label">Model calls</div>
       <div class="mono">2</div>
       <div class="label">Wall clock (s)</div>
-      <div class="mono">19.869</div>
+      <div class="mono">39.973</div>
       <div class="label">Seed</div>
       <div class="mono">0</div>
       <div class="label">Prompt hashes</div>
@@ -598,7 +598,7 @@
     </div>
   </details>
 
-  <section class="placeholder" id="level2">
+  <section class="level2" id="level2">
     <h2>Level 2 Recommendation</h2>
       <div class="grid2">
         <div><h3>Proposed action — NOT APPLIED</h3><p><strong>Restore the minimum required role or credential for spark_ingest_driver under change control; do not grant broader access.</strong></p>

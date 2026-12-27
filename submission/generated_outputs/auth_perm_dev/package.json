@@ -7,7 +7,7 @@
     "failure_domain": "authentication_permissions_or_connectivity",
     "runner_up_domain": null,
     "severity": "high",
-    "severity_justification": "The evidence explicitly states 'Access denied: HTTP 403' (E-006) and the alert summary confirms 'Extractor job orders_extractor returned HTTP 403' (E-003). The root cause is a policy change removing the 'roles/bigquery.dataViewer' role for the service account (E-007), which directly prevents the...",
+    "severity_justification": "The incident involves an explicit 'Access denied: HTTP 403' error caused by a policy removal (E-007) affecting the service account used by the orders_extractor job. This is a direct IAM permission failure, not a capacity or code issue. The severity is high because the job failed after previously...",
     "first_affected_component": "orders_extractor",
     "grouped_signal_ids": [],
     "signals": [
@@ -331,7 +331,7 @@
       },
       {
         "id": "C2",
-        "statement": "Config evidence config (E-002): service_account: orders-ext@demo-proj.iam.gserviceaccount.com",
+        "statement": "Config/data evidence config (E-002): service_account: orders-ext@demo-proj.iam.gserviceaccount.com",
         "evidence_ids": [
           "E-002"
         ],
@@ -421,12 +421,12 @@
       "triage_context_token_budget": 5000,
       "wall_clock_budget_seconds": 900.0,
       "stage_times_seconds": {
-        "intake": 0.0056,
+        "intake": 0.0058,
         "graph_timeline": 0.0002,
-        "triage": 13.6912,
-        "investigate": 7.5904,
-        "diagnose": 4.5114,
-        "total": 25.8092
+        "triage": 20.69,
+        "investigate": 20.7677,
+        "diagnose": 12.2001,
+        "total": 53.6742
       },
       "hardware": "Apple M4, 16 GB unified memory, macOS 27.3.1",
       "peak_model_memory": "not measured",
@@ -439,9 +439,9 @@
       "investigation_broker_calls": 5,
       "model_calls": 2
     },
-    "input_tokens": 6982,
-    "output_tokens": 639,
+    "input_tokens": 6983,
+    "output_tokens": 600,
     "tool_calls": 26,
-    "wall_clock_seconds": 25.8092
+    "wall_clock_seconds": 53.6742
   }
 }

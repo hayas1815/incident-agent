@@ -11,8 +11,9 @@ The agent takes one abnormal signal plus a bundle of platform evidence (logs, ru
 audit events, lineage, git history, past incidents). It decides whether the signal is a real incident,
 classifies it, investigates competing hypotheses with read-only tools, and emits a diagnosis with a causal
 chain, a computed confidence and a list of missing evidence, as JSON, a plain HTML page and a reasoning
-trace. Level 1 (Observe, Detect, Investigate, Diagnose) is implemented. The output schema already contains
-The project implements both levels: Level 1 detection/diagnosis and Level 2 recommendation/human approval. The recommendation is deterministic and evidence-grounded, but it is never applied. The approval gate remains PENDING and review decisions are stored separately.
+trace. Both levels are implemented: Level 1 detection/diagnosis and Level 2 deterministic recommendation
+and human approval. A recommendation is evidence-grounded but never applied; the approval gate remains
+PENDING and human review decisions are stored separately.
 
 Design principle: **code decides what is looked at and what is accepted; the model judges and words.**
 Concretely: (a) the model never chooses a tool, path, query or commit; (b) every claim passes a deterministic
@@ -33,7 +34,8 @@ Incident bundle (files, logs, git, SQLite)
   → 7 Verify (quotes, order, graph)
   → 8 Confidence (rubric, no model)
   → 9 Package (JSON + plain HTML)
-  → Human gate (status PENDING)
+  → 10 Recommend (deterministic, PROPOSED_NOT_APPLIED)
+  → Human gate (decision PENDING; review stored separately in approval.json)
   → Trace + usage (audit trail)
 ```
 
@@ -46,8 +48,8 @@ model: local `qwen3.5:4b` via Ollama.
 | `safety/` | Whole-text masking of secrets and personal data (before chunking), untrusted-data envelope, heuristic injection scanner (flags only). |
 | `adapters/`, `agent/ledger.py` | Content-sniffing parsers (log, JSON/JSONL, CSV, config, git, text) feeding an append-only evidence ledger with stable IDs (`E-001`...). |
 | `graph/` | Dependency graph (lineage JSON, SQL, task order) and timeline with chunk spans, timezone caveats and change candidates. |
-| `agent/` | triage, investigate, diagnose, verifier, confidence, package, trace, run (CLI), intake, context builder, playbook loader. |
-| `llm/`, `render/` | Governed model client (Ollama and OpenAI-compatible adapters, replay model); plain HTML renderer (autoescaped, no JavaScript). |
+| `agent/` | triage, investigate, diagnose, verifier, confidence, package, recommendation, approval, trace, run (CLI), intake, context builder, playbook loader. |
+| `llm/`, `render/`, `ui/` | Governed model client (Ollama and OpenAI-compatible adapters, replay model); plain HTML renderer (autoescaped, no JavaScript); local review UI and CLI for Level 2 approval records. |
 
 ## 3. Agentic workflow and orchestration
 
@@ -71,8 +73,15 @@ model: local `qwen3.5:4b` via Ollama.
 - **Diagnose and verify.** Root-cause claims are assembled by code from validated quotes (including a
   removed/added diff-line pair from the culprit commit). The model only words the symptom, root cause and
   link sentences; wording is rejected if it is a generic template or invents identifiers. The verifier
-  removes any claim that fails; if no root-cause claim survives, the root cause is reported as not
-  determined. Root-cause statements are also assembled by code from the verified claims.
+  removes any claim that fails. Code then deterministically assembles the final root-cause statement from
+  verified claims and updates the verification report, so the package and trace share one source of truth;
+  if no verified cause survives, the root cause is reported as not determined.
+- **Level 2 recommendation and gate.** Only a real incident whose `verification.root_cause_verified` is true
+  and that has verified evidence IDs receives a deterministic recommendation (`PROPOSED_NOT_APPLIED`) with
+  target, action type, proposed change, rationale, risks, impacted components, validation plan, rollback and
+  evidence IDs. False alarms and unverified/weak cases receive `recommendation: null`. Every package keeps
+  `approval_gate.decision = "PENDING"`; CLI and browser review actions write a separate `approval.json`
+  record and never mutate the package or any system.
 - **Budgets.** 900 s per incident, 10 investigation model calls, 40 broker calls, per-call token and context
   checks. Budget exhaustion yields a partial, low-confidence package with the reason, never an exception.
 
@@ -131,6 +140,7 @@ SQLite and git sources; live cloud connectors are future work.
 | Sensitive data | Secrets, tokens, keys, emails, phones and card/ID numbers are masked on the whole text before chunking, in metadata and in model output. Masking is idempotent and consistent across the incident, so identities stay correlatable without being revealed. |
 | Data leaving the environment | The model client re-masks the final request and blocks on any change; egress is off by default and non-loopback hosts need explicit configuration; the default model runs locally. No API key is stored in files, logs or manifests. |
 | Unsupported conclusions | Verbatim-quote verifier, quote specificity rules, scoped root-cause evidence, computed confidence with hard caps (no verified root cause means low), and a missing-evidence list that is built by code. |
+| Unsafe remediation | Recommendations exist only for verified real incidents with verified evidence IDs; status is always `PROPOSED_NOT_APPLIED`; the package approval gate is always `PENDING`; review records are separate and no apply endpoint or mutation command exists. |
 | Access to expected answers | Expected answers live only under `tests/expected`; the bundle guard refuses a root containing them, and a leak detector fails the build if scenario names or expected quotes appear in production code or playbooks. |
 | Runaway cost | Wall-clock, call and token budgets with explicit context-overflow detection; usage metered per purpose. |
 
@@ -140,15 +150,17 @@ SQLite and git sources; live cloud connectors are future work.
   entailment. A grounded but wrong inference is possible.
 - The default model is small (4B parameters, local). Triage is reliable on our scenarios; open-ended
   reasoning is deliberately limited to short, constrained calls. Development scenarios were partly used to
-  tune generic rules; the held-out set is small, so results do not establish general accuracy.
+  tune generic rules; the held-out set is small (3 scenarios), so results do not establish general accuracy.
 - Masking and injection detection are pattern-based and will miss unusual formats; the structural controls
   (envelope, no model-chosen tools, verifier) are the primary defence.
 - One declared timezone applies to all un-zoned evidence. Evidence with no timestamp cannot be ordered.
   Binary and spreadsheet files are reported as unparsed.
-- Test bundles are small, so intake usually captures everything. The gather and widening machinery is
-  exercised by tests and traces, but we have not yet demonstrated its benefit on very large logs
-  (multi-megabyte files whose key line sits deep inside).
-- Level 2 recommendation generation is implemented deterministically and evidence-grounded. The package schema requires PROPOSED_NOT_APPLIED and the gate remains PENDING; approval decisions are stored separately and never apply changes.
+- The synthetic large-log scenario exercises deferred-file literal search and paged reads on a
+  multi-hundred-thousand-line log; throughput and benefit on production multi-gigabyte logs were not
+  measured.
+- Level 2 recommendation generation is deterministic and evidence-grounded. The package schema requires
+  `PROPOSED_NOT_APPLIED` and the gate remains `PENDING`; approval decisions are stored separately and never
+  apply changes. Human reviewers must validate production-specific impact before any implementation.
 
 ## 10. Reproducibility and attribution
 

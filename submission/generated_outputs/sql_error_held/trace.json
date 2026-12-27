@@ -80,9 +80,9 @@
     },
     {
       "step": "evaluate_hypothesis",
-      "detail": "H-002 -> supports (E-020)",
+      "detail": "H-002 -> supports (E-012)",
       "evidence_ids": [
-        "E-020"
+        "E-012"
       ],
       "loop": 0
     },
@@ -111,10 +111,16 @@
     },
     {
       "step": "evaluate_hypothesis",
-      "detail": "H-002 -> supports (E-020)",
+      "detail": "H-002 -> supports (E-012)",
       "evidence_ids": [
-        "E-020"
+        "E-012"
       ],
+      "loop": 1
+    },
+    {
+      "step": "discriminate_hypotheses",
+      "detail": "H-002: outranked by H-001 (score 2 vs 3)",
+      "evidence_ids": [],
       "loop": 1
     },
     {
@@ -157,7 +163,7 @@
   "audit_log": [
     {
       "seq": 1,
-      "timestamp": "2026-12-25T14:42:03.007627Z",
+      "timestamp": "2026-12-27T05:12:37.971080Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -168,7 +174,7 @@
     },
     {
       "seq": 2,
-      "timestamp": "2026-12-25T14:42:03.020366Z",
+      "timestamp": "2026-12-27T05:12:37.982994Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -179,7 +185,7 @@
     },
     {
       "seq": 3,
-      "timestamp": "2026-12-25T14:42:03.027515Z",
+      "timestamp": "2026-12-27T05:12:37.989224Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -190,7 +196,7 @@
     },
     {
       "seq": 4,
-      "timestamp": "2026-12-25T14:42:03.035896Z",
+      "timestamp": "2026-12-27T05:12:37.994025Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -201,7 +207,7 @@
     },
     {
       "seq": 5,
-      "timestamp": "2026-12-25T14:42:03.046957Z",
+      "timestamp": "2026-12-27T05:12:37.998227Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -212,7 +218,7 @@
     },
     {
       "seq": 6,
-      "timestamp": "2026-12-25T14:42:03.058057Z",
+      "timestamp": "2026-12-27T05:12:38.002141Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -223,7 +229,7 @@
     },
     {
       "seq": 7,
-      "timestamp": "2026-12-25T14:42:10.615998Z",
+      "timestamp": "2026-12-27T05:12:56.558824Z",
       "verb": "list",
       "source": "git",
       "arguments": {
@@ -404,7 +410,7 @@
     "cause_before_effect": null,
     "symptom_equals_root_cause": false,
     "root_cause_verified": true,
-    "effective_root_cause": "A recent edit modified a join, cast, filter, or expression in ledger_rollup_model",
+    "effective_root_cause": "ledger_rollup_model (ledger_rollup.sql) root cause: -SELECT account_id, gross_amt / NULLIF(discount_cnt, 0) AS avg_disc / +SELECT account_id, gross_amt / discount_cnt AS avg_disc (removed/omitted); Division by zero: 100 / 0\", \"severity\": \"ERROR\", \"timestamp\": \"2026-12",
     "notes": []
   }
 }

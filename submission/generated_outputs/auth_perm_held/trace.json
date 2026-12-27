@@ -109,7 +109,7 @@
     },
     {
       "step": "diagnosis_conclusion",
-      "detail": "spark_ingest_driver (sa_keys.jsonl [bytes 0..323] [record 1]) root cause: DisableServiceAccountKey disabled/revoked key99; invalid_grant key disabled",
+      "detail": "spark_ingest_driver (sa_keys.jsonl [bytes 0..323] [record 1]) root cause: DisableServiceAccountKey KEY_DISABLED disabled/revoked key99; invalid_grant key disabled",
       "evidence_ids": [
         "E-003",
         "E-004",
@@ -149,7 +149,7 @@
   "audit_log": [
     {
       "seq": 1,
-      "timestamp": "2026-12-25T14:36:16.513686Z",
+      "timestamp": "2026-12-27T05:16:32.040920Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -160,7 +160,7 @@
     },
     {
       "seq": 2,
-      "timestamp": "2026-12-25T14:36:16.517026Z",
+      "timestamp": "2026-12-27T05:16:32.043416Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -171,7 +171,7 @@
     },
     {
       "seq": 3,
-      "timestamp": "2026-12-25T14:36:16.521404Z",
+      "timestamp": "2026-12-27T05:16:32.045999Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -182,7 +182,7 @@
     },
     {
       "seq": 4,
-      "timestamp": "2026-12-25T14:36:16.523537Z",
+      "timestamp": "2026-12-27T05:16:32.047181Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -193,7 +193,7 @@
     },
     {
       "seq": 5,
-      "timestamp": "2026-12-25T14:36:16.525716Z",
+      "timestamp": "2026-12-27T05:16:32.048732Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -204,7 +204,7 @@
     },
     {
       "seq": 6,
-      "timestamp": "2026-12-25T14:36:16.528024Z",
+      "timestamp": "2026-12-27T05:16:32.051091Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -380,7 +380,7 @@
     "cause_before_effect": true,
     "symptom_equals_root_cause": false,
     "root_cause_verified": true,
-    "effective_root_cause": "A policy or role change removed required access for spark_ingest_driver",
+    "effective_root_cause": "spark_ingest_driver (sa_keys.jsonl [bytes 0..323] [record 1]) root cause: DisableServiceAccountKey KEY_DISABLED disabled/revoked key99; invalid_grant key disabled",
     "notes": []
   }
 }

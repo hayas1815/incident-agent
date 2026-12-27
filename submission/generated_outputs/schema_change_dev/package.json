@@ -7,7 +7,7 @@
     "failure_domain": "schema_or_data_contract_change",
     "runner_up_domain": null,
     "severity": "high",
-    "severity_justification": "The severity is high because the job 'customers_bq_load' failed (E-008) with an explicit error about missing fields (E-006), and the signal metadata explicitly tags this as 'high' severity (E-005). The business impact involves a nightly ingest failure, which likely delays downstream analytics....",
+    "severity_justification": "The job state changed from success (E-007) to failed (E-008) within minutes. The error message in E-006 ('Field customer_id not found') directly correlates with the schema requirement added in E-010. This is a data contract violation where the source data format no longer matches the expected...",
     "first_affected_component": "customers_bq_load",
     "grouped_signal_ids": [],
     "signals": [
@@ -250,8 +250,8 @@
         "content": "Binary or non-text content could not be parsed as readable text.",
         "timestamp": null,
         "metadata": {
-          "byte_length": 340,
-          "reference": ". [lines 2-6]"
+          "byte_length": 371,
+          "reference": ". [lines 1-4]"
         }
       },
       {
@@ -356,9 +356,9 @@
     ]
   },
   "diagnosis": {
-    "symptom": "BigQuery customers load job failed with error 'Field customer_id not found in source file'",
+    "symptom": "BigQuery customers_bq_load job failed with error 'Field customer_id not found in source file'",
     "root_cause": "customers_bq_load (customers_extract.csv [bytes 0..56] [rows 1-2]) root cause: cust_id,region,segment; Field customer_id not found in source file\"",
-    "summary": "The nightly BigQuery customers load job failed due to a schema mismatch where the expected field 'customer_id' was missing from the incoming source data.",
+    "summary": "Nightly BigQuery load for customers table failed due to missing required field 'customer_id' in incoming source data",
     "claims": [
       {
         "id": "C1",
@@ -399,17 +399,24 @@
           "E-011"
         ],
         "quote": "3 \"message\": \"Field customer_id not found in source file\","
+      },
+      {
+        "id": "C6",
+        "statement": "Supporting json_record evidence (E-008): \"state\": \"failed\", \"task\": \"customers_bq_load\" }",
+        "evidence_ids": [
+          "E-008"
+        ],
+        "quote": "\"state\": \"failed\", \"task\": \"customers_bq_load\" }"
       }
     ],
     "confidence": {
       "level": "low",
       "score": 0.3,
-      "rationale": "Base 0.15; +0.15 5 verified claim(s) grounded in evidence; +0.15 change or audit event found in plausible window before first failure; +0.15 independent evidence kinds corroborate claims (config, csv_rows, git_commit, json_record, log_search_excerpt); -0.30 4 missing evidence item(s); Final 0.30 (low)"
+      "rationale": "Base 0.15; +0.15 6 verified claim(s) grounded in evidence; +0.15 change or audit event found in plausible window before first failure; +0.15 independent evidence kinds corroborate claims (config, csv_rows, git_commit, json_record, log_search_excerpt); -0.30 3 missing evidence item(s); Final 0.30 (low)"
     },
     "missing_evidence": [
       "No logs evidence found: Check load or validator output for column mismatch details",
       "No lineage evidence found: Identify the upstream producer feeding the failing loader",
-      "verified supporting quote for rejected claim(s)",
       "No audit or IAM log evidence found: check administrative, permission, or policy changes before the anomaly"
     ]
   },
@@ -437,7 +444,8 @@
       "E-009",
       "E-004",
       "E-001",
-      "E-011"
+      "E-011",
+      "E-008"
     ],
     "status": "PROPOSED_NOT_APPLIED"
   },
@@ -463,12 +471,12 @@
       "triage_context_token_budget": 5000,
       "wall_clock_budget_seconds": 900.0,
       "stage_times_seconds": {
-        "intake": 0.0318,
+        "intake": 0.0255,
         "graph_timeline": 0.0005,
-        "triage": 13.5258,
-        "investigate": 13.0211,
-        "diagnose": 4.9331,
-        "total": 31.5221
+        "triage": 10.5748,
+        "investigate": 11.3002,
+        "diagnose": 7.224,
+        "total": 29.1347
       },
       "hardware": "Apple M4, 16 GB unified memory, macOS 27.3.1",
       "peak_model_memory": "not measured",
@@ -482,9 +490,9 @@
       "investigation_broker_calls": 8,
       "model_calls": 4
     },
-    "input_tokens": 8912,
-    "output_tokens": 716,
+    "input_tokens": 9075,
+    "output_tokens": 650,
     "tool_calls": 31,
-    "wall_clock_seconds": 31.5221
+    "wall_clock_seconds": 29.1347
   }
 }

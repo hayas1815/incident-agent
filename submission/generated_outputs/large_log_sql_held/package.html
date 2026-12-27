@@ -91,7 +91,7 @@
       color: #993300;
       font-weight: 600;
     }
-    .placeholder {
+    .level2 {
       border: 1px dashed #666;
       padding: 10px 14px;
       margin-top: 18px;
@@ -115,7 +115,7 @@
       </div>
 
       <div class="label">Severity</div>
-      <div>high — Business impact: Nightly invoice rollup job failed, preventing downstream financial reporting and billing calculations. SLA impact: The job is scheduled nightly; failure indicates a breach of the operational SLO for data freshness. Downstream spread: Affected tables include unit_price aggregates...</div>
+      <div>high — Business impact: Nightly invoice rollup job failed, preventing downstream financial reporting and billing calculations. SLA impact: The job is scheduled nightly; failure indicates a breach of the operational SLO for data freshness. Downstream spread: Affected tables include `invoice_totals` and...</div>
 
       <div class="label">First affected component</div>
       <div>
@@ -124,7 +124,7 @@
       </div>
 
       <div class="label">ROOT CAUSE</div>
-      <div><strong>sql_or_transformation_error (invoice_rollup.sql) root cause: -SELECT invoice_id, net_amount / NULLIF(unit_count, 0) AS unit_price / +SELECT invoice_id, net_amount / unit_count AS unit_price (removed/omitted); Cannot divide by zero in expression net_amount / unit_count</strong></div>
+      <div><strong>sql_or_transformation_error (invoice_rollup.sql) root cause: -SELECT invoice_id, net_amount / NULLIF(unit_count, 0) AS unit_price / +SELECT invoice_id, net_amount / unit_count AS unit_price (removed/omitted); divide by zero in expression net_amount / unit_count</strong></div>
 
       <div class="label">SYMPTOM</div>
       <div>Nightly invoice rollup job aborted with a &#39;Cannot divide by zero&#39; error during warehouse transform.</div>
@@ -141,7 +141,6 @@
           <ul>
               <li>Truncated or deferred file (partially read: use search): logs/warehouse_job.log</li>
               <li>Graph warning: 4 unparseable SQL snippet(s) skipped (e.g. E-030, E-031, E-042)</li>
-              <li>direct verified evidence establishing root cause</li>
               <li>No audit or IAM log evidence found: check administrative, permission, or policy changes before the anomaly</li>
           </ul>
       </div>
@@ -221,7 +220,7 @@
             </tr>
             <tr>
               <td class="mono">C2</td>
-              <td>Config evidence config (E-004): api_key: [MASKED:CLOUD_KEY#1]</td>
+              <td>Config/data evidence config (E-004): api_key: [MASKED:CLOUD_KEY#1]</td>
               <td>
                   <a href="#ev-E-004" class="mono">E-004</a>              </td>
               <td>api_key: [MASKED:CLOUD_KEY#1]</td>
@@ -1992,8 +1991,7 @@ index 0000000..fa0bfa4
         <li>+0.15 change or audit event found in plausible window before first failure</li>
         <li>+0.15 independent evidence kinds corroborate claims (config, git_commit, json_record, log_search_excerpt, text_chunk)</li>
         <li>-0.15 1 ordering or timezone risk(s) in root-cause chain</li>
-        <li>-0.30 4 missing evidence item(s)</li>
-        <li>capped at low: no verified root-cause claim</li>
+        <li>-0.30 3 missing evidence item(s)</li>
         <li>Final 0.15 (low)</li>
     </ul>
   </details>
@@ -2028,7 +2026,7 @@ index 0000000..fa0bfa4
       <div class="label">Model version / digest</div>
       <div class="mono">qwen3.5:4b@7f3251fa6878a78a</div>
       <div class="label">Tokens (in / out)</div>
-      <div class="mono">17208 / 643</div>
+      <div class="mono">17209 / 646</div>
       <div class="label">Tool calls (total)</div>
       <div class="mono">35</div>
       <div class="label">Intake broker calls</div>
@@ -2038,7 +2036,7 @@ index 0000000..fa0bfa4
       <div class="label">Model calls</div>
       <div class="mono">4</div>
       <div class="label">Wall clock (s)</div>
-      <div class="mono">29.663</div>
+      <div class="mono">80.089</div>
       <div class="label">Seed</div>
       <div class="mono">0</div>
       <div class="label">Prompt hashes</div>
@@ -2046,7 +2044,7 @@ index 0000000..fa0bfa4
     </div>
   </details>
 
-  <section class="placeholder" id="level2">
+  <section class="level2" id="level2">
     <h2>Level 2 Recommendation</h2>
       <div class="grid2">
         <div><h3>Proposed action — NOT APPLIED</h3><p><strong>Restore the last verified expression/contract for sql_or_transformation_error, or add an explicit guard, then deploy through a bounded review.</strong></p>

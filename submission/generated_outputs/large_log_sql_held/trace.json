@@ -146,7 +146,7 @@
     },
     {
       "step": "diagnosis_conclusion",
-      "detail": "sql_or_transformation_error (invoice_rollup.sql) root cause: -SELECT invoice_id, net_amount / NULLIF(unit_count, 0) AS unit_price / +SELECT invoice_id, net_amount / unit_count AS unit_price (removed/omitted); Cannot divide by zero in expression net_amount / unit_count",
+      "detail": "sql_or_transformation_error (invoice_rollup.sql) root cause: -SELECT invoice_id, net_amount / NULLIF(unit_count, 0) AS unit_price / +SELECT invoice_id, net_amount / unit_count AS unit_price (removed/omitted); divide by zero in expression net_amount / unit_count",
       "evidence_ids": [
         "E-004",
         "E-005",
@@ -166,8 +166,7 @@
         "+0.15 change or audit event found in plausible window before first failure",
         "+0.15 independent evidence kinds corroborate claims (config, git_commit, json_record, log_search_excerpt, text_chunk)",
         "-0.15 1 ordering or timezone risk(s) in root-cause chain",
-        "-0.30 4 missing evidence item(s)",
-        "capped at low: no verified root-cause claim",
+        "-0.30 3 missing evidence item(s)",
         "Final 0.15 (low)"
       ],
       "evidence_ids": [],
@@ -175,11 +174,10 @@
     },
     {
       "step": "missing_evidence",
-      "detail": "4 missing evidence item(s)",
+      "detail": "3 missing evidence item(s)",
       "items": [
         "Truncated or deferred file (partially read: use search): logs/warehouse_job.log",
         "Graph warning: 4 unparseable SQL snippet(s) skipped (e.g. E-030, E-031, E-042)",
-        "direct verified evidence establishing root cause",
         "No audit or IAM log evidence found: check administrative, permission, or policy changes before the anomaly"
       ],
       "evidence_ids": [],
@@ -189,7 +187,7 @@
   "audit_log": [
     {
       "seq": 1,
-      "timestamp": "2026-12-25T14:39:12.879608Z",
+      "timestamp": "2026-12-27T05:21:40.172636Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -200,7 +198,7 @@
     },
     {
       "seq": 2,
-      "timestamp": "2026-12-25T14:39:12.899421Z",
+      "timestamp": "2026-12-27T05:21:40.189632Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -211,7 +209,7 @@
     },
     {
       "seq": 3,
-      "timestamp": "2026-12-25T14:39:12.913374Z",
+      "timestamp": "2026-12-27T05:21:40.203471Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -222,7 +220,7 @@
     },
     {
       "seq": 4,
-      "timestamp": "2026-12-25T14:39:12.926241Z",
+      "timestamp": "2026-12-27T05:21:40.216756Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -233,7 +231,7 @@
     },
     {
       "seq": 5,
-      "timestamp": "2026-12-25T14:39:12.939041Z",
+      "timestamp": "2026-12-27T05:21:40.229427Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -244,7 +242,7 @@
     },
     {
       "seq": 6,
-      "timestamp": "2026-12-25T14:39:12.950968Z",
+      "timestamp": "2026-12-27T05:21:40.241477Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -255,7 +253,7 @@
     },
     {
       "seq": 7,
-      "timestamp": "2026-12-25T14:39:20.611972Z",
+      "timestamp": "2026-12-27T05:22:01.240588Z",
       "verb": "list",
       "source": "git",
       "arguments": {
@@ -271,7 +269,7 @@
     },
     {
       "seq": 8,
-      "timestamp": "2026-12-25T14:39:20.640471Z",
+      "timestamp": "2026-12-27T05:22:01.267158Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -301,7 +299,7 @@
       },
       {
         "id": "C2",
-        "statement": "Config evidence config (E-004): api_key: [MASKED:CLOUD_KEY#1]",
+        "statement": "Config/data evidence config (E-004): api_key: [MASKED:CLOUD_KEY#1]",
         "evidence_ids": [
           "E-004"
         ],
@@ -447,8 +445,10 @@
     ],
     "cause_before_effect": null,
     "symptom_equals_root_cause": false,
-    "root_cause_verified": false,
-    "effective_root_cause": null,
-    "notes": []
+    "root_cause_verified": true,
+    "effective_root_cause": "sql_or_transformation_error (invoice_rollup.sql) root cause: -SELECT invoice_id, net_amount / NULLIF(unit_count, 0) AS unit_price / +SELECT invoice_id, net_amount / unit_count AS unit_price (removed/omitted); divide by zero in expression net_amount / unit_count",
+    "notes": [
+      "root cause assembled deterministically from verified claims"
+    ]
   }
 }

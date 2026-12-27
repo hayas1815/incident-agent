@@ -28,7 +28,7 @@
 
 ## Verified Claims
 - **C1** (E-007): A credential or key used by orders_extractor was disabled, rotated, or expired (E-007): "action": "REMOVE", "member": "serviceAccount:orders-ext@demo-proj.iam.gserviceaccount.com" | quote: ""action": "REMOVE", "member": "serviceAccount:orders-ext@demo-proj.iam.gserviceaccount.com""
-- **C2** (E-002): Config evidence config (E-002): service_account: orders-ext@demo-proj.iam.gserviceaccount.com | quote: "service_account: orders-ext@demo-proj.iam.gserviceaccount.com"
+- **C2** (E-002): Config/data evidence config (E-002): service_account: orders-ext@demo-proj.iam.gserviceaccount.com | quote: "service_account: orders-ext@demo-proj.iam.gserviceaccount.com"
 - **C3** (E-009): Symptom log_search_excerpt evidence (E-009): 5> 2026-12-18T09:35:01Z ERROR orders_extractor Access denied: HTTP 403 on dataset orders_curated | quote: "5> 2026-12-18T09:35:01Z ERROR orders_extractor Access denied: HTTP 403 on dataset orders_curated"
 - **C4** (E-003): Supporting json_record evidence (E-003): "summary": "Extractor job orders_extractor returned HTTP 403", | quote: ""summary": "Extractor job orders_extractor returned HTTP 403","
 - **C5** (E-005): Symptom json_record evidence (E-005): "state": "failed", "task": "orders_extractor" } | quote: ""state": "failed", "task": "orders_extractor" }"
@@ -42,8 +42,8 @@
 ## Stage Timing (seconds)
 - intake: 0.006s
 - graph_timeline: 0.000s
-- triage: 13.691s
-- investigate: 7.590s
-- diagnose: 4.511s
-- total: 25.809s
+- triage: 20.690s
+- investigate: 20.768s
+- diagnose: 12.200s
+- total: 53.674s
 - Investigation status: COMPLETE (supported hypothesis found with others refuted or inconclusive)

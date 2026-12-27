@@ -17,12 +17,15 @@ Repository: https://github.com/hayas1815/incident-agent
 
 ## Overview
 
-`incident-agent` is a read-only, evidence-grounded Level 1 incident investigation agent.
-It ingests incident bundles solely through a `ReadOnlyBroker`, masks secrets and personal
-data before any model call or output, flags prompt-injection attempts as untrusted data,
-constructs a deterministic dependency graph and timeline, evaluates playbook hypotheses,
-verifies claims against verbatim ledger quotes, and produces a human-readable approval
-package with `approval_gate.decision = "PENDING"` and `recommendation = None`.
+`incident-agent` is a read-only, evidence-grounded Level 1 + Level 2 incident investigation and
+remediation-proposal agent. It ingests incident bundles solely through a `ReadOnlyBroker`,
+masks secrets and personal data before any model call or output, flags prompt-injection attempts
+as untrusted data, constructs a deterministic dependency graph and timeline, evaluates playbook
+hypotheses, verifies claims against verbatim ledger quotes, and produces a human-readable approval
+package. When a real incident has a verified root cause, deterministic code adds a recommendation
+with `status = "PROPOSED_NOT_APPLIED"`; every package still ends at
+`approval_gate.decision = "PENDING"`, and false alarms or unverified cases receive
+`recommendation = null`.
 
 ## System Requirements
 
@@ -46,6 +49,9 @@ package with `approval_gate.decision = "PENDING"` and `recommendation = None`.
 make setup
 make test
 ```
+
+`make setup` defaults to `python3.11`; if that binary is not on `PATH`, run
+`make setup PYTHON=python3.12` (or another installed Python 3.11+).
 
 ## Environment and Model Configuration
 
@@ -87,7 +93,7 @@ make submission
 ## Expected Output Format
 
 Each run writes `outputs/runs/<name>/`:
-- `package.json` — validated Level 1 `Package` (see `docs/OUTPUT_SCHEMA.md` and `docs/package.schema.json`)
+- `package.json` — validated Level 1 + Level 2 `Package` (see `docs/OUTPUT_SCHEMA.md` and `docs/package.schema.json`)
 - `package.html` — plain, self-contained, autoescaped HTML view (summary first, expandable `<details>`, no JavaScript)
 - `trace.json` — investigation trace, broker audit log, verification report, and closing diagnosis/confidence/missing-evidence entries
 - `usage.json` — model, tokens, tool calls by source/phase, wall clock, hardware, memory, prompt hashes
@@ -99,6 +105,7 @@ Each run writes `outputs/runs/<name>/`:
 make samples
 make demo-all
 .venv/bin/python -m tests.tools.score_report --dev-only --config config/llm.yaml
+.venv/bin/python -m tests.tools.score_runs      # score the stored outputs/runs packages
 ```
 
 ## How to Add a Failure Class
@@ -133,6 +140,6 @@ The CLI records `approval.json` beside the package. The live pipeline always wri
 `approval_gate.decision = "PENDING"`; the project never executes a proposed change.
 
 - The deterministic claim verifier (`agent/verifier.py`) checks **evidence grounding** (ID existence, verbatim quote match, quote specificity, distinctive token overlap, injection flags, span ordering, and graph path direction), **not logical entailment**.
-- Development (`dev`) scenario results are partly tuned during engineering; the `held-out` split is small (2 scenarios) and is reported separately without tuning.
+- Development (`dev`) scenario results are partly tuned during engineering; the `held-out` split is small (3 scenarios) and is reported separately without tuning.
 - Small local models (4B class) can conservatively return `inconclusive` on multi-hop investigations; code-built claims and wording guards ensure outputs never invent evidence or quotes.
-- Real incidents receive deterministic, evidence-grounded remediation proposals (`PROPOSED_NOT_APPLIED`) with risks, validation and rollback. False alarms and weak evidence receive `recommendation: null`. No package leaves the human approval gate (`PENDING`).
+- Real incidents with a verified root cause receive deterministic, evidence-grounded remediation proposals (`PROPOSED_NOT_APPLIED`) with risks, validation and rollback. False alarms and weak or unverified evidence receive `recommendation: null`. No package leaves the human approval gate (`PENDING`); review decisions are written separately to `approval.json` and never applied.

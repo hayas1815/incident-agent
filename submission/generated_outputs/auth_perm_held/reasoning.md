@@ -22,8 +22,8 @@
 
 ## Diagnosis
 - **Symptom**: spark_ingest_driver job failed with authentication error indicating the service account key was disabled
-- **Root cause**: spark_ingest_driver (sa_keys.jsonl [bytes 0..323] [record 1]) root cause: DisableServiceAccountKey disabled/revoked key99; invalid_grant key disabled
-- **Summary**: The spark_ingest_driver job failed due to an invalid_grant error caused by a disabled service account key, which occurred after a policy change removing required access.
+- **Root cause**: spark_ingest_driver (sa_keys.jsonl [bytes 0..323] [record 1]) root cause: DisableServiceAccountKey KEY_DISABLED disabled/revoked key99; invalid_grant key disabled
+- **Summary**: The spark_ingest_driver job failed due to an invalid_grant error caused by a service account key being disabled via a policy change.
 - **Confidence rationale**: Base 0.15; +0.15 6 verified claim(s) grounded in evidence; +0.15 change or audit event found in plausible window before first failure; +0.15 cause evidence precedes symptom evidence with non-overlapping spans; +0.15 independent evidence kinds corroborate claims (json_record, log_chunk, log_search_excerpt); -0.15 1 ordering or timezone risk(s) in root-cause chain; -0.10 1 missing evidence item(s); Final 0.50 (medium)
 
 ## Verified Claims
@@ -41,10 +41,10 @@
 - Ordering risk: Mixed timezone basis (uncertainty reduced by manifest hint Asia/Kolkata): a single declared zone was applied to un-zoned evidence ['E-004']; explicit-zone evidence: ['E-003'].
 
 ## Stage Timing (seconds)
-- intake: 0.004s
+- intake: 0.005s
 - graph_timeline: 0.000s
-- triage: 8.967s
-- investigate: 6.431s
-- diagnose: 4.456s
-- total: 19.869s
+- triage: 19.105s
+- investigate: 15.978s
+- diagnose: 4.876s
+- total: 39.973s
 - Investigation status: COMPLETE (no new evidence found during widening)
