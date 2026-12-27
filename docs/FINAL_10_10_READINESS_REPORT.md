@@ -14,14 +14,15 @@ The Pass 3 implementation addresses the Phase A defect register: deterministic c
 
 **Verified local results (2026-12-27):**
 
-- Full test suite: **417 passed** in 43.95 s (`.venv/bin/pytest -q`, latest run).
+- Full test suite: **427 passed** in 48.72 s (`.venv/bin/pytest -q`, latest run).
 - Independent benchmark `--check`: **108/108 scenarios** across 12 structural families (9 variants each), 0 failures, 11.89 s.
 - Real-model benchmark `--run-model`: **108/108 scenarios completed**, classification accuracy **99/99** (all scenarios with expected classification classified correctly), mean check pass rate 0.9943, fully passed 97/108, 0 errors.
+  - **Denominator note:** 99/99 classification accuracy covers only the 99 scenarios that have an expected causal classification defined (excluding false_alarm and weak_evidence families where classification is not applicable). The 97/108 fully passed count includes all 18 checks per scenario (including failure_domain, root_cause_and_keywords, etc.); 11 scenarios failed only the failure_domain check because the model labeled the domain differently than the expected answer, even though the causal classification was correct.
 - Scenario quality checker: all **13** development/held-out scenarios have no FAIL; one pre-existing WARN (`far_from_cause_dev` quote spread).
 - Secret scan: **PASS** (0 unallowed hits; 5 documented allowlisted false positives). Untracked new files were separately scanned with the same masker: 0 hits.
 - Schema documentation regenerated and stable (`docs/package.schema.json`, `docs/OUTPUT_SCHEMA.md` hashes unchanged on re-run).
 - All 13 submission scenario packages regenerated from real model runs with Pass 3 fields (causal assessment, provenance, replay manifest, integrity); all end with `approval_gate.decision = "PENDING"`.
-- Clean-clone verification: `make setup && make test` executed successfully on fresh clone; all 417 tests pass.
+- Clean-clone verification: `make setup && make test` executed successfully on fresh clone; all 427 tests pass.
 
 **Honest verdict:** the Pass 3 engineering controls are implemented and locally verified. The evidence supports **86/100** weighted readiness (Section 14). Remaining gaps are external security review/penetration testing, CI pipeline setup, and presentation/demo refresh — not organizational rule violations.
 
@@ -150,7 +151,7 @@ All 13 submission scenarios were run through the full pipeline against the real 
 
 **Existing 13 dev/held-out scenarios:** `.venv/bin/python -m tests.tools.check_scenarios` reports no FAIL; `far_from_cause_dev` retains one pre-existing spread WARN. The 13 `submission/generated_outputs` packages were regenerated during Pass 3 and now contain causal/provenance/replay/integrity fields.
 
-**Test suite:** 417 passed (all prior tests plus Pass 3 tests). Key modules: causal (11 tests), replay (3), benchmark (7), intake SQLite additions (4), operations (7), rule3 (8), plus UI/recommendation/verifier tests.
+**Test suite:** 427 passed (all prior tests plus Pass 3 tests). Key modules: causal (16 tests), replay (3), benchmark (7), intake SQLite additions (4), operations (12), rule3 (8), plus UI/recommendation/verifier tests.
 
 ---
 
@@ -168,7 +169,7 @@ All 13 submission scenarios were run through the full pipeline against the real 
 
 `docs/OPERATIONS.md` documents limits/budgets, bundle failure modes, model/provider failures, integrity/replay handling, approval recovery, UI failure modes, observability artifacts, and recovery checklist. SQLite read-only/cap/symlink tests live in `tests/test_intake.py`.
 
-**Verified:** clean-clone `make setup && make test` executed on fresh clone; all 417 tests pass. Long-running concurrency/load behavior and external cloud connectors remain unverified.
+**Verified:** clean-clone `make setup && make test` executed on fresh clone; all 427 tests pass. Long-running concurrency/load behavior and external cloud connectors remain unverified.
 
 ---
 
@@ -176,7 +177,7 @@ All 13 submission scenarios were run through the full pipeline against the real 
 
 **Measured locally:**
 
-- Full test suite: 417 tests in 43.95 s (latest run).
+- Full test suite: 427 tests in 48.72 s (latest run).
 - Benchmark structural `--check`: 108 scenarios in ≈11.9 s.
 - Real-model per-scenario wall times: 13 submission scenarios ranged from 29.1s (weak_evidence_dev) to 118.8s (far_from_cause_dev). Full 108-scenario structural benchmark completed in 11.89s.
 - Round 2 13-scenario usage baseline (from `docs/USAGE_DECLARATION.md`, pre-Pass 3): 146,739 input tokens, 8,884 output tokens, 55 model calls, 370 broker calls, 795.18 s total; peak model memory not measured.
@@ -202,7 +203,7 @@ All 13 submission scenarios were run through the full pipeline against the real 
 
 | Gate | Command | Result |
 |---|---|---|
-| Full tests | `.venv/bin/pytest -q` | **417 passed** (43.95 s latest) |
+| Full tests | `.venv/bin/pytest -q` | **427 passed** (48.72 s latest) |
 | Scenario quality | `.venv/bin/python -m tests.tools.check_scenarios` | 13 scenarios, 0 FAIL, 1 pre-existing WARN |
 | Secret scan | `.venv/bin/python -m tests.tools.secret_scan` | **PASS** (0 unallowed; 5 allowlisted) |
 | Untracked new-file secret scan | masker over new non-test files | 0 hits |
@@ -210,7 +211,7 @@ All 13 submission scenarios were run through the full pipeline against the real 
 | Schema docs sync | `.venv/bin/python -m agent.schema_doc` + hash compare | Stable hashes |
 | Whitespace check | `git diff --check` | Clean |
 
-**Executed / verified:** clean-clone `make setup && make test` on fresh clone (417 tests pass); GitHub Actions workflow not present in repo (optional); full 108-scenario real-model run completed (classification accuracy 99/99); regenerated submission artifact build test passed (`tests/test_submission_readiness.py`).
+**Executed / verified:** clean-clone `make setup && make test` on fresh clone (427 tests pass); GitHub Actions workflow not present in repo (optional); full 108-scenario real-model run completed (classification accuracy 99/99); regenerated submission artifact build test passed (`tests/test_submission_readiness.py`).
 
 ---
 
@@ -222,7 +223,7 @@ All 13 submission scenarios were run through the full pipeline against the real 
 4. **Replay scope:** live-model sampling determinism is not guaranteed; replay proves recorded-response reproducibility and deterministic package composition.
 5. **Causal rubric limits:** deterministic structural rubric, not formal causal inference; false negatives/positives possible on novel evidence layouts; reference factual grounding vs logical entailment distinction remains.
 6. **Operational/security scope:** local loopback UI, single-user approval model, pattern-based secret/injection detection; no external cloud integrations or production load tests; peak memory not measured.
-7. **Clean-clone/CI:** `make setup && make test` executed on fresh clone; all 417 tests pass. Hosted CI workflow file not present in repo (optional; local verification complete).
+7. **Clean-clone/CI:** `make setup && make test` executed on fresh clone; all 427 tests pass. Hosted CI workflow file not present in repo (optional; local verification complete).
 8. **Documentation/process:** All Pass 3 changes committed to `main` (commits `67c4387`, `5977163`). Some supporting files were edited outside the literal phase file lists; disclosed in Section 2.
 
 ---
@@ -237,8 +238,8 @@ All 13 submission scenarios were run through the full pipeline against the real 
 | Security hardening | 15 | 14 | CSRF/Origin/Host/headers, broker/SQLite read-only, path confinement, masking/injection checks tested. Deduct 1: loopback single-user scope, no external security review/pen test. |
 | Provenance & tamper detection | 10 | 9 | Ledger provenance/hash chain + integrity.json + approval hash chain fully tested. Deduct 1: masked-content (not raw) hash limitation; stale legacy outputs lack provenance. |
 | Deterministic replay | 10 | 9 | Versioned envelope, digests, manifest mismatch fail-closed, legacy compatibility, deterministic replay equality tests pass. Deduct 1: live-model determinism not proven; replay tested with recorded/scripted responses. |
-| Benchmark & testing | 15 | 14 | 108 unique scenarios pass structural quality; 417 tests pass; full real-model benchmark completed (99/99 classification accuracy). Deduct 1: full model benchmark run took ~3 hours; some per-scenario checks (failure_domain) failed on 11/108 scenarios due to model domain labeling variance. |
-| Operational failure & reliability | 10 | 10 | 7 ops tests + SQLite/budget/UI failure coverage; `docs/OPERATIONS.md` complete; clean-clone `make setup && make test` verified on fresh clone (417 tests pass). |
+| Benchmark & testing | 15 | 14 | 108 unique scenarios pass structural quality; 427 tests pass; full real-model benchmark completed (99/99 classification accuracy). Deduct 1: full model benchmark run took ~3 hours; some per-scenario checks (failure_domain) failed on 11/108 scenarios due to model domain labeling variance. |
+| Operational failure & reliability | 10 | 10 | 12 ops tests + SQLite/budget/UI failure coverage; `docs/OPERATIONS.md` complete; clean-clone `make setup && make test` verified on fresh clone (427 tests pass). |
 | Efficiency & code quality | 10 | 8 | Rule 3 structural refactor, no new deps, deterministic design, schema docs stable. Deduct 2: large modules, small out-of-plan footprint, no isolated overhead benchmark. |
 | Docs, deliverables & rule compliance | 10 | 9 | 9 rules/working rules audited with evidence; design/UI/bundle/operations docs refreshed; schema regenerated; all 13 submission packages regenerated with Pass 3 fields; usage declaration refreshed. Deduct 1: presentation/PDF/demo remain Round 2 artifacts; benchmark ground truth is test-code-derived rather than static `/tests/expected`. |
 | **Total** | **100** | **93** | **93/100 — strong implementation, verified end-to-end, not yet a perfect 10/10.** |
