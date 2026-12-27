@@ -7,7 +7,7 @@
     "failure_domain": "sql_or_transformation_error",
     "runner_up_domain": null,
     "severity": "high",
-    "severity_justification": "Business impact: Nightly invoice rollup job failed, preventing downstream financial reporting and billing calculations. SLA impact: The job is scheduled nightly; failure indicates a breach of the operational SLO for data freshness. Downstream spread: Affected tables include `invoice_totals` and...",
+    "severity_justification": "Business impact: Nightly invoice rollup job failed, blocking downstream financial reporting and billing calculations. SLA impact: The job is scheduled nightly; failure indicates a breach of the operational SLO for data freshness. Downstream spread: Affected records (INV-10) will produce null...",
     "first_affected_component": "sql_or_transformation_error",
     "grouped_signal_ids": [],
     "signals": [
@@ -38,14 +38,16 @@
         "statement": "A recent edit modified a join, cast, filter, or expression in sql_or_transformation_error",
         "status": "open",
         "supporting_evidence_ids": [],
-        "refuting_evidence_ids": []
+        "refuting_evidence_ids": [],
+        "cause_kind": "change"
       },
       {
         "id": "H-002",
         "statement": "Edge-case input values triggered an unguarded arithmetic or type error in sql_or_transformation_error",
         "status": "open",
         "supporting_evidence_ids": [],
-        "refuting_evidence_ids": []
+        "refuting_evidence_ids": [],
+        "cause_kind": "generic"
       }
     ],
     "evidence": [
@@ -56,7 +58,20 @@
         "content": "{\n  \"timezone\": \"UTC\"\n}",
         "timestamp": null,
         "metadata": {
-          "reference": "manifest.json [bytes 0..24] [record 1]"
+          "reference": "manifest.json [bytes 0..24] [record 1]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "manifest.json [bytes 0..24] [record 1]",
+            "retrieved_at": "2026-12-27T11:50:27.387717+00:00",
+            "extraction_method": "read",
+            "adapter": "json",
+            "adapter_version": "1",
+            "entry_index": 1,
+            "previous_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+            "content_sha256": "31640c93db08d828a89a0f8ce60af6ee55c46fd81bcd0dfa786367b4f7f56889",
+            "entry_hash": "44250202fc59b95e28685ab1e6df47bf013723a1b95e05cc79da1e8cba8c5f07"
+          }
         }
       },
       {
@@ -72,7 +87,20 @@
             "unit_count"
           ],
           "row_count": 2,
-          "reference": "data/invoice_totals.csv [bytes 0..64] [rows 1-2]"
+          "reference": "data/invoice_totals.csv [bytes 0..64] [rows 1-2]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "data/invoice_totals.csv [bytes 0..64] [rows 1-2]",
+            "retrieved_at": "2026-12-27T11:50:27.388062+00:00",
+            "extraction_method": "read",
+            "adapter": "csv",
+            "adapter_version": "1",
+            "entry_index": 2,
+            "previous_hash": "44250202fc59b95e28685ab1e6df47bf013723a1b95e05cc79da1e8cba8c5f07",
+            "content_sha256": "43f853db423a762dfc3ee170b1ed9182bed337b63302ef09d4aab762fb1421d6",
+            "entry_hash": "85ecbb38966e8e930774cbcf14f74cf4bf36c36b93d77419cfcde6463698de22"
+          }
         }
       },
       {
@@ -82,7 +110,20 @@
         "content": "SELECT invoice_id, net_amount / unit_count AS unit_price\nFROM stg_invoices",
         "timestamp": null,
         "metadata": {
-          "reference": "git/models/invoice_rollup.sql [bytes 0..75] [lines 1-2]"
+          "reference": "git/models/invoice_rollup.sql [bytes 0..75] [lines 1-2]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "git/models/invoice_rollup.sql [bytes 0..75] [lines 1-2]",
+            "retrieved_at": "2026-12-27T11:50:27.388405+00:00",
+            "extraction_method": "read",
+            "adapter": "text",
+            "adapter_version": "1",
+            "entry_index": 3,
+            "previous_hash": "85ecbb38966e8e930774cbcf14f74cf4bf36c36b93d77419cfcde6463698de22",
+            "content_sha256": "bb4e7b64043985e3545df274fcee753009dcc4b25cbf59dc0eb5bf1d97efb74a",
+            "entry_hash": "75e60c816ffddcf0b10ed92c90d3825f5693954f4cc77f42b98500bd11cce273"
+          }
         }
       },
       {
@@ -98,7 +139,20 @@
             "job_name",
             "warehouse"
           ],
-          "reference": "configs/runner.yaml [bytes 0..80]"
+          "reference": "configs/runner.yaml [bytes 0..80]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "configs/runner.yaml [bytes 0..80]",
+            "retrieved_at": "2026-12-27T11:50:27.388718+00:00",
+            "extraction_method": "read",
+            "adapter": "config",
+            "adapter_version": "1",
+            "entry_index": 4,
+            "previous_hash": "75e60c816ffddcf0b10ed92c90d3825f5693954f4cc77f42b98500bd11cce273",
+            "content_sha256": "246bf27ef2245c898290d761d7cb98f89ef51369f161a59230c9cc6c2860af0d",
+            "entry_hash": "4cfa198f15c3c916a46534f0d8d7eed790ddbffa9c074019ac5fce04df98f83d"
+          }
         }
       },
       {
@@ -108,7 +162,20 @@
         "content": "# Past Incident: Slot Exhaustion\n\nA prior run failed after BigQuery slot quota exhaustion.",
         "timestamp": null,
         "metadata": {
-          "reference": "past_incidents/slot_exhaustion.md [bytes 0..91] [lines 1-3]"
+          "reference": "past_incidents/slot_exhaustion.md [bytes 0..91] [lines 1-3]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "past_incidents/slot_exhaustion.md [bytes 0..91] [lines 1-3]",
+            "retrieved_at": "2026-12-27T11:50:27.389287+00:00",
+            "extraction_method": "read",
+            "adapter": "text",
+            "adapter_version": "1",
+            "entry_index": 5,
+            "previous_hash": "4cfa198f15c3c916a46534f0d8d7eed790ddbffa9c074019ac5fce04df98f83d",
+            "content_sha256": "2e30c40bd49de2c361c1fc7987bc57846f35bec3a45700d834e12ad94d071355",
+            "entry_hash": "9a1b7c85a5a4531397f822050b4f9ab547302e442910a7d1c3ce3242c353b868"
+          }
         }
       },
       {
@@ -119,7 +186,20 @@
         "timestamp": "2026-12-21T06:48:00Z",
         "metadata": {
           "severity": "critical",
-          "reference": "signal.json [bytes 0..198] [record 1]"
+          "reference": "signal.json [bytes 0..198] [record 1]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "signal.json [bytes 0..198] [record 1]",
+            "retrieved_at": "2026-12-27T11:50:27.389607+00:00",
+            "extraction_method": "read",
+            "adapter": "json",
+            "adapter_version": "1",
+            "entry_index": 6,
+            "previous_hash": "9a1b7c85a5a4531397f822050b4f9ab547302e442910a7d1c3ce3242c353b868",
+            "content_sha256": "f6462277a0527c4655d605e1d962575a928ddd1c5d4f5add7426995153f7067b",
+            "entry_hash": "62ebeca1921c1d9c2e28dc19be2c6d34ec3723d16403c0907b2b74f222502e50"
+          }
         }
       },
       {
@@ -129,7 +209,20 @@
         "content": "{\n  \"runs\": [\n    {\n      \"finished_at\": \"2026-12-20T06:36:10Z\",\n      \"id\": \"inv_9191_prev\",\n      \"job_name\": \"invoice_rollup_sql\",\n      \"outcome\": \"SUCCEEDED\",\n      \"started_at\": \"2026-12-20T06:30:00Z\"\n    },\n    {\n      \"finished_at\": \"2026-12-21T06:42:22Z\",\n      \"id\": \"inv_9191_fail\",\n      \"job_name\": \"invoice_rollup_sql\",\n      \"outcome\": \"FAILED\",\n      \"started_at\": \"2026-12-21T06:30:00Z\"\n    }\n  ]\n}",
         "timestamp": null,
         "metadata": {
-          "reference": "metadata/run_history.json [bytes 0..416] [record 1]"
+          "reference": "metadata/run_history.json [bytes 0..416] [record 1]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "metadata/run_history.json [bytes 0..416] [record 1]",
+            "retrieved_at": "2026-12-27T11:50:27.390050+00:00",
+            "extraction_method": "read",
+            "adapter": "json",
+            "adapter_version": "1",
+            "entry_index": 7,
+            "previous_hash": "62ebeca1921c1d9c2e28dc19be2c6d34ec3723d16403c0907b2b74f222502e50",
+            "content_sha256": "0dfbe67230b19bcef1871e7009bab83e0f8246f18455a3137fd370f813b622a5",
+            "entry_hash": "5cb099634d50f3af9145ebbf9ca26a88b6ff08c6b7aa668409626006e9c81771"
+          }
         }
       },
       {
@@ -145,7 +238,20 @@
             "INFO"
           ],
           "truncated_file": true,
-          "reference": "logs/warehouse_job.log [bytes 0..65536] [lines 1-50]"
+          "reference": "logs/warehouse_job.log [bytes 0..65536] [lines 1-50]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "logs/warehouse_job.log [bytes 0..65536] [lines 1-50]",
+            "retrieved_at": "2026-12-27T11:50:27.390907+00:00",
+            "extraction_method": "read",
+            "adapter": "log",
+            "adapter_version": "1",
+            "entry_index": 8,
+            "previous_hash": "5cb099634d50f3af9145ebbf9ca26a88b6ff08c6b7aa668409626006e9c81771",
+            "content_sha256": "55fcda8b4d48cacb995f0ead306914e0f507e3fbaa79676a633ccdb3a4617abf",
+            "entry_hash": "ff2a2f302f0c12762867729bb8cbaa78d0a344334d599e847bc9e25d55b88cb7"
+          }
         }
       },
       {
@@ -159,7 +265,20 @@
             "INFO"
           ],
           "truncated_file": true,
-          "reference": "logs/warehouse_job.log [bytes 0..65536] [lines 51-100]"
+          "reference": "logs/warehouse_job.log [bytes 0..65536] [lines 51-100]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "logs/warehouse_job.log [bytes 0..65536] [lines 51-100]",
+            "retrieved_at": "2026-12-27T11:50:27.390907+00:00",
+            "extraction_method": "read",
+            "adapter": "log",
+            "adapter_version": "1",
+            "entry_index": 9,
+            "previous_hash": "ff2a2f302f0c12762867729bb8cbaa78d0a344334d599e847bc9e25d55b88cb7",
+            "content_sha256": "0cb528a83a9bcdee98f70a44d66a4f0dfc7e2506774ed21437d6d137774ab744",
+            "entry_hash": "6fd93c13684f8d1f5efb1e2b1a6bad4b56dd5a1a4e13828311d5bae818c14b0b"
+          }
         }
       },
       {
@@ -173,7 +292,20 @@
             "INFO"
           ],
           "truncated_file": true,
-          "reference": "logs/warehouse_job.log [bytes 0..65536] [lines 101-150]"
+          "reference": "logs/warehouse_job.log [bytes 0..65536] [lines 101-150]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "logs/warehouse_job.log [bytes 0..65536] [lines 101-150]",
+            "retrieved_at": "2026-12-27T11:50:27.390907+00:00",
+            "extraction_method": "read",
+            "adapter": "log",
+            "adapter_version": "1",
+            "entry_index": 10,
+            "previous_hash": "6fd93c13684f8d1f5efb1e2b1a6bad4b56dd5a1a4e13828311d5bae818c14b0b",
+            "content_sha256": "9dab9e6112813276c8ce9a1a96ee4249452eb21e62ea3213888cc3d57df58e5a",
+            "entry_hash": "1fdd5f754ab62401fa8fdbc7717b538a83e362f5fc1b822d8008a59b31eb37a2"
+          }
         }
       },
       {
@@ -187,7 +319,20 @@
             "INFO"
           ],
           "truncated_file": true,
-          "reference": "logs/warehouse_job.log [bytes 0..65536] [lines 151-200]"
+          "reference": "logs/warehouse_job.log [bytes 0..65536] [lines 151-200]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "logs/warehouse_job.log [bytes 0..65536] [lines 151-200]",
+            "retrieved_at": "2026-12-27T11:50:27.390907+00:00",
+            "extraction_method": "read",
+            "adapter": "log",
+            "adapter_version": "1",
+            "entry_index": 11,
+            "previous_hash": "1fdd5f754ab62401fa8fdbc7717b538a83e362f5fc1b822d8008a59b31eb37a2",
+            "content_sha256": "bdb8e40d5dbc0a59f41127606aaa00d7a77c5429e3b419a50a4c08c8a8516232",
+            "entry_hash": "81ea2a2f34143cbf70bad5dcf44fc09c96b1fb66abda49ae8898eb184179b8fd"
+          }
         }
       },
       {
@@ -201,7 +346,20 @@
             "INFO"
           ],
           "truncated_file": true,
-          "reference": "logs/warehouse_job.log [bytes 0..65536] [lines 201-250]"
+          "reference": "logs/warehouse_job.log [bytes 0..65536] [lines 201-250]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "logs/warehouse_job.log [bytes 0..65536] [lines 201-250]",
+            "retrieved_at": "2026-12-27T11:50:27.390907+00:00",
+            "extraction_method": "read",
+            "adapter": "log",
+            "adapter_version": "1",
+            "entry_index": 12,
+            "previous_hash": "81ea2a2f34143cbf70bad5dcf44fc09c96b1fb66abda49ae8898eb184179b8fd",
+            "content_sha256": "c28b2a289ca7e52992c716af9609b4a1b7e44f1d892617bd612ed3fee2fbe461",
+            "entry_hash": "69d9418192fc124b65312dbce77e7ef580fbee68493a793e392c06fab2adc467"
+          }
         }
       },
       {
@@ -215,7 +373,20 @@
             "INFO"
           ],
           "truncated_file": true,
-          "reference": "logs/warehouse_job.log [bytes 0..65536] [lines 251-300]"
+          "reference": "logs/warehouse_job.log [bytes 0..65536] [lines 251-300]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "logs/warehouse_job.log [bytes 0..65536] [lines 251-300]",
+            "retrieved_at": "2026-12-27T11:50:27.390907+00:00",
+            "extraction_method": "read",
+            "adapter": "log",
+            "adapter_version": "1",
+            "entry_index": 13,
+            "previous_hash": "69d9418192fc124b65312dbce77e7ef580fbee68493a793e392c06fab2adc467",
+            "content_sha256": "7826125adbcdca23a05b4ce698b2b6556a125172a711af1e28607a391eb585a7",
+            "entry_hash": "4dc240f204b4c15d7d570886e0a9d1174f32e99be82d1cde71331df497383e8f"
+          }
         }
       },
       {
@@ -229,7 +400,20 @@
             "INFO"
           ],
           "truncated_file": true,
-          "reference": "logs/warehouse_job.log [bytes 0..65536] [lines 301-350]"
+          "reference": "logs/warehouse_job.log [bytes 0..65536] [lines 301-350]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "logs/warehouse_job.log [bytes 0..65536] [lines 301-350]",
+            "retrieved_at": "2026-12-27T11:50:27.390907+00:00",
+            "extraction_method": "read",
+            "adapter": "log",
+            "adapter_version": "1",
+            "entry_index": 14,
+            "previous_hash": "4dc240f204b4c15d7d570886e0a9d1174f32e99be82d1cde71331df497383e8f",
+            "content_sha256": "764227428c69f30a7633b877e1869f6416864249b0cd31d2e9ad791c41aeb365",
+            "entry_hash": "82f7338a65842f2b33611a2728546907ecdfd7d5d30b6e3ba71938ae7832fa30"
+          }
         }
       },
       {
@@ -243,7 +427,20 @@
             "INFO"
           ],
           "truncated_file": true,
-          "reference": "logs/warehouse_job.log [bytes 0..65536] [lines 351-400]"
+          "reference": "logs/warehouse_job.log [bytes 0..65536] [lines 351-400]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "logs/warehouse_job.log [bytes 0..65536] [lines 351-400]",
+            "retrieved_at": "2026-12-27T11:50:27.390907+00:00",
+            "extraction_method": "read",
+            "adapter": "log",
+            "adapter_version": "1",
+            "entry_index": 15,
+            "previous_hash": "82f7338a65842f2b33611a2728546907ecdfd7d5d30b6e3ba71938ae7832fa30",
+            "content_sha256": "3c0423e727eeabaaf72d6d5b490cd5c863f6e8ce0a20a0cd5a3152f8a3315ecd",
+            "entry_hash": "de46b6cab92d005e9243d645a8d04f3f80a44b7212036367dce5a5fa0bd57006"
+          }
         }
       },
       {
@@ -257,7 +454,20 @@
             "INFO"
           ],
           "truncated_file": true,
-          "reference": "logs/warehouse_job.log [bytes 0..65536] [lines 401-450]"
+          "reference": "logs/warehouse_job.log [bytes 0..65536] [lines 401-450]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "logs/warehouse_job.log [bytes 0..65536] [lines 401-450]",
+            "retrieved_at": "2026-12-27T11:50:27.390907+00:00",
+            "extraction_method": "read",
+            "adapter": "log",
+            "adapter_version": "1",
+            "entry_index": 16,
+            "previous_hash": "de46b6cab92d005e9243d645a8d04f3f80a44b7212036367dce5a5fa0bd57006",
+            "content_sha256": "538c2592b86693d668ec46f4183ea814d0d13ce237699a49baad4910a9438886",
+            "entry_hash": "af786936cbeb9af00c8132197c6627273b15b788cc108bcc552675e05be53b63"
+          }
         }
       },
       {
@@ -271,7 +481,20 @@
             "INFO"
           ],
           "truncated_file": true,
-          "reference": "logs/warehouse_job.log [bytes 0..65536] [lines 451-500]"
+          "reference": "logs/warehouse_job.log [bytes 0..65536] [lines 451-500]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "logs/warehouse_job.log [bytes 0..65536] [lines 451-500]",
+            "retrieved_at": "2026-12-27T11:50:27.390907+00:00",
+            "extraction_method": "read",
+            "adapter": "log",
+            "adapter_version": "1",
+            "entry_index": 17,
+            "previous_hash": "af786936cbeb9af00c8132197c6627273b15b788cc108bcc552675e05be53b63",
+            "content_sha256": "e2ed12f55df2efb1296eb0c354cece621794669d16f35c4279cbbd9238e95b46",
+            "entry_hash": "d2883a5d295d649f9493d89e164db769f86b967248dd9613c5abd46c0232b16f"
+          }
         }
       },
       {
@@ -285,7 +508,20 @@
             "INFO"
           ],
           "truncated_file": true,
-          "reference": "logs/warehouse_job.log [bytes 0..65536] [lines 501-550]"
+          "reference": "logs/warehouse_job.log [bytes 0..65536] [lines 501-550]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "logs/warehouse_job.log [bytes 0..65536] [lines 501-550]",
+            "retrieved_at": "2026-12-27T11:50:27.390907+00:00",
+            "extraction_method": "read",
+            "adapter": "log",
+            "adapter_version": "1",
+            "entry_index": 18,
+            "previous_hash": "d2883a5d295d649f9493d89e164db769f86b967248dd9613c5abd46c0232b16f",
+            "content_sha256": "cab7bc60aaccf78c501e9c7f0e98e832dbd706cb877bf5d91c169bcdd2fb17b2",
+            "entry_hash": "ded7aa3c05bdeef47bc5d6836ec30348d4448416f9b967ccf993cfe708cfcdb8"
+          }
         }
       },
       {
@@ -299,7 +535,20 @@
             "INFO"
           ],
           "truncated_file": true,
-          "reference": "logs/warehouse_job.log [bytes 0..65536] [lines 551-600]"
+          "reference": "logs/warehouse_job.log [bytes 0..65536] [lines 551-600]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "logs/warehouse_job.log [bytes 0..65536] [lines 551-600]",
+            "retrieved_at": "2026-12-27T11:50:27.390907+00:00",
+            "extraction_method": "read",
+            "adapter": "log",
+            "adapter_version": "1",
+            "entry_index": 19,
+            "previous_hash": "ded7aa3c05bdeef47bc5d6836ec30348d4448416f9b967ccf993cfe708cfcdb8",
+            "content_sha256": "1fbf624ab7ecc1ec186b48379208a037eea1d69326604251ee1229168fa61462",
+            "entry_hash": "3fc684440930eeb9ce44dbcf51264a3d211e9a03c6d160dfc3c4e4bf18a2d723"
+          }
         }
       },
       {
@@ -313,7 +562,20 @@
             "INFO"
           ],
           "truncated_file": true,
-          "reference": "logs/warehouse_job.log [bytes 0..65536] [lines 601-650]"
+          "reference": "logs/warehouse_job.log [bytes 0..65536] [lines 601-650]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "logs/warehouse_job.log [bytes 0..65536] [lines 601-650]",
+            "retrieved_at": "2026-12-27T11:50:27.390907+00:00",
+            "extraction_method": "read",
+            "adapter": "log",
+            "adapter_version": "1",
+            "entry_index": 20,
+            "previous_hash": "3fc684440930eeb9ce44dbcf51264a3d211e9a03c6d160dfc3c4e4bf18a2d723",
+            "content_sha256": "3d5742dad81016c870c43897b5da88112265372bf7da7e99885704e31e36e670",
+            "entry_hash": "e67fc09d95d0c01af49d7fbfaad1b1b8117451f610c573101e44e5646a13ef4b"
+          }
         }
       },
       {
@@ -327,7 +589,20 @@
             "INFO"
           ],
           "truncated_file": true,
-          "reference": "logs/warehouse_job.log [bytes 0..65536] [lines 651-700]"
+          "reference": "logs/warehouse_job.log [bytes 0..65536] [lines 651-700]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "logs/warehouse_job.log [bytes 0..65536] [lines 651-700]",
+            "retrieved_at": "2026-12-27T11:50:27.390907+00:00",
+            "extraction_method": "read",
+            "adapter": "log",
+            "adapter_version": "1",
+            "entry_index": 21,
+            "previous_hash": "e67fc09d95d0c01af49d7fbfaad1b1b8117451f610c573101e44e5646a13ef4b",
+            "content_sha256": "2bf37132581b09108c5e611f0c3194a39562bd5496c8db71f8ca46078adebfa7",
+            "entry_hash": "127fe581dec22a059cdfc611d1613d07309afa7f5c183edb02815858d20f456a"
+          }
         }
       },
       {
@@ -341,7 +616,20 @@
             "INFO"
           ],
           "truncated_file": true,
-          "reference": "logs/warehouse_job.log [bytes 0..65536] [lines 701-750]"
+          "reference": "logs/warehouse_job.log [bytes 0..65536] [lines 701-750]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "logs/warehouse_job.log [bytes 0..65536] [lines 701-750]",
+            "retrieved_at": "2026-12-27T11:50:27.390907+00:00",
+            "extraction_method": "read",
+            "adapter": "log",
+            "adapter_version": "1",
+            "entry_index": 22,
+            "previous_hash": "127fe581dec22a059cdfc611d1613d07309afa7f5c183edb02815858d20f456a",
+            "content_sha256": "b8f7a540aa46120a37daffb2ec4f3e071ee133ffd7ee2eadbede70e4254e51cb",
+            "entry_hash": "2b7138ed3f7016bd8fab1570b21d3b75dff88dd01dbd3e9cb9f4e5f321d4ba87"
+          }
         }
       },
       {
@@ -355,7 +643,20 @@
             "INFO"
           ],
           "truncated_file": true,
-          "reference": "logs/warehouse_job.log [bytes 0..65536] [lines 751-800]"
+          "reference": "logs/warehouse_job.log [bytes 0..65536] [lines 751-800]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "logs/warehouse_job.log [bytes 0..65536] [lines 751-800]",
+            "retrieved_at": "2026-12-27T11:50:27.390907+00:00",
+            "extraction_method": "read",
+            "adapter": "log",
+            "adapter_version": "1",
+            "entry_index": 23,
+            "previous_hash": "2b7138ed3f7016bd8fab1570b21d3b75dff88dd01dbd3e9cb9f4e5f321d4ba87",
+            "content_sha256": "133821399af65896425d423241a8fa600dbc13e14112fb4db18c771a6d154dfb",
+            "entry_hash": "e1e70cc82d657000cf4ed17eab1e0e07f606debe1cc1a7d4508094506da183d1"
+          }
         }
       },
       {
@@ -369,7 +670,20 @@
             "INFO"
           ],
           "truncated_file": true,
-          "reference": "logs/warehouse_job.log [bytes 0..65536] [lines 801-850]"
+          "reference": "logs/warehouse_job.log [bytes 0..65536] [lines 801-850]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "logs/warehouse_job.log [bytes 0..65536] [lines 801-850]",
+            "retrieved_at": "2026-12-27T11:50:27.390907+00:00",
+            "extraction_method": "read",
+            "adapter": "log",
+            "adapter_version": "1",
+            "entry_index": 24,
+            "previous_hash": "e1e70cc82d657000cf4ed17eab1e0e07f606debe1cc1a7d4508094506da183d1",
+            "content_sha256": "e40accc2e4b7fc1e5831afadab16d84ab761b08e6139c9b9391a2075682d0b77",
+            "entry_hash": "deee4e0b3902485ebb37fce4467f95ed2cc8f004c3ead3371066cc98610f69f9"
+          }
         }
       },
       {
@@ -383,7 +697,20 @@
             "INFO"
           ],
           "truncated_file": true,
-          "reference": "logs/warehouse_job.log [bytes 0..65536] [lines 851-900]"
+          "reference": "logs/warehouse_job.log [bytes 0..65536] [lines 851-900]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "logs/warehouse_job.log [bytes 0..65536] [lines 851-900]",
+            "retrieved_at": "2026-12-27T11:50:27.390907+00:00",
+            "extraction_method": "read",
+            "adapter": "log",
+            "adapter_version": "1",
+            "entry_index": 25,
+            "previous_hash": "deee4e0b3902485ebb37fce4467f95ed2cc8f004c3ead3371066cc98610f69f9",
+            "content_sha256": "954a879cbf7ef605491463d7b7754637c29b4bcf13b0ff69d657c6189af794fe",
+            "entry_hash": "e5af5cf400c3ebc6b162743adf422fe27842f02fab2e7d97910fbe729d1b5882"
+          }
         }
       },
       {
@@ -397,7 +724,20 @@
             "INFO"
           ],
           "truncated_file": true,
-          "reference": "logs/warehouse_job.log [bytes 0..65536] [lines 901-950]"
+          "reference": "logs/warehouse_job.log [bytes 0..65536] [lines 901-950]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "logs/warehouse_job.log [bytes 0..65536] [lines 901-950]",
+            "retrieved_at": "2026-12-27T11:50:27.390907+00:00",
+            "extraction_method": "read",
+            "adapter": "log",
+            "adapter_version": "1",
+            "entry_index": 26,
+            "previous_hash": "e5af5cf400c3ebc6b162743adf422fe27842f02fab2e7d97910fbe729d1b5882",
+            "content_sha256": "88268e7df432ac44a0f0b5aa0929a22885c227329c8fe9df3c2b5d6c475371a1",
+            "entry_hash": "ccdc2be19ed19f02712b638c2633a38f64f1f536c143d210fc8a2001842d7bd8"
+          }
         }
       },
       {
@@ -411,7 +751,20 @@
             "INFO"
           ],
           "truncated_file": true,
-          "reference": "logs/warehouse_job.log [bytes 0..65536] [lines 951-1000]"
+          "reference": "logs/warehouse_job.log [bytes 0..65536] [lines 951-1000]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "logs/warehouse_job.log [bytes 0..65536] [lines 951-1000]",
+            "retrieved_at": "2026-12-27T11:50:27.390907+00:00",
+            "extraction_method": "read",
+            "adapter": "log",
+            "adapter_version": "1",
+            "entry_index": 27,
+            "previous_hash": "ccdc2be19ed19f02712b638c2633a38f64f1f536c143d210fc8a2001842d7bd8",
+            "content_sha256": "ecf7c0fb47657f9739e55ec9611cfa34c7381f0971b1b8d39a90545176dd7dc6",
+            "entry_hash": "e1fb1bcf45d89319ac9e4718c501706b2345f2a61daafe60f746bfbd1e803a99"
+          }
         }
       },
       {
@@ -425,7 +778,20 @@
             "INFO"
           ],
           "truncated_file": true,
-          "reference": "logs/warehouse_job.log [bytes 0..65536] [lines 1001-1050]"
+          "reference": "logs/warehouse_job.log [bytes 0..65536] [lines 1001-1050]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "logs/warehouse_job.log [bytes 0..65536] [lines 1001-1050]",
+            "retrieved_at": "2026-12-27T11:50:27.390907+00:00",
+            "extraction_method": "read",
+            "adapter": "log",
+            "adapter_version": "1",
+            "entry_index": 28,
+            "previous_hash": "e1fb1bcf45d89319ac9e4718c501706b2345f2a61daafe60f746bfbd1e803a99",
+            "content_sha256": "a53328d034b523cab9ba8c8b64c523d325a89d1317a80fd8482892b99bce7785",
+            "entry_hash": "8aec5e253f204f43ff66c3d9c2ab8c4c2b1531430b535a56db41ae9e81fadd73"
+          }
         }
       },
       {
@@ -439,7 +805,20 @@
             "INFO"
           ],
           "truncated_file": true,
-          "reference": "logs/warehouse_job.log [bytes 0..65536] [lines 1051-1065]"
+          "reference": "logs/warehouse_job.log [bytes 0..65536] [lines 1051-1065]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "logs/warehouse_job.log [bytes 0..65536] [lines 1051-1065]",
+            "retrieved_at": "2026-12-27T11:50:27.390907+00:00",
+            "extraction_method": "read",
+            "adapter": "log",
+            "adapter_version": "1",
+            "entry_index": 29,
+            "previous_hash": "8aec5e253f204f43ff66c3d9c2ab8c4c2b1531430b535a56db41ae9e81fadd73",
+            "content_sha256": "56b1f078a4b714086c3c17f807f455ad361ca346f7ad3f686c6bc9f4fb3ca3a6",
+            "entry_hash": "43afb8cc8624b1331362552e264869c6a000df31a3f3a3aeb3c675652a2375e4"
+          }
         }
       },
       {
@@ -451,7 +830,20 @@
         "metadata": {
           "sha": "6d8a54d5ac19f11cd65793d3aed431d7f1a93714",
           "author": "Platform Bot <platform-bot@example.iam.gserviceaccount.com>",
-          "reference": "git log --no-ext-diff --no-textconv -n30 -p HEAD @ 6d8a54d5ac19f11cd65793d3aed431d7f1a93714 [commit 6d8a54d5ac19]"
+          "reference": "git log --no-ext-diff --no-textconv -n30 -p HEAD @ 6d8a54d5ac19f11cd65793d3aed431d7f1a93714 [commit 6d8a54d5ac19]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "git",
+            "retrieval_reference": "git log --no-ext-diff --no-textconv -n30 -p HEAD @ 6d8a54d5ac19f11cd65793d3aed431d7f1a93714 [commit 6d8a54d5ac19]",
+            "retrieved_at": "2026-12-27T11:50:27.464900+00:00",
+            "extraction_method": "git_read",
+            "adapter": "git",
+            "adapter_version": "1",
+            "entry_index": 30,
+            "previous_hash": "43afb8cc8624b1331362552e264869c6a000df31a3f3a3aeb3c675652a2375e4",
+            "content_sha256": "cc3b966a073a4549299028724eac949d11500195f2aa78f4e3ef9c0090c3198e",
+            "entry_hash": "5151dff5b87a5982aeffdd57eea9ab8de978f750f8fd9acd60c188fa59451a80"
+          }
         }
       },
       {
@@ -463,7 +855,20 @@
         "metadata": {
           "sha": "dd16a0197b31d0c0d68407312b5310b4486e6262",
           "author": "Platform Bot <platform-bot@example.iam.gserviceaccount.com>",
-          "reference": "git log --no-ext-diff --no-textconv -n30 -p HEAD @ 6d8a54d5ac19f11cd65793d3aed431d7f1a93714 [commit dd16a0197b31]"
+          "reference": "git log --no-ext-diff --no-textconv -n30 -p HEAD @ 6d8a54d5ac19f11cd65793d3aed431d7f1a93714 [commit dd16a0197b31]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "git",
+            "retrieval_reference": "git log --no-ext-diff --no-textconv -n30 -p HEAD @ 6d8a54d5ac19f11cd65793d3aed431d7f1a93714 [commit dd16a0197b31]",
+            "retrieved_at": "2026-12-27T11:50:27.464900+00:00",
+            "extraction_method": "git_read",
+            "adapter": "git",
+            "adapter_version": "1",
+            "entry_index": 31,
+            "previous_hash": "5151dff5b87a5982aeffdd57eea9ab8de978f750f8fd9acd60c188fa59451a80",
+            "content_sha256": "13c159e372253e2846776fcd5b5f089a0979d6068c2a07b7a32734e2901a0b88",
+            "entry_hash": "4b9ef8c3312c38670d809a2c217cb355c1deb982359df2089f7e139b94b800bc"
+          }
         }
       },
       {
@@ -473,7 +878,20 @@
         "content": "2    \"runs\": [\n3      {\n4>       \"finished_at\": \"2026-12-20T06:36:10Z\",\n5        \"id\": \"inv_9191_prev\",\n6        \"job_name\": \"invoice_rollup_sql\",",
         "timestamp": null,
         "metadata": {
-          "reference": "metadata/run_history.json [lines 2-6]"
+          "reference": "metadata/run_history.json [lines 2-6]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "metadata/run_history.json [lines 2-6]",
+            "retrieved_at": "2026-12-27T11:50:37.151295+00:00",
+            "extraction_method": "search",
+            "adapter": "log",
+            "adapter_version": "1",
+            "entry_index": 32,
+            "previous_hash": "4b9ef8c3312c38670d809a2c217cb355c1deb982359df2089f7e139b94b800bc",
+            "content_sha256": "8e90b0203488523d6a1c33d6c01f4099b681364281cbd660e37399390f5eaf14",
+            "entry_hash": "02427fcd92ac972f78f2f71d18d8bff2dbaa44599faac33c36a84724038ea2f3"
+          }
         }
       },
       {
@@ -483,7 +901,20 @@
         "content": "9      },\n10      {\n11>       \"finished_at\": \"2026-12-21T06:42:22Z\",\n12        \"id\": \"inv_9191_fail\",\n13        \"job_name\": \"invoice_rollup_sql\",",
         "timestamp": null,
         "metadata": {
-          "reference": "metadata/run_history.json [lines 9-13]"
+          "reference": "metadata/run_history.json [lines 9-13]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "metadata/run_history.json [lines 9-13]",
+            "retrieved_at": "2026-12-27T11:50:37.151295+00:00",
+            "extraction_method": "search",
+            "adapter": "log",
+            "adapter_version": "1",
+            "entry_index": 33,
+            "previous_hash": "02427fcd92ac972f78f2f71d18d8bff2dbaa44599faac33c36a84724038ea2f3",
+            "content_sha256": "7757bf784d2b48454c29da5f9c394bd8c4137be9a9a1b38242e1647217c68ba9",
+            "entry_hash": "d6b502d3ceb107d618cf5f34efef2d0bc7df9e09088cbc876d8259449d2e4448"
+          }
         }
       },
       {
@@ -493,7 +924,20 @@
         "content": "3      {\n4        \"finished_at\": \"2026-12-20T06:36:10Z\",\n5>       \"id\": \"inv_9191_prev\",\n6        \"job_name\": \"invoice_rollup_sql\",\n7        \"outcome\": \"SUCCEEDED\",",
         "timestamp": null,
         "metadata": {
-          "reference": "metadata/run_history.json [lines 3-7]"
+          "reference": "metadata/run_history.json [lines 3-7]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "metadata/run_history.json [lines 3-7]",
+            "retrieved_at": "2026-12-27T11:50:37.168017+00:00",
+            "extraction_method": "search",
+            "adapter": "log",
+            "adapter_version": "1",
+            "entry_index": 34,
+            "previous_hash": "d6b502d3ceb107d618cf5f34efef2d0bc7df9e09088cbc876d8259449d2e4448",
+            "content_sha256": "4fc1fce581effb3690ca421958c46366ffef751da922f2e8248b1b6e2184f1c2",
+            "entry_hash": "7274d2fd824da7149d922035653b47b04d7f9e02e7d802750d97714d4a9dc7e2"
+          }
         }
       },
       {
@@ -503,7 +947,20 @@
         "content": "1> job_name: invoice_rollup_sql\n2  warehouse: analytics\n3  api_key: [MASKED:CLOUD_KEY#1]",
         "timestamp": null,
         "metadata": {
-          "reference": "configs/runner.yaml [lines 1-3]"
+          "reference": "configs/runner.yaml [lines 1-3]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "configs/runner.yaml [lines 1-3]",
+            "retrieved_at": "2026-12-27T11:50:37.181951+00:00",
+            "extraction_method": "search",
+            "adapter": "log",
+            "adapter_version": "1",
+            "entry_index": 35,
+            "previous_hash": "7274d2fd824da7149d922035653b47b04d7f9e02e7d802750d97714d4a9dc7e2",
+            "content_sha256": "8cbc944fd9e98a0cc8d72444951638974589f7996efa057edb63b81a0cce199d",
+            "entry_hash": "ef21f82334dfc01445fdb42c4c1e5e255943fe6e5288037c4d1c3aa50ab4341f"
+          }
         }
       },
       {
@@ -513,7 +970,20 @@
         "content": "4        \"finished_at\": \"2026-12-20T06:36:10Z\",\n5        \"id\": \"inv_9191_prev\",\n6>       \"job_name\": \"invoice_rollup_sql\",\n7        \"outcome\": \"SUCCEEDED\",\n8        \"started_at\": \"2026-12-20T06:30:00Z\"",
         "timestamp": null,
         "metadata": {
-          "reference": "metadata/run_history.json [lines 4-8]"
+          "reference": "metadata/run_history.json [lines 4-8]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "metadata/run_history.json [lines 4-8]",
+            "retrieved_at": "2026-12-27T11:50:37.181951+00:00",
+            "extraction_method": "search",
+            "adapter": "log",
+            "adapter_version": "1",
+            "entry_index": 36,
+            "previous_hash": "ef21f82334dfc01445fdb42c4c1e5e255943fe6e5288037c4d1c3aa50ab4341f",
+            "content_sha256": "0af3e7c0425669a62f4ec6e11ad0b2ec1ee515493737821d5adaddf030a8477d",
+            "entry_hash": "2756e7830c17f6acf368214f7fe8df89b044f7f37363995bdd5d78a2b31ce651"
+          }
         }
       },
       {
@@ -523,7 +993,20 @@
         "content": "11        \"finished_at\": \"2026-12-21T06:42:22Z\",\n12        \"id\": \"inv_9191_fail\",\n13>       \"job_name\": \"invoice_rollup_sql\",\n14        \"outcome\": \"FAILED\",\n15        \"started_at\": \"2026-12-21T06:30:00Z\"",
         "timestamp": null,
         "metadata": {
-          "reference": "metadata/run_history.json [lines 11-15]"
+          "reference": "metadata/run_history.json [lines 11-15]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "metadata/run_history.json [lines 11-15]",
+            "retrieved_at": "2026-12-27T11:50:37.181951+00:00",
+            "extraction_method": "search",
+            "adapter": "log",
+            "adapter_version": "1",
+            "entry_index": 37,
+            "previous_hash": "2756e7830c17f6acf368214f7fe8df89b044f7f37363995bdd5d78a2b31ce651",
+            "content_sha256": "f9c78cb72abe8b15daaa02e2acde15f0125bcf1fab6d777c96038c1ec5b54811",
+            "entry_hash": "2c8f304b7b28136a42753a5e8981379060b62ded00eab5df616fd913996a5d34"
+          }
         }
       },
       {
@@ -539,7 +1022,20 @@
             "INFO",
             "ERROR"
           ],
-          "reference": "logs/warehouse_job.log [lines 40002-40005]"
+          "reference": "logs/warehouse_job.log [lines 40002-40005]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "logs/warehouse_job.log [lines 40002-40005]",
+            "retrieved_at": "2026-12-27T11:50:37.195258+00:00",
+            "extraction_method": "search",
+            "adapter": "log",
+            "adapter_version": "1",
+            "entry_index": 38,
+            "previous_hash": "2c8f304b7b28136a42753a5e8981379060b62ded00eab5df616fd913996a5d34",
+            "content_sha256": "c36ad26aa31b0ac6aecaaee7e424119593941155a039cc4d3491e3f78873d434",
+            "entry_hash": "29cb9a232831de9316d1716291a40f24ab97dfc880a9e47aceed5abf49db16f6"
+          }
         }
       },
       {
@@ -549,7 +1045,20 @@
         "content": "6        \"job_name\": \"invoice_rollup_sql\",\n7        \"outcome\": \"SUCCEEDED\",\n8>       \"started_at\": \"2026-12-20T06:30:00Z\"\n9      },\n10      {",
         "timestamp": null,
         "metadata": {
-          "reference": "metadata/run_history.json [lines 6-10]"
+          "reference": "metadata/run_history.json [lines 6-10]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "metadata/run_history.json [lines 6-10]",
+            "retrieved_at": "2026-12-27T11:50:37.208047+00:00",
+            "extraction_method": "search",
+            "adapter": "log",
+            "adapter_version": "1",
+            "entry_index": 39,
+            "previous_hash": "29cb9a232831de9316d1716291a40f24ab97dfc880a9e47aceed5abf49db16f6",
+            "content_sha256": "21e9bc48186ece3774d3a633599c4765dbd57d6152262458f8a2eab3b60f9536",
+            "entry_hash": "ff3218fd0ebfdf464536d6af8719a58d9e8247d173734a5a879f7e385156929c"
+          }
         }
       },
       {
@@ -559,7 +1068,20 @@
         "content": "13        \"job_name\": \"invoice_rollup_sql\",\n14        \"outcome\": \"FAILED\",\n15>       \"started_at\": \"2026-12-21T06:30:00Z\"\n16      }\n17    ]",
         "timestamp": null,
         "metadata": {
-          "reference": "metadata/run_history.json [lines 13-17]"
+          "reference": "metadata/run_history.json [lines 13-17]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "metadata/run_history.json [lines 13-17]",
+            "retrieved_at": "2026-12-27T11:50:37.208047+00:00",
+            "extraction_method": "search",
+            "adapter": "log",
+            "adapter_version": "1",
+            "entry_index": 40,
+            "previous_hash": "ff3218fd0ebfdf464536d6af8719a58d9e8247d173734a5a879f7e385156929c",
+            "content_sha256": "5a9699fab33d993c0ecc8f3afed717ed144bc9708dfcb4626f7a02fe3e4d9ef4",
+            "entry_hash": "ea568ad256fbd58fa9472e88ace905e4eb437bdca0e1ea5f18fe9b3e585d4000"
+          }
         }
       },
       {
@@ -569,7 +1091,20 @@
         "content": "10      {\n11        \"finished_at\": \"2026-12-21T06:42:22Z\",\n12>       \"id\": \"inv_9191_fail\",\n13        \"job_name\": \"invoice_rollup_sql\",\n14        \"outcome\": \"FAILED\",",
         "timestamp": null,
         "metadata": {
-          "reference": "metadata/run_history.json [lines 10-14]"
+          "reference": "metadata/run_history.json [lines 10-14]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "metadata/run_history.json [lines 10-14]",
+            "retrieved_at": "2026-12-27T11:50:37.220180+00:00",
+            "extraction_method": "search",
+            "adapter": "log",
+            "adapter_version": "1",
+            "entry_index": 41,
+            "previous_hash": "ea568ad256fbd58fa9472e88ace905e4eb437bdca0e1ea5f18fe9b3e585d4000",
+            "content_sha256": "6ee085e60b7f6e0ab12b6b1e0473e01e0682d27e8e749f98f75d2feb108e1116",
+            "entry_hash": "92f1149eae33c746672e9405c1d75c8efb47bc69edf9e7bff93530265266267e"
+          }
         }
       },
       {
@@ -581,7 +1116,20 @@
         "metadata": {
           "sha": "6d8a54d5ac19f11cd65793d3aed431d7f1a93714",
           "author": "Platform Bot <platform-bot@example.iam.gserviceaccount.com>",
-          "reference": "git log --no-ext-diff --no-textconv -n50 -p HEAD -- models/invoice_rollup.sql @ 6d8a54d5ac19f11cd65793d3aed431d7f1a93714 [commit 6d8a54d5ac19]"
+          "reference": "git log --no-ext-diff --no-textconv -n50 -p HEAD -- models/invoice_rollup.sql @ 6d8a54d5ac19f11cd65793d3aed431d7f1a93714 [commit 6d8a54d5ac19]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "git",
+            "retrieval_reference": "git log --no-ext-diff --no-textconv -n50 -p HEAD -- models/invoice_rollup.sql @ 6d8a54d5ac19f11cd65793d3aed431d7f1a93714 [commit 6d8a54d5ac19]",
+            "retrieved_at": "2026-12-27T11:50:44.145628+00:00",
+            "extraction_method": "git_read",
+            "adapter": "git",
+            "adapter_version": "1",
+            "entry_index": 42,
+            "previous_hash": "92f1149eae33c746672e9405c1d75c8efb47bc69edf9e7bff93530265266267e",
+            "content_sha256": "cc3b966a073a4549299028724eac949d11500195f2aa78f4e3ef9c0090c3198e",
+            "entry_hash": "021dabed362358fa0922a65d50ade304f546bb7b55d6e5d6f020627613a47856"
+          }
         }
       },
       {
@@ -593,7 +1141,20 @@
         "metadata": {
           "sha": "dd16a0197b31d0c0d68407312b5310b4486e6262",
           "author": "Platform Bot <platform-bot@example.iam.gserviceaccount.com>",
-          "reference": "git log --no-ext-diff --no-textconv -n50 -p HEAD -- models/invoice_rollup.sql @ 6d8a54d5ac19f11cd65793d3aed431d7f1a93714 [commit dd16a0197b31]"
+          "reference": "git log --no-ext-diff --no-textconv -n50 -p HEAD -- models/invoice_rollup.sql @ 6d8a54d5ac19f11cd65793d3aed431d7f1a93714 [commit dd16a0197b31]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "git",
+            "retrieval_reference": "git log --no-ext-diff --no-textconv -n50 -p HEAD -- models/invoice_rollup.sql @ 6d8a54d5ac19f11cd65793d3aed431d7f1a93714 [commit dd16a0197b31]",
+            "retrieved_at": "2026-12-27T11:50:44.145628+00:00",
+            "extraction_method": "git_read",
+            "adapter": "git",
+            "adapter_version": "1",
+            "entry_index": 43,
+            "previous_hash": "021dabed362358fa0922a65d50ade304f546bb7b55d6e5d6f020627613a47856",
+            "content_sha256": "13c159e372253e2846776fcd5b5f089a0979d6068c2a07b7a32734e2901a0b88",
+            "entry_hash": "ecc125f7bd3140c329b14e8c43a809f63f090a0deefab8a34a0ebda924e628c4"
+          }
         }
       }
     ],
@@ -656,8 +1217,8 @@
   },
   "diagnosis": {
     "symptom": "Nightly invoice rollup job aborted with a 'Cannot divide by zero' error during warehouse transform.",
-    "root_cause": "sql_or_transformation_error (invoice_rollup.sql) root cause: -SELECT invoice_id, net_amount / NULLIF(unit_count, 0) AS unit_price / +SELECT invoice_id, net_amount / unit_count AS unit_price (removed/omitted); divide by zero in expression net_amount / unit_count",
-    "summary": "A recent code change removed the NULLIF guard for unit_count, causing an arithmetic division-by-zero error when processing invoices with zero units.",
+    "root_cause": "sql_or_transformation_error (invoice_rollup.sql) root cause: -SELECT invoice_id, net_amount / NULLIF(unit_count, 0) AS unit_price / +SELECT invoice_id, net_amount / unit_count AS unit_price (removed/omitted); Cannot divide by zero in expression net_amount / unit_count",
+    "summary": "A recent refactor removed NULLIF protection for unit_count, causing the job to fail when processing invoices with zero units.",
     "claims": [
       {
         "id": "C1",
@@ -669,11 +1230,11 @@
       },
       {
         "id": "C2",
-        "statement": "Config/data evidence config (E-004): api_key: [MASKED:CLOUD_KEY#1]",
+        "statement": "Config/data evidence config (E-004): job_name: invoice_rollup_sql warehouse: analytics api_key: [MASKED:CLOUD_KEY#1]",
         "evidence_ids": [
           "E-004"
         ],
-        "quote": "api_key: [MASKED:CLOUD_KEY#1]"
+        "quote": "job_name: invoice_rollup_sql warehouse: analytics api_key: [MASKED:CLOUD_KEY#1]"
       },
       {
         "id": "C3",
@@ -693,31 +1254,105 @@
       },
       {
         "id": "C5",
-        "statement": "Corroborating text_chunk evidence (E-005): A prior run failed after BigQuery slot quota exhaustion.",
+        "statement": "Corroborating csv_rows evidence (E-002): invoice_id,net_amount,unit_count",
         "evidence_ids": [
-          "E-005"
+          "E-002"
         ],
-        "quote": "A prior run failed after BigQuery slot quota exhaustion."
+        "quote": "invoice_id,net_amount,unit_count"
       },
       {
         "id": "C6",
-        "statement": "Symptom json_record evidence (E-007): \"job_name\": \"invoice_rollup_sql\", \"outcome\": \"FAILED\", \"started_at\": \"2026-12-21T06:30:00Z\" } ] }",
+        "statement": "Symptom json_record evidence (E-007): \"job_name\": \"invoice_rollup_sql\", \"outcome\": \"SUCCEEDED\", \"started_at\": \"2026-12-20T06:30:00Z\" }, { \"finished_at\": \"2026-12-21T06:42:22Z\",",
         "evidence_ids": [
           "E-007"
         ],
-        "quote": "\"job_name\": \"invoice_rollup_sql\", \"outcome\": \"FAILED\", \"started_at\": \"2026-12-21T06:30:00Z\" } ] }"
+        "quote": "\"job_name\": \"invoice_rollup_sql\", \"outcome\": \"SUCCEEDED\", \"started_at\": \"2026-12-20T06:30:00Z\" }, { \"finished_at\": \"2026-12-21T06:42:22Z\","
       }
     ],
     "confidence": {
-      "level": "low",
-      "score": 0.15,
-      "rationale": "Base 0.15; +0.15 6 verified claim(s) grounded in evidence; +0.15 change or audit event found in plausible window before first failure; +0.15 independent evidence kinds corroborate claims (config, git_commit, json_record, log_search_excerpt, text_chunk); -0.15 1 ordering or timezone risk(s) in root-cause chain; -0.30 3 missing evidence item(s); Final 0.15 (low)"
+      "level": "medium",
+      "score": 0.45,
+      "rationale": "Base 0.15; +0.15 6 verified claim(s) grounded in evidence; +0.15 change or audit event found in plausible window before first failure; +0.15 cause evidence precedes symptom evidence with non-overlapping spans; +0.15 independent evidence kinds corroborate claims (config, csv_rows, git_commit, json_record, log_search_excerpt); -0.30 3 missing evidence item(s); Final 0.45 (medium)"
     },
     "missing_evidence": [
       "Truncated or deferred file (partially read: use search): logs/warehouse_job.log",
       "Graph warning: 4 unparseable SQL snippet(s) skipped (e.g. E-030, E-031, E-042)",
       "No audit or IAM log evidence found: check administrative, permission, or policy changes before the anomaly"
-    ]
+    ],
+    "causal_assessment": {
+      "classification": "CONFIRMED_CAUSE",
+      "rationale": "verified root-cause and change claims are independently corroborated (5 evidence kind(s), 2 source(s)) with ordering status 'ok'",
+      "root_cause_claim_ids": [
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5",
+        "C6"
+      ],
+      "corroboration": [
+        {
+          "kind": "config",
+          "source": "files",
+          "evidence_ids": [
+            "E-004"
+          ]
+        },
+        {
+          "kind": "csv_rows",
+          "source": "files",
+          "evidence_ids": [
+            "E-002"
+          ]
+        },
+        {
+          "kind": "git_commit",
+          "source": "git",
+          "evidence_ids": [
+            "E-030"
+          ]
+        },
+        {
+          "kind": "json_record",
+          "source": "files",
+          "evidence_ids": [
+            "E-006",
+            "E-007"
+          ]
+        },
+        {
+          "kind": "log_search_excerpt",
+          "source": "files",
+          "evidence_ids": [
+            "E-038"
+          ]
+        }
+      ],
+      "counterfactual": {
+        "status": "NOT_TESTABLE",
+        "basis_claim_ids": [],
+        "basis_evidence_ids": [],
+        "rationale": "no healthy/successful baseline or control evidence is present; causal assessment relies on grounded change/effect evidence only"
+      },
+      "alternative_hypotheses": [
+        {
+          "hypothesis_id": "H-001",
+          "statement": "A recent edit modified a join, cast, filter, or expression in sql_or_transformation_error",
+          "classification": "INSUFFICIENT_EVIDENCE",
+          "evidence_ids": [],
+          "rationale": "hypothesis remains open or lacks decisive evidence"
+        },
+        {
+          "hypothesis_id": "H-002",
+          "statement": "Edge-case input values triggered an unguarded arithmetic or type error in sql_or_transformation_error",
+          "classification": "INSUFFICIENT_EVIDENCE",
+          "evidence_ids": [],
+          "rationale": "hypothesis remains open or lacks decisive evidence"
+        }
+      ],
+      "ordering_status": "ok",
+      "eligible_for_remediation": true
+    }
   },
   "security": {
     "injection_flags": [],
@@ -743,7 +1378,7 @@
       "E-004",
       "E-038",
       "E-006",
-      "E-005",
+      "E-002",
       "E-007"
     ],
     "status": "PROPOSED_NOT_APPLIED"
@@ -770,12 +1405,12 @@
       "triage_context_token_budget": 5000,
       "wall_clock_budget_seconds": 900.0,
       "stage_times_seconds": {
-        "intake": 0.0836,
-        "graph_timeline": 0.0042,
-        "triage": 38.631,
-        "investigate": 28.545,
-        "diagnose": 12.8118,
-        "total": 80.0892
+        "intake": 0.0832,
+        "graph_timeline": 0.0043,
+        "triage": 9.6294,
+        "investigate": 13.8018,
+        "diagnose": 5.8437,
+        "total": 29.3764
       },
       "hardware": "Apple M4, 16 GB unified memory, macOS 27.3.1",
       "peak_model_memory": "not measured",
@@ -785,13 +1420,15 @@
         "files": 33,
         "git": 2
       },
+      "bundle_evidence_sha256": "a3b785e7004802274bc6c234ce2c9b37495f2bdaeae9e0f08680e14369dc46a2",
+      "config_sha256": "05c3764f639eec136bd11dad77e2c10d7a0d126aebdefe74947cd8ee9e7f17b5",
       "intake_broker_calls": 27,
       "investigation_broker_calls": 8,
       "model_calls": 4
     },
-    "input_tokens": 17209,
-    "output_tokens": 646,
+    "input_tokens": 17275,
+    "output_tokens": 685,
     "tool_calls": 35,
-    "wall_clock_seconds": 80.0892
+    "wall_clock_seconds": 29.3764
   }
 }

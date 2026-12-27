@@ -4,7 +4,7 @@
 - **Failure domain**: `authentication_permissions_or_connectivity`
 - **Severity**: `high`
 - **First affected component**: `spark_ingest_driver`
-- **Confidence**: `medium` (0.50)
+- **Confidence**: `medium` (0.55)
 - **Approval gate**: `PENDING`
 
 ## Initial abnormal signal
@@ -21,30 +21,30 @@
 - **Hypotheses**: 1 open / 1 closed (total 2)
 
 ## Diagnosis
-- **Symptom**: spark_ingest_driver job failed with authentication error indicating the service account key was disabled
-- **Root cause**: spark_ingest_driver (sa_keys.jsonl [bytes 0..323] [record 1]) root cause: DisableServiceAccountKey KEY_DISABLED disabled/revoked key99; invalid_grant key disabled
-- **Summary**: The spark_ingest_driver job failed due to an invalid_grant error caused by a service account key being disabled via a policy change.
-- **Confidence rationale**: Base 0.15; +0.15 6 verified claim(s) grounded in evidence; +0.15 change or audit event found in plausible window before first failure; +0.15 cause evidence precedes symptom evidence with non-overlapping spans; +0.15 independent evidence kinds corroborate claims (json_record, log_chunk, log_search_excerpt); -0.15 1 ordering or timezone risk(s) in root-cause chain; -0.10 1 missing evidence item(s); Final 0.50 (medium)
+- **Symptom**: Spark ingest job failed authentication with 'invalid_grant key disabled' error at 09:11 IST.
+- **Root cause**: spark_ingest_driver (sa_keys.jsonl [bytes 0..323] [record 1]) root cause: DisableServiceAccountKey disabled/revoked KEY_DISABLED key99 disable service account key; Retry backoff window saturated
+- **Summary**: The spark_ingest_driver service encountered an authentication failure due to a disabled service account key, which was confirmed by the system log and corroborated by a policy change record indicating the key was disabled.
+- **Confidence rationale**: Base 0.15; +0.15 5 verified claim(s) grounded in evidence; +0.15 change or audit event found in plausible window before first failure; +0.15 cause evidence precedes symptom evidence with non-overlapping spans; +0.15 independent evidence kinds corroborate claims (json_record, log_chunk, log_search_excerpt); -0.20 2 missing evidence item(s); Final 0.55 (medium)
 
 ## Verified Claims
 - **C1** (E-004): A policy or role change removed required access for spark_ingest_driver (E-004): "methodName": "DisableServiceAccountKey" | quote: ""methodName": "DisableServiceAccountKey""
-- **C2** (E-003): Symptom log_chunk evidence (E-003): 2026-12-15T09:10:10Z ERROR spark_ingest_driver Authentication failed: invalid_grant key disabled | quote: "2026-12-15T09:10:10Z ERROR spark_ingest_driver Authentication failed: invalid_grant key disabled"
-- **C3** (E-005): Symptom json_record evidence (E-005): "job_name": "spark_ingest_driver", "outcome": "FAILED", "started_at": "2026-12-15T09:09:30Z" } ] } | quote: ""job_name": "spark_ingest_driver", "outcome": "FAILED", "started_at": "2026-12-15T09:09:30Z" } ] }"
-- **C4** (E-007): Symptom log_search_excerpt evidence (E-007): 1> 2026-12-15T09:10:10Z ERROR spark_ingest_driver Authentication failed: invalid_grant key disabled | quote: "1> 2026-12-15T09:10:10Z ERROR spark_ingest_driver Authentication failed: invalid_grant key disabled"
-- **C5** (E-009): Corroborating log_search_excerpt evidence (E-009): 14 "outcome": "FAILED", | quote: "14 "outcome": "FAILED","
-- **C6** (E-010): Symptom log_search_excerpt evidence (E-010): 1 2026-12-15T09:10:10Z ERROR spark_ingest_driver Authentication failed: invalid_grant key disabled | quote: "1 2026-12-15T09:10:10Z ERROR spark_ingest_driver Authentication failed: invalid_grant key disabled"
+- **C2** (E-003): Symptom log_chunk evidence (E-003): 2026-12-15T09:11:00Z WARN downstream_notifier Retry backoff window saturated | quote: "2026-12-15T09:11:00Z WARN downstream_notifier Retry backoff window saturated"
+- **C3** (E-005): Symptom json_record evidence (E-005): "job_name": "spark_ingest_driver", "outcome": "SUCCEEDED", "started_at": "2026-12-15T08:00:00Z" }, { "finished_at": "2026-12-15T09:10:15Z", | quote: ""job_name": "spark_ingest_driver", "outcome": "SUCCEEDED", "started_at": "2026-12-15T08:00:00Z" }, { "finished_at": "2026-12-15T09:10:15Z","
+- **C4** (E-007): Symptom log_search_excerpt evidence (E-007): 2 2026-12-15T09:11:00Z WARN downstream_notifier Retry backoff window saturated | quote: "2 2026-12-15T09:11:00Z WARN downstream_notifier Retry backoff window saturated"
+- **C5** (E-010): Symptom log_search_excerpt evidence (E-010): 2> 2026-12-15T09:11:00Z WARN downstream_notifier Retry backoff window saturated | quote: "2> 2026-12-15T09:11:00Z WARN downstream_notifier Retry backoff window saturated"
 
 ## Missing Evidence
 - No config evidence found: Map the failing workload to its configured runtime identity
+- verified supporting quote for rejected claim(s)
 
 ## Verification Notes
-- Ordering risk: Mixed timezone basis (uncertainty reduced by manifest hint Asia/Kolkata): a single declared zone was applied to un-zoned evidence ['E-004']; explicit-zone evidence: ['E-003'].
+- Removed claim `C6`
 
 ## Stage Timing (seconds)
 - intake: 0.005s
 - graph_timeline: 0.000s
-- triage: 19.105s
-- investigate: 15.978s
-- diagnose: 4.876s
-- total: 39.973s
+- triage: 9.348s
+- investigate: 6.021s
+- diagnose: 5.656s
+- total: 21.041s
 - Investigation status: COMPLETE (no new evidence found during widening)

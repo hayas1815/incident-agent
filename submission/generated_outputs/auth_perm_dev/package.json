@@ -7,7 +7,7 @@
     "failure_domain": "authentication_permissions_or_connectivity",
     "runner_up_domain": null,
     "severity": "high",
-    "severity_justification": "The incident involves an explicit 'Access denied: HTTP 403' error caused by a policy removal (E-007) affecting the service account used by the orders_extractor job. This is a direct IAM permission failure, not a capacity or code issue. The severity is high because the job failed after previously...",
+    "severity_justification": "The evidence explicitly states 'Access denied: HTTP 403' (E-006) and the alert summary confirms 'Extractor job orders_extractor returned HTTP 403' (E-003). The root cause is a policy change removing the 'roles/bigquery.dataViewer' role for the service account (E-007), which directly prevents data...",
     "first_affected_component": "orders_extractor",
     "grouped_signal_ids": [],
     "signals": [
@@ -37,7 +37,8 @@
         "statement": "A policy or role change removed required access for orders_extractor",
         "status": "open",
         "supporting_evidence_ids": [],
-        "refuting_evidence_ids": []
+        "refuting_evidence_ids": [],
+        "cause_kind": "change"
       },
       {
         "id": "H-002",
@@ -46,7 +47,8 @@
         "supporting_evidence_ids": [
           "E-007"
         ],
-        "refuting_evidence_ids": []
+        "refuting_evidence_ids": [],
+        "cause_kind": "change"
       }
     ],
     "evidence": [
@@ -57,7 +59,20 @@
         "content": "{\n  \"timezone\": \"UTC\"\n}",
         "timestamp": null,
         "metadata": {
-          "reference": "manifest.json [bytes 0..24] [record 1]"
+          "reference": "manifest.json [bytes 0..24] [record 1]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "manifest.json [bytes 0..24] [record 1]",
+            "retrieved_at": "2026-12-27T11:33:10.354740+00:00",
+            "extraction_method": "read",
+            "adapter": "json",
+            "adapter_version": "1",
+            "entry_index": 1,
+            "previous_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+            "content_sha256": "31640c93db08d828a89a0f8ce60af6ee55c46fd81bcd0dfa786367b4f7f56889",
+            "entry_hash": "44250202fc59b95e28685ab1e6df47bf013723a1b95e05cc79da1e8cba8c5f07"
+          }
         }
       },
       {
@@ -72,7 +87,20 @@
             "job",
             "service_account"
           ],
-          "reference": "configs/jobs.yaml [bytes 0..84]"
+          "reference": "configs/jobs.yaml [bytes 0..84]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "configs/jobs.yaml [bytes 0..84]",
+            "retrieved_at": "2026-12-27T11:33:10.355065+00:00",
+            "extraction_method": "read",
+            "adapter": "config",
+            "adapter_version": "1",
+            "entry_index": 2,
+            "previous_hash": "44250202fc59b95e28685ab1e6df47bf013723a1b95e05cc79da1e8cba8c5f07",
+            "content_sha256": "68b3115a0b209ea2ae99f109fb6e2481e64af42537e58a8b10903e8009b255e7",
+            "entry_hash": "853dd01f3f38584c98d5811f5a8bcc929fd9d50a4ba66f43889edb1d4913dca4"
+          }
         }
       },
       {
@@ -83,7 +111,20 @@
         "timestamp": "2026-12-18T09:40:00Z",
         "metadata": {
           "severity": "high",
-          "reference": "alerts/01_alert.json [bytes 0..154] [record 1]"
+          "reference": "alerts/01_alert.json [bytes 0..154] [record 1]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "alerts/01_alert.json [bytes 0..154] [record 1]",
+            "retrieved_at": "2026-12-27T11:33:10.355570+00:00",
+            "extraction_method": "read",
+            "adapter": "json",
+            "adapter_version": "1",
+            "entry_index": 3,
+            "previous_hash": "853dd01f3f38584c98d5811f5a8bcc929fd9d50a4ba66f43889edb1d4913dca4",
+            "content_sha256": "b7e0a652d8ec2a72bd65eb42f1405c2811eba011d95ab4bba66d6a06505be082",
+            "entry_hash": "38b50aa90f24b60096ce1eab702e66772ce774ed7031ee86dc017fe3805842c7"
+          }
         }
       },
       {
@@ -93,7 +134,21 @@
         "content": "{\n  \"end\": \"2026-12-18T09:03:00Z\",\n  \"run_id\": \"ext_118_ok\",\n  \"start\": \"2026-12-18T09:00:00Z\",\n  \"state\": \"success\",\n  \"task\": \"orders_extractor\"\n}",
         "timestamp": null,
         "metadata": {
-          "reference": "metadata/run_history.json [bytes 0..332] [record 1]"
+          "status": "success",
+          "reference": "metadata/run_history.json [bytes 0..332] [record 1]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "metadata/run_history.json [bytes 0..332] [record 1]",
+            "retrieved_at": "2026-12-27T11:33:10.355974+00:00",
+            "extraction_method": "read",
+            "adapter": "json",
+            "adapter_version": "1",
+            "entry_index": 4,
+            "previous_hash": "38b50aa90f24b60096ce1eab702e66772ce774ed7031ee86dc017fe3805842c7",
+            "content_sha256": "21b194d03fa04f01e4bc24d48fb2564bb51bdc0e5dff3e08d680a361d3661de5",
+            "entry_hash": "1c9b829e557d8c2a7d52e3d9f3a3734f614c271585cf2da6efe19bffd18eda09"
+          }
         }
       },
       {
@@ -103,7 +158,21 @@
         "content": "{\n  \"end\": \"2026-12-18T09:35:02Z\",\n  \"run_id\": \"ext_118_fail\",\n  \"start\": \"2026-12-18T09:34:50Z\",\n  \"state\": \"failed\",\n  \"task\": \"orders_extractor\"\n}",
         "timestamp": null,
         "metadata": {
-          "reference": "metadata/run_history.json [bytes 0..332] [record 2]"
+          "status": "failed",
+          "reference": "metadata/run_history.json [bytes 0..332] [record 2]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "metadata/run_history.json [bytes 0..332] [record 2]",
+            "retrieved_at": "2026-12-27T11:33:10.355974+00:00",
+            "extraction_method": "read",
+            "adapter": "json",
+            "adapter_version": "1",
+            "entry_index": 5,
+            "previous_hash": "1c9b829e557d8c2a7d52e3d9f3a3734f614c271585cf2da6efe19bffd18eda09",
+            "content_sha256": "23f8abca4ea5f2908a811ffdc1e1f2ec37cdc918904fb84e092b77f90c6ceb32",
+            "entry_hash": "2550cd4f788e74f6c76edd2f7b896a2e5d6be4275647271f9ce7cef7be08d135"
+          }
         }
       },
       {
@@ -119,7 +188,20 @@
             "WARN",
             "ERROR"
           ],
-          "reference": "logs/extractor.log [bytes 0..391] [lines 1-5]"
+          "reference": "logs/extractor.log [bytes 0..391] [lines 1-5]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "logs/extractor.log [bytes 0..391] [lines 1-5]",
+            "retrieved_at": "2026-12-27T11:33:10.356635+00:00",
+            "extraction_method": "read",
+            "adapter": "log",
+            "adapter_version": "1",
+            "entry_index": 6,
+            "previous_hash": "2550cd4f788e74f6c76edd2f7b896a2e5d6be4275647271f9ce7cef7be08d135",
+            "content_sha256": "9da60cfceb654667f27eea4b5ec5ac5f7a316ed7c5e41ca11de147922f87291b",
+            "entry_hash": "682fd60a1e344b59021226d84cdc7f4e44a13a38294255bf6affbc63a270c25d"
+          }
         }
       },
       {
@@ -133,7 +215,20 @@
           "action": "SetIamPolicy",
           "component": "projects/demo-proj/datasets/orders_curated",
           "actor": "[MASKED:EMAIL#1]",
-          "reference": "audit/cloud_audit.json [bytes 0..542] [record 1]"
+          "reference": "audit/cloud_audit.json [bytes 0..542] [record 1]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "audit/cloud_audit.json [bytes 0..542] [record 1]",
+            "retrieved_at": "2026-12-27T11:33:10.357207+00:00",
+            "extraction_method": "read",
+            "adapter": "json",
+            "adapter_version": "1",
+            "entry_index": 7,
+            "previous_hash": "682fd60a1e344b59021226d84cdc7f4e44a13a38294255bf6affbc63a270c25d",
+            "content_sha256": "41c4e7a5261df2185677ae0d94a13c0cdd46db48f9843cd0fe695d04da5471a7",
+            "entry_hash": "9c4d0e173565a7e8e9ec57ae950db63ff7f0a46283bc54b67d4ae6366473ab3e"
+          }
         }
       },
       {
@@ -143,7 +238,20 @@
         "content": "15        },\n16        \"methodName\": \"SetIamPolicy\",\n17>       \"resourceName\": \"projects/demo-proj/datasets/orders_curated\"\n18      },\n19      \"severity\": \"NOTICE\",",
         "timestamp": null,
         "metadata": {
-          "reference": "audit/cloud_audit.json [lines 15-19]"
+          "reference": "audit/cloud_audit.json [lines 15-19]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "audit/cloud_audit.json [lines 15-19]",
+            "retrieved_at": "2026-12-27T11:33:25.662055+00:00",
+            "extraction_method": "search",
+            "adapter": "log",
+            "adapter_version": "1",
+            "entry_index": 8,
+            "previous_hash": "9c4d0e173565a7e8e9ec57ae950db63ff7f0a46283bc54b67d4ae6366473ab3e",
+            "content_sha256": "13448d89e17edd442692f7dcb26a7bb6d050972397e1bdd0abcead453228133b",
+            "entry_hash": "910706d1ee9f8025bf82867c18d1c0fffec37d79fae4c12f8f3d9a9a848b9893"
+          }
         }
       },
       {
@@ -157,7 +265,20 @@
             "ERROR",
             "WARN"
           ],
-          "reference": "logs/extractor.log [lines 3-5]"
+          "reference": "logs/extractor.log [lines 3-5]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "logs/extractor.log [lines 3-5]",
+            "retrieved_at": "2026-12-27T11:33:25.662055+00:00",
+            "extraction_method": "search",
+            "adapter": "log",
+            "adapter_version": "1",
+            "entry_index": 9,
+            "previous_hash": "910706d1ee9f8025bf82867c18d1c0fffec37d79fae4c12f8f3d9a9a848b9893",
+            "content_sha256": "e80293f559ac13f62c6a3adfd4b77c329bb1cec8d8a22f49990ab05665d61d03",
+            "entry_hash": "55f1d74135fcf0618e5394412e9446b8d83229f3e618eb0698d5353fbf8eb7e9"
+          }
         }
       },
       {
@@ -167,7 +288,20 @@
         "content": "2    {\n3      \"end\": \"2026-12-18T09:03:00Z\",\n4>     \"run_id\": \"ext_118_ok\",\n5      \"start\": \"2026-12-18T09:00:00Z\",\n6      \"state\": \"success\",",
         "timestamp": null,
         "metadata": {
-          "reference": "metadata/run_history.json [lines 2-6]"
+          "reference": "metadata/run_history.json [lines 2-6]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "metadata/run_history.json [lines 2-6]",
+            "retrieved_at": "2026-12-27T11:33:25.666649+00:00",
+            "extraction_method": "search",
+            "adapter": "log",
+            "adapter_version": "1",
+            "entry_index": 10,
+            "previous_hash": "55f1d74135fcf0618e5394412e9446b8d83229f3e618eb0698d5353fbf8eb7e9",
+            "content_sha256": "fd8f26503cfdab833a586fe9ffaa177749f64b64eaee4c190acdf77a7efa13a6",
+            "entry_hash": "a25e650598244efbba03db40cf2bc76e64ee97dcd2c98a42066f781798ee2c9f"
+          }
         }
       },
       {
@@ -177,7 +311,20 @@
         "content": "9    {\n10      \"end\": \"2026-12-18T09:35:02Z\",\n11>     \"run_id\": \"ext_118_fail\",\n12      \"start\": \"2026-12-18T09:34:50Z\",\n13      \"state\": \"failed\",",
         "timestamp": null,
         "metadata": {
-          "reference": "metadata/run_history.json [lines 9-13]"
+          "reference": "metadata/run_history.json [lines 9-13]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "metadata/run_history.json [lines 9-13]",
+            "retrieved_at": "2026-12-27T11:33:25.666649+00:00",
+            "extraction_method": "search",
+            "adapter": "log",
+            "adapter_version": "1",
+            "entry_index": 11,
+            "previous_hash": "a25e650598244efbba03db40cf2bc76e64ee97dcd2c98a42066f781798ee2c9f",
+            "content_sha256": "4723676ddbe87bc22bf839a8e94d0c7d6adffd4aa079d444d6928f84c017a88e",
+            "entry_hash": "1dbd1259dd3ecd27b7bf808e04eb6dbf5064f9f4a7b1156204f0304cb81dbbc2"
+          }
         }
       },
       {
@@ -187,7 +334,20 @@
         "content": "2    \"alert_id\": \"ALT-118\",\n3    \"severity\": \"high\",\n4>   \"summary\": \"Extractor job orders_extractor returned HTTP 403\",\n5    \"timestamp\": \"2026-12-18T09:40:00Z\"\n6  }",
         "timestamp": null,
         "metadata": {
-          "reference": "alerts/01_alert.json [lines 2-6]"
+          "reference": "alerts/01_alert.json [lines 2-6]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "alerts/01_alert.json [lines 2-6]",
+            "retrieved_at": "2026-12-27T11:33:25.673521+00:00",
+            "extraction_method": "search",
+            "adapter": "log",
+            "adapter_version": "1",
+            "entry_index": 12,
+            "previous_hash": "1dbd1259dd3ecd27b7bf808e04eb6dbf5064f9f4a7b1156204f0304cb81dbbc2",
+            "content_sha256": "e69f3e19429471438dc6f6f21362c589f8b768692a9e3ff58a531836c41b988b",
+            "entry_hash": "c1d7435a5aeaa21700952408e6367a41239e62aa737b246ef0a69fa92e2e7c48"
+          }
         }
       },
       {
@@ -197,7 +357,20 @@
         "content": "1> job: orders_extractor\n2  service_account: orders-ext@demo-proj.iam.gserviceaccount.com",
         "timestamp": null,
         "metadata": {
-          "reference": "configs/jobs.yaml [lines 1-2]"
+          "reference": "configs/jobs.yaml [lines 1-2]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "configs/jobs.yaml [lines 1-2]",
+            "retrieved_at": "2026-12-27T11:33:25.673521+00:00",
+            "extraction_method": "search",
+            "adapter": "log",
+            "adapter_version": "1",
+            "entry_index": 13,
+            "previous_hash": "c1d7435a5aeaa21700952408e6367a41239e62aa737b246ef0a69fa92e2e7c48",
+            "content_sha256": "e13334d1edc38ef024676a725c27a706a3cdfd421933432df2bf49591c6d6d10",
+            "entry_hash": "1e99b4e4e24fe7518b8a1778700d906017c2a09fa88198b8306d3ccb30fb536c"
+          }
         }
       },
       {
@@ -207,7 +380,20 @@
         "content": "5      \"start\": \"2026-12-18T09:00:00Z\",\n6      \"state\": \"success\",\n7>     \"task\": \"orders_extractor\"\n8    },\n9    {",
         "timestamp": null,
         "metadata": {
-          "reference": "metadata/run_history.json [lines 5-9]"
+          "reference": "metadata/run_history.json [lines 5-9]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "metadata/run_history.json [lines 5-9]",
+            "retrieved_at": "2026-12-27T11:33:25.673521+00:00",
+            "extraction_method": "search",
+            "adapter": "log",
+            "adapter_version": "1",
+            "entry_index": 14,
+            "previous_hash": "1e99b4e4e24fe7518b8a1778700d906017c2a09fa88198b8306d3ccb30fb536c",
+            "content_sha256": "e03297ead025b06888cd1503fb6db4a6ec6430180513122f03c50369b28c6cc2",
+            "entry_hash": "470bc6fe441b4ce48c804234e14de6899efd9fd5b4a3ba2c252aca18ccdb1cc2"
+          }
         }
       },
       {
@@ -217,7 +403,20 @@
         "content": "12      \"start\": \"2026-12-18T09:34:50Z\",\n13      \"state\": \"failed\",\n14>     \"task\": \"orders_extractor\"\n15    }\n16  ]",
         "timestamp": null,
         "metadata": {
-          "reference": "metadata/run_history.json [lines 12-16]"
+          "reference": "metadata/run_history.json [lines 12-16]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "metadata/run_history.json [lines 12-16]",
+            "retrieved_at": "2026-12-27T11:33:25.673521+00:00",
+            "extraction_method": "search",
+            "adapter": "log",
+            "adapter_version": "1",
+            "entry_index": 15,
+            "previous_hash": "470bc6fe441b4ce48c804234e14de6899efd9fd5b4a3ba2c252aca18ccdb1cc2",
+            "content_sha256": "57a1b3c43abf4dd328cc5562858aa8b023aa6630e5b8b3095b9397d6eb17c5dd",
+            "entry_hash": "f5385d86c110535cbb2fce13210bfe4d652505f784a5b02a364c47018b136d61"
+          }
         }
       },
       {
@@ -231,7 +430,20 @@
             "WARN",
             "ERROR"
           ],
-          "reference": "logs/extractor.log [lines 1-3]"
+          "reference": "logs/extractor.log [lines 1-3]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "logs/extractor.log [lines 1-3]",
+            "retrieved_at": "2026-12-27T11:33:25.678402+00:00",
+            "extraction_method": "search",
+            "adapter": "log",
+            "adapter_version": "1",
+            "entry_index": 16,
+            "previous_hash": "f5385d86c110535cbb2fce13210bfe4d652505f784a5b02a364c47018b136d61",
+            "content_sha256": "12ff14170016b915a6fe58e2c3236bea87ccf6cdda915cc31159dbbe09bbf06c",
+            "entry_hash": "fc1742d53137c0879823d1a28e4ec78c40b9dc418c9703b06373ce638125a630"
+          }
         }
       },
       {
@@ -245,7 +457,20 @@
             "WARN",
             "ERROR"
           ],
-          "reference": "logs/extractor.log [lines 1-4]"
+          "reference": "logs/extractor.log [lines 1-4]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "logs/extractor.log [lines 1-4]",
+            "retrieved_at": "2026-12-27T11:33:25.678402+00:00",
+            "extraction_method": "search",
+            "adapter": "log",
+            "adapter_version": "1",
+            "entry_index": 17,
+            "previous_hash": "fc1742d53137c0879823d1a28e4ec78c40b9dc418c9703b06373ce638125a630",
+            "content_sha256": "b9830154458c3596fd111ff49e767ca1a8a9be3071824673cc7802ea2024e726",
+            "entry_hash": "d897c016fdcae36e42ce621f2f100984fe4e92b1b6ebe1d462f54aa55decf7d2"
+          }
         }
       },
       {
@@ -259,7 +484,20 @@
             "WARN",
             "ERROR"
           ],
-          "reference": "logs/extractor.log [lines 1-5]"
+          "reference": "logs/extractor.log [lines 1-5]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "logs/extractor.log [lines 1-5]",
+            "retrieved_at": "2026-12-27T11:33:25.678402+00:00",
+            "extraction_method": "search",
+            "adapter": "log",
+            "adapter_version": "1",
+            "entry_index": 18,
+            "previous_hash": "d897c016fdcae36e42ce621f2f100984fe4e92b1b6ebe1d462f54aa55decf7d2",
+            "content_sha256": "f7f08a07dcea26fa5882f215558f28a70ec13fdb7c33d0d5d07e3e27a5cbd180",
+            "entry_hash": "d0386580f81b75cda3a67dcd3a693af0819925cb47df59b4b60586d01d1a1633"
+          }
         }
       },
       {
@@ -273,7 +511,20 @@
             "ERROR",
             "WARN"
           ],
-          "reference": "logs/extractor.log [lines 2-5]"
+          "reference": "logs/extractor.log [lines 2-5]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "logs/extractor.log [lines 2-5]",
+            "retrieved_at": "2026-12-27T11:33:25.678402+00:00",
+            "extraction_method": "search",
+            "adapter": "log",
+            "adapter_version": "1",
+            "entry_index": 19,
+            "previous_hash": "d0386580f81b75cda3a67dcd3a693af0819925cb47df59b4b60586d01d1a1633",
+            "content_sha256": "92e05381c1872d3077ffa48c0efa99021420c4a11d74ca4e2a603b618f223183",
+            "entry_hash": "185ca77989f99721b2410480e88f8e002ab257cffe3dcf4f83f6d0f0dcd0c7f1"
+          }
         }
       }
     ],
@@ -317,9 +568,9 @@
     "loops": []
   },
   "diagnosis": {
-    "symptom": "orders_extractor job failed with HTTP 403 access denied error on dataset orders_curated",
-    "root_cause": "orders_extractor (cloud_audit.json [bytes 0..542] [record 1]) root cause: REMOVE SetIamPolicy roles/bigquery.dataViewer disabled/revoked...; Access denied: HTTP 403 on dataset orders_curated",
-    "summary": "orders_extractor job failure caused by removal of dataViewer role for service account orders-ext@demo-proj.iam.gserviceaccount.com",
+    "symptom": "The orders_extractor job failed with an HTTP 403 Access Denied error when attempting to access the dataset orders_curated.",
+    "root_cause": "orders_extractor (cloud_audit.json [bytes 0..542] [record 1]) root cause: REMOVE disabled/revoked SetIamPolicy roles/bigquery.dataViewer orders_curated remove; Access denied: HTTP 403 on dataset orders_curated",
+    "summary": "A recent policy change removed the dataViewer role for the orders-ext service account, causing the orders_extractor job to fail due to lack of required permissions.",
     "claims": [
       {
         "id": "C1",
@@ -360,16 +611,88 @@
           "E-005"
         ],
         "quote": "\"state\": \"failed\", \"task\": \"orders_extractor\" }"
+      },
+      {
+        "id": "C6",
+        "statement": "Symptom log_search_excerpt evidence (E-018): 5 2026-12-18T09:35:01Z ERROR orders_extractor Access denied: HTTP 403 on dataset orders_curated",
+        "evidence_ids": [
+          "E-018"
+        ],
+        "quote": "5 2026-12-18T09:35:01Z ERROR orders_extractor Access denied: HTTP 403 on dataset orders_curated"
       }
     ],
     "confidence": {
       "level": "medium",
-      "score": 0.5,
-      "rationale": "Base 0.15; +0.15 5 verified claim(s) grounded in evidence; +0.15 change or audit event found in plausible window before first failure; +0.15 independent evidence kinds corroborate claims (config, json_record, log_search_excerpt); -0.10 1 missing evidence item(s); Final 0.50 (medium)"
+      "score": 0.6,
+      "rationale": "Base 0.15; +0.15 6 verified claim(s) grounded in evidence; +0.15 change or audit event found in plausible window before first failure; +0.15 independent evidence kinds corroborate claims (config, json_record, log_search_excerpt); Final 0.60 (medium)"
     },
-    "missing_evidence": [
-      "verified supporting quote for rejected claim(s)"
-    ]
+    "missing_evidence": [],
+    "causal_assessment": {
+      "classification": "CONFIRMED_CAUSE",
+      "rationale": "verified root-cause and change claims are independently corroborated (3 evidence kind(s), 1 source(s)) with ordering status 'unknown'",
+      "root_cause_claim_ids": [
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5",
+        "C6"
+      ],
+      "corroboration": [
+        {
+          "kind": "config",
+          "source": "files",
+          "evidence_ids": [
+            "E-002"
+          ]
+        },
+        {
+          "kind": "json_record",
+          "source": "files",
+          "evidence_ids": [
+            "E-007",
+            "E-003",
+            "E-005"
+          ]
+        },
+        {
+          "kind": "log_search_excerpt",
+          "source": "files",
+          "evidence_ids": [
+            "E-009",
+            "E-018"
+          ]
+        }
+      ],
+      "counterfactual": {
+        "status": "SUPPORTED",
+        "basis_claim_ids": [],
+        "basis_evidence_ids": [
+          "E-004"
+        ],
+        "rationale": "a healthy/successful baseline evidence item is present alongside the verified cause and observed outcome"
+      },
+      "alternative_hypotheses": [
+        {
+          "hypothesis_id": "H-001",
+          "statement": "A policy or role change removed required access for orders_extractor",
+          "classification": "INSUFFICIENT_EVIDENCE",
+          "evidence_ids": [],
+          "rationale": "hypothesis remains open or lacks decisive evidence"
+        },
+        {
+          "hypothesis_id": "H-002",
+          "statement": "A credential or key used by orders_extractor was disabled, rotated, or expired",
+          "classification": "CONFIRMED_CAUSE",
+          "evidence_ids": [
+            "E-007"
+          ],
+          "rationale": "primary supported hypothesis matches the causal assessment"
+        }
+      ],
+      "ordering_status": "unknown",
+      "eligible_for_remediation": true
+    }
   },
   "security": {
     "injection_flags": [],
@@ -395,7 +718,8 @@
       "E-002",
       "E-009",
       "E-003",
-      "E-005"
+      "E-005",
+      "E-018"
     ],
     "status": "PROPOSED_NOT_APPLIED"
   },
@@ -422,11 +746,11 @@
       "wall_clock_budget_seconds": 900.0,
       "stage_times_seconds": {
         "intake": 0.0058,
-        "graph_timeline": 0.0002,
-        "triage": 20.69,
-        "investigate": 20.7677,
-        "diagnose": 12.2001,
-        "total": 53.6742
+        "graph_timeline": 0.0003,
+        "triage": 15.2869,
+        "investigate": 15.9008,
+        "diagnose": 9.0328,
+        "total": 40.2369
       },
       "hardware": "Apple M4, 16 GB unified memory, macOS 27.3.1",
       "peak_model_memory": "not measured",
@@ -435,13 +759,15 @@
       "tool_calls_by_source": {
         "files": 26
       },
+      "bundle_evidence_sha256": "971724913e6cc3248d1aa1c0013c575e76ce03621674a8a796419e72aa64ccd1",
+      "config_sha256": "05c3764f639eec136bd11dad77e2c10d7a0d126aebdefe74947cd8ee9e7f17b5",
       "intake_broker_calls": 21,
       "investigation_broker_calls": 5,
       "model_calls": 2
     },
-    "input_tokens": 6983,
-    "output_tokens": 600,
+    "input_tokens": 7042,
+    "output_tokens": 652,
     "tool_calls": 26,
-    "wall_clock_seconds": 53.6742
+    "wall_clock_seconds": 40.2369
   }
 }

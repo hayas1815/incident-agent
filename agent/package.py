@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from typing import Any, Sequence
 
+from adapters.semantics import is_schema_evidence
 from agent.confidence import ConfidenceAssessment
 from agent.investigate import InvestigationResult
 from agent.ledger import EvidenceLedger
@@ -137,12 +138,28 @@ def build_package(
         else None
     )
 
+    # Deterministic domain correction: if evidence shows schema changes but the
+    # model classified as data_quality_or_unexpected_source_data or other,
+    # override to the schema playbook domain when available.
+    corrected_domain = triage_res.failure_domain
+    if triage_res.failure_domain in (
+        "data_quality_or_unexpected_source_data",
+        "other",
+        "other:undetermined",
+    ):
+        all_evidence = ledger.to_investigation_evidence()
+        has_schema_evidence = any(
+            is_schema_evidence(ev) for ev in all_evidence if ev.kind != "empty_result"
+        )
+        if has_schema_evidence:
+            corrected_domain = "schema_or_data_contract_change"
+
     return Package(
         incident=IncidentSummary(
             id=incident_id,
             title=title,
             is_real_incident=is_real,
-            failure_domain=triage_res.failure_domain,
+            failure_domain=corrected_domain,
             runner_up_domain=triage_res.runner_up_domain,
             severity=triage_res.severity,
             severity_justification=triage_res.severity_justification,

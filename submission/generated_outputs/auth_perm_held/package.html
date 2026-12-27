@@ -124,22 +124,23 @@
       </div>
 
       <div class="label">ROOT CAUSE</div>
-      <div><strong>spark_ingest_driver (sa_keys.jsonl [bytes 0..323] [record 1]) root cause: DisableServiceAccountKey KEY_DISABLED disabled/revoked key99; invalid_grant key disabled</strong></div>
+      <div><strong>spark_ingest_driver (sa_keys.jsonl [bytes 0..323] [record 1]) root cause: DisableServiceAccountKey disabled/revoked KEY_DISABLED key99 disable service account key; Retry backoff window saturated</strong></div>
 
       <div class="label">SYMPTOM</div>
-      <div>spark_ingest_driver job failed with authentication error indicating the service account key was disabled</div>
+      <div>Spark ingest job failed authentication with &#39;invalid_grant key disabled&#39; error at 09:11 IST.</div>
 
       <div class="label">CONFIDENCE</div>
       <div>
         <strong>medium</strong>
-        (0.50) —
-        Base 0.15; Final 0.50 (medium)
+        (0.55) —
+        Base 0.15; Final 0.55 (medium)
       </div>
 
       <div class="label">What we could not verify</div>
       <div>
           <ul>
               <li>No config evidence found: Map the failing workload to its configured runtime identity</li>
+              <li>verified supporting quote for rejected claim(s)</li>
           </ul>
       </div>
 
@@ -199,7 +200,7 @@
   </details>
 
   <details open>
-    <summary>Causal Chain &amp; Verified Claims (1 link(s), 6 claim(s))</summary>
+    <summary>Causal Chain &amp; Verified Claims (1 link(s), 5 claim(s))</summary>
     <h2>Causal Links</h2>
       <table>
         <thead>
@@ -233,38 +234,31 @@
             </tr>
             <tr>
               <td class="mono">C2</td>
-              <td>Symptom log_chunk evidence (E-003): 2026-12-15T09:10:10Z ERROR spark_ingest_driver Authentication failed: invalid_grant key disabled</td>
+              <td>Symptom log_chunk evidence (E-003): 2026-12-15T09:11:00Z WARN downstream_notifier Retry backoff window saturated</td>
               <td>
                   <a href="#ev-E-003" class="mono">E-003</a>              </td>
-              <td>2026-12-15T09:10:10Z ERROR spark_ingest_driver Authentication failed: invalid_grant key disabled</td>
+              <td>2026-12-15T09:11:00Z WARN downstream_notifier Retry backoff window saturated</td>
             </tr>
             <tr>
               <td class="mono">C3</td>
-              <td>Symptom json_record evidence (E-005): &#34;job_name&#34;: &#34;spark_ingest_driver&#34;, &#34;outcome&#34;: &#34;FAILED&#34;, &#34;started_at&#34;: &#34;2026-12-15T09:09:30Z&#34; } ] }</td>
+              <td>Symptom json_record evidence (E-005): &#34;job_name&#34;: &#34;spark_ingest_driver&#34;, &#34;outcome&#34;: &#34;SUCCEEDED&#34;, &#34;started_at&#34;: &#34;2026-12-15T08:00:00Z&#34; }, { &#34;finished_at&#34;: &#34;2026-12-15T09:10:15Z&#34;,</td>
               <td>
                   <a href="#ev-E-005" class="mono">E-005</a>              </td>
-              <td>&#34;job_name&#34;: &#34;spark_ingest_driver&#34;, &#34;outcome&#34;: &#34;FAILED&#34;, &#34;started_at&#34;: &#34;2026-12-15T09:09:30Z&#34; } ] }</td>
+              <td>&#34;job_name&#34;: &#34;spark_ingest_driver&#34;, &#34;outcome&#34;: &#34;SUCCEEDED&#34;, &#34;started_at&#34;: &#34;2026-12-15T08:00:00Z&#34; }, { &#34;finished_at&#34;: &#34;2026-12-15T09:10:15Z&#34;,</td>
             </tr>
             <tr>
               <td class="mono">C4</td>
-              <td>Symptom log_search_excerpt evidence (E-007): 1&gt; 2026-12-15T09:10:10Z ERROR spark_ingest_driver Authentication failed: invalid_grant key disabled</td>
+              <td>Symptom log_search_excerpt evidence (E-007): 2 2026-12-15T09:11:00Z WARN downstream_notifier Retry backoff window saturated</td>
               <td>
                   <a href="#ev-E-007" class="mono">E-007</a>              </td>
-              <td>1&gt; 2026-12-15T09:10:10Z ERROR spark_ingest_driver Authentication failed: invalid_grant key disabled</td>
+              <td>2 2026-12-15T09:11:00Z WARN downstream_notifier Retry backoff window saturated</td>
             </tr>
             <tr>
               <td class="mono">C5</td>
-              <td>Corroborating log_search_excerpt evidence (E-009): 14 &#34;outcome&#34;: &#34;FAILED&#34;,</td>
-              <td>
-                  <a href="#ev-E-009" class="mono">E-009</a>              </td>
-              <td>14 &#34;outcome&#34;: &#34;FAILED&#34;,</td>
-            </tr>
-            <tr>
-              <td class="mono">C6</td>
-              <td>Symptom log_search_excerpt evidence (E-010): 1 2026-12-15T09:10:10Z ERROR spark_ingest_driver Authentication failed: invalid_grant key disabled</td>
+              <td>Symptom log_search_excerpt evidence (E-010): 2&gt; 2026-12-15T09:11:00Z WARN downstream_notifier Retry backoff window saturated</td>
               <td>
                   <a href="#ev-E-010" class="mono">E-010</a>              </td>
-              <td>1 2026-12-15T09:10:10Z ERROR spark_ingest_driver Authentication failed: invalid_grant key disabled</td>
+              <td>2&gt; 2026-12-15T09:11:00Z WARN downstream_notifier Retry backoff window saturated</td>
             </tr>
         </tbody>
       </table>
@@ -540,13 +534,12 @@
     <summary>Confidence Rubric</summary>
     <ul>
         <li>Base 0.15</li>
-        <li>+0.15 6 verified claim(s) grounded in evidence</li>
+        <li>+0.15 5 verified claim(s) grounded in evidence</li>
         <li>+0.15 change or audit event found in plausible window before first failure</li>
         <li>+0.15 cause evidence precedes symptom evidence with non-overlapping spans</li>
         <li>+0.15 independent evidence kinds corroborate claims (json_record, log_chunk, log_search_excerpt)</li>
-        <li>-0.15 1 ordering or timezone risk(s) in root-cause chain</li>
-        <li>-0.10 1 missing evidence item(s)</li>
-        <li>Final 0.50 (medium)</li>
+        <li>-0.20 2 missing evidence item(s)</li>
+        <li>Final 0.55 (medium)</li>
     </ul>
   </details>
 
@@ -580,7 +573,7 @@
       <div class="label">Model version / digest</div>
       <div class="mono">qwen3.5:4b@7f3251fa6878a78a</div>
       <div class="label">Tokens (in / out)</div>
-      <div class="mono">6318 / 513</div>
+      <div class="mono">6336 / 539</div>
       <div class="label">Tool calls (total)</div>
       <div class="mono">22</div>
       <div class="label">Intake broker calls</div>
@@ -590,7 +583,7 @@
       <div class="label">Model calls</div>
       <div class="mono">2</div>
       <div class="label">Wall clock (s)</div>
-      <div class="mono">39.973</div>
+      <div class="mono">21.041</div>
       <div class="label">Seed</div>
       <div class="mono">0</div>
       <div class="label">Prompt hashes</div>
@@ -609,7 +602,7 @@
       </div>
       <h3>Validation plan</h3><p>Verify the exact denied dataset/resource in a non-production run, confirm access succeeds, and review audit logs for the expected single identity.</p>
       <h3>Rollback</h3><p>Disable or revoke only the newly proposed credential/role, restore the prior approved identity mapping, and recheck the workload.</p>
-      <h3>Evidence IDs</h3><p>E-004, E-003, E-005, E-007, E-009, E-010</p>
+      <h3>Evidence IDs</h3><p>E-004, E-003, E-005, E-007, E-010</p>
       <p><strong>Status:</strong> PROPOSED_NOT_APPLIED — no system or data change was applied.</p>
     <div class="gate"><strong>Human approval gate:</strong> PENDING — decision options are approve | reject | request more investigation.</div>
   </section>

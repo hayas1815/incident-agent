@@ -115,7 +115,7 @@
       </div>
 
       <div class="label">Severity</div>
-      <div>high — The failure caused zero rows in the daily export (E-006, E-011), which is a direct SLO breach for data freshness and completeness. The error message &#39;No matching signature for operator = for argument types: INT64, STRING&#39; confirms a type mismatch in the transformation logic (E-007). This is a...</div>
+      <div>high — Business impact: Zero rows produced for the daily revenue mart export, blocking downstream BI reporting. SLA impact: The &#39;high&#39; severity alert (E-006) explicitly classifies this as a high-severity incident; no specific SLA minutes are stated in evidence. Downstream spread: The failure propagated...</div>
 
       <div class="label">First affected component</div>
       <div>
@@ -127,13 +127,13 @@
       <div><strong>stg_orders_sql (stg_orders.sql) root cause: -JOIN dim_customers c ON CAST(o.customer_id AS STRING) = c.customer_code / +JOIN dim_customers c ON o.customer_id = c.customer_code (removed/omitted); No matching signature for operator = for argument types: INT64, STRING</strong></div>
 
       <div class="label">SYMPTOM</div>
-      <div>Revenue mart daily export produced zero rows with task failure</div>
+      <div>Revenue mart daily export produced zero rows with a type mismatch error in stg_orders_sql</div>
 
       <div class="label">CONFIDENCE</div>
       <div>
-        <strong>low</strong>
-        (0.15) —
-        Base 0.15; Final 0.15 (low)
+        <strong>medium</strong>
+        (0.45) —
+        Base 0.15; Final 0.45 (medium)
       </div>
 
       <div class="label">What we could not verify</div>
@@ -243,10 +243,10 @@
             </tr>
             <tr>
               <td class="mono">C2</td>
-              <td>Config/data evidence config (E-002): level: DEBUG</td>
+              <td>Config/data evidence config (E-003): dag_id: daily_revenue_dag</td>
               <td>
-                  <a href="#ev-E-002" class="mono">E-002</a>              </td>
-              <td>level: DEBUG</td>
+                  <a href="#ev-E-003" class="mono">E-003</a>              </td>
+              <td>dag_id: daily_revenue_dag</td>
             </tr>
             <tr>
               <td class="mono">C3</td>
@@ -257,7 +257,7 @@
             </tr>
             <tr>
               <td class="mono">C5</td>
-              <td>Supporting json_record evidence (E-007): &#34;component&#34;: &#34;stg_orders_sql&#34;, &#34;errorResult&#34;: { &#34;message&#34;: &#34;No matching signature for operator = for argument types: INT64, STRING&#34;, &#34;reason&#34;: &#34;invalidQuery&#34; }, &#34;job_id&#34;: &#34;bqjob_r6</td>
+              <td>Symptom json_record evidence (E-007): &#34;component&#34;: &#34;stg_orders_sql&#34;, &#34;errorResult&#34;: { &#34;message&#34;: &#34;No matching signature for operator = for argument types: INT64, STRING&#34;, &#34;reason&#34;: &#34;invalidQuery&#34; }, &#34;job_id&#34;: &#34;bqjob_r6</td>
               <td>
                   <a href="#ev-E-007" class="mono">E-007</a>              </td>
               <td>&#34;component&#34;: &#34;stg_orders_sql&#34;, &#34;errorResult&#34;: { &#34;message&#34;: &#34;No matching signature for operator = for argument types: INT64, STRING&#34;, &#34;reason&#34;: &#34;invalidQuery&#34; }, &#34;job_id&#34;: &#34;bqjob_r695_rev&#34;,</td>
@@ -1064,10 +1064,10 @@ index 0000000..518e3cd
         <li>Base 0.15</li>
         <li>+0.15 5 verified claim(s) grounded in evidence</li>
         <li>+0.15 change or audit event found in plausible window before first failure</li>
+        <li>+0.15 cause evidence precedes symptom evidence with non-overlapping spans</li>
         <li>+0.15 independent evidence kinds corroborate claims (config, git_commit, json_record, log_chunk)</li>
-        <li>-0.15 1 ordering or timezone risk(s) in root-cause chain</li>
         <li>-0.30 4 missing evidence item(s)</li>
-        <li>Final 0.15 (low)</li>
+        <li>Final 0.45 (medium)</li>
     </ul>
   </details>
 
@@ -1101,7 +1101,7 @@ index 0000000..518e3cd
       <div class="label">Model version / digest</div>
       <div class="mono">qwen3.5:4b@7f3251fa6878a78a</div>
       <div class="label">Tokens (in / out)</div>
-      <div class="mono">21409 / 1136</div>
+      <div class="mono">25819 / 1276</div>
       <div class="label">Tool calls (total)</div>
       <div class="mono">42</div>
       <div class="label">Intake broker calls</div>
@@ -1111,7 +1111,7 @@ index 0000000..518e3cd
       <div class="label">Model calls</div>
       <div class="mono">8</div>
       <div class="label">Wall clock (s)</div>
-      <div class="mono">93.720</div>
+      <div class="mono">121.942</div>
       <div class="label">Seed</div>
       <div class="mono">0</div>
       <div class="label">Prompt hashes</div>
@@ -1130,7 +1130,7 @@ index 0000000..518e3cd
       </div>
       <h3>Validation plan</h3><p>Run the failing stg_orders_sql job on a bounded copy of the last known-good and failing input slices; compare rows, nulls, types, and downstream totals.</p>
       <h3>Rollback</h3><p>Restore the exact prior stg_orders_sql revision or contract and rerun the bounded validation slice before any broader rollout.</p>
-      <h3>Evidence IDs</h3><p>E-012, E-002, E-011, E-007, E-009</p>
+      <h3>Evidence IDs</h3><p>E-012, E-003, E-011, E-007, E-009</p>
       <p><strong>Status:</strong> PROPOSED_NOT_APPLIED — no system or data change was applied.</p>
     <div class="gate"><strong>Human approval gate:</strong> PENDING — decision options are approve | reject | request more investigation.</div>
   </section>

@@ -124,16 +124,16 @@
       </div>
 
       <div class="label">ROOT CAUSE</div>
-      <div><strong>ingest_sales (ingest_sales.sql) root cause: -SELECT sale_id, store_id, total_amt, partition_date FROM raw_sales / +SELECT sale_id, store_id, total_amt FROM raw_sales (removed/omitted); 2026-12-18T01:55:00Z ERROR fct_sales Intermediate shuffle spill high</strong></div>
+      <div><strong>ingest_sales (ingest_sales.sql) root cause: -SELECT sale_id, store_id, total_amt, partition_date FROM raw_sales / +SELECT sale_id, store_id, total_amt FROM raw_sales (removed/omitted); partition filter matched 0 partitions</strong></div>
 
       <div class="label">SYMPTOM</div>
-      <div>bi_export returned empty report with high severity alert</div>
+      <div>bi_export returned empty report with 0 rows processed</div>
 
       <div class="label">CONFIDENCE</div>
       <div>
         <strong>medium</strong>
-        (0.60) —
-        Base 0.15; Final 0.60 (medium)
+        (0.45) —
+        Base 0.15; Final 0.45 (medium)
       </div>
 
       <div class="label">What we could not verify</div>
@@ -238,7 +238,7 @@
       <div class="label">Loops executed</div>
       <div class="mono">1</div>
       <div class="label">Hypotheses (opened / closed)</div>
-      <div class="mono">3 open / 2 closed (total 5)</div>
+      <div class="mono">4 open / 1 closed (total 5)</div>
     </div>
   </details>
 
@@ -263,24 +263,24 @@
             </tr>
             <tr>
               <td class="mono">C2</td>
-              <td>Symptom log_chunk evidence (E-004): 2026-12-18T01:55:00Z ERROR fct_sales Intermediate shuffle spill high</td>
+              <td>Symptom log_chunk evidence (E-004): 2026-12-18T01:40:00Z WARN ingest_sales partition filter matched 0 partitions</td>
               <td>
                   <a href="#ev-E-004" class="mono">E-004</a>              </td>
-              <td>2026-12-18T01:55:00Z ERROR fct_sales Intermediate shuffle spill high</td>
+              <td>2026-12-18T01:40:00Z WARN ingest_sales partition filter matched 0 partitions</td>
             </tr>
             <tr>
               <td class="mono">C4</td>
-              <td>Symptom log_search_excerpt evidence (E-011): 2 2026-12-18T01:55:00Z ERROR fct_sales Intermediate shuffle spill high</td>
+              <td>Symptom log_search_excerpt evidence (E-011): 1 2026-12-18T01:40:00Z WARN ingest_sales partition filter matched 0 partitions</td>
               <td>
                   <a href="#ev-E-011" class="mono">E-011</a>              </td>
-              <td>2 2026-12-18T01:55:00Z ERROR fct_sales Intermediate shuffle spill high</td>
+              <td>1 2026-12-18T01:40:00Z WARN ingest_sales partition filter matched 0 partitions</td>
             </tr>
             <tr>
               <td class="mono">C5</td>
-              <td>Symptom log_search_excerpt evidence (E-015): 2&gt; 2026-12-18T01:55:00Z ERROR fct_sales Intermediate shuffle spill high</td>
+              <td>Symptom log_search_excerpt evidence (E-015): 1 2026-12-18T01:40:00Z WARN ingest_sales partition filter matched 0 partitions</td>
               <td>
                   <a href="#ev-E-015" class="mono">E-015</a>              </td>
-              <td>2&gt; 2026-12-18T01:55:00Z ERROR fct_sales Intermediate shuffle spill high</td>
+              <td>1 2026-12-18T01:40:00Z WARN ingest_sales partition filter matched 0 partitions</td>
             </tr>
             <tr>
               <td class="mono">C6</td>
@@ -329,12 +329,12 @@
             </tr>
             <tr>
               <td class="mono">H-004</td>
-              <td>rejected</td>
+              <td>open</td>
               <td>Edge-case input values triggered an unguarded arithmetic or type error in fct_sales</td>
               <td>
 -              </td>
               <td>
-                  <a href="#ev-E-004" class="mono">E-004</a>              </td>
+-              </td>
             </tr>
             <tr>
               <td class="mono">H-005</td>
@@ -827,10 +827,9 @@ index 0000000..cba0276
         <li>+0.15 5 verified claim(s) grounded in evidence</li>
         <li>+0.15 change or audit event found in plausible window before first failure</li>
         <li>+0.15 cause evidence precedes symptom evidence with non-overlapping spans</li>
-        <li>+0.15 1 competing hypothesis(es) refuted with evidence</li>
         <li>+0.15 independent evidence kinds corroborate claims (git_commit, log_chunk, log_search_excerpt, text_chunk)</li>
         <li>-0.30 4 missing evidence item(s)</li>
-        <li>Final 0.60 (medium)</li>
+        <li>Final 0.45 (medium)</li>
     </ul>
   </details>
 
@@ -864,7 +863,7 @@ index 0000000..cba0276
       <div class="label">Model version / digest</div>
       <div class="mono">qwen3.5:4b@7f3251fa6878a78a</div>
       <div class="label">Tokens (in / out)</div>
-      <div class="mono">18177 / 1295</div>
+      <div class="mono">18177 / 1218</div>
       <div class="label">Tool calls (total)</div>
       <div class="mono">29</div>
       <div class="label">Intake broker calls</div>
@@ -874,7 +873,7 @@ index 0000000..cba0276
       <div class="label">Model calls</div>
       <div class="mono">10</div>
       <div class="label">Wall clock (s)</div>
-      <div class="mono">118.801</div>
+      <div class="mono">67.899</div>
       <div class="label">Seed</div>
       <div class="mono">0</div>
       <div class="label">Prompt hashes</div>

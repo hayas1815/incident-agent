@@ -660,12 +660,27 @@ def _finalize_result(
         if comp_note2:
             notes.append(comp_note2)
     if not comp_verified and (not raw_comp or raw_comp.lower() == "unknown"):
-        sig_fallback = _signal_component_fallback(signals, graph)
-        if sig_fallback:
-            raw_comp = sig_fallback
-            notes.append("symptom component; origin unverified")
-        else:
-            raw_comp = "unknown"
+        # Try to find a component from evidence (e.g. JSON records with
+        # component field) before falling back to signal-based heuristics.
+        for ev in ledger.all():
+            if ev.kind == "empty_result":
+                continue
+            names = component_names(ev)
+            if names:
+                raw_comp = names[0]
+                comp_verified, comp_note2 = _verify_component(
+                    raw_comp, signals, ledger, graph, ff_cands
+                )
+                if comp_verified:
+                    notes.append(f"component from evidence: {raw_comp}")
+                    break
+        if not comp_verified:
+            sig_fallback = _signal_component_fallback(signals, graph)
+            if sig_fallback:
+                raw_comp = sig_fallback
+                notes.append("symptom component; origin unverified")
+            else:
+                raw_comp = "unknown"
 
     return TriageResult(
         is_real_incident=is_real,

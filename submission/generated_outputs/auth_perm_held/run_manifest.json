@@ -1,0 +1,39 @@
+{
+  "bundle_id": "auth_perm_held",
+  "manifest_version": "1",
+  "model_manifest": {
+    "config": {
+      "allowed_hosts": [],
+      "egress_enabled": false
+    },
+    "determinism_note": "Determinism relies on temperature 0, replay, and verification, not on provider seed support.",
+    "llm_version": "0.1.0",
+    "model_id": "qwen3.5:4b",
+    "model_version": "qwen3.5:4b@7f3251fa6878a78a",
+    "prompt_hashes": [
+      "edb02b0083eb21c9f041ba207bd134a4eb8b0b381199eda025a47a833824b17b",
+      "85b117d53bbb8386f8a352a27efebdac36e13379f122f1735e7c51b85d146187",
+      "eaa7e131cb9615936a5f962a52e6e315242d305d4298a11c74823a540c66fc03"
+    ],
+    "seed": 0,
+    "temperature": 0,
+    "think": false,
+    "token_calibration_ratio": 1.0267
+  },
+  "replay_conditions": {
+    "bundle_evidence_sha256": "a0045e9d7e9140416026114845eaa58084ef53be3106f101bba0cec1b59a43da",
+    "bundle_id": "auth_perm_held",
+    "config_sha256": "05c3764f639eec136bd11dad77e2c10d7a0d126aebdefe74947cd8ee9e7f17b5",
+    "manifest_version": "1",
+    "model": "qwen3.5:4b",
+    "prompt_template_hashes": {
+      "diagnose.txt": "3efb6248ec00c61af3b6dac31f20967e6436f5cf110f23749acece7595ff7e14",
+      "evaluate_hypothesis.txt": "85b117d53bbb8386f8a352a27efebdac36e13379f122f1735e7c51b85d146187",
+      "system_base.txt": "290eafa5f1db237f3f9177acb686ca8e675908d873051529f6e0d6df1d30ea1e",
+      "triage.txt": "edb02b0083eb21c9f041ba207bd134a4eb8b0b381199eda025a47a833824b17b"
+    },
+    "provider": "ollama",
+    "seed": 0,
+    "temperature": 0.0
+  }
+}

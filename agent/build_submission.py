@@ -99,6 +99,11 @@ def build_submission(
             encoding="utf-8",
         )
 
+    # Copy submission-level README from deliverables (used by readiness tests).
+    readme_submission_src = repo_root / "deliverables" / "README_SUBMISSION.md"
+    if readme_submission_src.is_file():
+        shutil.copy2(readme_submission_src, out_dir / "README_SUBMISSION.md")
+
     return out_dir
 
 

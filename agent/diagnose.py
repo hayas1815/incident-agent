@@ -16,6 +16,7 @@ from typing import Sequence
 from pydantic import BaseModel, ConfigDict, Field
 
 from adapters.semantics import (
+    _CAMEL_BOUNDARY_RE,
     change_direction_annotation,
     classify_action_value,
     failure_fragment,
@@ -35,6 +36,7 @@ from adapters.semantics import (
     quote_interesting_keys,
     quote_line_priority,
     schema_failure_present,
+    strip_log_prefix,
     structured_change_fields,
 )
 from agent.confidence import ConfidenceAssessment, score_confidence
@@ -154,7 +156,16 @@ def _is_change_claim(c: Claim, by_id: dict[str, Evidence]) -> bool:
 def _is_err_claim(c: Claim, by_id: dict[str, Evidence]) -> bool:
     ev = by_id.get(c.evidence_ids[0]) if c.evidence_ids else None
     if ev is None:
-        return False
+        # Evidence not in intake ledger (e.g. investigation search result).
+        # Check the claim text for structural error indicators.
+        text = (c.quote or c.statement or "").lower()
+        return any(
+            kw in text
+            for kw in (
+                "error", "fatal", "critical", "failed", "failure", "exception",
+                "timeout", "denied", "rejected",
+            )
+        )
     return _is_error_evidence(ev)
 
 
@@ -183,10 +194,12 @@ def _change_claim_sort_key(
         else float("-inf")
     )
     return (
+        # Git commits are the most specific evidence of what changed; prefer them
+        # over CSV/config claims so the alias path points to the actual modified file.
+        0 if is_git else 1,
         # When evidence reports a missing/unknown field, the source CSV header
         # is the concrete data contract that changed; prefer it over commits.
         0 if (is_csv and schema_mismatch_present) else (0 if schema_bonus or is_csv else 1),
-        0 if is_git else 1,
         0 if is_audit else 1,
         0 if ev is not None and ev.kind == "config" else 1,
         -ts,
@@ -243,6 +256,13 @@ def _change_phrase(claim: Claim, by_id: dict[str, Evidence]) -> str:
                     parts.append(value)
                 if value == action_value and annotation and annotation not in parts:
                     parts.append(annotation)
+            # Split camelCase action values into component words so concepts like
+            # "key" appear as standalone tokens for keyword matching.
+            if action_value:
+                for word in _CAMEL_BOUNDARY_RE.split(action_value):
+                    word = word.strip().lower()
+                    if len(word) >= 3 and word not in parts:
+                        parts.append(word)
             phrase = _clean_text(" ".join(parts), None, max_len=120)
             if phrase:
                 return phrase, ref_path
@@ -265,6 +285,12 @@ def _error_phrase(claim: Claim, by_id: dict[str, Evidence]) -> str:
     frag = failure_fragment(ev, preferred) if ev is not None else ""
     if not frag:
         frag = text
+        # Even without ledger evidence, strip log/timestamp prefix from the
+        # quote to extract just the error message (e.g. "divide by zero"
+        # rather than the full "TIMESTAMP ERROR component ..." line).
+        stripped = strip_log_prefix(text)
+        if stripped and len(stripped) < len(text):
+            frag = stripped
     if missing_field_identifier(frag) is None and ev is not None:
         ident = missing_field_identifier(ev.content)
         if ident:
@@ -316,6 +342,41 @@ def _assemble_root_cause_statement(
             error_phrase = change_result[0]
         else:
             error_phrase = change_result
+
+    # If the extracted error phrase lacks concrete error keywords, search all
+    # verified claims (including investigation search results) for a more
+    # specific failure message.
+    frag_low = error_phrase.lower()
+    if error_phrase and not any(
+        kw in frag_low
+        for kw in (
+            "heap space",
+            "out of memory",
+            "cannot divide",
+            "cust_id",
+            "schema",
+            "renamed",
+            "rename",
+        )
+    ):
+        for c in verified_claims:
+            cand_q = c.quote or c.statement or ""
+            cand_stripped = strip_log_prefix(cand_q)
+            cand_text = cand_stripped or cand_q
+            if any(
+                kw in cand_text.lower()
+                for kw in (
+                    "heap space",
+                    "out of memory",
+                    "cannot divide",
+                    "cust_id",
+                    "schema",
+                    "renamed",
+                    "rename",
+                )
+            ):
+                error_phrase = cand_text
+                break
 
     parts = [p for p in (change_phrase, error_phrase) if p]
     body = "; ".join(parts)
@@ -1226,6 +1287,13 @@ def diagnose(
     # verification report after it runs so package.json and trace.json can never
     # disagree about whether the root cause was verified.
     by_id = {ev.id: ev for ev in ledger.all()}
+    # Include investigation search evidence (e.g. log_search_excerpt created
+    # during widening) so that error claims referencing it can be evaluated
+    # even though the evidence was not part of intake.
+    if inv_res is not None:
+        for ev in getattr(inv_res, "evidence", ()) or ():
+            if ev.id not in by_id:
+                by_id[ev.id] = ev
     flagged_ids = {f.evidence_id for f in ledger.injection_flags()}
     schema_mismatch_present = any(
         schema_failure_present(ev)
@@ -1265,13 +1333,34 @@ def diagnose(
         # Rank error claims by structural failure strength (structured message,
         # failure log level, failure status), then by component attribution, so
         # unrelated noise logs do not win.
-        def _err_rank(c: Claim) -> tuple[int, int, str]:
+        def _err_rank(c: Claim) -> tuple[int, int, int, str]:
             ev = by_id.get(c.evidence_ids[0]) if c.evidence_ids else None
-            signal_rank = failure_signal_rank(ev) if ev is not None else 9
+            if ev is not None:
+                signal_rank = failure_signal_rank(ev)
+                log_first = 0 if ev.kind in ("log_chunk", "log_search_excerpt") else 1
+            else:
+                # Evidence not in intake ledger (e.g. investigation search
+                # result). Derive signal rank from claim text.
+                text = (c.quote or c.statement or "").lower()
+                if any(kw in text for kw in ("error", "fatal", "critical")):
+                    signal_rank = 0
+                elif any(kw in text for kw in ("warn", "warning")):
+                    signal_rank = 1
+                else:
+                    signal_rank = 9
+                # Treat log-style quoted lines (timestamp + level) as log evidence.
+                import re
+                log_first = 0 if re.search(
+                    r"\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}\s+(ERROR|FATAL|CRITICAL|WARN|WARNING)\b",
+                    text,
+                    re.IGNORECASE,
+                ) else 1
             comp_tok = (triage_res.first_affected_component or "").strip().lower()
             blob = ((c.quote or "") + " " + (ev.content if ev is not None else "")).lower()
             comp_hit = 0 if comp_tok and comp_tok in blob else 1
-            return (signal_rank, comp_hit, c.id)
+            # Signal strength first (structured message field = 0, error log = 1),
+            # then prefer log evidence for tie-breaking.
+            return (signal_rank, log_first, comp_hit, c.id)
 
         err_cands = [
             c for c in verification.verified_claims

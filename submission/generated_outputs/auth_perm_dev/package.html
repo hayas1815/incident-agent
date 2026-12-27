@@ -115,7 +115,7 @@
       </div>
 
       <div class="label">Severity</div>
-      <div>high — The incident involves an explicit &#39;Access denied: HTTP 403&#39; error caused by a policy removal (E-007) affecting the service account used by the orders_extractor job. This is a direct IAM permission failure, not a capacity or code issue. The severity is high because the job failed after previously...</div>
+      <div>high — The evidence explicitly states &#39;Access denied: HTTP 403&#39; (E-006) and the alert summary confirms &#39;Extractor job orders_extractor returned HTTP 403&#39; (E-003). The root cause is a policy change removing the &#39;roles/bigquery.dataViewer&#39; role for the service account (E-007), which directly prevents data...</div>
 
       <div class="label">First affected component</div>
       <div>
@@ -124,23 +124,21 @@
       </div>
 
       <div class="label">ROOT CAUSE</div>
-      <div><strong>orders_extractor (cloud_audit.json [bytes 0..542] [record 1]) root cause: REMOVE SetIamPolicy roles/bigquery.dataViewer disabled/revoked...; Access denied: HTTP 403 on dataset orders_curated</strong></div>
+      <div><strong>orders_extractor (cloud_audit.json [bytes 0..542] [record 1]) root cause: REMOVE disabled/revoked SetIamPolicy roles/bigquery.dataViewer orders_curated remove; Access denied: HTTP 403 on dataset orders_curated</strong></div>
 
       <div class="label">SYMPTOM</div>
-      <div>orders_extractor job failed with HTTP 403 access denied error on dataset orders_curated</div>
+      <div>The orders_extractor job failed with an HTTP 403 Access Denied error when attempting to access the dataset orders_curated.</div>
 
       <div class="label">CONFIDENCE</div>
       <div>
         <strong>medium</strong>
-        (0.50) —
-        Base 0.15; Final 0.50 (medium)
+        (0.60) —
+        Base 0.15; Final 0.60 (medium)
       </div>
 
       <div class="label">What we could not verify</div>
       <div>
-          <ul>
-              <li>verified supporting quote for rejected claim(s)</li>
-          </ul>
+          None listed.
       </div>
 
       <div class="label">Injection warnings</div>
@@ -199,7 +197,7 @@
   </details>
 
   <details open>
-    <summary>Causal Chain &amp; Verified Claims (1 link(s), 5 claim(s))</summary>
+    <summary>Causal Chain &amp; Verified Claims (1 link(s), 6 claim(s))</summary>
     <h2>Causal Links</h2>
       <table>
         <thead>
@@ -258,6 +256,13 @@
               <td>
                   <a href="#ev-E-005" class="mono">E-005</a>              </td>
               <td>&#34;state&#34;: &#34;failed&#34;, &#34;task&#34;: &#34;orders_extractor&#34; }</td>
+            </tr>
+            <tr>
+              <td class="mono">C6</td>
+              <td>Symptom log_search_excerpt evidence (E-018): 5 2026-12-18T09:35:01Z ERROR orders_extractor Access denied: HTTP 403 on dataset orders_curated</td>
+              <td>
+                  <a href="#ev-E-018" class="mono">E-018</a>              </td>
+              <td>5 2026-12-18T09:35:01Z ERROR orders_extractor Access denied: HTTP 403 on dataset orders_curated</td>
             </tr>
         </tbody>
       </table>
@@ -629,11 +634,10 @@ service_account: orders-ext@demo-proj.iam.gserviceaccount.com
     <summary>Confidence Rubric</summary>
     <ul>
         <li>Base 0.15</li>
-        <li>+0.15 5 verified claim(s) grounded in evidence</li>
+        <li>+0.15 6 verified claim(s) grounded in evidence</li>
         <li>+0.15 change or audit event found in plausible window before first failure</li>
         <li>+0.15 independent evidence kinds corroborate claims (config, json_record, log_search_excerpt)</li>
-        <li>-0.10 1 missing evidence item(s)</li>
-        <li>Final 0.50 (medium)</li>
+        <li>Final 0.60 (medium)</li>
     </ul>
   </details>
 
@@ -656,7 +660,7 @@ service_account: orders-ext@demo-proj.iam.gserviceaccount.com
       <div class="label">Model version / digest</div>
       <div class="mono">qwen3.5:4b@7f3251fa6878a78a</div>
       <div class="label">Tokens (in / out)</div>
-      <div class="mono">6983 / 600</div>
+      <div class="mono">7042 / 652</div>
       <div class="label">Tool calls (total)</div>
       <div class="mono">26</div>
       <div class="label">Intake broker calls</div>
@@ -666,7 +670,7 @@ service_account: orders-ext@demo-proj.iam.gserviceaccount.com
       <div class="label">Model calls</div>
       <div class="mono">2</div>
       <div class="label">Wall clock (s)</div>
-      <div class="mono">53.674</div>
+      <div class="mono">40.237</div>
       <div class="label">Seed</div>
       <div class="mono">0</div>
       <div class="label">Prompt hashes</div>
@@ -685,7 +689,7 @@ service_account: orders-ext@demo-proj.iam.gserviceaccount.com
       </div>
       <h3>Validation plan</h3><p>Verify the exact denied dataset/resource in a non-production run, confirm access succeeds, and review audit logs for the expected single identity.</p>
       <h3>Rollback</h3><p>Disable or revoke only the newly proposed credential/role, restore the prior approved identity mapping, and recheck the workload.</p>
-      <h3>Evidence IDs</h3><p>E-007, E-002, E-009, E-003, E-005</p>
+      <h3>Evidence IDs</h3><p>E-007, E-002, E-009, E-003, E-005, E-018</p>
       <p><strong>Status:</strong> PROPOSED_NOT_APPLIED — no system or data change was applied.</p>
     <div class="gate"><strong>Human approval gate:</strong> PENDING — decision options are approve | reject | request more investigation.</div>
   </section>

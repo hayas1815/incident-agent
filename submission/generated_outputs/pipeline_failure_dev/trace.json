@@ -93,7 +93,7 @@
     },
     {
       "step": "diagnosis_conclusion",
-      "detail": "orders_agg_job (orders_agg.py) root cause: -    totals = events | beam.CombinePerKey(sum) / +    totals = events | beam.GroupByKey() (removed/omitted); OutOfMemoryError: Java heap space",
+      "detail": "orders_agg_job (orders_agg.py) root cause: -    totals = events | beam.CombinePerKey(sum) / +    totals = events | beam.GroupByKey() (removed/omitted); java.lang.OutOfMemoryError: Java heap space",
       "evidence_ids": [
         "E-003",
         "E-005",
@@ -133,7 +133,7 @@
   "audit_log": [
     {
       "seq": 1,
-      "timestamp": "2026-12-27T05:22:45.783053Z",
+      "timestamp": "2026-12-27T11:39:33.591843Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -144,7 +144,7 @@
     },
     {
       "seq": 2,
-      "timestamp": "2026-12-27T05:22:45.789858Z",
+      "timestamp": "2026-12-27T11:39:33.601397Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -155,7 +155,7 @@
     },
     {
       "seq": 3,
-      "timestamp": "2026-12-27T05:22:45.798039Z",
+      "timestamp": "2026-12-27T11:39:33.608705Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -166,7 +166,7 @@
     },
     {
       "seq": 4,
-      "timestamp": "2026-12-27T05:22:45.805465Z",
+      "timestamp": "2026-12-27T11:39:33.615001Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -177,7 +177,7 @@
     },
     {
       "seq": 5,
-      "timestamp": "2026-12-27T05:22:45.814370Z",
+      "timestamp": "2026-12-27T11:39:33.620711Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -188,7 +188,7 @@
     },
     {
       "seq": 6,
-      "timestamp": "2026-12-27T05:22:45.822597Z",
+      "timestamp": "2026-12-27T11:39:33.627373Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -210,19 +210,19 @@
       },
       {
         "id": "C2",
-        "statement": "Config/data evidence config (E-003): api_key: [MASKED:CLOUD_KEY#1]",
+        "statement": "Config/data evidence config (E-003): job_name: orders_agg_job worker_type: n2-standard-4 api_key: [MASKED:CLOUD_KEY#1]",
         "evidence_ids": [
           "E-003"
         ],
-        "quote": "api_key: [MASKED:CLOUD_KEY#1]"
+        "quote": "job_name: orders_agg_job worker_type: n2-standard-4 api_key: [MASKED:CLOUD_KEY#1]"
       },
       {
         "id": "C3",
-        "statement": "Symptom log_search_excerpt evidence (E-015): 3 2026-12-17T05:12:44Z ERROR orders_agg_job java.lang.OutOfMemoryError: Java heap space",
+        "statement": "Symptom log_search_excerpt evidence (E-015): 1> 2026-12-17T05:09:10Z FATAL metrics_exporter Socket closed by collector host",
         "evidence_ids": [
           "E-015"
         ],
-        "quote": "3 2026-12-17T05:12:44Z ERROR orders_agg_job java.lang.OutOfMemoryError: Java heap space"
+        "quote": "1> 2026-12-17T05:09:10Z FATAL metrics_exporter Socket closed by collector host"
       },
       {
         "id": "C4",
@@ -234,7 +234,7 @@
       },
       {
         "id": "C5",
-        "statement": "Supporting json_record evidence (E-008): \"state\": \"failed\", \"task\": \"orders_agg_job\" }",
+        "statement": "Symptom json_record evidence (E-008): \"state\": \"failed\", \"task\": \"orders_agg_job\" }",
         "evidence_ids": [
           "E-008"
         ],
@@ -242,11 +242,11 @@
       },
       {
         "id": "C6",
-        "statement": "Symptom log_search_excerpt evidence (E-017): 3 2026-12-17T05:12:44Z ERROR orders_agg_job java.lang.OutOfMemoryError: Java heap space",
+        "statement": "Symptom log_search_excerpt evidence (E-017): 1 2026-12-17T05:09:10Z FATAL metrics_exporter Socket closed by collector host",
         "evidence_ids": [
           "E-017"
         ],
-        "quote": "3 2026-12-17T05:12:44Z ERROR orders_agg_job java.lang.OutOfMemoryError: Java heap space"
+        "quote": "1 2026-12-17T05:09:10Z FATAL metrics_exporter Socket closed by collector host"
       }
     ],
     "removed_claims": [],
@@ -270,9 +270,13 @@
         "reasons": [],
         "shared_tokens": [
           "api_key",
-          "masked:cloud_key"
+          "job_name",
+          "masked:cloud_key",
+          "n2-standard-4",
+          "orders_agg_job",
+          "worker_type"
         ],
-        "quote_hit_count": 2
+        "quote_hit_count": 1
       },
       {
         "claim_id": "C3",
@@ -280,12 +284,14 @@
         "is_absence_claim": false,
         "reasons": [],
         "shared_tokens": [
-          "2026-12-17t05:12:44z",
-          "java.lang.outofmemoryerror",
-          "orders_agg_job",
-          "space"
+          "2026-12-17t05:09:10z",
+          "closed",
+          "collector",
+          "fatal",
+          "metrics_exporter",
+          "socket"
         ],
-        "quote_hit_count": 2
+        "quote_hit_count": 1
       },
       {
         "claim_id": "C4",
@@ -317,10 +323,12 @@
         "is_absence_claim": false,
         "reasons": [],
         "shared_tokens": [
-          "2026-12-17t05:12:44z",
-          "java.lang.outofmemoryerror",
-          "orders_agg_job",
-          "space"
+          "2026-12-17t05:09:10z",
+          "closed",
+          "collector",
+          "fatal",
+          "metrics_exporter",
+          "socket"
         ],
         "quote_hit_count": 2
       }
@@ -334,7 +342,81 @@
     "cause_before_effect": null,
     "symptom_equals_root_cause": false,
     "root_cause_verified": true,
-    "effective_root_cause": "orders_agg_job (orders_agg.py) root cause: -    totals = events | beam.CombinePerKey(sum) / +    totals = events | beam.GroupByKey() (removed/omitted); OutOfMemoryError: Java heap space",
+    "effective_root_cause": "orders_agg_job (orders_agg.py) root cause: -    totals = events | beam.CombinePerKey(sum) / +    totals = events | beam.GroupByKey() (removed/omitted); java.lang.OutOfMemoryError: Java heap space",
+    "causal_assessment": {
+      "classification": "CONFIRMED_CAUSE",
+      "rationale": "verified root-cause and change claims are independently corroborated (4 evidence kind(s), 2 source(s)) with ordering status 'unknown'",
+      "root_cause_claim_ids": [
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5",
+        "C6"
+      ],
+      "corroboration": [
+        {
+          "kind": "config",
+          "source": "files",
+          "evidence_ids": [
+            "E-003"
+          ]
+        },
+        {
+          "kind": "git_commit",
+          "source": "git",
+          "evidence_ids": [
+            "E-010"
+          ]
+        },
+        {
+          "kind": "json_record",
+          "source": "files",
+          "evidence_ids": [
+            "E-005",
+            "E-008"
+          ]
+        },
+        {
+          "kind": "log_search_excerpt",
+          "source": "files",
+          "evidence_ids": [
+            "E-015",
+            "E-017"
+          ]
+        }
+      ],
+      "counterfactual": {
+        "status": "SUPPORTED",
+        "basis_claim_ids": [],
+        "basis_evidence_ids": [
+          "E-007"
+        ],
+        "rationale": "a healthy/successful baseline evidence item is present alongside the verified cause and observed outcome"
+      },
+      "alternative_hypotheses": [
+        {
+          "hypothesis_id": "H-001",
+          "statement": "A recent change altered batching, parallelism, or memory usage in orders_agg_job",
+          "classification": "CONFIRMED_CAUSE",
+          "evidence_ids": [
+            "E-006"
+          ],
+          "rationale": "primary supported hypothesis matches the causal assessment"
+        },
+        {
+          "hypothesis_id": "H-002",
+          "statement": "Volume or key skew overwhelmed worker resources in orders_agg_job",
+          "classification": "REJECTED_HYPOTHESIS",
+          "evidence_ids": [
+            "E-006"
+          ],
+          "rationale": "hypothesis refuted by cited evidence"
+        }
+      ],
+      "ordering_status": "unknown",
+      "eligible_for_remediation": true
+    },
     "notes": [
       "root cause assembled deterministically from verified claims"
     ]

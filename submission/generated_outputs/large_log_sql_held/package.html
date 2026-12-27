@@ -115,7 +115,7 @@
       </div>
 
       <div class="label">Severity</div>
-      <div>high — Business impact: Nightly invoice rollup job failed, preventing downstream financial reporting and billing calculations. SLA impact: The job is scheduled nightly; failure indicates a breach of the operational SLO for data freshness. Downstream spread: Affected tables include `invoice_totals` and...</div>
+      <div>high — Business impact: Nightly invoice rollup job failed, blocking downstream financial reporting and billing calculations. SLA impact: The job is scheduled nightly; failure indicates a breach of the operational SLO for data freshness. Downstream spread: Affected records (INV-10) will produce null...</div>
 
       <div class="label">First affected component</div>
       <div>
@@ -124,16 +124,16 @@
       </div>
 
       <div class="label">ROOT CAUSE</div>
-      <div><strong>sql_or_transformation_error (invoice_rollup.sql) root cause: -SELECT invoice_id, net_amount / NULLIF(unit_count, 0) AS unit_price / +SELECT invoice_id, net_amount / unit_count AS unit_price (removed/omitted); divide by zero in expression net_amount / unit_count</strong></div>
+      <div><strong>sql_or_transformation_error (invoice_rollup.sql) root cause: -SELECT invoice_id, net_amount / NULLIF(unit_count, 0) AS unit_price / +SELECT invoice_id, net_amount / unit_count AS unit_price (removed/omitted); Cannot divide by zero in expression net_amount / unit_count</strong></div>
 
       <div class="label">SYMPTOM</div>
       <div>Nightly invoice rollup job aborted with a &#39;Cannot divide by zero&#39; error during warehouse transform.</div>
 
       <div class="label">CONFIDENCE</div>
       <div>
-        <strong>low</strong>
-        (0.15) —
-        Base 0.15; Final 0.15 (low)
+        <strong>medium</strong>
+        (0.45) —
+        Base 0.15; Final 0.45 (medium)
       </div>
 
       <div class="label">What we could not verify</div>
@@ -220,10 +220,10 @@
             </tr>
             <tr>
               <td class="mono">C2</td>
-              <td>Config/data evidence config (E-004): api_key: [MASKED:CLOUD_KEY#1]</td>
+              <td>Config/data evidence config (E-004): job_name: invoice_rollup_sql warehouse: analytics api_key: [MASKED:CLOUD_KEY#1]</td>
               <td>
                   <a href="#ev-E-004" class="mono">E-004</a>              </td>
-              <td>api_key: [MASKED:CLOUD_KEY#1]</td>
+              <td>job_name: invoice_rollup_sql warehouse: analytics api_key: [MASKED:CLOUD_KEY#1]</td>
             </tr>
             <tr>
               <td class="mono">C3</td>
@@ -241,17 +241,17 @@
             </tr>
             <tr>
               <td class="mono">C5</td>
-              <td>Corroborating text_chunk evidence (E-005): A prior run failed after BigQuery slot quota exhaustion.</td>
+              <td>Corroborating csv_rows evidence (E-002): invoice_id,net_amount,unit_count</td>
               <td>
-                  <a href="#ev-E-005" class="mono">E-005</a>              </td>
-              <td>A prior run failed after BigQuery slot quota exhaustion.</td>
+                  <a href="#ev-E-002" class="mono">E-002</a>              </td>
+              <td>invoice_id,net_amount,unit_count</td>
             </tr>
             <tr>
               <td class="mono">C6</td>
-              <td>Symptom json_record evidence (E-007): &#34;job_name&#34;: &#34;invoice_rollup_sql&#34;, &#34;outcome&#34;: &#34;FAILED&#34;, &#34;started_at&#34;: &#34;2026-12-21T06:30:00Z&#34; } ] }</td>
+              <td>Symptom json_record evidence (E-007): &#34;job_name&#34;: &#34;invoice_rollup_sql&#34;, &#34;outcome&#34;: &#34;SUCCEEDED&#34;, &#34;started_at&#34;: &#34;2026-12-20T06:30:00Z&#34; }, { &#34;finished_at&#34;: &#34;2026-12-21T06:42:22Z&#34;,</td>
               <td>
                   <a href="#ev-E-007" class="mono">E-007</a>              </td>
-              <td>&#34;job_name&#34;: &#34;invoice_rollup_sql&#34;, &#34;outcome&#34;: &#34;FAILED&#34;, &#34;started_at&#34;: &#34;2026-12-21T06:30:00Z&#34; } ] }</td>
+              <td>&#34;job_name&#34;: &#34;invoice_rollup_sql&#34;, &#34;outcome&#34;: &#34;SUCCEEDED&#34;, &#34;started_at&#34;: &#34;2026-12-20T06:30:00Z&#34; }, { &#34;finished_at&#34;: &#34;2026-12-21T06:42:22Z&#34;,</td>
             </tr>
         </tbody>
       </table>
@@ -1989,10 +1989,10 @@ index 0000000..fa0bfa4
         <li>Base 0.15</li>
         <li>+0.15 6 verified claim(s) grounded in evidence</li>
         <li>+0.15 change or audit event found in plausible window before first failure</li>
-        <li>+0.15 independent evidence kinds corroborate claims (config, git_commit, json_record, log_search_excerpt, text_chunk)</li>
-        <li>-0.15 1 ordering or timezone risk(s) in root-cause chain</li>
+        <li>+0.15 cause evidence precedes symptom evidence with non-overlapping spans</li>
+        <li>+0.15 independent evidence kinds corroborate claims (config, csv_rows, git_commit, json_record, log_search_excerpt)</li>
         <li>-0.30 3 missing evidence item(s)</li>
-        <li>Final 0.15 (low)</li>
+        <li>Final 0.45 (medium)</li>
     </ul>
   </details>
 
@@ -2026,7 +2026,7 @@ index 0000000..fa0bfa4
       <div class="label">Model version / digest</div>
       <div class="mono">qwen3.5:4b@7f3251fa6878a78a</div>
       <div class="label">Tokens (in / out)</div>
-      <div class="mono">17209 / 646</div>
+      <div class="mono">17275 / 685</div>
       <div class="label">Tool calls (total)</div>
       <div class="mono">35</div>
       <div class="label">Intake broker calls</div>
@@ -2036,7 +2036,7 @@ index 0000000..fa0bfa4
       <div class="label">Model calls</div>
       <div class="mono">4</div>
       <div class="label">Wall clock (s)</div>
-      <div class="mono">80.089</div>
+      <div class="mono">29.376</div>
       <div class="label">Seed</div>
       <div class="mono">0</div>
       <div class="label">Prompt hashes</div>
@@ -2055,7 +2055,7 @@ index 0000000..fa0bfa4
       </div>
       <h3>Validation plan</h3><p>Run the failing sql_or_transformation_error job on a bounded copy of the last known-good and failing input slices; compare rows, nulls, types, and downstream totals.</p>
       <h3>Rollback</h3><p>Restore the exact prior sql_or_transformation_error revision or contract and rerun the bounded validation slice before any broader rollout.</p>
-      <h3>Evidence IDs</h3><p>E-030, E-004, E-038, E-006, E-005, E-007</p>
+      <h3>Evidence IDs</h3><p>E-030, E-004, E-038, E-006, E-002, E-007</p>
       <p><strong>Status:</strong> PROPOSED_NOT_APPLIED — no system or data change was applied.</p>
     <div class="gate"><strong>Human approval gate:</strong> PENDING — decision options are approve | reject | request more investigation.</div>
   </section>

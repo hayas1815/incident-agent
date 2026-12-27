@@ -115,7 +115,7 @@
       </div>
 
       <div class="label">Severity</div>
-      <div>high — The evidence explicitly states &#39;high&#39; severity in E-003. The business impact is the rejection of extraction jobs (run_id=run_994210) due to missing IAM permissions (&#39;Removed roles/bigquery.dataViewer&#39;). This causes data pipeline stalls and downstream metric drifts, violating SLAs for data freshness.</div>
+      <div>high — The evidence explicitly states &#39;high&#39; severity in E-003. The business impact is the rejection of extraction jobs (run_id=run_994210) due to missing IAM permissions (&#39;Removed roles/bigquery.dataViewer&#39;). This causes data pipeline stalls and downstream metric drifts, violating SLOs for data...</div>
 
       <div class="label">First affected component</div>
       <div>
@@ -124,10 +124,10 @@
       </div>
 
       <div class="label">ROOT CAUSE</div>
-      <div><strong>api-gateway (iam_events.json [bytes 0..384] [record 1]) root cause: SetIamPolicy roles/bigquery.dataViewer disabled/revoked billing_raw; &#34;Warehouse extractor returned HTTP 403&#34;,</strong></div>
+      <div><strong>api-gateway (iam_events.json [bytes 0..384] [record 1]) root cause: SetIamPolicy modified/updated Removed roles/bigquery.dataViewer from extractor identity billing_raw set iam policy; Warehouse extractor returned HTTP 403</strong></div>
 
       <div class="label">SYMPTOM</div>
-      <div>api-gateway returned HTTP 403 error from warehouse extractor</div>
+      <div>Warehouse extractor returned HTTP 403 (forbidden) error.</div>
 
       <div class="label">CONFIDENCE</div>
       <div>
@@ -143,6 +143,7 @@
               <li>No logs evidence found: Confirm authorization denial or authentication failure timestamps</li>
               <li>No run_history evidence found: Verify access succeeded before the identity or policy event</li>
               <li>verified supporting quote for rejected claim(s)</li>
+              <li>stronger causal confirmation: verified cause claims exist but confirmation is missing: independent corroboration</li>
           </ul>
       </div>
 
@@ -202,7 +203,7 @@
   </details>
 
   <details open>
-    <summary>Causal Chain &amp; Verified Claims (1 link(s), 4 claim(s))</summary>
+    <summary>Causal Chain &amp; Verified Claims (1 link(s), 3 claim(s))</summary>
     <h2>Causal Links</h2>
       <table>
         <thead>
@@ -242,18 +243,11 @@
               <td>&#34;summary&#34;: &#34;Warehouse extractor returned HTTP 403&#34;,</td>
             </tr>
             <tr>
-              <td class="mono">C3</td>
-              <td>Corroborating search_excerpt evidence (E-006): 8 &#34;methodName&#34;: &#34;SetIamPolicy&#34;, 9&gt; &#34;resourceName&#34;: &#34;projects/demo-analytics/datasets/billing_raw&#34; 10 }, 11 &#34;severity&#34;: &#34;NOTICE&#34;,</td>
-              <td>
-                  <a href="#ev-E-006" class="mono">E-006</a>              </td>
-              <td>8 &#34;methodName&#34;: &#34;SetIamPolicy&#34;, 9&gt; &#34;resourceName&#34;: &#34;projects/demo-analytics/datasets/billing_raw&#34; 10 }, 11 &#34;severity&#34;: &#34;NOTICE&#34;,</td>
-            </tr>
-            <tr>
               <td class="mono">C6</td>
-              <td>Corroborating log_chunk evidence (E-005): 2026-12-19T12:00:01Z INFO api-gateway Request started run_id=run_994210</td>
+              <td>Corroborating log_chunk evidence (E-005): 2026-12-19T12:00:02Z WARN auth-service Actor user:[MASKED:EMAIL#2] presented key [MASKED:CLOUD_KEY#1]</td>
               <td>
                   <a href="#ev-E-005" class="mono">E-005</a>              </td>
-              <td>2026-12-19T12:00:01Z INFO api-gateway Request started run_id=run_994210</td>
+              <td>2026-12-19T12:00:02Z WARN auth-service Actor user:[MASKED:EMAIL#2] presented key [MASKED:CLOUD_KEY#1]</td>
             </tr>
         </tbody>
       </table>
@@ -427,12 +421,13 @@ A prior outage was caused by expired TLS certs.</pre>
     <summary>Confidence Rubric</summary>
     <ul>
         <li>Base 0.15</li>
-        <li>+0.15 4 verified claim(s) grounded in evidence</li>
+        <li>+0.15 3 verified claim(s) grounded in evidence</li>
         <li>+0.15 change or audit event found in plausible window before first failure</li>
         <li>+0.15 cause evidence precedes symptom evidence with non-overlapping spans</li>
-        <li>+0.15 independent evidence kinds corroborate claims (json_record, log_chunk, search_excerpt)</li>
-        <li>-0.30 4 missing evidence item(s)</li>
+        <li>+0.15 independent evidence kinds corroborate claims (json_record, log_chunk)</li>
+        <li>-0.30 5 missing evidence item(s)</li>
         <li>-0.10 3 injection flag(s) detected in inputs</li>
+        <li>capped at medium: causal classification is PROBABLE_CAUSE</li>
         <li>Final 0.35 (low)</li>
     </ul>
   </details>
@@ -494,7 +489,7 @@ A prior outage was caused by expired TLS certs.</pre>
       <div class="label">Model version / digest</div>
       <div class="mono">qwen3.5:4b@7f3251fa6878a78a</div>
       <div class="label">Tokens (in / out)</div>
-      <div class="mono">5499 / 481</div>
+      <div class="mono">5512 / 483</div>
       <div class="label">Tool calls (total)</div>
       <div class="mono">17</div>
       <div class="label">Intake broker calls</div>
@@ -504,7 +499,7 @@ A prior outage was caused by expired TLS certs.</pre>
       <div class="label">Model calls</div>
       <div class="mono">2</div>
       <div class="label">Wall clock (s)</div>
-      <div class="mono">42.581</div>
+      <div class="mono">24.800</div>
       <div class="label">Seed</div>
       <div class="mono">0</div>
       <div class="label">Prompt hashes</div>
@@ -514,17 +509,7 @@ A prior outage was caused by expired TLS certs.</pre>
 
   <section class="level2" id="level2">
     <h2>Level 2 Recommendation</h2>
-      <div class="grid2">
-        <div><h3>Proposed action — NOT APPLIED</h3><p><strong>Restore the minimum required role or credential for api-gateway under change control; do not grant broader access.</strong></p>
-        <p><strong>Target:</strong> api-gateway · <strong>Type:</strong> permission</p>
-        <p><strong>Rationale:</strong> The verified diagnosis links api-gateway to authentication_permissions_or_connectivity; the playbook guideline is: Restore the minimum required role or issue a fresh credential under change control; Verify network egress/firewall policy with the security owner</p></div>
-        <div><h3>Impact & risks</h3><ul><li>A broad role grant can increase privilege or violate least-privilege policy.</li><li>Credential rotation can temporarily invalidate existing clients.</li></ul>
-        <p><strong>Impacted components:</strong> api-gateway</p></div>
-      </div>
-      <h3>Validation plan</h3><p>Verify the exact denied dataset/resource in a non-production run, confirm access succeeds, and review audit logs for the expected single identity.</p>
-      <h3>Rollback</h3><p>Disable or revoke only the newly proposed credential/role, restore the prior approved identity mapping, and recheck the workload.</p>
-      <h3>Evidence IDs</h3><p>E-004, E-003, E-006, E-005</p>
-      <p><strong>Status:</strong> PROPOSED_NOT_APPLIED — no system or data change was applied.</p>
+      <p>No recommendation was generated because the incident is false alarm or the root cause remains unverified.</p>
     <div class="gate"><strong>Human approval gate:</strong> PENDING — decision options are approve | reject | request more investigation.</div>
   </section>
 </body>

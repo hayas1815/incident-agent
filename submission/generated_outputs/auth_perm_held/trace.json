@@ -109,38 +109,37 @@
     },
     {
       "step": "diagnosis_conclusion",
-      "detail": "spark_ingest_driver (sa_keys.jsonl [bytes 0..323] [record 1]) root cause: DisableServiceAccountKey KEY_DISABLED disabled/revoked key99; invalid_grant key disabled",
+      "detail": "spark_ingest_driver (sa_keys.jsonl [bytes 0..323] [record 1]) root cause: DisableServiceAccountKey disabled/revoked KEY_DISABLED key99 disable service account key; Retry backoff window saturated",
       "evidence_ids": [
         "E-003",
         "E-004",
         "E-005",
         "E-007",
-        "E-009",
         "E-010"
       ],
       "loop": 1
     },
     {
       "step": "confidence_rubric",
-      "detail": "medium (0.50)",
+      "detail": "medium (0.55)",
       "rubric_lines": [
         "Base 0.15",
-        "+0.15 6 verified claim(s) grounded in evidence",
+        "+0.15 5 verified claim(s) grounded in evidence",
         "+0.15 change or audit event found in plausible window before first failure",
         "+0.15 cause evidence precedes symptom evidence with non-overlapping spans",
         "+0.15 independent evidence kinds corroborate claims (json_record, log_chunk, log_search_excerpt)",
-        "-0.15 1 ordering or timezone risk(s) in root-cause chain",
-        "-0.10 1 missing evidence item(s)",
-        "Final 0.50 (medium)"
+        "-0.20 2 missing evidence item(s)",
+        "Final 0.55 (medium)"
       ],
       "evidence_ids": [],
       "loop": 1
     },
     {
       "step": "missing_evidence",
-      "detail": "1 missing evidence item(s)",
+      "detail": "2 missing evidence item(s)",
       "items": [
-        "No config evidence found: Map the failing workload to its configured runtime identity"
+        "No config evidence found: Map the failing workload to its configured runtime identity",
+        "verified supporting quote for rejected claim(s)"
       ],
       "evidence_ids": [],
       "loop": 1
@@ -149,7 +148,7 @@
   "audit_log": [
     {
       "seq": 1,
-      "timestamp": "2026-12-27T05:16:32.040920Z",
+      "timestamp": "2026-12-27T11:34:00.273200Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -160,7 +159,7 @@
     },
     {
       "seq": 2,
-      "timestamp": "2026-12-27T05:16:32.043416Z",
+      "timestamp": "2026-12-27T11:34:00.276231Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -171,7 +170,7 @@
     },
     {
       "seq": 3,
-      "timestamp": "2026-12-27T05:16:32.045999Z",
+      "timestamp": "2026-12-27T11:34:00.279764Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -182,7 +181,7 @@
     },
     {
       "seq": 4,
-      "timestamp": "2026-12-27T05:16:32.047181Z",
+      "timestamp": "2026-12-27T11:34:00.280974Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -193,7 +192,7 @@
     },
     {
       "seq": 5,
-      "timestamp": "2026-12-27T05:16:32.048732Z",
+      "timestamp": "2026-12-27T11:34:00.282492Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -204,7 +203,7 @@
     },
     {
       "seq": 6,
-      "timestamp": "2026-12-27T05:16:32.051091Z",
+      "timestamp": "2026-12-27T11:34:00.285207Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -226,46 +225,47 @@
       },
       {
         "id": "C2",
-        "statement": "Symptom log_chunk evidence (E-003): 2026-12-15T09:10:10Z ERROR spark_ingest_driver Authentication failed: invalid_grant key disabled",
+        "statement": "Symptom log_chunk evidence (E-003): 2026-12-15T09:11:00Z WARN downstream_notifier Retry backoff window saturated",
         "evidence_ids": [
           "E-003"
         ],
-        "quote": "2026-12-15T09:10:10Z ERROR spark_ingest_driver Authentication failed: invalid_grant key disabled"
+        "quote": "2026-12-15T09:11:00Z WARN downstream_notifier Retry backoff window saturated"
       },
       {
         "id": "C3",
-        "statement": "Symptom json_record evidence (E-005): \"job_name\": \"spark_ingest_driver\", \"outcome\": \"FAILED\", \"started_at\": \"2026-12-15T09:09:30Z\" } ] }",
+        "statement": "Symptom json_record evidence (E-005): \"job_name\": \"spark_ingest_driver\", \"outcome\": \"SUCCEEDED\", \"started_at\": \"2026-12-15T08:00:00Z\" }, { \"finished_at\": \"2026-12-15T09:10:15Z\",",
         "evidence_ids": [
           "E-005"
         ],
-        "quote": "\"job_name\": \"spark_ingest_driver\", \"outcome\": \"FAILED\", \"started_at\": \"2026-12-15T09:09:30Z\" } ] }"
+        "quote": "\"job_name\": \"spark_ingest_driver\", \"outcome\": \"SUCCEEDED\", \"started_at\": \"2026-12-15T08:00:00Z\" }, { \"finished_at\": \"2026-12-15T09:10:15Z\","
       },
       {
         "id": "C4",
-        "statement": "Symptom log_search_excerpt evidence (E-007): 1> 2026-12-15T09:10:10Z ERROR spark_ingest_driver Authentication failed: invalid_grant key disabled",
+        "statement": "Symptom log_search_excerpt evidence (E-007): 2 2026-12-15T09:11:00Z WARN downstream_notifier Retry backoff window saturated",
         "evidence_ids": [
           "E-007"
         ],
-        "quote": "1> 2026-12-15T09:10:10Z ERROR spark_ingest_driver Authentication failed: invalid_grant key disabled"
+        "quote": "2 2026-12-15T09:11:00Z WARN downstream_notifier Retry backoff window saturated"
       },
       {
         "id": "C5",
-        "statement": "Corroborating log_search_excerpt evidence (E-009): 14 \"outcome\": \"FAILED\",",
-        "evidence_ids": [
-          "E-009"
-        ],
-        "quote": "14 \"outcome\": \"FAILED\","
-      },
-      {
-        "id": "C6",
-        "statement": "Symptom log_search_excerpt evidence (E-010): 1 2026-12-15T09:10:10Z ERROR spark_ingest_driver Authentication failed: invalid_grant key disabled",
+        "statement": "Symptom log_search_excerpt evidence (E-010): 2> 2026-12-15T09:11:00Z WARN downstream_notifier Retry backoff window saturated",
         "evidence_ids": [
           "E-010"
         ],
-        "quote": "1 2026-12-15T09:10:10Z ERROR spark_ingest_driver Authentication failed: invalid_grant key disabled"
+        "quote": "2> 2026-12-15T09:11:00Z WARN downstream_notifier Retry backoff window saturated"
       }
     ],
-    "removed_claims": [],
+    "removed_claims": [
+      {
+        "id": "C6",
+        "statement": "Corroborating json_record evidence (E-001): \"timezone\": \"Asia/Kolkata\"",
+        "evidence_ids": [
+          "E-001"
+        ],
+        "quote": "\"timezone\": \"Asia/Kolkata\""
+      }
+    ],
     "claim_checks": [
       {
         "claim_id": "C1",
@@ -284,11 +284,12 @@
         "is_absence_claim": false,
         "reasons": [],
         "shared_tokens": [
-          "2026-12-15t09:10:10z",
-          "authentication",
-          "disabled",
-          "invalid_grant",
-          "spark_ingest_driver"
+          "2026-12-15t09:11:00z",
+          "backoff",
+          "downstream_notifier",
+          "retry",
+          "saturated",
+          "window"
         ],
         "quote_hit_count": 3
       },
@@ -298,11 +299,14 @@
         "is_absence_claim": false,
         "reasons": [],
         "shared_tokens": [
-          "2026-12-15t09:09:30z",
+          "2026-12-15t08:00:00z",
+          "2026-12-15t09:10:15z",
+          "finished_at",
           "job_name",
           "outcome",
           "spark_ingest_driver",
-          "started_at"
+          "started_at",
+          "succeeded"
         ],
         "quote_hit_count": 1
       },
@@ -312,11 +316,12 @@
         "is_absence_claim": false,
         "reasons": [],
         "shared_tokens": [
-          "2026-12-15t09:10:10z",
-          "authentication",
-          "disabled",
-          "invalid_grant",
-          "spark_ingest_driver"
+          "2026-12-15t09:11:00z",
+          "backoff",
+          "downstream_notifier",
+          "retry",
+          "saturated",
+          "window"
         ],
         "quote_hit_count": 1
       },
@@ -326,21 +331,25 @@
         "is_absence_claim": false,
         "reasons": [],
         "shared_tokens": [
-          "outcome"
+          "2026-12-15t09:11:00z",
+          "backoff",
+          "downstream_notifier",
+          "retry",
+          "saturated",
+          "window"
         ],
         "quote_hit_count": 1
       },
       {
         "claim_id": "C6",
-        "passed": true,
+        "passed": false,
         "is_absence_claim": false,
-        "reasons": [],
+        "reasons": [
+          "root-cause claim does not cite evidence from supported hypothesis or cause component"
+        ],
         "shared_tokens": [
-          "2026-12-15t09:10:10z",
-          "authentication",
-          "disabled",
-          "invalid_grant",
-          "spark_ingest_driver"
+          "asia/kolkata",
+          "timezone"
         ],
         "quote_hit_count": 1
       }
@@ -371,16 +380,74 @@
     ],
     "unverified_causal_links": [],
     "absence_claim_ids": [],
-    "ordering_risks": [
-      "Mixed timezone basis (uncertainty reduced by manifest hint Asia/Kolkata): a single declared zone was applied to un-zoned evidence ['E-004']; explicit-zone evidence: ['E-003']."
-    ],
-    "root_chain_ordering_risks": [
-      "Mixed timezone basis (uncertainty reduced by manifest hint Asia/Kolkata): a single declared zone was applied to un-zoned evidence ['E-004']; explicit-zone evidence: ['E-003']."
-    ],
+    "ordering_risks": [],
+    "root_chain_ordering_risks": [],
     "cause_before_effect": true,
     "symptom_equals_root_cause": false,
     "root_cause_verified": true,
-    "effective_root_cause": "spark_ingest_driver (sa_keys.jsonl [bytes 0..323] [record 1]) root cause: DisableServiceAccountKey KEY_DISABLED disabled/revoked key99; invalid_grant key disabled",
+    "effective_root_cause": "spark_ingest_driver (sa_keys.jsonl [bytes 0..323] [record 1]) root cause: DisableServiceAccountKey disabled/revoked KEY_DISABLED key99 disable service account key; Retry backoff window saturated",
+    "causal_assessment": {
+      "classification": "CONFIRMED_CAUSE",
+      "rationale": "verified root-cause and change claims are independently corroborated (3 evidence kind(s), 1 source(s)) with ordering status 'ok'",
+      "root_cause_claim_ids": [
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5"
+      ],
+      "corroboration": [
+        {
+          "kind": "json_record",
+          "source": "files",
+          "evidence_ids": [
+            "E-004",
+            "E-005"
+          ]
+        },
+        {
+          "kind": "log_chunk",
+          "source": "files",
+          "evidence_ids": [
+            "E-003"
+          ]
+        },
+        {
+          "kind": "log_search_excerpt",
+          "source": "files",
+          "evidence_ids": [
+            "E-007",
+            "E-010"
+          ]
+        }
+      ],
+      "counterfactual": {
+        "status": "NOT_TESTABLE",
+        "basis_claim_ids": [],
+        "basis_evidence_ids": [],
+        "rationale": "no healthy/successful baseline or control evidence is present; causal assessment relies on grounded change/effect evidence only"
+      },
+      "alternative_hypotheses": [
+        {
+          "hypothesis_id": "H-001",
+          "statement": "A policy or role change removed required access for spark_ingest_driver",
+          "classification": "CONFIRMED_CAUSE",
+          "evidence_ids": [
+            "E-004"
+          ],
+          "rationale": "primary supported hypothesis matches the causal assessment"
+        },
+        {
+          "hypothesis_id": "H-002",
+          "statement": "A credential or key used by spark_ingest_driver was disabled, rotated, or expired",
+          "classification": "INSUFFICIENT_EVIDENCE",
+          "evidence_ids": [],
+          "rationale": "hypothesis remains open or lacks decisive evidence"
+        }
+      ],
+      "ordering_status": "ok",
+      "eligible_for_remediation": true
+    },
     "notes": []
   }
 }

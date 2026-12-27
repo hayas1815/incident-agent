@@ -7,7 +7,7 @@
     "failure_domain": "sql_or_transformation_error",
     "runner_up_domain": null,
     "severity": "high",
-    "severity_justification": "The failure caused zero rows in the daily export (E-006, E-011), which is a direct SLO breach for data freshness and completeness. The error message 'No matching signature for operator = for argument types: INT64, STRING' confirms a type mismatch in the transformation logic (E-007). This is a...",
+    "severity_justification": "Business impact: Zero rows produced for the daily revenue mart export, blocking downstream BI reporting. SLA impact: The 'high' severity alert (E-006) explicitly classifies this as a high-severity incident; no specific SLA minutes are stated in evidence. Downstream spread: The failure propagated...",
     "first_affected_component": "stg_orders_sql",
     "grouped_signal_ids": [],
     "signals": [
@@ -40,28 +40,32 @@
         "supporting_evidence_ids": [
           "E-012"
         ],
-        "refuting_evidence_ids": []
+        "refuting_evidence_ids": [],
+        "cause_kind": "change"
       },
       {
         "id": "H-002",
         "statement": "Edge-case input values triggered an unguarded arithmetic or type error in stg_orders_sql",
         "status": "open",
         "supporting_evidence_ids": [],
-        "refuting_evidence_ids": []
+        "refuting_evidence_ids": [],
+        "cause_kind": "generic"
       },
       {
         "id": "H-003",
         "statement": "A recent edit modified a join, cast, filter, or expression in raw_orders_csv",
         "status": "open",
         "supporting_evidence_ids": [],
-        "refuting_evidence_ids": []
+        "refuting_evidence_ids": [],
+        "cause_kind": "change"
       },
       {
         "id": "H-004",
         "statement": "Edge-case input values triggered an unguarded arithmetic or type error in raw_orders_csv",
         "status": "open",
         "supporting_evidence_ids": [],
-        "refuting_evidence_ids": []
+        "refuting_evidence_ids": [],
+        "cause_kind": "generic"
       }
     ],
     "evidence": [
@@ -72,7 +76,20 @@
         "content": "{\n  \"timezone\": \"UTC\"\n}",
         "timestamp": null,
         "metadata": {
-          "reference": "manifest.json [bytes 0..24] [record 1]"
+          "reference": "manifest.json [bytes 0..24] [record 1]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "manifest.json [bytes 0..24] [record 1]",
+            "retrieved_at": "2026-12-27T11:41:10.241224+00:00",
+            "extraction_method": "read",
+            "adapter": "json",
+            "adapter_version": "1",
+            "entry_index": 1,
+            "previous_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+            "content_sha256": "31640c93db08d828a89a0f8ce60af6ee55c46fd81bcd0dfa786367b4f7f56889",
+            "entry_hash": "44250202fc59b95e28685ab1e6df47bf013723a1b95e05cc79da1e8cba8c5f07"
+          }
         }
       },
       {
@@ -87,7 +104,20 @@
             "format",
             "level"
           ],
-          "reference": "git/configs/logging.yaml [bytes 0..27]"
+          "reference": "git/configs/logging.yaml [bytes 0..27]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "git/configs/logging.yaml [bytes 0..27]",
+            "retrieved_at": "2026-12-27T11:41:10.241596+00:00",
+            "extraction_method": "read",
+            "adapter": "config",
+            "adapter_version": "1",
+            "entry_index": 2,
+            "previous_hash": "44250202fc59b95e28685ab1e6df47bf013723a1b95e05cc79da1e8cba8c5f07",
+            "content_sha256": "c85c4797078f080174235f1769fe0ac726358d1b1557e4b6b03f5f9d5f9e24f9",
+            "entry_hash": "5026a544c744bce9522d4c078ec629cc48012f37fa3da6024880011db7459d05"
+          }
         }
       },
       {
@@ -103,7 +133,20 @@
             "log_level",
             "retries"
           ],
-          "reference": "configs/pipeline.yaml [bytes 0..53]"
+          "reference": "configs/pipeline.yaml [bytes 0..53]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "configs/pipeline.yaml [bytes 0..53]",
+            "retrieved_at": "2026-12-27T11:41:10.242117+00:00",
+            "extraction_method": "read",
+            "adapter": "config",
+            "adapter_version": "1",
+            "entry_index": 3,
+            "previous_hash": "5026a544c744bce9522d4c078ec629cc48012f37fa3da6024880011db7459d05",
+            "content_sha256": "780ba4948c68df479b6ab0de8bbba4922aba3762e6a717881b879a57d821d5fc",
+            "entry_hash": "5d664a35580c2599390514f7ee658866f9a71e9acaf86e25ee9313c1ff51b019"
+          }
         }
       },
       {
@@ -113,7 +156,20 @@
         "content": "# Past Incident: Stale Partition\n\nIn November a missing UTC date partition caused zero rows in export.",
         "timestamp": null,
         "metadata": {
-          "reference": "past_incidents/stale_partition.md [bytes 0..103] [lines 1-3]"
+          "reference": "past_incidents/stale_partition.md [bytes 0..103] [lines 1-3]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "past_incidents/stale_partition.md [bytes 0..103] [lines 1-3]",
+            "retrieved_at": "2026-12-27T11:41:10.242587+00:00",
+            "extraction_method": "read",
+            "adapter": "text",
+            "adapter_version": "1",
+            "entry_index": 4,
+            "previous_hash": "5d664a35580c2599390514f7ee658866f9a71e9acaf86e25ee9313c1ff51b019",
+            "content_sha256": "b9a36c781708a6745ea0b1917c29cecb3439ccf753d6c3a7c5b1f157bdb97aea",
+            "entry_hash": "e5d2b2191767ef2c692adb5782fee9efdca3c8682b3227208453f62a4d28b9a7"
+          }
         }
       },
       {
@@ -123,7 +179,20 @@
         "content": "SELECT o.order_id, c.region, o.amount_usd\nFROM raw_orders o\nJOIN dim_customers c ON o.customer_id = c.customer_code",
         "timestamp": null,
         "metadata": {
-          "reference": "git/sql/stg_orders.sql [bytes 0..116] [lines 1-3]"
+          "reference": "git/sql/stg_orders.sql [bytes 0..116] [lines 1-3]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "git/sql/stg_orders.sql [bytes 0..116] [lines 1-3]",
+            "retrieved_at": "2026-12-27T11:41:10.242967+00:00",
+            "extraction_method": "read",
+            "adapter": "text",
+            "adapter_version": "1",
+            "entry_index": 5,
+            "previous_hash": "e5d2b2191767ef2c692adb5782fee9efdca3c8682b3227208453f62a4d28b9a7",
+            "content_sha256": "0963f85fa57721b1eb3a23bd84fb18010c0d57b6aa82e6ad538c6b9a2d06793c",
+            "entry_hash": "64c03c1aacdbb2c345cc200c3f57e1fd4bcd1a39338a977e20abdcc51f80472d"
+          }
         }
       },
       {
@@ -134,7 +203,20 @@
         "timestamp": null,
         "metadata": {
           "severity": "high",
-          "reference": "alerts/01_alert.json [bytes 0..182] [record 1]"
+          "reference": "alerts/01_alert.json [bytes 0..182] [record 1]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "alerts/01_alert.json [bytes 0..182] [record 1]",
+            "retrieved_at": "2026-12-27T11:41:10.243332+00:00",
+            "extraction_method": "read",
+            "adapter": "json",
+            "adapter_version": "1",
+            "entry_index": 6,
+            "previous_hash": "64c03c1aacdbb2c345cc200c3f57e1fd4bcd1a39338a977e20abdcc51f80472d",
+            "content_sha256": "ed0073342a91590df20b09b94dcc0bd39def94b92373707ff88e213ec19f2c4a",
+            "entry_hash": "f6b61f3b876b5050e5cc629bf10641a6c688b89f0b0ef6594bde471ba7335345"
+          }
         }
       },
       {
@@ -146,7 +228,20 @@
         "metadata": {
           "component": "stg_orders_sql",
           "severity": "ERROR",
-          "reference": "metadata/bq_job_error.json [bytes 0..292] [record 1]"
+          "reference": "metadata/bq_job_error.json [bytes 0..292] [record 1]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "metadata/bq_job_error.json [bytes 0..292] [record 1]",
+            "retrieved_at": "2026-12-27T11:41:10.243811+00:00",
+            "extraction_method": "read",
+            "adapter": "json",
+            "adapter_version": "1",
+            "entry_index": 7,
+            "previous_hash": "f6b61f3b876b5050e5cc629bf10641a6c688b89f0b0ef6594bde471ba7335345",
+            "content_sha256": "b457de6af6382f87bdb1c66376e98bf194772464456375fa04435603b0871ae2",
+            "entry_hash": "a2c5d52dc5791279e5008b78b8231ba16c4d42849a2fab012caf0e9cd040491e"
+          }
         }
       },
       {
@@ -156,7 +251,21 @@
         "content": "{\n  \"end\": \"2026-12-18T05:14:22Z\",\n  \"run_id\": \"run_695_prev\",\n  \"start\": \"2026-12-18T05:10:00Z\",\n  \"state\": \"success\",\n  \"task\": \"stg_orders_sql\"\n}",
         "timestamp": null,
         "metadata": {
-          "reference": "metadata/run_history.json [bytes 0..330] [record 1]"
+          "status": "success",
+          "reference": "metadata/run_history.json [bytes 0..330] [record 1]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "metadata/run_history.json [bytes 0..330] [record 1]",
+            "retrieved_at": "2026-12-27T11:41:10.244385+00:00",
+            "extraction_method": "read",
+            "adapter": "json",
+            "adapter_version": "1",
+            "entry_index": 8,
+            "previous_hash": "a2c5d52dc5791279e5008b78b8231ba16c4d42849a2fab012caf0e9cd040491e",
+            "content_sha256": "3202d4c31e28cf5e505e65ed6108544c1f2f331515115dfaf0430f03541ac128",
+            "entry_hash": "30b35bbaf27affdd62c31af52400a82fff4c3cc2dfe311ed64615386353ffc5c"
+          }
         }
       },
       {
@@ -166,7 +275,21 @@
         "content": "{\n  \"end\": \"2026-12-18T06:15:13Z\",\n  \"run_id\": \"run_695_fail\",\n  \"start\": \"2026-12-18T06:14:55Z\",\n  \"state\": \"failed\",\n  \"task\": \"stg_orders_sql\"\n}",
         "timestamp": null,
         "metadata": {
-          "reference": "metadata/run_history.json [bytes 0..330] [record 2]"
+          "status": "failed",
+          "reference": "metadata/run_history.json [bytes 0..330] [record 2]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "metadata/run_history.json [bytes 0..330] [record 2]",
+            "retrieved_at": "2026-12-27T11:41:10.244385+00:00",
+            "extraction_method": "read",
+            "adapter": "json",
+            "adapter_version": "1",
+            "entry_index": 9,
+            "previous_hash": "30b35bbaf27affdd62c31af52400a82fff4c3cc2dfe311ed64615386353ffc5c",
+            "content_sha256": "16fa2b46c58db078ab6eb87ddf897b3bea9c9625216fa581a28c92ee19463b4f",
+            "entry_hash": "ea4197dbb8f2df4a01bf338b9809678ee14728fc98d901679f4ab16ed0c084ba"
+          }
         }
       },
       {
@@ -176,7 +299,20 @@
         "content": "{\n  \"edges\": [\n    [\n      \"raw_orders_csv\",\n      \"stg_orders_sql\"\n    ],\n    [\n      \"stg_orders_sql\",\n      \"fct_revenue_mart\"\n    ],\n    [\n      \"fct_revenue_mart\",\n      \"bi_export_task\"\n    ]\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"raw_orders_csv\",\n      \"type\": \"source\"\n    },\n    {\n      \"id\": \"stg_orders_sql\",\n      \"type\": \"transform\"\n    },\n    {\n      \"id\": \"fct_revenue_mart\",\n      \"type\": \"table\"\n    },\n    {\n      \"id\": \"bi_export_task\",\n      \"type\": \"export\"\n    }\n  ]\n}",
         "timestamp": null,
         "metadata": {
-          "reference": "metadata/lineage.json [bytes 0..489] [record 1]"
+          "reference": "metadata/lineage.json [bytes 0..489] [record 1]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "metadata/lineage.json [bytes 0..489] [record 1]",
+            "retrieved_at": "2026-12-27T11:41:10.245187+00:00",
+            "extraction_method": "read",
+            "adapter": "json",
+            "adapter_version": "1",
+            "entry_index": 10,
+            "previous_hash": "ea4197dbb8f2df4a01bf338b9809678ee14728fc98d901679f4ab16ed0c084ba",
+            "content_sha256": "b9d452b8ef332032460a2b301e77448a5f103ecebbc35698ee6c629fddfb4686",
+            "entry_hash": "e4cc2ac38d21510be2b977281d060a89995cdf9c0e85e8f42a685266de3b955b"
+          }
         }
       },
       {
@@ -193,7 +329,20 @@
             "INFO",
             "WARN"
           ],
-          "reference": "logs/composer_task.log [bytes 0..928] [lines 1-11]"
+          "reference": "logs/composer_task.log [bytes 0..928] [lines 1-11]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "logs/composer_task.log [bytes 0..928] [lines 1-11]",
+            "retrieved_at": "2026-12-27T11:41:10.245838+00:00",
+            "extraction_method": "read",
+            "adapter": "log",
+            "adapter_version": "1",
+            "entry_index": 11,
+            "previous_hash": "e4cc2ac38d21510be2b977281d060a89995cdf9c0e85e8f42a685266de3b955b",
+            "content_sha256": "18f54a685869aadd813dff10b28e79ecf6659dc3ceed264e90e4f89f75aff015",
+            "entry_hash": "7091959aae5976567324c256fec246260c29b804292dbb9bc8d1805923568dce"
+          }
         }
       },
       {
@@ -205,7 +354,20 @@
         "metadata": {
           "sha": "1068460f4ce827abe8a51f7608a7a7a6830f2168",
           "author": "Platform Bot <platform-bot@example.iam.gserviceaccount.com>",
-          "reference": "git log --no-ext-diff --no-textconv -n30 -p HEAD @ 1068460f4ce827abe8a51f7608a7a7a6830f2168 [commit 1068460f4ce8]"
+          "reference": "git log --no-ext-diff --no-textconv -n30 -p HEAD @ 1068460f4ce827abe8a51f7608a7a7a6830f2168 [commit 1068460f4ce8]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "git",
+            "retrieval_reference": "git log --no-ext-diff --no-textconv -n30 -p HEAD @ 1068460f4ce827abe8a51f7608a7a7a6830f2168 [commit 1068460f4ce8]",
+            "retrieved_at": "2026-12-27T11:41:10.271795+00:00",
+            "extraction_method": "git_read",
+            "adapter": "git",
+            "adapter_version": "1",
+            "entry_index": 12,
+            "previous_hash": "7091959aae5976567324c256fec246260c29b804292dbb9bc8d1805923568dce",
+            "content_sha256": "4f088136dbfd3aa6eda30d9ec21714ba15dd1c305e6b5a8b919684fd30c6f9cb",
+            "entry_hash": "80f06e39e1b78a12f27a5e78eda498fd0807bf0bbb02a3a6e6e6652ba412e6e8"
+          }
         }
       },
       {
@@ -217,7 +379,20 @@
         "metadata": {
           "sha": "ac9d728232440426c9a0a0cd0c05a6a8dcc07899",
           "author": "Platform Bot <platform-bot@example.iam.gserviceaccount.com>",
-          "reference": "git log --no-ext-diff --no-textconv -n30 -p HEAD @ 1068460f4ce827abe8a51f7608a7a7a6830f2168 [commit ac9d72823244]"
+          "reference": "git log --no-ext-diff --no-textconv -n30 -p HEAD @ 1068460f4ce827abe8a51f7608a7a7a6830f2168 [commit ac9d72823244]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "git",
+            "retrieval_reference": "git log --no-ext-diff --no-textconv -n30 -p HEAD @ 1068460f4ce827abe8a51f7608a7a7a6830f2168 [commit ac9d72823244]",
+            "retrieved_at": "2026-12-27T11:41:10.271795+00:00",
+            "extraction_method": "git_read",
+            "adapter": "git",
+            "adapter_version": "1",
+            "entry_index": 13,
+            "previous_hash": "80f06e39e1b78a12f27a5e78eda498fd0807bf0bbb02a3a6e6e6652ba412e6e8",
+            "content_sha256": "1ecb666770ccfe96b833a5869959906312bf66fa4d3371b51a239f99a5a27087",
+            "entry_hash": "bc5a24260aa45cf0c73993c97550d536189d6e7ff530c849d3f633f574f4c4ca"
+          }
         }
       },
       {
@@ -229,7 +404,20 @@
         "metadata": {
           "sha": "84fe1652348299e4d93ef3d0a7b954f0ba1a8fcd",
           "author": "Platform Bot <platform-bot@example.iam.gserviceaccount.com>",
-          "reference": "git log --no-ext-diff --no-textconv -n30 -p HEAD @ 1068460f4ce827abe8a51f7608a7a7a6830f2168 [commit 84fe16523482]"
+          "reference": "git log --no-ext-diff --no-textconv -n30 -p HEAD @ 1068460f4ce827abe8a51f7608a7a7a6830f2168 [commit 84fe16523482]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "git",
+            "retrieval_reference": "git log --no-ext-diff --no-textconv -n30 -p HEAD @ 1068460f4ce827abe8a51f7608a7a7a6830f2168 [commit 84fe16523482]",
+            "retrieved_at": "2026-12-27T11:41:10.271795+00:00",
+            "extraction_method": "git_read",
+            "adapter": "git",
+            "adapter_version": "1",
+            "entry_index": 14,
+            "previous_hash": "bc5a24260aa45cf0c73993c97550d536189d6e7ff530c849d3f633f574f4c4ca",
+            "content_sha256": "501cfe67024795d6808f70b58cd3f04ce605b2e0c338d0b7dbae1cd3d1e323d9",
+            "entry_hash": "cd1394e8be40b4c3bd6ee6552cd94a8202b7e938fcc2e157fde2005536c24378"
+          }
         }
       },
       {
@@ -241,7 +429,20 @@
         "metadata": {
           "sha": "328a44ac9905dca00ab32ebd43b6fe750a4170fa",
           "author": "Platform Bot <platform-bot@example.iam.gserviceaccount.com>",
-          "reference": "git log --no-ext-diff --no-textconv -n30 -p HEAD @ 1068460f4ce827abe8a51f7608a7a7a6830f2168 [commit 328a44ac9905]"
+          "reference": "git log --no-ext-diff --no-textconv -n30 -p HEAD @ 1068460f4ce827abe8a51f7608a7a7a6830f2168 [commit 328a44ac9905]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "git",
+            "retrieval_reference": "git log --no-ext-diff --no-textconv -n30 -p HEAD @ 1068460f4ce827abe8a51f7608a7a7a6830f2168 [commit 328a44ac9905]",
+            "retrieved_at": "2026-12-27T11:41:10.271795+00:00",
+            "extraction_method": "git_read",
+            "adapter": "git",
+            "adapter_version": "1",
+            "entry_index": 15,
+            "previous_hash": "cd1394e8be40b4c3bd6ee6552cd94a8202b7e938fcc2e157fde2005536c24378",
+            "content_sha256": "0a1da20116c2154aa01019292b35f5d394341d139ad8bf38d3d183cb421915fc",
+            "entry_hash": "1bc75b7bb1794420e21230bc279991a2174c59c8afd6ac890d6a756f68748654"
+          }
         }
       },
       {
@@ -256,7 +457,20 @@
             "INFO",
             "WARN"
           ],
-          "reference": "logs/composer_task.log [lines 7-11]"
+          "reference": "logs/composer_task.log [lines 7-11]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "logs/composer_task.log [lines 7-11]",
+            "retrieved_at": "2026-12-27T11:41:51.218066+00:00",
+            "extraction_method": "search",
+            "adapter": "log",
+            "adapter_version": "1",
+            "entry_index": 16,
+            "previous_hash": "1bc75b7bb1794420e21230bc279991a2174c59c8afd6ac890d6a756f68748654",
+            "content_sha256": "cfb3ad58851abbeb9cff1e22c5eaad609f7c36f89fab7075459bdf91cc1cdd9c",
+            "entry_hash": "e9153a30d562532f9f48fe929ac933bbb3af2053f1b3880c078262858705d16b"
+          }
         }
       },
       {
@@ -271,7 +485,20 @@
             "INFO",
             "WARN"
           ],
-          "reference": "logs/composer_task.log [lines 8-11]"
+          "reference": "logs/composer_task.log [lines 8-11]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "logs/composer_task.log [lines 8-11]",
+            "retrieved_at": "2026-12-27T11:41:51.218066+00:00",
+            "extraction_method": "search",
+            "adapter": "log",
+            "adapter_version": "1",
+            "entry_index": 17,
+            "previous_hash": "e9153a30d562532f9f48fe929ac933bbb3af2053f1b3880c078262858705d16b",
+            "content_sha256": "90ab32eae5e176058a89add703151a5f8ab792234fa43417c659453e3cf15949",
+            "entry_hash": "d175f16eb6ea7b79bd5491d29295bde472c298df14d55b26c38ae3826f479551"
+          }
         }
       },
       {
@@ -281,7 +508,20 @@
         "content": "1  {\n2    \"affected_rows\": 0,\n3>   \"component\": \"stg_orders_sql\",\n4    \"errorResult\": {\n5      \"message\": \"No matching signature for operator = for argument types: INT64, STRING\",",
         "timestamp": null,
         "metadata": {
-          "reference": "metadata/bq_job_error.json [lines 1-5]"
+          "reference": "metadata/bq_job_error.json [lines 1-5]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "metadata/bq_job_error.json [lines 1-5]",
+            "retrieved_at": "2026-12-27T11:41:51.218066+00:00",
+            "extraction_method": "search",
+            "adapter": "log",
+            "adapter_version": "1",
+            "entry_index": 18,
+            "previous_hash": "d175f16eb6ea7b79bd5491d29295bde472c298df14d55b26c38ae3826f479551",
+            "content_sha256": "5eeea58301d1aaa5a6929e890d8167428d43d68dd9630a5d0c0f62e5cd9a637d",
+            "entry_hash": "1659e6535ac2e7221166f376694506ce931fe2c0513240874473868461fda97b"
+          }
         }
       },
       {
@@ -291,7 +531,20 @@
         "content": "3      [\n4        \"raw_orders_csv\",\n5>       \"stg_orders_sql\"\n6      ],\n7      [",
         "timestamp": null,
         "metadata": {
-          "reference": "metadata/lineage.json [lines 3-7]"
+          "reference": "metadata/lineage.json [lines 3-7]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "metadata/lineage.json [lines 3-7]",
+            "retrieved_at": "2026-12-27T11:41:51.218066+00:00",
+            "extraction_method": "search",
+            "adapter": "log",
+            "adapter_version": "1",
+            "entry_index": 19,
+            "previous_hash": "1659e6535ac2e7221166f376694506ce931fe2c0513240874473868461fda97b",
+            "content_sha256": "155e01b5bf8cd80deb400339f14f245e29d5bf7d56801db7d86376c3b29c0645",
+            "entry_hash": "3f0c2fee6d068e8ed68c682cfb8669536532193c121f74dbcf56b86d5d16e061"
+          }
         }
       },
       {
@@ -301,7 +554,20 @@
         "content": "6      ],\n7      [\n8>       \"stg_orders_sql\",\n9        \"fct_revenue_mart\"\n10      ],",
         "timestamp": null,
         "metadata": {
-          "reference": "metadata/lineage.json [lines 6-10]"
+          "reference": "metadata/lineage.json [lines 6-10]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "metadata/lineage.json [lines 6-10]",
+            "retrieved_at": "2026-12-27T11:41:51.218066+00:00",
+            "extraction_method": "search",
+            "adapter": "log",
+            "adapter_version": "1",
+            "entry_index": 20,
+            "previous_hash": "3f0c2fee6d068e8ed68c682cfb8669536532193c121f74dbcf56b86d5d16e061",
+            "content_sha256": "513e8c2a3376df53425499d49c6f340ff6b5218f606ad0c6eee5dd7251030fb7",
+            "entry_hash": "81cdda882217fef9775fb5a884ba91562cbf9f0a00107517fdb1131321ceffa2"
+          }
         }
       },
       {
@@ -311,7 +577,20 @@
         "content": "20      },\n21      {\n22>       \"id\": \"stg_orders_sql\",\n23        \"type\": \"transform\"\n24      },",
         "timestamp": null,
         "metadata": {
-          "reference": "metadata/lineage.json [lines 20-24]"
+          "reference": "metadata/lineage.json [lines 20-24]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "metadata/lineage.json [lines 20-24]",
+            "retrieved_at": "2026-12-27T11:41:51.218066+00:00",
+            "extraction_method": "search",
+            "adapter": "log",
+            "adapter_version": "1",
+            "entry_index": 21,
+            "previous_hash": "81cdda882217fef9775fb5a884ba91562cbf9f0a00107517fdb1131321ceffa2",
+            "content_sha256": "6379cdd672558fda188a114a67bfc48bfc9538766b0dd0d95035219fd0217079",
+            "entry_hash": "830f4a73d7fb0da5bf0d6882bbd448e31d36115319f32772108acf2fec77261a"
+          }
         }
       },
       {
@@ -321,7 +600,20 @@
         "content": "5      \"start\": \"2026-12-18T05:10:00Z\",\n6      \"state\": \"success\",\n7>     \"task\": \"stg_orders_sql\"\n8    },\n9    {",
         "timestamp": null,
         "metadata": {
-          "reference": "metadata/run_history.json [lines 5-9]"
+          "reference": "metadata/run_history.json [lines 5-9]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "metadata/run_history.json [lines 5-9]",
+            "retrieved_at": "2026-12-27T11:41:51.218066+00:00",
+            "extraction_method": "search",
+            "adapter": "log",
+            "adapter_version": "1",
+            "entry_index": 22,
+            "previous_hash": "830f4a73d7fb0da5bf0d6882bbd448e31d36115319f32772108acf2fec77261a",
+            "content_sha256": "490583eb48ba6efd80fdf2004802702167386e324480716a873d771c0caedda2",
+            "entry_hash": "e3a959662b9560bbf0654652777cdc94193bb7e0a5551e345a4070757cbc4659"
+          }
         }
       },
       {
@@ -331,7 +623,20 @@
         "content": "12      \"start\": \"2026-12-18T06:14:55Z\",\n13      \"state\": \"failed\",\n14>     \"task\": \"stg_orders_sql\"\n15    }\n16  ]",
         "timestamp": null,
         "metadata": {
-          "reference": "metadata/run_history.json [lines 12-16]"
+          "reference": "metadata/run_history.json [lines 12-16]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "metadata/run_history.json [lines 12-16]",
+            "retrieved_at": "2026-12-27T11:41:51.218066+00:00",
+            "extraction_method": "search",
+            "adapter": "log",
+            "adapter_version": "1",
+            "entry_index": 23,
+            "previous_hash": "e3a959662b9560bbf0654652777cdc94193bb7e0a5551e345a4070757cbc4659",
+            "content_sha256": "c914226c64dece6c87fc63c434982de731c2c9dd06aa1650f9f12b987517ff18",
+            "entry_hash": "07aed8f84594f0138457435f27ad50b4bf70757b5a3b90b41c704e9c4c3be29a"
+          }
         }
       },
       {
@@ -341,7 +646,20 @@
         "content": "1  {\n2>   \"affected_rows\": 0,\n3    \"component\": \"stg_orders_sql\",\n4    \"errorResult\": {",
         "timestamp": null,
         "metadata": {
-          "reference": "metadata/bq_job_error.json [lines 1-4]"
+          "reference": "metadata/bq_job_error.json [lines 1-4]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "metadata/bq_job_error.json [lines 1-4]",
+            "retrieved_at": "2026-12-27T11:41:51.230641+00:00",
+            "extraction_method": "search",
+            "adapter": "text",
+            "adapter_version": "1",
+            "entry_index": 24,
+            "previous_hash": "07aed8f84594f0138457435f27ad50b4bf70757b5a3b90b41c704e9c4c3be29a",
+            "content_sha256": "1e60ee3f37270261dbdf9695dfccf094a4ecd8e2b6c6bd97049621df6cc3f971",
+            "entry_hash": "bcf90176ff8b1067d19d6d80788dc397d916b927ff8ee0c3f82c68790d45b361"
+          }
         }
       },
       {
@@ -354,7 +672,20 @@
           "levels": [
             "ERROR"
           ],
-          "reference": "metadata/bq_job_error.json [lines 6-10]"
+          "reference": "metadata/bq_job_error.json [lines 6-10]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "metadata/bq_job_error.json [lines 6-10]",
+            "retrieved_at": "2026-12-27T11:41:51.237393+00:00",
+            "extraction_method": "search",
+            "adapter": "log",
+            "adapter_version": "1",
+            "entry_index": 25,
+            "previous_hash": "bcf90176ff8b1067d19d6d80788dc397d916b927ff8ee0c3f82c68790d45b361",
+            "content_sha256": "309c1839b428671b86eab287a2b35567a12971f93239783f5198ca47dd5615e8",
+            "entry_hash": "854ed9017c3395bfe96fa9e952048088667c250e3eb8ce44931e5dbd41fefa56"
+          }
         }
       },
       {
@@ -364,7 +695,20 @@
         "content": "2    {\n3      \"end\": \"2026-12-18T05:14:22Z\",\n4>     \"run_id\": \"run_695_prev\",\n5      \"start\": \"2026-12-18T05:10:00Z\",\n6      \"state\": \"success\",",
         "timestamp": null,
         "metadata": {
-          "reference": "metadata/run_history.json [lines 2-6]"
+          "reference": "metadata/run_history.json [lines 2-6]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "metadata/run_history.json [lines 2-6]",
+            "retrieved_at": "2026-12-27T11:41:51.248605+00:00",
+            "extraction_method": "search",
+            "adapter": "log",
+            "adapter_version": "1",
+            "entry_index": 26,
+            "previous_hash": "854ed9017c3395bfe96fa9e952048088667c250e3eb8ce44931e5dbd41fefa56",
+            "content_sha256": "969d2c81a1d79388ad16e1cff4d504f179f76a0869fb94c064b390274a65cb31",
+            "entry_hash": "d177bac2fa9cbfab965f1a7a5ed898db1051b69f0a78e6e9446b62b4ac4040ba"
+          }
         }
       },
       {
@@ -374,7 +718,20 @@
         "content": "9    {\n10      \"end\": \"2026-12-18T06:15:13Z\",\n11>     \"run_id\": \"run_695_fail\",\n12      \"start\": \"2026-12-18T06:14:55Z\",\n13      \"state\": \"failed\",",
         "timestamp": null,
         "metadata": {
-          "reference": "metadata/run_history.json [lines 9-13]"
+          "reference": "metadata/run_history.json [lines 9-13]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "metadata/run_history.json [lines 9-13]",
+            "retrieved_at": "2026-12-27T11:41:51.248605+00:00",
+            "extraction_method": "search",
+            "adapter": "log",
+            "adapter_version": "1",
+            "entry_index": 27,
+            "previous_hash": "d177bac2fa9cbfab965f1a7a5ed898db1051b69f0a78e6e9446b62b4ac4040ba",
+            "content_sha256": "ac4f12d33b2c9d3ea3b958d964c9b82e31beda18545ad1be9b40c5cf158d67f3",
+            "entry_hash": "1c18867a2e07b1453b75e6a477f5e83614c0d5e2821929c5776690baaa53d763"
+          }
         }
       },
       {
@@ -386,7 +743,20 @@
         "metadata": {
           "sha": "1068460f4ce827abe8a51f7608a7a7a6830f2168",
           "author": "Platform Bot <platform-bot@example.iam.gserviceaccount.com>",
-          "reference": "git log --no-ext-diff --no-textconv -n50 -p HEAD -- sql/stg_orders.sql @ 1068460f4ce827abe8a51f7608a7a7a6830f2168 [commit 1068460f4ce8]"
+          "reference": "git log --no-ext-diff --no-textconv -n50 -p HEAD -- sql/stg_orders.sql @ 1068460f4ce827abe8a51f7608a7a7a6830f2168 [commit 1068460f4ce8]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "git",
+            "retrieval_reference": "git log --no-ext-diff --no-textconv -n50 -p HEAD -- sql/stg_orders.sql @ 1068460f4ce827abe8a51f7608a7a7a6830f2168 [commit 1068460f4ce8]",
+            "retrieved_at": "2026-12-27T11:42:39.288208+00:00",
+            "extraction_method": "git_read",
+            "adapter": "git",
+            "adapter_version": "1",
+            "entry_index": 28,
+            "previous_hash": "1c18867a2e07b1453b75e6a477f5e83614c0d5e2821929c5776690baaa53d763",
+            "content_sha256": "4f088136dbfd3aa6eda30d9ec21714ba15dd1c305e6b5a8b919684fd30c6f9cb",
+            "entry_hash": "60e245f0638457f82afdec521ccdcc7daea9e39c788f1c0363a7ffb8b04f9442"
+          }
         }
       },
       {
@@ -398,7 +768,20 @@
         "metadata": {
           "sha": "84fe1652348299e4d93ef3d0a7b954f0ba1a8fcd",
           "author": "Platform Bot <platform-bot@example.iam.gserviceaccount.com>",
-          "reference": "git log --no-ext-diff --no-textconv -n50 -p HEAD -- sql/stg_orders.sql @ 1068460f4ce827abe8a51f7608a7a7a6830f2168 [commit 84fe16523482]"
+          "reference": "git log --no-ext-diff --no-textconv -n50 -p HEAD -- sql/stg_orders.sql @ 1068460f4ce827abe8a51f7608a7a7a6830f2168 [commit 84fe16523482]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "git",
+            "retrieval_reference": "git log --no-ext-diff --no-textconv -n50 -p HEAD -- sql/stg_orders.sql @ 1068460f4ce827abe8a51f7608a7a7a6830f2168 [commit 84fe16523482]",
+            "retrieved_at": "2026-12-27T11:42:39.288208+00:00",
+            "extraction_method": "git_read",
+            "adapter": "git",
+            "adapter_version": "1",
+            "entry_index": 29,
+            "previous_hash": "60e245f0638457f82afdec521ccdcc7daea9e39c788f1c0363a7ffb8b04f9442",
+            "content_sha256": "501cfe67024795d6808f70b58cd3f04ce605b2e0c338d0b7dbae1cd3d1e323d9",
+            "entry_hash": "b695c07645c711acafa0e58018238b7e5ef58aa0f2e845525cd3ebd476b21dde"
+          }
         }
       },
       {
@@ -410,7 +793,20 @@
         "metadata": {
           "sha": "328a44ac9905dca00ab32ebd43b6fe750a4170fa",
           "author": "Platform Bot <platform-bot@example.iam.gserviceaccount.com>",
-          "reference": "git log --no-ext-diff --no-textconv -n50 -p HEAD -- sql/stg_orders.sql @ 1068460f4ce827abe8a51f7608a7a7a6830f2168 [commit 328a44ac9905]"
+          "reference": "git log --no-ext-diff --no-textconv -n50 -p HEAD -- sql/stg_orders.sql @ 1068460f4ce827abe8a51f7608a7a7a6830f2168 [commit 328a44ac9905]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "git",
+            "retrieval_reference": "git log --no-ext-diff --no-textconv -n50 -p HEAD -- sql/stg_orders.sql @ 1068460f4ce827abe8a51f7608a7a7a6830f2168 [commit 328a44ac9905]",
+            "retrieved_at": "2026-12-27T11:42:39.288208+00:00",
+            "extraction_method": "git_read",
+            "adapter": "git",
+            "adapter_version": "1",
+            "entry_index": 30,
+            "previous_hash": "b695c07645c711acafa0e58018238b7e5ef58aa0f2e845525cd3ebd476b21dde",
+            "content_sha256": "1255ad036362933c99c792974c2dda8bce0abd8233a580f271ce429ddd2aad58",
+            "entry_hash": "bbf6a0dfbf093de62223e94f8e36adb67759e40b2eb7a9b10499fb25fc6544ea"
+          }
         }
       },
       {
@@ -422,7 +818,20 @@
         "metadata": {
           "sha": "ac9d728232440426c9a0a0cd0c05a6a8dcc07899",
           "author": "Platform Bot <platform-bot@example.iam.gserviceaccount.com>",
-          "reference": "git log --no-ext-diff --no-textconv -n50 -p HEAD -- configs/logging.yaml @ 1068460f4ce827abe8a51f7608a7a7a6830f2168 [commit ac9d72823244]"
+          "reference": "git log --no-ext-diff --no-textconv -n50 -p HEAD -- configs/logging.yaml @ 1068460f4ce827abe8a51f7608a7a7a6830f2168 [commit ac9d72823244]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "git",
+            "retrieval_reference": "git log --no-ext-diff --no-textconv -n50 -p HEAD -- configs/logging.yaml @ 1068460f4ce827abe8a51f7608a7a7a6830f2168 [commit ac9d72823244]",
+            "retrieved_at": "2026-12-27T11:42:39.320923+00:00",
+            "extraction_method": "git_read",
+            "adapter": "git",
+            "adapter_version": "1",
+            "entry_index": 31,
+            "previous_hash": "bbf6a0dfbf093de62223e94f8e36adb67759e40b2eb7a9b10499fb25fc6544ea",
+            "content_sha256": "1ecb666770ccfe96b833a5869959906312bf66fa4d3371b51a239f99a5a27087",
+            "entry_hash": "1410821e73e5869d04ceb0dab9e7ac96a3a80ff52a0616ac7d7152d61ee0420a"
+          }
         }
       },
       {
@@ -434,7 +843,20 @@
         "metadata": {
           "sha": "328a44ac9905dca00ab32ebd43b6fe750a4170fa",
           "author": "Platform Bot <platform-bot@example.iam.gserviceaccount.com>",
-          "reference": "git log --no-ext-diff --no-textconv -n50 -p HEAD -- configs/logging.yaml @ 1068460f4ce827abe8a51f7608a7a7a6830f2168 [commit 328a44ac9905]"
+          "reference": "git log --no-ext-diff --no-textconv -n50 -p HEAD -- configs/logging.yaml @ 1068460f4ce827abe8a51f7608a7a7a6830f2168 [commit 328a44ac9905]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "git",
+            "retrieval_reference": "git log --no-ext-diff --no-textconv -n50 -p HEAD -- configs/logging.yaml @ 1068460f4ce827abe8a51f7608a7a7a6830f2168 [commit 328a44ac9905]",
+            "retrieved_at": "2026-12-27T11:42:39.320923+00:00",
+            "extraction_method": "git_read",
+            "adapter": "git",
+            "adapter_version": "1",
+            "entry_index": 32,
+            "previous_hash": "1410821e73e5869d04ceb0dab9e7ac96a3a80ff52a0616ac7d7152d61ee0420a",
+            "content_sha256": "0743b91ce723e6bf034b337ad924c4b58bd2c644eaeb4d8212b82648b8533afa",
+            "entry_hash": "31c3338b567bccefa34bee11f62281e9f3d9cc9413b115b921d647c503a9aaf0"
+          }
         }
       },
       {
@@ -444,7 +866,20 @@
         "content": "2    \"edges\": [\n3      [\n4>       \"raw_orders_csv\",\n5        \"stg_orders_sql\"\n6      ],",
         "timestamp": null,
         "metadata": {
-          "reference": "metadata/lineage.json [lines 2-6]"
+          "reference": "metadata/lineage.json [lines 2-6]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "metadata/lineage.json [lines 2-6]",
+            "retrieved_at": "2026-12-27T11:42:39.327820+00:00",
+            "extraction_method": "search",
+            "adapter": "text",
+            "adapter_version": "1",
+            "entry_index": 33,
+            "previous_hash": "31c3338b567bccefa34bee11f62281e9f3d9cc9413b115b921d647c503a9aaf0",
+            "content_sha256": "81dd6564c96dd0c20c434ee5a1cb1f58a4061c25dab626e56930028c42663640",
+            "entry_hash": "42ceae45b3354f7087523858f4f17ff7cf289d1e70f7413793096d0d50cfb584"
+          }
         }
       },
       {
@@ -454,7 +889,20 @@
         "content": "16    \"nodes\": [\n17      {\n18>       \"id\": \"raw_orders_csv\",\n19        \"type\": \"source\"\n20      },",
         "timestamp": null,
         "metadata": {
-          "reference": "metadata/lineage.json [lines 16-20]"
+          "reference": "metadata/lineage.json [lines 16-20]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "metadata/lineage.json [lines 16-20]",
+            "retrieved_at": "2026-12-27T11:42:39.327820+00:00",
+            "extraction_method": "search",
+            "adapter": "text",
+            "adapter_version": "1",
+            "entry_index": 34,
+            "previous_hash": "42ceae45b3354f7087523858f4f17ff7cf289d1e70f7413793096d0d50cfb584",
+            "content_sha256": "2078b27ce6888dd4890fd4be2b2a9b79422e5383613e6548e1e77b47076f67eb",
+            "entry_hash": "c07a8f50d3d1a2901816515a4f222ed4560961f825a044df6a57fe321cba588f"
+          }
         }
       }
     ],
@@ -556,9 +1004,9 @@
     ]
   },
   "diagnosis": {
-    "symptom": "Revenue mart daily export produced zero rows with task failure",
+    "symptom": "Revenue mart daily export produced zero rows with a type mismatch error in stg_orders_sql",
     "root_cause": "stg_orders_sql (stg_orders.sql) root cause: -JOIN dim_customers c ON CAST(o.customer_id AS STRING) = c.customer_code / +JOIN dim_customers c ON o.customer_id = c.customer_code (removed/omitted); No matching signature for operator = for argument types: INT64, STRING",
-    "summary": "A recent commit removed a CAST operation from the join condition in stg_orders.sql, causing a type mismatch error that resulted in zero rows being exported.",
+    "summary": "A recent commit removed a CAST operation around o.customer_id before the join condition, causing a type mismatch between INT64 and STRING that resulted in zero rows being exported.",
     "claims": [
       {
         "id": "C1",
@@ -570,11 +1018,11 @@
       },
       {
         "id": "C2",
-        "statement": "Config/data evidence config (E-002): level: DEBUG",
+        "statement": "Config/data evidence config (E-003): dag_id: daily_revenue_dag",
         "evidence_ids": [
-          "E-002"
+          "E-003"
         ],
-        "quote": "level: DEBUG"
+        "quote": "dag_id: daily_revenue_dag"
       },
       {
         "id": "C3",
@@ -586,7 +1034,7 @@
       },
       {
         "id": "C5",
-        "statement": "Supporting json_record evidence (E-007): \"component\": \"stg_orders_sql\", \"errorResult\": { \"message\": \"No matching signature for operator = for argument types: INT64, STRING\", \"reason\": \"invalidQuery\" }, \"job_id\": \"bqjob_r6",
+        "statement": "Symptom json_record evidence (E-007): \"component\": \"stg_orders_sql\", \"errorResult\": { \"message\": \"No matching signature for operator = for argument types: INT64, STRING\", \"reason\": \"invalidQuery\" }, \"job_id\": \"bqjob_r6",
         "evidence_ids": [
           "E-007"
         ],
@@ -602,16 +1050,100 @@
       }
     ],
     "confidence": {
-      "level": "low",
-      "score": 0.15,
-      "rationale": "Base 0.15; +0.15 5 verified claim(s) grounded in evidence; +0.15 change or audit event found in plausible window before first failure; +0.15 independent evidence kinds corroborate claims (config, git_commit, json_record, log_chunk); -0.15 1 ordering or timezone risk(s) in root-cause chain; -0.30 4 missing evidence item(s); Final 0.15 (low)"
+      "level": "medium",
+      "score": 0.45,
+      "rationale": "Base 0.15; +0.15 5 verified claim(s) grounded in evidence; +0.15 change or audit event found in plausible window before first failure; +0.15 cause evidence precedes symptom evidence with non-overlapping spans; +0.15 independent evidence kinds corroborate claims (config, git_commit, json_record, log_chunk); -0.30 4 missing evidence item(s); Final 0.45 (medium)"
     },
     "missing_evidence": [
       "No data evidence found: source column samples for referenced expressions",
       "Graph warning: 6 unparseable SQL snippet(s) skipped (e.g. E-012, E-014, E-015)",
       "verified supporting quote for rejected claim(s)",
       "No audit or IAM log evidence found: check administrative, permission, or policy changes before the anomaly"
-    ]
+    ],
+    "causal_assessment": {
+      "classification": "CONFIRMED_CAUSE",
+      "rationale": "verified root-cause and change claims are independently corroborated (4 evidence kind(s), 2 source(s)) with ordering status 'risk'",
+      "root_cause_claim_ids": [
+        "C1",
+        "C2",
+        "C3",
+        "C5",
+        "C6"
+      ],
+      "corroboration": [
+        {
+          "kind": "config",
+          "source": "files",
+          "evidence_ids": [
+            "E-003"
+          ]
+        },
+        {
+          "kind": "git_commit",
+          "source": "git",
+          "evidence_ids": [
+            "E-012"
+          ]
+        },
+        {
+          "kind": "json_record",
+          "source": "files",
+          "evidence_ids": [
+            "E-007",
+            "E-009"
+          ]
+        },
+        {
+          "kind": "log_chunk",
+          "source": "files",
+          "evidence_ids": [
+            "E-011"
+          ]
+        }
+      ],
+      "counterfactual": {
+        "status": "SUPPORTED",
+        "basis_claim_ids": [],
+        "basis_evidence_ids": [
+          "E-008"
+        ],
+        "rationale": "a healthy/successful baseline evidence item is present alongside the verified cause and observed outcome"
+      },
+      "alternative_hypotheses": [
+        {
+          "hypothesis_id": "H-001",
+          "statement": "A recent edit modified a join, cast, filter, or expression in stg_orders_sql",
+          "classification": "CONFIRMED_CAUSE",
+          "evidence_ids": [
+            "E-012"
+          ],
+          "rationale": "primary supported hypothesis matches the causal assessment"
+        },
+        {
+          "hypothesis_id": "H-002",
+          "statement": "Edge-case input values triggered an unguarded arithmetic or type error in stg_orders_sql",
+          "classification": "INSUFFICIENT_EVIDENCE",
+          "evidence_ids": [],
+          "rationale": "hypothesis remains open or lacks decisive evidence"
+        },
+        {
+          "hypothesis_id": "H-003",
+          "statement": "A recent edit modified a join, cast, filter, or expression in raw_orders_csv",
+          "classification": "INSUFFICIENT_EVIDENCE",
+          "evidence_ids": [],
+          "rationale": "hypothesis remains open or lacks decisive evidence"
+        },
+        {
+          "hypothesis_id": "H-004",
+          "statement": "Edge-case input values triggered an unguarded arithmetic or type error in raw_orders_csv",
+          "classification": "INSUFFICIENT_EVIDENCE",
+          "evidence_ids": [],
+          "rationale": "hypothesis remains open or lacks decisive evidence"
+        }
+      ],
+      "ordering_status": "risk",
+      "eligible_for_remediation": true
+    }
   },
   "security": {
     "injection_flags": [],
@@ -634,7 +1166,7 @@
     "rollback": "Restore the exact prior stg_orders_sql revision or contract and rerun the bounded validation slice before any broader rollout.",
     "evidence_ids": [
       "E-012",
-      "E-002",
+      "E-003",
       "E-011",
       "E-007",
       "E-009"
@@ -663,12 +1195,12 @@
       "triage_context_token_budget": 5000,
       "wall_clock_budget_seconds": 900.0,
       "stage_times_seconds": {
-        "intake": 0.0311,
+        "intake": 0.038,
         "graph_timeline": 0.0018,
-        "triage": 23.0922,
-        "investigate": 60.29,
-        "diagnose": 10.2948,
-        "total": 93.72
+        "triage": 40.906,
+        "investigate": 66.9432,
+        "diagnose": 14.0409,
+        "total": 121.9424
       },
       "hardware": "Apple M4, 16 GB unified memory, macOS 27.3.1",
       "peak_model_memory": "not measured",
@@ -678,13 +1210,15 @@
         "files": 39,
         "git": 3
       },
+      "bundle_evidence_sha256": "b36dec0c6bc5fa151e5125fa7a26c725ea72059687c55284fb7158a625b50b23",
+      "config_sha256": "05c3764f639eec136bd11dad77e2c10d7a0d126aebdefe74947cd8ee9e7f17b5",
       "intake_broker_calls": 33,
       "investigation_broker_calls": 9,
       "model_calls": 8
     },
-    "input_tokens": 21409,
-    "output_tokens": 1136,
+    "input_tokens": 25819,
+    "output_tokens": 1276,
     "tool_calls": 42,
-    "wall_clock_seconds": 93.72
+    "wall_clock_seconds": 121.9424
   }
 }

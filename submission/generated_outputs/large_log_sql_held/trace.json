@@ -146,10 +146,10 @@
     },
     {
       "step": "diagnosis_conclusion",
-      "detail": "sql_or_transformation_error (invoice_rollup.sql) root cause: -SELECT invoice_id, net_amount / NULLIF(unit_count, 0) AS unit_price / +SELECT invoice_id, net_amount / unit_count AS unit_price (removed/omitted); divide by zero in expression net_amount / unit_count",
+      "detail": "sql_or_transformation_error (invoice_rollup.sql) root cause: -SELECT invoice_id, net_amount / NULLIF(unit_count, 0) AS unit_price / +SELECT invoice_id, net_amount / unit_count AS unit_price (removed/omitted); Cannot divide by zero in expression net_amount / unit_count",
       "evidence_ids": [
+        "E-002",
         "E-004",
-        "E-005",
         "E-006",
         "E-007",
         "E-030",
@@ -159,15 +159,15 @@
     },
     {
       "step": "confidence_rubric",
-      "detail": "low (0.15)",
+      "detail": "medium (0.45)",
       "rubric_lines": [
         "Base 0.15",
         "+0.15 6 verified claim(s) grounded in evidence",
         "+0.15 change or audit event found in plausible window before first failure",
-        "+0.15 independent evidence kinds corroborate claims (config, git_commit, json_record, log_search_excerpt, text_chunk)",
-        "-0.15 1 ordering or timezone risk(s) in root-cause chain",
+        "+0.15 cause evidence precedes symptom evidence with non-overlapping spans",
+        "+0.15 independent evidence kinds corroborate claims (config, csv_rows, git_commit, json_record, log_search_excerpt)",
         "-0.30 3 missing evidence item(s)",
-        "Final 0.15 (low)"
+        "Final 0.45 (medium)"
       ],
       "evidence_ids": [],
       "loop": 1
@@ -187,7 +187,7 @@
   "audit_log": [
     {
       "seq": 1,
-      "timestamp": "2026-12-27T05:21:40.172636Z",
+      "timestamp": "2026-12-27T11:50:37.151351Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -198,7 +198,7 @@
     },
     {
       "seq": 2,
-      "timestamp": "2026-12-27T05:21:40.189632Z",
+      "timestamp": "2026-12-27T11:50:37.168043Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -209,7 +209,7 @@
     },
     {
       "seq": 3,
-      "timestamp": "2026-12-27T05:21:40.203471Z",
+      "timestamp": "2026-12-27T11:50:37.181971Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -220,7 +220,7 @@
     },
     {
       "seq": 4,
-      "timestamp": "2026-12-27T05:21:40.216756Z",
+      "timestamp": "2026-12-27T11:50:37.195277Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -231,7 +231,7 @@
     },
     {
       "seq": 5,
-      "timestamp": "2026-12-27T05:21:40.229427Z",
+      "timestamp": "2026-12-27T11:50:37.208064Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -242,7 +242,7 @@
     },
     {
       "seq": 6,
-      "timestamp": "2026-12-27T05:21:40.241477Z",
+      "timestamp": "2026-12-27T11:50:37.220191Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -253,7 +253,7 @@
     },
     {
       "seq": 7,
-      "timestamp": "2026-12-27T05:22:01.240588Z",
+      "timestamp": "2026-12-27T11:50:44.145721Z",
       "verb": "list",
       "source": "git",
       "arguments": {
@@ -269,7 +269,7 @@
     },
     {
       "seq": 8,
-      "timestamp": "2026-12-27T05:22:01.267158Z",
+      "timestamp": "2026-12-27T11:50:44.172224Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -299,11 +299,11 @@
       },
       {
         "id": "C2",
-        "statement": "Config/data evidence config (E-004): api_key: [MASKED:CLOUD_KEY#1]",
+        "statement": "Config/data evidence config (E-004): job_name: invoice_rollup_sql warehouse: analytics api_key: [MASKED:CLOUD_KEY#1]",
         "evidence_ids": [
           "E-004"
         ],
-        "quote": "api_key: [MASKED:CLOUD_KEY#1]"
+        "quote": "job_name: invoice_rollup_sql warehouse: analytics api_key: [MASKED:CLOUD_KEY#1]"
       },
       {
         "id": "C3",
@@ -323,19 +323,19 @@
       },
       {
         "id": "C5",
-        "statement": "Corroborating text_chunk evidence (E-005): A prior run failed after BigQuery slot quota exhaustion.",
+        "statement": "Corroborating csv_rows evidence (E-002): invoice_id,net_amount,unit_count",
         "evidence_ids": [
-          "E-005"
+          "E-002"
         ],
-        "quote": "A prior run failed after BigQuery slot quota exhaustion."
+        "quote": "invoice_id,net_amount,unit_count"
       },
       {
         "id": "C6",
-        "statement": "Symptom json_record evidence (E-007): \"job_name\": \"invoice_rollup_sql\", \"outcome\": \"FAILED\", \"started_at\": \"2026-12-21T06:30:00Z\" } ] }",
+        "statement": "Symptom json_record evidence (E-007): \"job_name\": \"invoice_rollup_sql\", \"outcome\": \"SUCCEEDED\", \"started_at\": \"2026-12-20T06:30:00Z\" }, { \"finished_at\": \"2026-12-21T06:42:22Z\",",
         "evidence_ids": [
           "E-007"
         ],
-        "quote": "\"job_name\": \"invoice_rollup_sql\", \"outcome\": \"FAILED\", \"started_at\": \"2026-12-21T06:30:00Z\" } ] }"
+        "quote": "\"job_name\": \"invoice_rollup_sql\", \"outcome\": \"SUCCEEDED\", \"started_at\": \"2026-12-20T06:30:00Z\" }, { \"finished_at\": \"2026-12-21T06:42:22Z\","
       }
     ],
     "removed_claims": [],
@@ -362,10 +362,14 @@
         "is_absence_claim": false,
         "reasons": [],
         "shared_tokens": [
+          "analytics",
           "api_key",
-          "masked:cloud_key"
+          "invoice_rollup_sql",
+          "job_name",
+          "masked:cloud_key",
+          "warehouse"
         ],
-        "quote_hit_count": 2
+        "quote_hit_count": 1
       },
       {
         "claim_id": "C3",
@@ -411,10 +415,9 @@
         "is_absence_claim": false,
         "reasons": [],
         "shared_tokens": [
-          "bigquery",
-          "exhaustion",
-          "prior",
-          "quota"
+          "invoice_id",
+          "net_amount",
+          "unit_count"
         ],
         "quote_hit_count": 1
       },
@@ -424,11 +427,14 @@
         "is_absence_claim": false,
         "reasons": [],
         "shared_tokens": [
-          "2026-12-21t06:30:00z",
+          "2026-12-20t06:30:00z",
+          "2026-12-21t06:42:22z",
+          "finished_at",
           "invoice_rollup_sql",
           "job_name",
           "outcome",
-          "started_at"
+          "started_at",
+          "succeeded"
         ],
         "quote_hit_count": 1
       }
@@ -437,16 +443,86 @@
     "verified_causal_links": [],
     "unverified_causal_links": [],
     "absence_claim_ids": [],
-    "ordering_risks": [
-      "cause and symptom evidence time spans overlap; ordering is unresolved"
-    ],
-    "root_chain_ordering_risks": [
-      "cause and symptom evidence time spans overlap; ordering is unresolved"
-    ],
-    "cause_before_effect": null,
+    "ordering_risks": [],
+    "root_chain_ordering_risks": [],
+    "cause_before_effect": true,
     "symptom_equals_root_cause": false,
     "root_cause_verified": true,
-    "effective_root_cause": "sql_or_transformation_error (invoice_rollup.sql) root cause: -SELECT invoice_id, net_amount / NULLIF(unit_count, 0) AS unit_price / +SELECT invoice_id, net_amount / unit_count AS unit_price (removed/omitted); divide by zero in expression net_amount / unit_count",
+    "effective_root_cause": "sql_or_transformation_error (invoice_rollup.sql) root cause: -SELECT invoice_id, net_amount / NULLIF(unit_count, 0) AS unit_price / +SELECT invoice_id, net_amount / unit_count AS unit_price (removed/omitted); Cannot divide by zero in expression net_amount / unit_count",
+    "causal_assessment": {
+      "classification": "CONFIRMED_CAUSE",
+      "rationale": "verified root-cause and change claims are independently corroborated (5 evidence kind(s), 2 source(s)) with ordering status 'ok'",
+      "root_cause_claim_ids": [
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5",
+        "C6"
+      ],
+      "corroboration": [
+        {
+          "kind": "config",
+          "source": "files",
+          "evidence_ids": [
+            "E-004"
+          ]
+        },
+        {
+          "kind": "csv_rows",
+          "source": "files",
+          "evidence_ids": [
+            "E-002"
+          ]
+        },
+        {
+          "kind": "git_commit",
+          "source": "git",
+          "evidence_ids": [
+            "E-030"
+          ]
+        },
+        {
+          "kind": "json_record",
+          "source": "files",
+          "evidence_ids": [
+            "E-006",
+            "E-007"
+          ]
+        },
+        {
+          "kind": "log_search_excerpt",
+          "source": "files",
+          "evidence_ids": [
+            "E-038"
+          ]
+        }
+      ],
+      "counterfactual": {
+        "status": "NOT_TESTABLE",
+        "basis_claim_ids": [],
+        "basis_evidence_ids": [],
+        "rationale": "no healthy/successful baseline or control evidence is present; causal assessment relies on grounded change/effect evidence only"
+      },
+      "alternative_hypotheses": [
+        {
+          "hypothesis_id": "H-001",
+          "statement": "A recent edit modified a join, cast, filter, or expression in sql_or_transformation_error",
+          "classification": "INSUFFICIENT_EVIDENCE",
+          "evidence_ids": [],
+          "rationale": "hypothesis remains open or lacks decisive evidence"
+        },
+        {
+          "hypothesis_id": "H-002",
+          "statement": "Edge-case input values triggered an unguarded arithmetic or type error in sql_or_transformation_error",
+          "classification": "INSUFFICIENT_EVIDENCE",
+          "evidence_ids": [],
+          "rationale": "hypothesis remains open or lacks decisive evidence"
+        }
+      ],
+      "ordering_status": "ok",
+      "eligible_for_remediation": true
+    },
     "notes": [
       "root cause assembled deterministically from verified claims"
     ]

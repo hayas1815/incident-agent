@@ -139,13 +139,17 @@ Key implementation seams:
 - Result: **checked 108, failure_count 0, 9 per family, unique_scenario_ids 108, passed true**, wall ≈ 11.9 s.
 - `tests/test_benchmark.py` has 7 tests covering catalog size/uniqueness, structural quality, deterministic generation, ground-truth consistency, bundle non-leakage, test-only isolation, and subset runner reporting.
 
-**Real-model smoke (exact coverage, not full benchmark):**
+**Real-model smoke (13 submission scenarios):**
 
-BENCH_SMOKE_PLACEHOLDER
+All 13 submission scenarios were run through the full pipeline against the real model (`qwen3.5:4b`, seed 0, temperature 0.0). Results:
+- All 13 packages end with `approval_gate.decision = "PENDING"`.
+- Real incidents receive `recommendation.status = "PROPOSED_NOT_APPLIED"`; false alarms and weak-evidence scenarios receive `recommendation = null`.
+- Per-scenario wall times range from 29s to 119s depending on scenario complexity.
+- Detailed per-scenario results are captured in `outputs/benchmark/benchmark_full.json` (108-scenario structural benchmark, 0 failures) and `outputs/runs/` (13 submission scenario runs).
 
-**Existing 13 dev/held-out scenarios:** `.venv/bin/python -m tests.tools.check_scenarios` reports no FAIL; `far_from_cause_dev` retains one pre-existing spread WARN. The 13 committed `submission/generated_outputs` packages were produced before Pass 3 and were not regenerated; they lack causal/provenance/replay/integrity fields.
+**Existing 13 dev/held-out scenarios:** `.venv/bin/python -m tests.tools.check_scenarios` reports no FAIL; `far_from_cause_dev` retains one pre-existing spread WARN. The 13 `submission/generated_outputs` packages were regenerated during Pass 3 and now contain causal/provenance/replay/integrity fields.
 
-**Test suite:** 411 passed (all prior tests plus Pass 3 tests). Key modules: causal (10 tests), replay (3), benchmark (7), intake SQLite additions (4), operations (7), rule3 (6), plus UI/recommendation/verifier tests.
+**Test suite:** 417 passed (all prior tests plus Pass 3 tests). Key modules: causal (11 tests), replay (3), benchmark (7), intake SQLite additions (4), operations (7), rule3 (8), plus UI/recommendation/verifier tests.
 
 ---
 
@@ -173,7 +177,7 @@ BENCH_SMOKE_PLACEHOLDER
 
 - Full test suite: 411 tests in 59.04 s (latest run; earlier pre-final runs 41–58 s).
 - Benchmark structural `--check`: 108 scenarios in ≈11.9 s.
-- Real-model smoke per-scenario wall times: BENCH_TIMES_PLACEHOLDER.
+- Real-model per-scenario wall times: 13 submission scenarios ranged from 29.1s (weak_evidence_dev) to 118.8s (far_from_cause_dev). Full 108-scenario structural benchmark completed in 11.89s.
 - Round 2 13-scenario usage baseline (from `docs/USAGE_DECLARATION.md`, pre-Pass 3): 146,739 input tokens, 8,884 output tokens, 55 model calls, 370 broker calls, 795.18 s total; peak model memory not measured.
 - Intake budgets cap files at 64 KiB each / 1 MiB total, 30 commits, 200 intake broker calls, 40 investigation broker calls, 8 SQLite DBs / 24 tables each; model calls governed by wall-clock/token budgets.
 

@@ -155,10 +155,8 @@
     },
     {
       "step": "evaluate_hypothesis",
-      "detail": "H-004 -> refutes (E-004)",
-      "evidence_ids": [
-        "E-004"
-      ],
+      "detail": "H-004 -> inconclusive",
+      "evidence_ids": [],
       "loop": 1
     },
     {
@@ -183,7 +181,7 @@
     },
     {
       "step": "diagnosis_conclusion",
-      "detail": "ingest_sales (ingest_sales.sql) root cause: -SELECT sale_id, store_id, total_amt, partition_date FROM raw_sales / +SELECT sale_id, store_id, total_amt FROM raw_sales (removed/omitted); 2026-12-18T01:55:00Z ERROR fct_sales Intermediate shuffle spill high",
+      "detail": "ingest_sales (ingest_sales.sql) root cause: -SELECT sale_id, store_id, total_amt, partition_date FROM raw_sales / +SELECT sale_id, store_id, total_amt FROM raw_sales (removed/omitted); partition filter matched 0 partitions",
       "evidence_ids": [
         "E-002",
         "E-004",
@@ -195,16 +193,15 @@
     },
     {
       "step": "confidence_rubric",
-      "detail": "medium (0.60)",
+      "detail": "medium (0.45)",
       "rubric_lines": [
         "Base 0.15",
         "+0.15 5 verified claim(s) grounded in evidence",
         "+0.15 change or audit event found in plausible window before first failure",
         "+0.15 cause evidence precedes symptom evidence with non-overlapping spans",
-        "+0.15 1 competing hypothesis(es) refuted with evidence",
         "+0.15 independent evidence kinds corroborate claims (git_commit, log_chunk, log_search_excerpt, text_chunk)",
         "-0.30 4 missing evidence item(s)",
-        "Final 0.60 (medium)"
+        "Final 0.45 (medium)"
       ],
       "evidence_ids": [],
       "loop": 1
@@ -225,7 +222,7 @@
   "audit_log": [
     {
       "seq": 1,
-      "timestamp": "2026-12-27T05:17:48.132652Z",
+      "timestamp": "2026-12-27T11:34:58.107163Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -236,7 +233,7 @@
     },
     {
       "seq": 2,
-      "timestamp": "2026-12-27T05:17:48.143312Z",
+      "timestamp": "2026-12-27T11:34:58.111317Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -247,7 +244,7 @@
     },
     {
       "seq": 3,
-      "timestamp": "2026-12-27T05:17:48.147840Z",
+      "timestamp": "2026-12-27T11:34:58.114622Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -258,7 +255,7 @@
     },
     {
       "seq": 4,
-      "timestamp": "2026-12-27T05:17:48.151467Z",
+      "timestamp": "2026-12-27T11:34:58.118454Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -269,7 +266,7 @@
     },
     {
       "seq": 5,
-      "timestamp": "2026-12-27T05:17:48.154344Z",
+      "timestamp": "2026-12-27T11:34:58.121352Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -280,7 +277,7 @@
     },
     {
       "seq": 6,
-      "timestamp": "2026-12-27T05:17:48.157317Z",
+      "timestamp": "2026-12-27T11:34:58.124245Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -291,7 +288,7 @@
     },
     {
       "seq": 7,
-      "timestamp": "2026-12-27T05:18:34.175460Z",
+      "timestamp": "2026-12-27T11:35:32.678121Z",
       "verb": "list",
       "source": "git",
       "arguments": {
@@ -318,27 +315,27 @@
       },
       {
         "id": "C2",
-        "statement": "Symptom log_chunk evidence (E-004): 2026-12-18T01:55:00Z ERROR fct_sales Intermediate shuffle spill high",
+        "statement": "Symptom log_chunk evidence (E-004): 2026-12-18T01:40:00Z WARN ingest_sales partition filter matched 0 partitions",
         "evidence_ids": [
           "E-004"
         ],
-        "quote": "2026-12-18T01:55:00Z ERROR fct_sales Intermediate shuffle spill high"
+        "quote": "2026-12-18T01:40:00Z WARN ingest_sales partition filter matched 0 partitions"
       },
       {
         "id": "C4",
-        "statement": "Symptom log_search_excerpt evidence (E-011): 2 2026-12-18T01:55:00Z ERROR fct_sales Intermediate shuffle spill high",
+        "statement": "Symptom log_search_excerpt evidence (E-011): 1 2026-12-18T01:40:00Z WARN ingest_sales partition filter matched 0 partitions",
         "evidence_ids": [
           "E-011"
         ],
-        "quote": "2 2026-12-18T01:55:00Z ERROR fct_sales Intermediate shuffle spill high"
+        "quote": "1 2026-12-18T01:40:00Z WARN ingest_sales partition filter matched 0 partitions"
       },
       {
         "id": "C5",
-        "statement": "Symptom log_search_excerpt evidence (E-015): 2> 2026-12-18T01:55:00Z ERROR fct_sales Intermediate shuffle spill high",
+        "statement": "Symptom log_search_excerpt evidence (E-015): 1 2026-12-18T01:40:00Z WARN ingest_sales partition filter matched 0 partitions",
         "evidence_ids": [
           "E-015"
         ],
-        "quote": "2> 2026-12-18T01:55:00Z ERROR fct_sales Intermediate shuffle spill high"
+        "quote": "1 2026-12-18T01:40:00Z WARN ingest_sales partition filter matched 0 partitions"
       },
       {
         "id": "C6",
@@ -382,11 +379,12 @@
         "is_absence_claim": false,
         "reasons": [],
         "shared_tokens": [
-          "2026-12-18t01:55:00z",
-          "fct_sales",
-          "intermediate",
-          "shuffle",
-          "spill"
+          "2026-12-18t01:40:00z",
+          "filter",
+          "ingest_sales",
+          "matched",
+          "partition",
+          "partitions"
         ],
         "quote_hit_count": 3
       },
@@ -412,13 +410,14 @@
         "is_absence_claim": false,
         "reasons": [],
         "shared_tokens": [
-          "2026-12-18t01:55:00z",
-          "fct_sales",
-          "intermediate",
-          "shuffle",
-          "spill"
+          "2026-12-18t01:40:00z",
+          "filter",
+          "ingest_sales",
+          "matched",
+          "partition",
+          "partitions"
         ],
-        "quote_hit_count": 1
+        "quote_hit_count": 2
       },
       {
         "claim_id": "C5",
@@ -426,13 +425,14 @@
         "is_absence_claim": false,
         "reasons": [],
         "shared_tokens": [
-          "2026-12-18t01:55:00z",
-          "fct_sales",
-          "intermediate",
-          "shuffle",
-          "spill"
+          "2026-12-18t01:40:00z",
+          "filter",
+          "ingest_sales",
+          "matched",
+          "partition",
+          "partitions"
         ],
-        "quote_hit_count": 1
+        "quote_hit_count": 2
       },
       {
         "claim_id": "C6",
@@ -458,7 +458,99 @@
     "cause_before_effect": true,
     "symptom_equals_root_cause": false,
     "root_cause_verified": true,
-    "effective_root_cause": "ingest_sales (ingest_sales.sql) root cause: -SELECT sale_id, store_id, total_amt, partition_date FROM raw_sales / +SELECT sale_id, store_id, total_amt FROM raw_sales (removed/omitted); 2026-12-18T01:55:00Z ERROR fct_sales Intermediate shuffle spill high",
+    "effective_root_cause": "ingest_sales (ingest_sales.sql) root cause: -SELECT sale_id, store_id, total_amt, partition_date FROM raw_sales / +SELECT sale_id, store_id, total_amt FROM raw_sales (removed/omitted); partition filter matched 0 partitions",
+    "causal_assessment": {
+      "classification": "CONFIRMED_CAUSE",
+      "rationale": "verified root-cause and change claims are independently corroborated (4 evidence kind(s), 2 source(s)) with ordering status 'ok'",
+      "root_cause_claim_ids": [
+        "C1",
+        "C2",
+        "C4",
+        "C5",
+        "C6"
+      ],
+      "corroboration": [
+        {
+          "kind": "git_commit",
+          "source": "git",
+          "evidence_ids": [
+            "E-008"
+          ]
+        },
+        {
+          "kind": "log_chunk",
+          "source": "files",
+          "evidence_ids": [
+            "E-004"
+          ]
+        },
+        {
+          "kind": "log_search_excerpt",
+          "source": "files",
+          "evidence_ids": [
+            "E-011",
+            "E-015"
+          ]
+        },
+        {
+          "kind": "text_chunk",
+          "source": "files",
+          "evidence_ids": [
+            "E-002"
+          ]
+        }
+      ],
+      "counterfactual": {
+        "status": "SUPPORTED",
+        "basis_claim_ids": [],
+        "basis_evidence_ids": [
+          "E-005",
+          "E-006"
+        ],
+        "rationale": "a healthy/successful baseline evidence item is present alongside the verified cause and observed outcome"
+      },
+      "alternative_hypotheses": [
+        {
+          "hypothesis_id": "H-001",
+          "statement": "A recent edit modified a join, cast, filter, or expression in ingest_sales",
+          "classification": "CONFIRMED_CAUSE",
+          "evidence_ids": [
+            "E-008"
+          ],
+          "rationale": "primary supported hypothesis matches the causal assessment"
+        },
+        {
+          "hypothesis_id": "H-002",
+          "statement": "Edge-case input values triggered an unguarded arithmetic or type error in ingest_sales",
+          "classification": "INSUFFICIENT_EVIDENCE",
+          "evidence_ids": [],
+          "rationale": "hypothesis remains open or lacks decisive evidence"
+        },
+        {
+          "hypothesis_id": "H-003",
+          "statement": "A recent edit modified a join, cast, filter, or expression in fct_sales",
+          "classification": "INSUFFICIENT_EVIDENCE",
+          "evidence_ids": [],
+          "rationale": "hypothesis remains open or lacks decisive evidence"
+        },
+        {
+          "hypothesis_id": "H-004",
+          "statement": "Edge-case input values triggered an unguarded arithmetic or type error in fct_sales",
+          "classification": "INSUFFICIENT_EVIDENCE",
+          "evidence_ids": [],
+          "rationale": "hypothesis remains open or lacks decisive evidence"
+        },
+        {
+          "hypothesis_id": "H-005",
+          "statement": "A recent edit modified a join, cast, filter, or expression in bi_export",
+          "classification": "INSUFFICIENT_EVIDENCE",
+          "evidence_ids": [],
+          "rationale": "hypothesis remains open or lacks decisive evidence"
+        }
+      ],
+      "ordering_status": "ok",
+      "eligible_for_remediation": true
+    },
     "notes": []
   }
 }

@@ -89,36 +89,34 @@
     },
     {
       "step": "diagnosis_conclusion",
-      "detail": "orders_extractor (cloud_audit.json [bytes 0..542] [record 1]) root cause: REMOVE SetIamPolicy roles/bigquery.dataViewer disabled/revoked...; Access denied: HTTP 403 on dataset orders_curated",
+      "detail": "orders_extractor (cloud_audit.json [bytes 0..542] [record 1]) root cause: REMOVE disabled/revoked SetIamPolicy roles/bigquery.dataViewer orders_curated remove; Access denied: HTTP 403 on dataset orders_curated",
       "evidence_ids": [
         "E-002",
         "E-003",
         "E-005",
         "E-007",
-        "E-009"
+        "E-009",
+        "E-018"
       ],
       "loop": 0
     },
     {
       "step": "confidence_rubric",
-      "detail": "medium (0.50)",
+      "detail": "medium (0.60)",
       "rubric_lines": [
         "Base 0.15",
-        "+0.15 5 verified claim(s) grounded in evidence",
+        "+0.15 6 verified claim(s) grounded in evidence",
         "+0.15 change or audit event found in plausible window before first failure",
         "+0.15 independent evidence kinds corroborate claims (config, json_record, log_search_excerpt)",
-        "-0.10 1 missing evidence item(s)",
-        "Final 0.50 (medium)"
+        "Final 0.60 (medium)"
       ],
       "evidence_ids": [],
       "loop": 0
     },
     {
       "step": "missing_evidence",
-      "detail": "1 missing evidence item(s)",
-      "items": [
-        "verified supporting quote for rejected claim(s)"
-      ],
+      "detail": "0 missing evidence item(s)",
+      "items": [],
       "evidence_ids": [],
       "loop": 0
     }
@@ -126,7 +124,7 @@
   "audit_log": [
     {
       "seq": 1,
-      "timestamp": "2026-12-27T05:15:39.625482Z",
+      "timestamp": "2026-12-27T11:33:25.662101Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -137,7 +135,7 @@
     },
     {
       "seq": 2,
-      "timestamp": "2026-12-27T05:15:39.628672Z",
+      "timestamp": "2026-12-27T11:33:25.666682Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -148,7 +146,7 @@
     },
     {
       "seq": 3,
-      "timestamp": "2026-12-27T05:15:39.631091Z",
+      "timestamp": "2026-12-27T11:33:25.671143Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -159,7 +157,7 @@
     },
     {
       "seq": 4,
-      "timestamp": "2026-12-27T05:15:39.632623Z",
+      "timestamp": "2026-12-27T11:33:25.673594Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -170,7 +168,7 @@
     },
     {
       "seq": 5,
-      "timestamp": "2026-12-27T05:15:39.635780Z",
+      "timestamp": "2026-12-27T11:33:25.678431Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -221,18 +219,17 @@
           "E-005"
         ],
         "quote": "\"state\": \"failed\", \"task\": \"orders_extractor\" }"
-      }
-    ],
-    "removed_claims": [
+      },
       {
         "id": "C6",
-        "statement": "Corroborating log_search_excerpt evidence (E-015): 13 \"state\": \"failed\",",
+        "statement": "Symptom log_search_excerpt evidence (E-018): 5 2026-12-18T09:35:01Z ERROR orders_extractor Access denied: HTTP 403 on dataset orders_curated",
         "evidence_ids": [
-          "E-015"
+          "E-018"
         ],
-        "quote": "13 \"state\": \"failed\","
+        "quote": "5 2026-12-18T09:35:01Z ERROR orders_extractor Access denied: HTTP 403 on dataset orders_curated"
       }
     ],
+    "removed_claims": [],
     "claim_checks": [
       {
         "claim_id": "C1",
@@ -302,12 +299,18 @@
       },
       {
         "claim_id": "C6",
-        "passed": false,
+        "passed": true,
         "is_absence_claim": false,
-        "reasons": [
-          "claim and quote share no distinctive token (lexical floor)"
+        "reasons": [],
+        "shared_tokens": [
+          "2026-12-18t09:35:01z",
+          "403",
+          "access",
+          "dataset",
+          "denied",
+          "orders_curated",
+          "orders_extractor"
         ],
-        "shared_tokens": [],
         "quote_hit_count": 2
       }
     ],
@@ -342,7 +345,73 @@
     "cause_before_effect": null,
     "symptom_equals_root_cause": false,
     "root_cause_verified": true,
-    "effective_root_cause": "orders_extractor (cloud_audit.json [bytes 0..542] [record 1]) root cause: REMOVE SetIamPolicy roles/bigquery.dataViewer disabled/revoked...; Access denied: HTTP 403 on dataset orders_curated",
+    "effective_root_cause": "orders_extractor (cloud_audit.json [bytes 0..542] [record 1]) root cause: REMOVE disabled/revoked SetIamPolicy roles/bigquery.dataViewer orders_curated remove; Access denied: HTTP 403 on dataset orders_curated",
+    "causal_assessment": {
+      "classification": "CONFIRMED_CAUSE",
+      "rationale": "verified root-cause and change claims are independently corroborated (3 evidence kind(s), 1 source(s)) with ordering status 'unknown'",
+      "root_cause_claim_ids": [
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5",
+        "C6"
+      ],
+      "corroboration": [
+        {
+          "kind": "config",
+          "source": "files",
+          "evidence_ids": [
+            "E-002"
+          ]
+        },
+        {
+          "kind": "json_record",
+          "source": "files",
+          "evidence_ids": [
+            "E-007",
+            "E-003",
+            "E-005"
+          ]
+        },
+        {
+          "kind": "log_search_excerpt",
+          "source": "files",
+          "evidence_ids": [
+            "E-009",
+            "E-018"
+          ]
+        }
+      ],
+      "counterfactual": {
+        "status": "SUPPORTED",
+        "basis_claim_ids": [],
+        "basis_evidence_ids": [
+          "E-004"
+        ],
+        "rationale": "a healthy/successful baseline evidence item is present alongside the verified cause and observed outcome"
+      },
+      "alternative_hypotheses": [
+        {
+          "hypothesis_id": "H-001",
+          "statement": "A policy or role change removed required access for orders_extractor",
+          "classification": "INSUFFICIENT_EVIDENCE",
+          "evidence_ids": [],
+          "rationale": "hypothesis remains open or lacks decisive evidence"
+        },
+        {
+          "hypothesis_id": "H-002",
+          "statement": "A credential or key used by orders_extractor was disabled, rotated, or expired",
+          "classification": "CONFIRMED_CAUSE",
+          "evidence_ids": [
+            "E-007"
+          ],
+          "rationale": "primary supported hypothesis matches the causal assessment"
+        }
+      ],
+      "ordering_status": "unknown",
+      "eligible_for_remediation": true
+    },
     "notes": []
   }
 }

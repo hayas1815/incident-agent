@@ -115,7 +115,7 @@
       </div>
 
       <div class="label">Severity</div>
-      <div>high — The failure is a data pipeline crash (Out of Memory) causing a critical alert for a daily aggregation job. This directly impacts downstream reporting and SLA adherence for order metrics. The evidence does not explicitly state an SLO breach, but the &#39;critical&#39; level and failed state indicate...</div>
+      <div>high — The failure caused a critical-level alert (E-005) indicating a DAG timeout. The root cause evidence (E-006, E-010) points to an `OutOfMemoryError` triggered by a code change (E-010). This is a data pipeline failure due to resource exhaustion in the worker process. There is no explicit SLA or SLO...</div>
 
       <div class="label">First affected component</div>
       <div>
@@ -124,10 +124,10 @@
       </div>
 
       <div class="label">ROOT CAUSE</div>
-      <div><strong>orders_agg_job (orders_agg.py) root cause: -    totals = events | beam.CombinePerKey(sum) / +    totals = events | beam.GroupByKey() (removed/omitted); OutOfMemoryError: Java heap space</strong></div>
+      <div><strong>orders_agg_job (orders_agg.py) root cause: -    totals = events | beam.CombinePerKey(sum) / +    totals = events | beam.GroupByKey() (removed/omitted); java.lang.OutOfMemoryError: Java heap space</strong></div>
 
       <div class="label">SYMPTOM</div>
-      <div>The orders_agg_job failed with an OutOfMemoryError (Java heap space) after a recent code change.</div>
+      <div>The daily_orders_dag failed with an OutOfMemoryError due to excessive memory usage during shuffling.</div>
 
       <div class="label">CONFIDENCE</div>
       <div>
@@ -220,17 +220,17 @@
             </tr>
             <tr>
               <td class="mono">C2</td>
-              <td>Config/data evidence config (E-003): api_key: [MASKED:CLOUD_KEY#1]</td>
+              <td>Config/data evidence config (E-003): job_name: orders_agg_job worker_type: n2-standard-4 api_key: [MASKED:CLOUD_KEY#1]</td>
               <td>
                   <a href="#ev-E-003" class="mono">E-003</a>              </td>
-              <td>api_key: [MASKED:CLOUD_KEY#1]</td>
+              <td>job_name: orders_agg_job worker_type: n2-standard-4 api_key: [MASKED:CLOUD_KEY#1]</td>
             </tr>
             <tr>
               <td class="mono">C3</td>
-              <td>Symptom log_search_excerpt evidence (E-015): 3 2026-12-17T05:12:44Z ERROR orders_agg_job java.lang.OutOfMemoryError: Java heap space</td>
+              <td>Symptom log_search_excerpt evidence (E-015): 1&gt; 2026-12-17T05:09:10Z FATAL metrics_exporter Socket closed by collector host</td>
               <td>
                   <a href="#ev-E-015" class="mono">E-015</a>              </td>
-              <td>3 2026-12-17T05:12:44Z ERROR orders_agg_job java.lang.OutOfMemoryError: Java heap space</td>
+              <td>1&gt; 2026-12-17T05:09:10Z FATAL metrics_exporter Socket closed by collector host</td>
             </tr>
             <tr>
               <td class="mono">C4</td>
@@ -241,17 +241,17 @@
             </tr>
             <tr>
               <td class="mono">C5</td>
-              <td>Supporting json_record evidence (E-008): &#34;state&#34;: &#34;failed&#34;, &#34;task&#34;: &#34;orders_agg_job&#34; }</td>
+              <td>Symptom json_record evidence (E-008): &#34;state&#34;: &#34;failed&#34;, &#34;task&#34;: &#34;orders_agg_job&#34; }</td>
               <td>
                   <a href="#ev-E-008" class="mono">E-008</a>              </td>
               <td>&#34;state&#34;: &#34;failed&#34;, &#34;task&#34;: &#34;orders_agg_job&#34; }</td>
             </tr>
             <tr>
               <td class="mono">C6</td>
-              <td>Symptom log_search_excerpt evidence (E-017): 3 2026-12-17T05:12:44Z ERROR orders_agg_job java.lang.OutOfMemoryError: Java heap space</td>
+              <td>Symptom log_search_excerpt evidence (E-017): 1 2026-12-17T05:09:10Z FATAL metrics_exporter Socket closed by collector host</td>
               <td>
                   <a href="#ev-E-017" class="mono">E-017</a>              </td>
-              <td>3 2026-12-17T05:12:44Z ERROR orders_agg_job java.lang.OutOfMemoryError: Java heap space</td>
+              <td>1 2026-12-17T05:09:10Z FATAL metrics_exporter Socket closed by collector host</td>
             </tr>
         </tbody>
       </table>
@@ -685,7 +685,7 @@ index 0000000..4f2e9a3
       <div class="label">Model version / digest</div>
       <div class="mono">qwen3.5:4b@7f3251fa6878a78a</div>
       <div class="label">Tokens (in / out)</div>
-      <div class="mono">7141 / 457</div>
+      <div class="mono">7259 / 570</div>
       <div class="label">Tool calls (total)</div>
       <div class="mono">31</div>
       <div class="label">Intake broker calls</div>
@@ -695,7 +695,7 @@ index 0000000..4f2e9a3
       <div class="label">Model calls</div>
       <div class="mono">2</div>
       <div class="label">Wall clock (s)</div>
-      <div class="mono">52.218</div>
+      <div class="mono">28.578</div>
       <div class="label">Seed</div>
       <div class="mono">0</div>
       <div class="label">Prompt hashes</div>

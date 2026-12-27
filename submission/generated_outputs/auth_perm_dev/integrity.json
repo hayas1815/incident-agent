@@ -1,0 +1,109 @@
+{
+  "evidence": [
+    {
+      "content_sha256": "31640c93db08d828a89a0f8ce60af6ee55c46fd81bcd0dfa786367b4f7f56889",
+      "entry_hash": "44250202fc59b95e28685ab1e6df47bf013723a1b95e05cc79da1e8cba8c5f07",
+      "id": "E-001"
+    },
+    {
+      "content_sha256": "68b3115a0b209ea2ae99f109fb6e2481e64af42537e58a8b10903e8009b255e7",
+      "entry_hash": "853dd01f3f38584c98d5811f5a8bcc929fd9d50a4ba66f43889edb1d4913dca4",
+      "id": "E-002"
+    },
+    {
+      "content_sha256": "b7e0a652d8ec2a72bd65eb42f1405c2811eba011d95ab4bba66d6a06505be082",
+      "entry_hash": "38b50aa90f24b60096ce1eab702e66772ce774ed7031ee86dc017fe3805842c7",
+      "id": "E-003"
+    },
+    {
+      "content_sha256": "21b194d03fa04f01e4bc24d48fb2564bb51bdc0e5dff3e08d680a361d3661de5",
+      "entry_hash": "1c9b829e557d8c2a7d52e3d9f3a3734f614c271585cf2da6efe19bffd18eda09",
+      "id": "E-004"
+    },
+    {
+      "content_sha256": "23f8abca4ea5f2908a811ffdc1e1f2ec37cdc918904fb84e092b77f90c6ceb32",
+      "entry_hash": "2550cd4f788e74f6c76edd2f7b896a2e5d6be4275647271f9ce7cef7be08d135",
+      "id": "E-005"
+    },
+    {
+      "content_sha256": "9da60cfceb654667f27eea4b5ec5ac5f7a316ed7c5e41ca11de147922f87291b",
+      "entry_hash": "682fd60a1e344b59021226d84cdc7f4e44a13a38294255bf6affbc63a270c25d",
+      "id": "E-006"
+    },
+    {
+      "content_sha256": "41c4e7a5261df2185677ae0d94a13c0cdd46db48f9843cd0fe695d04da5471a7",
+      "entry_hash": "9c4d0e173565a7e8e9ec57ae950db63ff7f0a46283bc54b67d4ae6366473ab3e",
+      "id": "E-007"
+    },
+    {
+      "content_sha256": "13448d89e17edd442692f7dcb26a7bb6d050972397e1bdd0abcead453228133b",
+      "entry_hash": "910706d1ee9f8025bf82867c18d1c0fffec37d79fae4c12f8f3d9a9a848b9893",
+      "id": "E-008"
+    },
+    {
+      "content_sha256": "e80293f559ac13f62c6a3adfd4b77c329bb1cec8d8a22f49990ab05665d61d03",
+      "entry_hash": "55f1d74135fcf0618e5394412e9446b8d83229f3e618eb0698d5353fbf8eb7e9",
+      "id": "E-009"
+    },
+    {
+      "content_sha256": "fd8f26503cfdab833a586fe9ffaa177749f64b64eaee4c190acdf77a7efa13a6",
+      "entry_hash": "a25e650598244efbba03db40cf2bc76e64ee97dcd2c98a42066f781798ee2c9f",
+      "id": "E-010"
+    },
+    {
+      "content_sha256": "4723676ddbe87bc22bf839a8e94d0c7d6adffd4aa079d444d6928f84c017a88e",
+      "entry_hash": "1dbd1259dd3ecd27b7bf808e04eb6dbf5064f9f4a7b1156204f0304cb81dbbc2",
+      "id": "E-011"
+    },
+    {
+      "content_sha256": "e69f3e19429471438dc6f6f21362c589f8b768692a9e3ff58a531836c41b988b",
+      "entry_hash": "c1d7435a5aeaa21700952408e6367a41239e62aa737b246ef0a69fa92e2e7c48",
+      "id": "E-012"
+    },
+    {
+      "content_sha256": "e13334d1edc38ef024676a725c27a706a3cdfd421933432df2bf49591c6d6d10",
+      "entry_hash": "1e99b4e4e24fe7518b8a1778700d906017c2a09fa88198b8306d3ccb30fb536c",
+      "id": "E-013"
+    },
+    {
+      "content_sha256": "e03297ead025b06888cd1503fb6db4a6ec6430180513122f03c50369b28c6cc2",
+      "entry_hash": "470bc6fe441b4ce48c804234e14de6899efd9fd5b4a3ba2c252aca18ccdb1cc2",
+      "id": "E-014"
+    },
+    {
+      "content_sha256": "57a1b3c43abf4dd328cc5562858aa8b023aa6630e5b8b3095b9397d6eb17c5dd",
+      "entry_hash": "f5385d86c110535cbb2fce13210bfe4d652505f784a5b02a364c47018b136d61",
+      "id": "E-015"
+    },
+    {
+      "content_sha256": "12ff14170016b915a6fe58e2c3236bea87ccf6cdda915cc31159dbbe09bbf06c",
+      "entry_hash": "fc1742d53137c0879823d1a28e4ec78c40b9dc418c9703b06373ce638125a630",
+      "id": "E-016"
+    },
+    {
+      "content_sha256": "b9830154458c3596fd111ff49e767ca1a8a9be3071824673cc7802ea2024e726",
+      "entry_hash": "d897c016fdcae36e42ce621f2f100984fe4e92b1b6ebe1d462f54aa55decf7d2",
+      "id": "E-017"
+    },
+    {
+      "content_sha256": "f7f08a07dcea26fa5882f215558f28a70ec13fdb7c33d0d5d07e3e27a5cbd180",
+      "entry_hash": "d0386580f81b75cda3a67dcd3a693af0819925cb47df59b4b60586d01d1a1633",
+      "id": "E-018"
+    },
+    {
+      "content_sha256": "92e05381c1872d3077ffa48c0efa99021420c4a11d74ca4e2a603b618f223183",
+      "entry_hash": "185ca77989f99721b2410480e88f8e002ab257cffe3dcf4f83f6d0f0dcd0c7f1",
+      "id": "E-019"
+    }
+  ],
+  "integrity_version": "1",
+  "ledger": {
+    "entry_count": 19,
+    "errors": [],
+    "head_hash": "185ca77989f99721b2410480e88f8e002ab257cffe3dcf4f83f6d0f0dcd0c7f1",
+    "verified": true
+  },
+  "package_id": "auth_perm_dev",
+  "package_sha256": "d1fd93d4317a66790da31cafaf4045b055b2883a5fcde9f5f68dab0e59094281",
+  "run_manifest_sha256": "0228c336e27291309949a222514098cc6130c2e9eb040c752fbd1a0c40c75b35"
+}

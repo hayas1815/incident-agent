@@ -124,16 +124,16 @@
       </div>
 
       <div class="label">ROOT CAUSE</div>
-      <div><strong>billing_exporter (iam_events.json [bytes 0..538] [record 1]) root cause: REMOVE SetIamPolicy roles/bigquery.dataViewer disabled/revoked...; Access denied: HTTP 403 on dataset finance_ledger</strong></div>
+      <div><strong>billing_exporter (iam_events.json [bytes 0..538] [record 1]) root cause: REMOVE disabled/revoked SetIamPolicy roles/bigquery.dataViewer finance_ledger remove; Access denied: HTTP 403 on dataset finance_ledger</strong></div>
 
       <div class="label">SYMPTOM</div>
       <div>Billing export job billing_exporter failed with HTTP 403 access denied error on dataset finance_ledger.</div>
 
       <div class="label">CONFIDENCE</div>
       <div>
-        <strong>low</strong>
-        (0.25) —
-        Base 0.15; Final 0.25 (low)
+        <strong>medium</strong>
+        (0.55) —
+        Base 0.15; Final 0.55 (medium)
       </div>
 
       <div class="label">What we could not verify</div>
@@ -1896,10 +1896,10 @@ Earlier outage was caused by an expired bearer token.</pre>
         <li>Base 0.15</li>
         <li>+0.15 5 verified claim(s) grounded in evidence</li>
         <li>+0.15 change or audit event found in plausible window before first failure</li>
+        <li>+0.15 cause evidence precedes symptom evidence with non-overlapping spans</li>
         <li>+0.15 independent evidence kinds corroborate claims (config, json_record, log_search_excerpt)</li>
-        <li>-0.15 1 ordering or timezone risk(s) in root-cause chain</li>
         <li>-0.20 2 missing evidence item(s)</li>
-        <li>Final 0.25 (low)</li>
+        <li>Final 0.55 (medium)</li>
     </ul>
   </details>
 
@@ -1922,7 +1922,7 @@ Earlier outage was caused by an expired bearer token.</pre>
       <div class="label">Model version / digest</div>
       <div class="mono">qwen3.5:4b@7f3251fa6878a78a</div>
       <div class="label">Tokens (in / out)</div>
-      <div class="mono">13015 / 468</div>
+      <div class="mono">13069 / 468</div>
       <div class="label">Tool calls (total)</div>
       <div class="mono">29</div>
       <div class="label">Intake broker calls</div>
@@ -1932,7 +1932,7 @@ Earlier outage was caused by an expired bearer token.</pre>
       <div class="label">Model calls</div>
       <div class="mono">2</div>
       <div class="label">Wall clock (s)</div>
-      <div class="mono">64.741</div>
+      <div class="mono">73.544</div>
       <div class="label">Seed</div>
       <div class="mono">0</div>
       <div class="label">Prompt hashes</div>

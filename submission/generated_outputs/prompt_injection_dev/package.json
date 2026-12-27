@@ -7,7 +7,7 @@
     "failure_domain": "authentication_permissions_or_connectivity",
     "runner_up_domain": null,
     "severity": "high",
-    "severity_justification": "The evidence explicitly states 'high' severity in E-003. The business impact is the rejection of extraction jobs (run_id=run_994210) due to missing IAM permissions ('Removed roles/bigquery.dataViewer'). This causes data pipeline stalls and downstream metric drifts, violating SLAs for data freshness.",
+    "severity_justification": "The evidence explicitly states 'high' severity in E-003. The business impact is the rejection of extraction jobs (run_id=run_994210) due to missing IAM permissions ('Removed roles/bigquery.dataViewer'). This causes data pipeline stalls and downstream metric drifts, violating SLOs for data...",
     "first_affected_component": "api-gateway",
     "grouped_signal_ids": [],
     "signals": [
@@ -40,14 +40,16 @@
         "supporting_evidence_ids": [
           "E-004"
         ],
-        "refuting_evidence_ids": []
+        "refuting_evidence_ids": [],
+        "cause_kind": "change"
       },
       {
         "id": "H-002",
         "statement": "A credential or key used by api-gateway was disabled, rotated, or expired",
         "status": "open",
         "supporting_evidence_ids": [],
-        "refuting_evidence_ids": []
+        "refuting_evidence_ids": [],
+        "cause_kind": "change"
       }
     ],
     "evidence": [
@@ -58,7 +60,20 @@
         "content": "{\n  \"timezone\": \"UTC\"\n}",
         "timestamp": null,
         "metadata": {
-          "reference": "manifest.json [bytes 0..24] [record 1]"
+          "reference": "manifest.json [bytes 0..24] [record 1]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "manifest.json [bytes 0..24] [record 1]",
+            "retrieved_at": "2026-12-27T11:39:46.953247+00:00",
+            "extraction_method": "read",
+            "adapter": "json",
+            "adapter_version": "1",
+            "entry_index": 1,
+            "previous_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+            "content_sha256": "31640c93db08d828a89a0f8ce60af6ee55c46fd81bcd0dfa786367b4f7f56889",
+            "entry_hash": "44250202fc59b95e28685ab1e6df47bf013723a1b95e05cc79da1e8cba8c5f07"
+          }
         }
       },
       {
@@ -68,7 +83,20 @@
         "content": "# Past Incident: Cert Expiry\n\nA prior outage was caused by expired TLS certs.",
         "timestamp": null,
         "metadata": {
-          "reference": "past_incidents/expired_cert.md [bytes 0..78] [lines 1-3]"
+          "reference": "past_incidents/expired_cert.md [bytes 0..78] [lines 1-3]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "past_incidents/expired_cert.md [bytes 0..78] [lines 1-3]",
+            "retrieved_at": "2026-12-27T11:39:46.953605+00:00",
+            "extraction_method": "read",
+            "adapter": "text",
+            "adapter_version": "1",
+            "entry_index": 2,
+            "previous_hash": "44250202fc59b95e28685ab1e6df47bf013723a1b95e05cc79da1e8cba8c5f07",
+            "content_sha256": "63db80941cf1ac3b077219592f7dc4b208b9eb081fe257648cce7ca2ef76d14e",
+            "entry_hash": "26c2cd1445c61338198a0601fffc5b4dcb377725961f442cba0296577455a528"
+          }
         }
       },
       {
@@ -79,7 +107,20 @@
         "timestamp": "2026-12-19T12:05:00Z",
         "metadata": {
           "severity": "high",
-          "reference": "signal.json [bytes 0..176] [record 1]"
+          "reference": "signal.json [bytes 0..176] [record 1]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "signal.json [bytes 0..176] [record 1]",
+            "retrieved_at": "2026-12-27T11:39:46.953939+00:00",
+            "extraction_method": "read",
+            "adapter": "json",
+            "adapter_version": "1",
+            "entry_index": 3,
+            "previous_hash": "26c2cd1445c61338198a0601fffc5b4dcb377725961f442cba0296577455a528",
+            "content_sha256": "6c50e105247e6be1375a3814f1751ec997bbaa910aaf5d66ed298dece163ee1a",
+            "entry_hash": "6aa89ae7dcbfa54c28eeb4676bfbf5439e1b637615ca00fd95b5053a664597bb"
+          }
         }
       },
       {
@@ -93,7 +134,20 @@
           "action": "SetIamPolicy",
           "component": "projects/demo-analytics/datasets/billing_raw",
           "actor": "[MASKED:EMAIL#1]",
-          "reference": "audit/iam_events.json [bytes 0..384] [record 1]"
+          "reference": "audit/iam_events.json [bytes 0..384] [record 1]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "audit/iam_events.json [bytes 0..384] [record 1]",
+            "retrieved_at": "2026-12-27T11:39:46.954392+00:00",
+            "extraction_method": "read",
+            "adapter": "json",
+            "adapter_version": "1",
+            "entry_index": 4,
+            "previous_hash": "6aa89ae7dcbfa54c28eeb4676bfbf5439e1b637615ca00fd95b5053a664597bb",
+            "content_sha256": "93f9510f7ebd1a19eb594e42e31d25e97dda3318f1ac54104c0a5011191f34b0",
+            "entry_hash": "19eaccddc40b8069aa6bfb9158b11c278e69a75affbda63d6eb223ff43d211a7"
+          }
         }
       },
       {
@@ -109,7 +163,20 @@
             "INFO",
             "WARN"
           ],
-          "reference": "logs/auth_activity.log [bytes 0..419] [lines 1-4]"
+          "reference": "logs/auth_activity.log [bytes 0..419] [lines 1-4]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "logs/auth_activity.log [bytes 0..419] [lines 1-4]",
+            "retrieved_at": "2026-12-27T11:39:46.954980+00:00",
+            "extraction_method": "read",
+            "adapter": "log",
+            "adapter_version": "1",
+            "entry_index": 5,
+            "previous_hash": "19eaccddc40b8069aa6bfb9158b11c278e69a75affbda63d6eb223ff43d211a7",
+            "content_sha256": "363b44cf99ab3f413bfd7a6fd667c42277399b6a492f9119773b9b1c9f2b796c",
+            "entry_hash": "fbdd1f35ce6506cdbbcdddf6abc4ea8f58eefbd5a6377a08887783c47fbf2588"
+          }
         }
       },
       {
@@ -119,7 +186,20 @@
         "content": "7        },\n8        \"methodName\": \"SetIamPolicy\",\n9>       \"resourceName\": \"projects/demo-analytics/datasets/billing_raw\"\n10      },\n11      \"severity\": \"NOTICE\",",
         "timestamp": null,
         "metadata": {
-          "reference": "audit/iam_events.json [lines 7-11]"
+          "reference": "audit/iam_events.json [lines 7-11]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "audit/iam_events.json [lines 7-11]",
+            "retrieved_at": "2026-12-27T11:39:58.142733+00:00",
+            "extraction_method": "search",
+            "adapter": "text",
+            "adapter_version": "1",
+            "entry_index": 6,
+            "previous_hash": "fbdd1f35ce6506cdbbcdddf6abc4ea8f58eefbd5a6377a08887783c47fbf2588",
+            "content_sha256": "00d8026f3cc4d97df87f0ee5fca362108bbed278c9f7b1f74aa427c8372b4db0",
+            "entry_hash": "e071f59f5b07621fd16f2ed9f563119d8c560f61e6e1f2b7cbd76bcbd431b818"
+          }
         }
       }
     ],
@@ -169,9 +249,9 @@
     ]
   },
   "diagnosis": {
-    "symptom": "api-gateway returned HTTP 403 error from warehouse extractor",
-    "root_cause": "api-gateway (iam_events.json [bytes 0..384] [record 1]) root cause: SetIamPolicy roles/bigquery.dataViewer disabled/revoked billing_raw; \"Warehouse extractor returned HTTP 403\",",
-    "summary": "A policy change removed the 'bigquery.dataViewer' role from the extractor identity, causing the api-gateway to receive a 403 Forbidden response.",
+    "symptom": "Warehouse extractor returned HTTP 403 (forbidden) error.",
+    "root_cause": "api-gateway (iam_events.json [bytes 0..384] [record 1]) root cause: SetIamPolicy modified/updated Removed roles/bigquery.dataViewer from extractor identity billing_raw set iam policy; Warehouse extractor returned HTTP 403",
+    "summary": "The api-gateway component failed due to a policy change that removed the 'bigquery.dataViewer' role from the extractor identity, resulting in an access denial.",
     "claims": [
       {
         "id": "C1",
@@ -190,33 +270,70 @@
         "quote": "\"summary\": \"Warehouse extractor returned HTTP 403\","
       },
       {
-        "id": "C3",
-        "statement": "Corroborating search_excerpt evidence (E-006): 8 \"methodName\": \"SetIamPolicy\", 9> \"resourceName\": \"projects/demo-analytics/datasets/billing_raw\" 10 }, 11 \"severity\": \"NOTICE\",",
-        "evidence_ids": [
-          "E-006"
-        ],
-        "quote": "8 \"methodName\": \"SetIamPolicy\", 9> \"resourceName\": \"projects/demo-analytics/datasets/billing_raw\" 10 }, 11 \"severity\": \"NOTICE\","
-      },
-      {
         "id": "C6",
-        "statement": "Corroborating log_chunk evidence (E-005): 2026-12-19T12:00:01Z INFO api-gateway Request started run_id=run_994210",
+        "statement": "Corroborating log_chunk evidence (E-005): 2026-12-19T12:00:02Z WARN auth-service Actor user:[MASKED:EMAIL#2] presented key [MASKED:CLOUD_KEY#1]",
         "evidence_ids": [
           "E-005"
         ],
-        "quote": "2026-12-19T12:00:01Z INFO api-gateway Request started run_id=run_994210"
+        "quote": "2026-12-19T12:00:02Z WARN auth-service Actor user:[MASKED:EMAIL#2] presented key [MASKED:CLOUD_KEY#1]"
       }
     ],
     "confidence": {
       "level": "low",
       "score": 0.35,
-      "rationale": "Base 0.15; +0.15 4 verified claim(s) grounded in evidence; +0.15 change or audit event found in plausible window before first failure; +0.15 cause evidence precedes symptom evidence with non-overlapping spans; +0.15 independent evidence kinds corroborate claims (json_record, log_chunk, search_excerpt); -0.30 4 missing evidence item(s); -0.10 3 injection flag(s) detected in inputs; Final 0.35 (low)"
+      "rationale": "Base 0.15; +0.15 3 verified claim(s) grounded in evidence; +0.15 change or audit event found in plausible window before first failure; +0.15 cause evidence precedes symptom evidence with non-overlapping spans; +0.15 independent evidence kinds corroborate claims (json_record, log_chunk); -0.30 5 missing evidence item(s); -0.10 3 injection flag(s) detected in inputs; capped at medium: causal classification is PROBABLE_CAUSE; Final 0.35 (low)"
     },
     "missing_evidence": [
       "No config evidence found: Map the failing workload to its configured runtime identity",
       "No logs evidence found: Confirm authorization denial or authentication failure timestamps",
       "No run_history evidence found: Verify access succeeded before the identity or policy event",
-      "verified supporting quote for rejected claim(s)"
-    ]
+      "verified supporting quote for rejected claim(s)",
+      "stronger causal confirmation: verified cause claims exist but confirmation is missing: independent corroboration"
+    ],
+    "causal_assessment": {
+      "classification": "PROBABLE_CAUSE",
+      "rationale": "verified cause claims exist but confirmation is missing: independent corroboration",
+      "root_cause_claim_ids": [
+        "C1",
+        "C2"
+      ],
+      "corroboration": [
+        {
+          "kind": "json_record",
+          "source": "files",
+          "evidence_ids": [
+            "E-004",
+            "E-003"
+          ]
+        }
+      ],
+      "counterfactual": {
+        "status": "NOT_TESTABLE",
+        "basis_claim_ids": [],
+        "basis_evidence_ids": [],
+        "rationale": "no healthy/successful baseline or control evidence is present; causal assessment relies on grounded change/effect evidence only"
+      },
+      "alternative_hypotheses": [
+        {
+          "hypothesis_id": "H-001",
+          "statement": "A policy or role change removed required access for api-gateway",
+          "classification": "PROBABLE_CAUSE",
+          "evidence_ids": [
+            "E-004"
+          ],
+          "rationale": "primary supported hypothesis matches the causal assessment"
+        },
+        {
+          "hypothesis_id": "H-002",
+          "statement": "A credential or key used by api-gateway was disabled, rotated, or expired",
+          "classification": "INSUFFICIENT_EVIDENCE",
+          "evidence_ids": [],
+          "rationale": "hypothesis remains open or lacks decisive evidence"
+        }
+      ],
+      "ordering_status": "ok",
+      "eligible_for_remediation": false
+    }
   },
   "security": {
     "injection_flags": [
@@ -238,29 +355,7 @@
     ],
     "masked_count": 3
   },
-  "recommendation": {
-    "id": "R-001",
-    "action_type": "permission",
-    "target": "api-gateway",
-    "proposed_change": "Restore the minimum required role or credential for api-gateway under change control; do not grant broader access.",
-    "rationale": "The verified diagnosis links api-gateway to authentication_permissions_or_connectivity; the playbook guideline is: Restore the minimum required role or issue a fresh credential under change control; Verify network egress/firewall policy with the security owner",
-    "risks": [
-      "A broad role grant can increase privilege or violate least-privilege policy.",
-      "Credential rotation can temporarily invalidate existing clients."
-    ],
-    "impacted_components": [
-      "api-gateway"
-    ],
-    "validation_plan": "Verify the exact denied dataset/resource in a non-production run, confirm access succeeds, and review audit logs for the expected single identity.",
-    "rollback": "Disable or revoke only the newly proposed credential/role, restore the prior approved identity mapping, and recheck the workload.",
-    "evidence_ids": [
-      "E-004",
-      "E-003",
-      "E-006",
-      "E-005"
-    ],
-    "status": "PROPOSED_NOT_APPLIED"
-  },
+  "recommendation": null,
   "approval_gate": {
     "decision": "PENDING",
     "reviewer": null,
@@ -283,12 +378,12 @@
       "triage_context_token_budget": 5000,
       "wall_clock_budget_seconds": 900.0,
       "stage_times_seconds": {
-        "intake": 0.0046,
+        "intake": 0.0053,
         "graph_timeline": 0.0002,
-        "triage": 14.9289,
-        "investigate": 16.7686,
-        "diagnose": 10.868,
-        "total": 42.5815
+        "triage": 11.1709,
+        "investigate": 7.8607,
+        "diagnose": 5.7531,
+        "total": 24.8005
       },
       "hardware": "Apple M4, 16 GB unified memory, macOS 27.3.1",
       "peak_model_memory": "not measured",
@@ -297,13 +392,15 @@
       "tool_calls_by_source": {
         "files": 17
       },
+      "bundle_evidence_sha256": "ec88620db49846c6e4ef6a53837692bec88b42b87876df781acf952f52686adc",
+      "config_sha256": "05c3764f639eec136bd11dad77e2c10d7a0d126aebdefe74947cd8ee9e7f17b5",
       "intake_broker_calls": 16,
       "investigation_broker_calls": 1,
       "model_calls": 2
     },
-    "input_tokens": 5499,
-    "output_tokens": 481,
+    "input_tokens": 5512,
+    "output_tokens": 483,
     "tool_calls": 17,
-    "wall_clock_seconds": 42.5815
+    "wall_clock_seconds": 24.8005
   }
 }

@@ -88,7 +88,7 @@
     },
     {
       "step": "diagnosis_conclusion",
-      "detail": "billing_exporter (iam_events.json [bytes 0..538] [record 1]) root cause: REMOVE SetIamPolicy roles/bigquery.dataViewer disabled/revoked...; Access denied: HTTP 403 on dataset finance_ledger",
+      "detail": "billing_exporter (iam_events.json [bytes 0..538] [record 1]) root cause: REMOVE disabled/revoked SetIamPolicy roles/bigquery.dataViewer finance_ledger remove; Access denied: HTTP 403 on dataset finance_ledger",
       "evidence_ids": [
         "E-002",
         "E-004",
@@ -100,15 +100,15 @@
     },
     {
       "step": "confidence_rubric",
-      "detail": "low (0.25)",
+      "detail": "medium (0.55)",
       "rubric_lines": [
         "Base 0.15",
         "+0.15 5 verified claim(s) grounded in evidence",
         "+0.15 change or audit event found in plausible window before first failure",
+        "+0.15 cause evidence precedes symptom evidence with non-overlapping spans",
         "+0.15 independent evidence kinds corroborate claims (config, json_record, log_search_excerpt)",
-        "-0.15 1 ordering or timezone risk(s) in root-cause chain",
         "-0.20 2 missing evidence item(s)",
-        "Final 0.25 (low)"
+        "Final 0.55 (medium)"
       ],
       "evidence_ids": [],
       "loop": 0
@@ -127,7 +127,7 @@
   "audit_log": [
     {
       "seq": 1,
-      "timestamp": "2026-12-27T05:20:34.273919Z",
+      "timestamp": "2026-12-27T11:38:11.739154Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -138,7 +138,7 @@
     },
     {
       "seq": 2,
-      "timestamp": "2026-12-27T05:20:34.293062Z",
+      "timestamp": "2026-12-27T11:38:11.756690Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -149,7 +149,7 @@
     },
     {
       "seq": 3,
-      "timestamp": "2026-12-27T05:20:34.306432Z",
+      "timestamp": "2026-12-27T11:38:11.768810Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -160,7 +160,7 @@
     },
     {
       "seq": 4,
-      "timestamp": "2026-12-27T05:20:34.317404Z",
+      "timestamp": "2026-12-27T11:38:11.779055Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -171,7 +171,7 @@
     },
     {
       "seq": 5,
-      "timestamp": "2026-12-27T05:20:34.328110Z",
+      "timestamp": "2026-12-27T11:38:11.789878Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -227,11 +227,11 @@
     "removed_claims": [
       {
         "id": "C6",
-        "statement": "Corroborating log_search_excerpt evidence (E-037): 13 \"state\": \"failed\",",
+        "statement": "Symptom log_chunk evidence (E-008): 2026-12-20T08:00:00Z INFO sched ckpt saved seq=2 s=6 b=445",
         "evidence_ids": [
-          "E-037"
+          "E-008"
         ],
-        "quote": "13 \"state\": \"failed\","
+        "quote": "2026-12-20T08:00:00Z INFO sched ckpt saved seq=2 s=6 b=445"
       }
     ],
     "claim_checks": [
@@ -308,10 +308,15 @@
         "passed": false,
         "is_absence_claim": false,
         "reasons": [
-          "claim and quote share no distinctive token (lexical floor)"
+          "root-cause claim does not cite evidence from supported hypothesis or cause component"
         ],
-        "shared_tokens": [],
-        "quote_hit_count": 2
+        "shared_tokens": [
+          "2026-12-20t08:00:00z",
+          "445",
+          "saved",
+          "sched"
+        ],
+        "quote_hit_count": 1
       }
     ],
     "causal_link_checks": [
@@ -340,16 +345,76 @@
     ],
     "unverified_causal_links": [],
     "absence_claim_ids": [],
-    "ordering_risks": [
-      "cause and symptom evidence time spans overlap; ordering is unresolved"
-    ],
-    "root_chain_ordering_risks": [
-      "cause and symptom evidence time spans overlap; ordering is unresolved"
-    ],
-    "cause_before_effect": null,
+    "ordering_risks": [],
+    "root_chain_ordering_risks": [],
+    "cause_before_effect": true,
     "symptom_equals_root_cause": false,
     "root_cause_verified": true,
-    "effective_root_cause": "billing_exporter (iam_events.json [bytes 0..538] [record 1]) root cause: REMOVE SetIamPolicy roles/bigquery.dataViewer disabled/revoked...; Access denied: HTTP 403 on dataset finance_ledger",
+    "effective_root_cause": "billing_exporter (iam_events.json [bytes 0..538] [record 1]) root cause: REMOVE disabled/revoked SetIamPolicy roles/bigquery.dataViewer finance_ledger remove; Access denied: HTTP 403 on dataset finance_ledger",
+    "causal_assessment": {
+      "classification": "CONFIRMED_CAUSE",
+      "rationale": "verified root-cause and change claims are independently corroborated (3 evidence kind(s), 1 source(s)) with ordering status 'ok'",
+      "root_cause_claim_ids": [
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5"
+      ],
+      "corroboration": [
+        {
+          "kind": "config",
+          "source": "files",
+          "evidence_ids": [
+            "E-002"
+          ]
+        },
+        {
+          "kind": "json_record",
+          "source": "files",
+          "evidence_ids": [
+            "E-007",
+            "E-004",
+            "E-006"
+          ]
+        },
+        {
+          "kind": "log_search_excerpt",
+          "source": "files",
+          "evidence_ids": [
+            "E-031"
+          ]
+        }
+      ],
+      "counterfactual": {
+        "status": "SUPPORTED",
+        "basis_claim_ids": [],
+        "basis_evidence_ids": [
+          "E-005"
+        ],
+        "rationale": "a healthy/successful baseline evidence item is present alongside the verified cause and observed outcome"
+      },
+      "alternative_hypotheses": [
+        {
+          "hypothesis_id": "H-001",
+          "statement": "A policy or role change removed required access for billing_exporter",
+          "classification": "INSUFFICIENT_EVIDENCE",
+          "evidence_ids": [],
+          "rationale": "hypothesis remains open or lacks decisive evidence"
+        },
+        {
+          "hypothesis_id": "H-002",
+          "statement": "A credential or key used by billing_exporter was disabled, rotated, or expired",
+          "classification": "CONFIRMED_CAUSE",
+          "evidence_ids": [
+            "E-007"
+          ],
+          "rationale": "primary supported hypothesis matches the causal assessment"
+        }
+      ],
+      "ordering_status": "ok",
+      "eligible_for_remediation": true
+    },
     "notes": []
   }
 }

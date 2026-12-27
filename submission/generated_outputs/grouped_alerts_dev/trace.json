@@ -97,8 +97,10 @@
     },
     {
       "step": "evaluate_hypothesis",
-      "detail": "H-002 -> inconclusive",
-      "evidence_ids": [],
+      "detail": "H-002 -> supports (E-014)",
+      "evidence_ids": [
+        "E-014"
+      ],
       "loop": 0
     },
     {
@@ -111,9 +113,9 @@
     },
     {
       "step": "evaluate_hypothesis",
-      "detail": "H-004 -> supports (E-009)",
+      "detail": "H-004 -> supports (E-014)",
       "evidence_ids": [
-        "E-009"
+        "E-014"
       ],
       "loop": 0
     },
@@ -150,8 +152,10 @@
     },
     {
       "step": "evaluate_hypothesis",
-      "detail": "H-002 -> inconclusive",
-      "evidence_ids": [],
+      "detail": "H-002 -> supports (E-014)",
+      "evidence_ids": [
+        "E-014"
+      ],
       "loop": 1
     },
     {
@@ -164,9 +168,9 @@
     },
     {
       "step": "evaluate_hypothesis",
-      "detail": "H-004 -> supports (E-009)",
+      "detail": "H-004 -> supports (E-014)",
       "evidence_ids": [
-        "E-009"
+        "E-014"
       ],
       "loop": 1
     },
@@ -180,46 +184,52 @@
     },
     {
       "step": "discriminate_hypotheses",
-      "detail": "H-001: downgraded (E-014 not attributable to svc_checkout)",
+      "detail": "H-002: outranked by H-001 (score 4 vs 4)",
       "evidence_ids": [],
       "loop": 1
     },
     {
       "step": "discriminate_hypotheses",
-      "detail": "H-003: downgraded (E-014 not attributable to svc_billing)",
+      "detail": "H-003: outranked by H-001 (score 4 vs 4)",
       "evidence_ids": [],
       "loop": 1
     },
     {
       "step": "discriminate_hypotheses",
-      "detail": "H-005: downgraded (E-014 not attributable to svc_reporting)",
+      "detail": "H-004: outranked by H-001 (score 4 vs 4)",
+      "evidence_ids": [],
+      "loop": 1
+    },
+    {
+      "step": "discriminate_hypotheses",
+      "detail": "H-005: outranked by H-001 (score 4 vs 4)",
       "evidence_ids": [],
       "loop": 1
     },
     {
       "step": "diagnosis_conclusion",
-      "detail": "svc_checkout (shared_pool.yaml) root cause: -max_connections: 40 / +max_connections: 6 (removed/omitted) (reduced/lowered limit); connection pool exhausted",
+      "detail": "svc_checkout (shared_pool.yaml) root cause: -max_connections: 40 / +max_connections: 6 (removed/omitted) (reduced/lowered limit); Checkout API connection pool exhausted",
       "evidence_ids": [
         "E-002",
         "E-003",
         "E-004",
-        "E-009",
         "E-011",
+        "E-013",
         "E-014"
       ],
       "loop": 1
     },
     {
       "step": "confidence_rubric",
-      "detail": "low (0.35)",
+      "detail": "medium (0.65)",
       "rubric_lines": [
         "Base 0.15",
         "+0.15 6 verified claim(s) grounded in evidence",
         "+0.15 change or audit event found in plausible window before first failure",
+        "+0.15 cause evidence precedes symptom evidence with non-overlapping spans",
         "+0.15 independent evidence kinds corroborate claims (config, git_commit, json_record, log_chunk)",
-        "-0.15 1 ordering or timezone risk(s) in root-cause chain",
         "-0.10 1 missing evidence item(s)",
-        "Final 0.35 (low)"
+        "Final 0.65 (medium)"
       ],
       "evidence_ids": [],
       "loop": 1
@@ -237,7 +247,7 @@
   "audit_log": [
     {
       "seq": 1,
-      "timestamp": "2026-12-27T05:14:05.635512Z",
+      "timestamp": "2026-12-27T11:36:07.795258Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -248,7 +258,7 @@
     },
     {
       "seq": 2,
-      "timestamp": "2026-12-27T05:14:05.642887Z",
+      "timestamp": "2026-12-27T11:36:07.804264Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -259,7 +269,7 @@
     },
     {
       "seq": 3,
-      "timestamp": "2026-12-27T05:14:05.650988Z",
+      "timestamp": "2026-12-27T11:36:07.811195Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -270,7 +280,7 @@
     },
     {
       "seq": 4,
-      "timestamp": "2026-12-27T05:14:05.659082Z",
+      "timestamp": "2026-12-27T11:36:07.817231Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -281,7 +291,7 @@
     },
     {
       "seq": 5,
-      "timestamp": "2026-12-27T05:14:05.667018Z",
+      "timestamp": "2026-12-27T11:36:07.822659Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -292,7 +302,7 @@
     },
     {
       "seq": 6,
-      "timestamp": "2026-12-27T05:14:05.674248Z",
+      "timestamp": "2026-12-27T11:36:07.826847Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -303,7 +313,7 @@
     },
     {
       "seq": 7,
-      "timestamp": "2026-12-27T05:14:44.508438Z",
+      "timestamp": "2026-12-27T11:36:46.957814Z",
       "verb": "list",
       "source": "git",
       "arguments": {
@@ -322,14 +332,6 @@
     "verified_claims": [
       {
         "id": "C1",
-        "statement": "A recent environment flag or endpoint change misrouted svc_billing (E-009): \"summary\": \"Billing worker requests timing out\"",
-        "evidence_ids": [
-          "E-009"
-        ],
-        "quote": "\"summary\": \"Billing worker requests timing out\""
-      },
-      {
-        "id": "C2",
         "statement": "Commit 104a693144 changed configs/shared_pool.yaml: removed -max_connections: 40 / added +max_connections: 6",
         "evidence_ids": [
           "E-014"
@@ -337,7 +339,7 @@
         "quote": "-max_connections: 40\n+max_connections: 6"
       },
       {
-        "id": "C3",
+        "id": "C2",
         "statement": "Config/data evidence config (E-002): max_connections: 6",
         "evidence_ids": [
           "E-002"
@@ -345,7 +347,7 @@
         "quote": "max_connections: 6"
       },
       {
-        "id": "C4",
+        "id": "C3",
         "statement": "Symptom log_chunk evidence (E-004): 2026-12-18T15:15:00Z ERROR svc_checkout Checkout API connection pool exhausted",
         "evidence_ids": [
           "E-004"
@@ -353,7 +355,7 @@
         "quote": "2026-12-18T15:15:00Z ERROR svc_checkout Checkout API connection pool exhausted"
       },
       {
-        "id": "C5",
+        "id": "C4",
         "statement": "Supporting json_record evidence (E-011): \"summary\": \"Checkout API p99 latency breached SLO\",",
         "evidence_ids": [
           "E-011"
@@ -361,12 +363,20 @@
         "quote": "\"summary\": \"Checkout API p99 latency breached SLO\","
       },
       {
-        "id": "C6",
+        "id": "C5",
         "statement": "Supporting config evidence (E-003): max_connections: 6",
         "evidence_ids": [
           "E-003"
         ],
         "quote": "max_connections: 6"
+      },
+      {
+        "id": "C6",
+        "statement": "Supporting json_record evidence (E-013): \"id\": \"shared_pool_cfg\",",
+        "evidence_ids": [
+          "E-013"
+        ],
+        "quote": "\"id\": \"shared_pool_cfg\","
       }
     ],
     "removed_claims": [],
@@ -377,13 +387,10 @@
         "is_absence_claim": false,
         "reasons": [],
         "shared_tokens": [
-          "billing",
-          "requests",
-          "summary",
-          "timing",
-          "worker"
+          "-max_connections",
+          "max_connections"
         ],
-        "quote_hit_count": 2
+        "quote_hit_count": 1
       },
       {
         "claim_id": "C2",
@@ -391,23 +398,12 @@
         "is_absence_claim": false,
         "reasons": [],
         "shared_tokens": [
-          "-max_connections",
-          "max_connections"
-        ],
-        "quote_hit_count": 1
-      },
-      {
-        "claim_id": "C3",
-        "passed": true,
-        "is_absence_claim": false,
-        "reasons": [],
-        "shared_tokens": [
           "max_connections"
         ],
         "quote_hit_count": 2
       },
       {
-        "claim_id": "C4",
+        "claim_id": "C3",
         "passed": true,
         "is_absence_claim": false,
         "reasons": [],
@@ -421,7 +417,7 @@
         "quote_hit_count": 2
       },
       {
-        "claim_id": "C5",
+        "claim_id": "C4",
         "passed": true,
         "is_absence_claim": false,
         "reasons": [],
@@ -435,12 +431,22 @@
         "quote_hit_count": 2
       },
       {
-        "claim_id": "C6",
+        "claim_id": "C5",
         "passed": true,
         "is_absence_claim": false,
         "reasons": [],
         "shared_tokens": [
           "max_connections"
+        ],
+        "quote_hit_count": 2
+      },
+      {
+        "claim_id": "C6",
+        "passed": true,
+        "is_absence_claim": false,
+        "reasons": [],
+        "shared_tokens": [
+          "shared_pool_cfg"
         ],
         "quote_hit_count": 2
       }
@@ -449,16 +455,105 @@
     "verified_causal_links": [],
     "unverified_causal_links": [],
     "absence_claim_ids": [],
-    "ordering_risks": [
-      "cause and symptom evidence time spans overlap; ordering is unresolved"
-    ],
-    "root_chain_ordering_risks": [
-      "cause and symptom evidence time spans overlap; ordering is unresolved"
-    ],
-    "cause_before_effect": null,
+    "ordering_risks": [],
+    "root_chain_ordering_risks": [],
+    "cause_before_effect": true,
     "symptom_equals_root_cause": false,
     "root_cause_verified": true,
-    "effective_root_cause": "svc_checkout (shared_pool.yaml) root cause: -max_connections: 40 / +max_connections: 6 (removed/omitted) (reduced/lowered limit); connection pool exhausted",
+    "effective_root_cause": "svc_checkout (shared_pool.yaml) root cause: -max_connections: 40 / +max_connections: 6 (removed/omitted) (reduced/lowered limit); Checkout API connection pool exhausted",
+    "causal_assessment": {
+      "classification": "CONFIRMED_CAUSE",
+      "rationale": "verified root-cause and change claims are independently corroborated (4 evidence kind(s), 2 source(s)) with ordering status 'ok'",
+      "root_cause_claim_ids": [
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5",
+        "C6"
+      ],
+      "corroboration": [
+        {
+          "kind": "config",
+          "source": "files",
+          "evidence_ids": [
+            "E-002",
+            "E-003"
+          ]
+        },
+        {
+          "kind": "git_commit",
+          "source": "git",
+          "evidence_ids": [
+            "E-014"
+          ]
+        },
+        {
+          "kind": "json_record",
+          "source": "files",
+          "evidence_ids": [
+            "E-011",
+            "E-013"
+          ]
+        },
+        {
+          "kind": "log_chunk",
+          "source": "files",
+          "evidence_ids": [
+            "E-004"
+          ]
+        }
+      ],
+      "counterfactual": {
+        "status": "SUPPORTED",
+        "basis_claim_ids": [],
+        "basis_evidence_ids": [
+          "E-010"
+        ],
+        "rationale": "a healthy/successful baseline evidence item is present alongside the verified cause and observed outcome"
+      },
+      "alternative_hypotheses": [
+        {
+          "hypothesis_id": "H-001",
+          "statement": "A shared configuration change lowered a critical limit used by svc_checkout",
+          "classification": "CONFIRMED_CAUSE",
+          "evidence_ids": [
+            "E-014"
+          ],
+          "rationale": "primary supported hypothesis matches the causal assessment"
+        },
+        {
+          "hypothesis_id": "H-002",
+          "statement": "A recent environment flag or endpoint change misrouted svc_checkout",
+          "classification": "INSUFFICIENT_EVIDENCE",
+          "evidence_ids": [],
+          "rationale": "hypothesis remains open or lacks decisive evidence"
+        },
+        {
+          "hypothesis_id": "H-003",
+          "statement": "A shared configuration change lowered a critical limit used by svc_billing",
+          "classification": "INSUFFICIENT_EVIDENCE",
+          "evidence_ids": [],
+          "rationale": "hypothesis remains open or lacks decisive evidence"
+        },
+        {
+          "hypothesis_id": "H-004",
+          "statement": "A recent environment flag or endpoint change misrouted svc_billing",
+          "classification": "INSUFFICIENT_EVIDENCE",
+          "evidence_ids": [],
+          "rationale": "hypothesis remains open or lacks decisive evidence"
+        },
+        {
+          "hypothesis_id": "H-005",
+          "statement": "A shared configuration change lowered a critical limit used by svc_reporting",
+          "classification": "INSUFFICIENT_EVIDENCE",
+          "evidence_ids": [],
+          "rationale": "hypothesis remains open or lacks decisive evidence"
+        }
+      ],
+      "ordering_status": "ok",
+      "eligible_for_remediation": true
+    },
     "notes": []
   }
 }

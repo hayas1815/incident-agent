@@ -83,6 +83,7 @@
         "+0.15 6 verified claim(s) grounded in evidence",
         "+0.15 independent evidence kinds corroborate claims (json_record, log_search_excerpt, text_chunk)",
         "-0.30 5 missing evidence item(s)",
+        "capped at low: insufficient evidence for root cause",
         "capped at low: no verified root-cause claim",
         "Final 0.15 (low)"
       ],
@@ -106,7 +107,7 @@
   "audit_log": [
     {
       "seq": 1,
-      "timestamp": "2026-12-27T05:13:31.548779Z",
+      "timestamp": "2026-12-27T11:44:35.981980Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -117,7 +118,7 @@
     },
     {
       "seq": 2,
-      "timestamp": "2026-12-27T05:13:31.550447Z",
+      "timestamp": "2026-12-27T11:44:35.984956Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -128,7 +129,7 @@
     },
     {
       "seq": 3,
-      "timestamp": "2026-12-27T05:13:31.551636Z",
+      "timestamp": "2026-12-27T11:44:35.986582Z",
       "verb": "search",
       "source": "files",
       "arguments": {
@@ -142,19 +143,19 @@
     "verified_claims": [
       {
         "id": "C1",
-        "statement": "Symptom json_record evidence (E-004): \"run_id\": \"pub_77\",",
-        "evidence_ids": [
-          "E-004"
-        ],
-        "quote": "\"run_id\": \"pub_77\","
-      },
-      {
-        "id": "C2",
         "statement": "Supporting text_chunk evidence (E-002): Downstream publish lagged 42 minutes on 2026-12-18.",
         "evidence_ids": [
           "E-002"
         ],
         "quote": "Downstream publish lagged 42 minutes on 2026-12-18."
+      },
+      {
+        "id": "C2",
+        "statement": "Supporting json_record evidence (E-004): \"state\": \"delayed\", \"task\": \"downstream_publish\" }",
+        "evidence_ids": [
+          "E-004"
+        ],
+        "quote": "\"state\": \"delayed\", \"task\": \"downstream_publish\" }"
       },
       {
         "id": "C3",
@@ -174,19 +175,19 @@
       },
       {
         "id": "C5",
-        "statement": "Corroborating log_search_excerpt evidence (E-006): 6 \"state\": \"delayed\",",
+        "statement": "Corroborating log_search_excerpt evidence (E-005): 6 \"state\": \"delayed\",",
         "evidence_ids": [
-          "E-006"
+          "E-005"
         ],
         "quote": "6 \"state\": \"delayed\","
       },
       {
         "id": "C6",
-        "statement": "Corroborating log_search_excerpt evidence (E-005): 4> \"run_id\": \"pub_77\",",
+        "statement": "Corroborating log_search_excerpt evidence (E-006): 6 \"state\": \"delayed\", 7> \"task\": \"downstream_publish\" 8 } 9 ]",
         "evidence_ids": [
-          "E-005"
+          "E-006"
         ],
-        "quote": "4> \"run_id\": \"pub_77\","
+        "quote": "6 \"state\": \"delayed\", 7> \"task\": \"downstream_publish\" 8 } 9 ]"
       }
     ],
     "removed_claims": [],
@@ -197,10 +198,13 @@
         "is_absence_claim": false,
         "reasons": [],
         "shared_tokens": [
-          "pub_77",
-          "run_id"
+          "2026-12-18",
+          "downstream",
+          "lagged",
+          "minutes",
+          "publish"
         ],
-        "quote_hit_count": 2
+        "quote_hit_count": 1
       },
       {
         "claim_id": "C2",
@@ -208,11 +212,8 @@
         "is_absence_claim": false,
         "reasons": [],
         "shared_tokens": [
-          "2026-12-18",
-          "downstream",
-          "lagged",
-          "minutes",
-          "publish"
+          "delayed",
+          "downstream_publish"
         ],
         "quote_hit_count": 1
       },
@@ -255,8 +256,8 @@
         "is_absence_claim": false,
         "reasons": [],
         "shared_tokens": [
-          "pub_77",
-          "run_id"
+          "delayed",
+          "downstream_publish"
         ],
         "quote_hit_count": 1
       }
@@ -271,6 +272,68 @@
     "symptom_equals_root_cause": false,
     "root_cause_verified": false,
     "effective_root_cause": null,
+    "causal_assessment": {
+      "classification": "INSUFFICIENT_EVIDENCE",
+      "rationale": "no root-cause statement was verified",
+      "root_cause_claim_ids": [
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5",
+        "C6"
+      ],
+      "corroboration": [
+        {
+          "kind": "json_record",
+          "source": "files",
+          "evidence_ids": [
+            "E-004",
+            "E-001"
+          ]
+        },
+        {
+          "kind": "log_search_excerpt",
+          "source": "files",
+          "evidence_ids": [
+            "E-005",
+            "E-006"
+          ]
+        },
+        {
+          "kind": "text_chunk",
+          "source": "files",
+          "evidence_ids": [
+            "E-002",
+            "E-003"
+          ]
+        }
+      ],
+      "counterfactual": {
+        "status": "NOT_TESTABLE",
+        "basis_claim_ids": [],
+        "basis_evidence_ids": [],
+        "rationale": "no healthy/successful baseline or control evidence is present; causal assessment relies on grounded change/effect evidence only"
+      },
+      "alternative_hypotheses": [
+        {
+          "hypothesis_id": "H-001",
+          "statement": "A recent change altered batching, parallelism, or memory usage in the affected component",
+          "classification": "INSUFFICIENT_EVIDENCE",
+          "evidence_ids": [],
+          "rationale": "hypothesis remains open or lacks decisive evidence"
+        },
+        {
+          "hypothesis_id": "H-002",
+          "statement": "Volume or key skew overwhelmed worker resources in the affected component",
+          "classification": "INSUFFICIENT_EVIDENCE",
+          "evidence_ids": [],
+          "rationale": "hypothesis remains open or lacks decisive evidence"
+        }
+      ],
+      "ordering_status": "unknown",
+      "eligible_for_remediation": false
+    },
     "notes": []
   }
 }

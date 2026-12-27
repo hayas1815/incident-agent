@@ -4,7 +4,7 @@
 - **Failure domain**: `authentication_permissions_or_connectivity`
 - **Severity**: `high`
 - **First affected component**: `billing_exporter`
-- **Confidence**: `low` (0.25)
+- **Confidence**: `medium` (0.55)
 - **Approval gate**: `PENDING`
 
 ## Initial abnormal signal
@@ -22,9 +22,9 @@
 
 ## Diagnosis
 - **Symptom**: Billing export job billing_exporter failed with HTTP 403 access denied error on dataset finance_ledger.
-- **Root cause**: billing_exporter (iam_events.json [bytes 0..538] [record 1]) root cause: REMOVE SetIamPolicy roles/bigquery.dataViewer disabled/revoked...; Access denied: HTTP 403 on dataset finance_ledger
+- **Root cause**: billing_exporter (iam_events.json [bytes 0..538] [record 1]) root cause: REMOVE disabled/revoked SetIamPolicy roles/bigquery.dataViewer finance_ledger remove; Access denied: HTTP 403 on dataset finance_ledger
 - **Summary**: The billing_exporter task failed due to an HTTP 403 error indicating a loss of required permissions for the target dataset.
-- **Confidence rationale**: Base 0.15; +0.15 5 verified claim(s) grounded in evidence; +0.15 change or audit event found in plausible window before first failure; +0.15 independent evidence kinds corroborate claims (config, json_record, log_search_excerpt); -0.15 1 ordering or timezone risk(s) in root-cause chain; -0.20 2 missing evidence item(s); Final 0.25 (low)
+- **Confidence rationale**: Base 0.15; +0.15 5 verified claim(s) grounded in evidence; +0.15 change or audit event found in plausible window before first failure; +0.15 cause evidence precedes symptom evidence with non-overlapping spans; +0.15 independent evidence kinds corroborate claims (config, json_record, log_search_excerpt); -0.20 2 missing evidence item(s); Final 0.55 (medium)
 
 ## Verified Claims
 - **C1** (E-007): A credential or key used by billing_exporter was disabled, rotated, or expired (E-007): "action": "REMOVE", "member": "serviceAccount:billing-exp@demo-proj.iam.gserviceaccount.com" | quote: ""action": "REMOVE", "member": "serviceAccount:billing-exp@demo-proj.iam.gserviceaccount.com""
@@ -39,13 +39,12 @@
 
 ## Verification Notes
 - Removed claim `C6`
-- Ordering risk: cause and symptom evidence time spans overlap; ordering is unresolved
 
 ## Stage Timing (seconds)
-- intake: 0.054s
-- graph_timeline: 0.003s
-- triage: 37.858s
-- investigate: 16.195s
-- diagnose: 10.617s
-- total: 64.741s
+- intake: 0.064s
+- graph_timeline: 0.004s
+- triage: 41.907s
+- investigate: 18.722s
+- diagnose: 12.831s
+- total: 73.544s
 - Investigation status: COMPLETE (supported hypothesis found with others refuted or inconclusive)

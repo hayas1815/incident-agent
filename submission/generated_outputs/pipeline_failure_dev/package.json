@@ -7,7 +7,7 @@
     "failure_domain": "data_pipeline_failure",
     "runner_up_domain": null,
     "severity": "high",
-    "severity_justification": "The failure is a data pipeline crash (Out of Memory) causing a critical alert for a daily aggregation job. This directly impacts downstream reporting and SLA adherence for order metrics. The evidence does not explicitly state an SLO breach, but the 'critical' level and failed state indicate...",
+    "severity_justification": "The failure caused a critical-level alert (E-005) indicating a DAG timeout. The root cause evidence (E-006, E-010) points to an `OutOfMemoryError` triggered by a code change (E-010). This is a data pipeline failure due to resource exhaustion in the worker process. There is no explicit SLA or SLO...",
     "first_affected_component": "orders_agg_job",
     "grouped_signal_ids": [],
     "signals": [
@@ -39,7 +39,8 @@
         "supporting_evidence_ids": [
           "E-006"
         ],
-        "refuting_evidence_ids": []
+        "refuting_evidence_ids": [],
+        "cause_kind": "change"
       },
       {
         "id": "H-002",
@@ -48,7 +49,8 @@
         "supporting_evidence_ids": [],
         "refuting_evidence_ids": [
           "E-006"
-        ]
+        ],
+        "cause_kind": "failure"
       }
     ],
     "evidence": [
@@ -59,7 +61,20 @@
         "content": "{\n  \"timezone\": \"UTC\"\n}",
         "timestamp": null,
         "metadata": {
-          "reference": "manifest.json [bytes 0..24] [record 1]"
+          "reference": "manifest.json [bytes 0..24] [record 1]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "manifest.json [bytes 0..24] [record 1]",
+            "retrieved_at": "2026-12-27T11:39:18.099707+00:00",
+            "extraction_method": "read",
+            "adapter": "json",
+            "adapter_version": "1",
+            "entry_index": 1,
+            "previous_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+            "content_sha256": "31640c93db08d828a89a0f8ce60af6ee55c46fd81bcd0dfa786367b4f7f56889",
+            "entry_hash": "44250202fc59b95e28685ab1e6df47bf013723a1b95e05cc79da1e8cba8c5f07"
+          }
         }
       },
       {
@@ -69,7 +84,20 @@
         "content": "# orders_agg\nSee runbook.",
         "timestamp": null,
         "metadata": {
-          "reference": "git/README.md [bytes 0..26] [lines 1-2]"
+          "reference": "git/README.md [bytes 0..26] [lines 1-2]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "git/README.md [bytes 0..26] [lines 1-2]",
+            "retrieved_at": "2026-12-27T11:39:18.100046+00:00",
+            "extraction_method": "read",
+            "adapter": "text",
+            "adapter_version": "1",
+            "entry_index": 2,
+            "previous_hash": "44250202fc59b95e28685ab1e6df47bf013723a1b95e05cc79da1e8cba8c5f07",
+            "content_sha256": "6eebe5e08929118d17ef3cef2e2366dc096339446711a0454910a0439fbf4c24",
+            "entry_hash": "9ff2987ab8c2db094be451ce6ec7abd4c26a5a74226b3a1ee4762bfe2d635321"
+          }
         }
       },
       {
@@ -85,7 +113,20 @@
             "job_name",
             "worker_type"
           ],
-          "reference": "configs/worker.yaml [bytes 0..82]"
+          "reference": "configs/worker.yaml [bytes 0..82]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "configs/worker.yaml [bytes 0..82]",
+            "retrieved_at": "2026-12-27T11:39:18.100334+00:00",
+            "extraction_method": "read",
+            "adapter": "config",
+            "adapter_version": "1",
+            "entry_index": 3,
+            "previous_hash": "9ff2987ab8c2db094be451ce6ec7abd4c26a5a74226b3a1ee4762bfe2d635321",
+            "content_sha256": "8721831196ffa67b5c89d305a29445274976a90501ee608c95251e44aad874a3",
+            "entry_hash": "698bb71a152148bf984022537e447ad0c6350a62f2c103dbd928f377fd5e85d4"
+          }
         }
       },
       {
@@ -95,7 +136,20 @@
         "content": "def build_totals(events):\n    totals = events | beam.GroupByKey()\n    return totals",
         "timestamp": null,
         "metadata": {
-          "reference": "git/jobs/orders_agg.py [bytes 0..84] [lines 1-3]"
+          "reference": "git/jobs/orders_agg.py [bytes 0..84] [lines 1-3]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "git/jobs/orders_agg.py [bytes 0..84] [lines 1-3]",
+            "retrieved_at": "2026-12-27T11:39:18.100908+00:00",
+            "extraction_method": "read",
+            "adapter": "text",
+            "adapter_version": "1",
+            "entry_index": 4,
+            "previous_hash": "698bb71a152148bf984022537e447ad0c6350a62f2c103dbd928f377fd5e85d4",
+            "content_sha256": "d56c0aee5308768bb484b9f7254273991842ea7974c9b7ce84076226f19350f4",
+            "entry_hash": "4a723c2753fbdad74d3349196299751ab2a5f8a99bfdccb2c4755d5da42494a1"
+          }
         }
       },
       {
@@ -106,7 +160,20 @@
         "timestamp": null,
         "metadata": {
           "severity": "critical",
-          "reference": "alerts/01_alert.json [bytes 0..147] [record 1]"
+          "reference": "alerts/01_alert.json [bytes 0..147] [record 1]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "alerts/01_alert.json [bytes 0..147] [record 1]",
+            "retrieved_at": "2026-12-27T11:39:18.101231+00:00",
+            "extraction_method": "read",
+            "adapter": "json",
+            "adapter_version": "1",
+            "entry_index": 5,
+            "previous_hash": "4a723c2753fbdad74d3349196299751ab2a5f8a99bfdccb2c4755d5da42494a1",
+            "content_sha256": "b00617cfd843cfe1570e3b05aa1b14f520c864a50c4e37af729faea101875697",
+            "entry_hash": "96858eb9246ee31586582310cc8da1cfd2f7c2fa2304374bacf3f49e4dfe2b54"
+          }
         }
       },
       {
@@ -123,7 +190,20 @@
             "INFO",
             "ERROR"
           ],
-          "reference": "logs/dataflow_worker.log [bytes 0..234] [lines 1-3]"
+          "reference": "logs/dataflow_worker.log [bytes 0..234] [lines 1-3]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "logs/dataflow_worker.log [bytes 0..234] [lines 1-3]",
+            "retrieved_at": "2026-12-27T11:39:18.101649+00:00",
+            "extraction_method": "read",
+            "adapter": "log",
+            "adapter_version": "1",
+            "entry_index": 6,
+            "previous_hash": "96858eb9246ee31586582310cc8da1cfd2f7c2fa2304374bacf3f49e4dfe2b54",
+            "content_sha256": "6e42c09718cc13110ec21cf06635a166c92da785586c152382a70e8bdc2651fe",
+            "entry_hash": "3ec36ad6ca598ccab7a9c407573659673e3b5b3e24d087f0ec28c3ebaa4d42db"
+          }
         }
       },
       {
@@ -133,7 +213,21 @@
         "content": "{\n  \"end\": \"2026-12-17T04:12:00Z\",\n  \"run_id\": \"df_253_ok\",\n  \"start\": \"2026-12-17T04:00:00Z\",\n  \"state\": \"success\",\n  \"task\": \"orders_agg_job\"\n}",
         "timestamp": null,
         "metadata": {
-          "reference": "metadata/run_history.json [bytes 0..326] [record 1]"
+          "status": "success",
+          "reference": "metadata/run_history.json [bytes 0..326] [record 1]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "metadata/run_history.json [bytes 0..326] [record 1]",
+            "retrieved_at": "2026-12-27T11:39:18.102159+00:00",
+            "extraction_method": "read",
+            "adapter": "json",
+            "adapter_version": "1",
+            "entry_index": 7,
+            "previous_hash": "3ec36ad6ca598ccab7a9c407573659673e3b5b3e24d087f0ec28c3ebaa4d42db",
+            "content_sha256": "849c0b3a5fad4841bcc3e8ca8147bbc973ff592d818fa88717b889a7de9fd78d",
+            "entry_hash": "afe6dcfbc38ea5b3ded309e8479d0478b562406a7bfb75c7cf0862ca9d092fab"
+          }
         }
       },
       {
@@ -143,7 +237,21 @@
         "content": "{\n  \"end\": \"2026-12-17T05:12:45Z\",\n  \"run_id\": \"df_253_fail\",\n  \"start\": \"2026-12-17T05:10:00Z\",\n  \"state\": \"failed\",\n  \"task\": \"orders_agg_job\"\n}",
         "timestamp": null,
         "metadata": {
-          "reference": "metadata/run_history.json [bytes 0..326] [record 2]"
+          "status": "failed",
+          "reference": "metadata/run_history.json [bytes 0..326] [record 2]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "metadata/run_history.json [bytes 0..326] [record 2]",
+            "retrieved_at": "2026-12-27T11:39:18.102159+00:00",
+            "extraction_method": "read",
+            "adapter": "json",
+            "adapter_version": "1",
+            "entry_index": 8,
+            "previous_hash": "afe6dcfbc38ea5b3ded309e8479d0478b562406a7bfb75c7cf0862ca9d092fab",
+            "content_sha256": "778650c11a1b60c4e92998fe8b260b167813c43d222688c4385140a1ea43cb72",
+            "entry_hash": "729ba2fca5c8cb94943ee865324f5006b1d4b0f32b7efb620a89a768e005c96e"
+          }
         }
       },
       {
@@ -155,7 +263,20 @@
         "metadata": {
           "sha": "6cf2c63a46283e7a26864bc57470dac816c12487",
           "author": "Platform Bot <platform-bot@example.iam.gserviceaccount.com>",
-          "reference": "git log --no-ext-diff --no-textconv -n30 -p HEAD @ 6cf2c63a46283e7a26864bc57470dac816c12487 [commit 6cf2c63a4628]"
+          "reference": "git log --no-ext-diff --no-textconv -n30 -p HEAD @ 6cf2c63a46283e7a26864bc57470dac816c12487 [commit 6cf2c63a4628]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "git",
+            "retrieval_reference": "git log --no-ext-diff --no-textconv -n30 -p HEAD @ 6cf2c63a46283e7a26864bc57470dac816c12487 [commit 6cf2c63a4628]",
+            "retrieved_at": "2026-12-27T11:39:18.125548+00:00",
+            "extraction_method": "git_read",
+            "adapter": "git",
+            "adapter_version": "1",
+            "entry_index": 9,
+            "previous_hash": "729ba2fca5c8cb94943ee865324f5006b1d4b0f32b7efb620a89a768e005c96e",
+            "content_sha256": "dd3db98281afed5cfb4cbfe9f44ad046fca6968ee9c5ecdb7760df2298463923",
+            "entry_hash": "3c229af895e689d53515461e0a712dc19e7f1041ed335847ea73114b96fb169b"
+          }
         }
       },
       {
@@ -167,7 +288,20 @@
         "metadata": {
           "sha": "3d617149a1d34e0d745cb2f9869b33d2a3e20356",
           "author": "Platform Bot <platform-bot@example.iam.gserviceaccount.com>",
-          "reference": "git log --no-ext-diff --no-textconv -n30 -p HEAD @ 6cf2c63a46283e7a26864bc57470dac816c12487 [commit 3d617149a1d3]"
+          "reference": "git log --no-ext-diff --no-textconv -n30 -p HEAD @ 6cf2c63a46283e7a26864bc57470dac816c12487 [commit 3d617149a1d3]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "git",
+            "retrieval_reference": "git log --no-ext-diff --no-textconv -n30 -p HEAD @ 6cf2c63a46283e7a26864bc57470dac816c12487 [commit 3d617149a1d3]",
+            "retrieved_at": "2026-12-27T11:39:18.125548+00:00",
+            "extraction_method": "git_read",
+            "adapter": "git",
+            "adapter_version": "1",
+            "entry_index": 10,
+            "previous_hash": "3c229af895e689d53515461e0a712dc19e7f1041ed335847ea73114b96fb169b",
+            "content_sha256": "30a29c9e9fa51faee79c9221578f93312a21555bc9d3f2dd4764b15907f8aee4",
+            "entry_hash": "1697a632e61424204d3b3bb479140590493bf3bb2794d9fea0549631b4ba50a6"
+          }
         }
       },
       {
@@ -179,7 +313,20 @@
         "metadata": {
           "sha": "d00611298b91a7bb338db1540ada4c2d3432b015",
           "author": "Platform Bot <platform-bot@example.iam.gserviceaccount.com>",
-          "reference": "git log --no-ext-diff --no-textconv -n30 -p HEAD @ 6cf2c63a46283e7a26864bc57470dac816c12487 [commit d00611298b91]"
+          "reference": "git log --no-ext-diff --no-textconv -n30 -p HEAD @ 6cf2c63a46283e7a26864bc57470dac816c12487 [commit d00611298b91]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "git",
+            "retrieval_reference": "git log --no-ext-diff --no-textconv -n30 -p HEAD @ 6cf2c63a46283e7a26864bc57470dac816c12487 [commit d00611298b91]",
+            "retrieved_at": "2026-12-27T11:39:18.125548+00:00",
+            "extraction_method": "git_read",
+            "adapter": "git",
+            "adapter_version": "1",
+            "entry_index": 11,
+            "previous_hash": "1697a632e61424204d3b3bb479140590493bf3bb2794d9fea0549631b4ba50a6",
+            "content_sha256": "3f140747c2bc0e5086206549f6e5a24c2a1f79ed6024cf888cb1c839bd551652",
+            "entry_hash": "162232ae7dd87bc99154d46598d3b3682063bb1726c3287dfc4e12741f10ee4f"
+          }
         }
       },
       {
@@ -189,7 +336,20 @@
         "content": "1  {\n2>   \"alert_id\": \"ALT-253\",\n3    \"fired_at\": \"2026-12-17T05:20:00Z\",\n4    \"level\": \"critical\",",
         "timestamp": null,
         "metadata": {
-          "reference": "alerts/01_alert.json [lines 1-4]"
+          "reference": "alerts/01_alert.json [lines 1-4]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "alerts/01_alert.json [lines 1-4]",
+            "retrieved_at": "2026-12-27T11:39:33.591685+00:00",
+            "extraction_method": "search",
+            "adapter": "log",
+            "adapter_version": "1",
+            "entry_index": 12,
+            "previous_hash": "162232ae7dd87bc99154d46598d3b3682063bb1726c3287dfc4e12741f10ee4f",
+            "content_sha256": "3200903d12a3994298985191e7d29d604b63a757521cd200b5b937d843c0dabf",
+            "entry_hash": "5ed3be1f0e99e857c37d5106feb1bfb00089aa73ef89ac5be911199aeffeab08"
+          }
         }
       },
       {
@@ -199,7 +359,20 @@
         "content": "1  {\n2    \"alert_id\": \"ALT-253\",\n3>   \"fired_at\": \"2026-12-17T05:20:00Z\",\n4    \"level\": \"critical\",\n5    \"title\": \"daily_orders_dag exceeded execution timeout\"",
         "timestamp": null,
         "metadata": {
-          "reference": "alerts/01_alert.json [lines 1-5]"
+          "reference": "alerts/01_alert.json [lines 1-5]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "alerts/01_alert.json [lines 1-5]",
+            "retrieved_at": "2026-12-27T11:39:33.601349+00:00",
+            "extraction_method": "search",
+            "adapter": "log",
+            "adapter_version": "1",
+            "entry_index": 13,
+            "previous_hash": "5ed3be1f0e99e857c37d5106feb1bfb00089aa73ef89ac5be911199aeffeab08",
+            "content_sha256": "c4bf1a368f781b45aea6e738b8c443ca1121f0b03003cace85a9df7eb7bab0a1",
+            "entry_hash": "0ec1050ef61bfae7a96188a27983cc2a7d4994c1870b986ea72bfd279a6ca61d"
+          }
         }
       },
       {
@@ -209,7 +382,20 @@
         "content": "3    \"fired_at\": \"2026-12-17T05:20:00Z\",\n4    \"level\": \"critical\",\n5>   \"title\": \"daily_orders_dag exceeded execution timeout\"\n6  }",
         "timestamp": null,
         "metadata": {
-          "reference": "alerts/01_alert.json [lines 3-6]"
+          "reference": "alerts/01_alert.json [lines 3-6]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "alerts/01_alert.json [lines 3-6]",
+            "retrieved_at": "2026-12-27T11:39:33.608683+00:00",
+            "extraction_method": "search",
+            "adapter": "log",
+            "adapter_version": "1",
+            "entry_index": 14,
+            "previous_hash": "0ec1050ef61bfae7a96188a27983cc2a7d4994c1870b986ea72bfd279a6ca61d",
+            "content_sha256": "c99a9867877a3c78587d3e12f8c4e88ab9c0f3826ae022ef1ddd325b0de44ce9",
+            "entry_hash": "1bc413f904e6c2f5c6aaaf80383d9838ad67a89f73c025d9f3ba5cc7a7cc80b5"
+          }
         }
       },
       {
@@ -224,7 +410,20 @@
             "INFO",
             "ERROR"
           ],
-          "reference": "logs/dataflow_worker.log [lines 1-3]"
+          "reference": "logs/dataflow_worker.log [lines 1-3]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "logs/dataflow_worker.log [lines 1-3]",
+            "retrieved_at": "2026-12-27T11:39:33.614985+00:00",
+            "extraction_method": "search",
+            "adapter": "log",
+            "adapter_version": "1",
+            "entry_index": 15,
+            "previous_hash": "1bc413f904e6c2f5c6aaaf80383d9838ad67a89f73c025d9f3ba5cc7a7cc80b5",
+            "content_sha256": "f8a7b9bf9e124980914259e4e0ce15783b0aeaee84eb6c4e221a01c71d23f65b",
+            "entry_hash": "4a9f73d856b12bf992e1aab11d3fff2ac9a61256cadfdd27a931bb376d8f0cb8"
+          }
         }
       },
       {
@@ -234,7 +433,20 @@
         "content": "1> job_name: orders_agg_job\n2  worker_type: n2-standard-4\n3  api_key: [MASKED:CLOUD_KEY#1]",
         "timestamp": null,
         "metadata": {
-          "reference": "configs/worker.yaml [lines 1-3]"
+          "reference": "configs/worker.yaml [lines 1-3]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "configs/worker.yaml [lines 1-3]",
+            "retrieved_at": "2026-12-27T11:39:33.620696+00:00",
+            "extraction_method": "search",
+            "adapter": "log",
+            "adapter_version": "1",
+            "entry_index": 16,
+            "previous_hash": "4a9f73d856b12bf992e1aab11d3fff2ac9a61256cadfdd27a931bb376d8f0cb8",
+            "content_sha256": "259edcffacacc6937528c0e48cc99dc51dac16da6ec1c4c159575c1d945e3ff0",
+            "entry_hash": "eda504605381dce5141627d5bc264b57f5283e148d39d53af8c7636c488039a4"
+          }
         }
       },
       {
@@ -249,7 +461,20 @@
             "INFO",
             "ERROR"
           ],
-          "reference": "logs/dataflow_worker.log [lines 1-3]"
+          "reference": "logs/dataflow_worker.log [lines 1-3]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "logs/dataflow_worker.log [lines 1-3]",
+            "retrieved_at": "2026-12-27T11:39:33.620696+00:00",
+            "extraction_method": "search",
+            "adapter": "log",
+            "adapter_version": "1",
+            "entry_index": 17,
+            "previous_hash": "eda504605381dce5141627d5bc264b57f5283e148d39d53af8c7636c488039a4",
+            "content_sha256": "279df7d838f022fa6d265a5c0cac686860f186732f2b3c43438ec8cf39166925",
+            "entry_hash": "0357459b0db1102638dc734037db03cbb27fa585e4b2f27fbdc5a7febb5bfd27"
+          }
         }
       },
       {
@@ -264,7 +489,20 @@
             "INFO",
             "ERROR"
           ],
-          "reference": "logs/dataflow_worker.log [lines 1-3]"
+          "reference": "logs/dataflow_worker.log [lines 1-3]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "logs/dataflow_worker.log [lines 1-3]",
+            "retrieved_at": "2026-12-27T11:39:33.620696+00:00",
+            "extraction_method": "search",
+            "adapter": "log",
+            "adapter_version": "1",
+            "entry_index": 18,
+            "previous_hash": "0357459b0db1102638dc734037db03cbb27fa585e4b2f27fbdc5a7febb5bfd27",
+            "content_sha256": "5430f57918e270a6928cff7a0fe4cfc709ce16721245ed1de6298f85fb5054c7",
+            "entry_hash": "786b9318a3b57f4d5bf6fdac44bde00e1d7877ba10a58f7e090c0aeb8ab23d87"
+          }
         }
       },
       {
@@ -274,7 +512,20 @@
         "content": "5      \"start\": \"2026-12-17T04:00:00Z\",\n6      \"state\": \"success\",\n7>     \"task\": \"orders_agg_job\"\n8    },\n9    {",
         "timestamp": null,
         "metadata": {
-          "reference": "metadata/run_history.json [lines 5-9]"
+          "reference": "metadata/run_history.json [lines 5-9]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "metadata/run_history.json [lines 5-9]",
+            "retrieved_at": "2026-12-27T11:39:33.620696+00:00",
+            "extraction_method": "search",
+            "adapter": "log",
+            "adapter_version": "1",
+            "entry_index": 19,
+            "previous_hash": "786b9318a3b57f4d5bf6fdac44bde00e1d7877ba10a58f7e090c0aeb8ab23d87",
+            "content_sha256": "919f13f13bfb496598bcdb1f27c5ad26bb390d7656874fe5905a0df09ec0dc2c",
+            "entry_hash": "806220c290df21d5d93918ddc44576f75586eab5e431e5fdae71e94e40fe318e"
+          }
         }
       },
       {
@@ -284,7 +535,20 @@
         "content": "12      \"start\": \"2026-12-17T05:10:00Z\",\n13      \"state\": \"failed\",\n14>     \"task\": \"orders_agg_job\"\n15    }\n16  ]",
         "timestamp": null,
         "metadata": {
-          "reference": "metadata/run_history.json [lines 12-16]"
+          "reference": "metadata/run_history.json [lines 12-16]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "metadata/run_history.json [lines 12-16]",
+            "retrieved_at": "2026-12-27T11:39:33.620696+00:00",
+            "extraction_method": "search",
+            "adapter": "log",
+            "adapter_version": "1",
+            "entry_index": 20,
+            "previous_hash": "806220c290df21d5d93918ddc44576f75586eab5e431e5fdae71e94e40fe318e",
+            "content_sha256": "3fc8c22697eb831a42ee0ff0ba9ffbc4bcaa16bc164d1dd1853b2ce70b2fb91c",
+            "entry_hash": "71ca61a0e1feef1f7f39ed947f87392bf620991fa31b2c93b1e80807a40f9c00"
+          }
         }
       }
     ],
@@ -326,9 +590,9 @@
     "loops": []
   },
   "diagnosis": {
-    "symptom": "The orders_agg_job failed with an OutOfMemoryError (Java heap space) after a recent code change.",
-    "root_cause": "orders_agg_job (orders_agg.py) root cause: -    totals = events | beam.CombinePerKey(sum) / +    totals = events | beam.GroupByKey() (removed/omitted); OutOfMemoryError: Java heap space",
-    "summary": "A recent commit replaced beam.CombinePerKey(sum) with beam.GroupByKey() in the orders_agg_job pipeline, causing increased memory usage that resulted in an OutOfMemoryError and job failure.",
+    "symptom": "The daily_orders_dag failed with an OutOfMemoryError due to excessive memory usage during shuffling.",
+    "root_cause": "orders_agg_job (orders_agg.py) root cause: -    totals = events | beam.CombinePerKey(sum) / +    totals = events | beam.GroupByKey() (removed/omitted); java.lang.OutOfMemoryError: Java heap space",
+    "summary": "A recent code change replaced CombinePerKey with GroupByKey in orders_agg_job, which increased memory consumption and caused the job to fail with an OutOfMemoryError.",
     "claims": [
       {
         "id": "C1",
@@ -340,19 +604,19 @@
       },
       {
         "id": "C2",
-        "statement": "Config/data evidence config (E-003): api_key: [MASKED:CLOUD_KEY#1]",
+        "statement": "Config/data evidence config (E-003): job_name: orders_agg_job worker_type: n2-standard-4 api_key: [MASKED:CLOUD_KEY#1]",
         "evidence_ids": [
           "E-003"
         ],
-        "quote": "api_key: [MASKED:CLOUD_KEY#1]"
+        "quote": "job_name: orders_agg_job worker_type: n2-standard-4 api_key: [MASKED:CLOUD_KEY#1]"
       },
       {
         "id": "C3",
-        "statement": "Symptom log_search_excerpt evidence (E-015): 3 2026-12-17T05:12:44Z ERROR orders_agg_job java.lang.OutOfMemoryError: Java heap space",
+        "statement": "Symptom log_search_excerpt evidence (E-015): 1> 2026-12-17T05:09:10Z FATAL metrics_exporter Socket closed by collector host",
         "evidence_ids": [
           "E-015"
         ],
-        "quote": "3 2026-12-17T05:12:44Z ERROR orders_agg_job java.lang.OutOfMemoryError: Java heap space"
+        "quote": "1> 2026-12-17T05:09:10Z FATAL metrics_exporter Socket closed by collector host"
       },
       {
         "id": "C4",
@@ -364,7 +628,7 @@
       },
       {
         "id": "C5",
-        "statement": "Supporting json_record evidence (E-008): \"state\": \"failed\", \"task\": \"orders_agg_job\" }",
+        "statement": "Symptom json_record evidence (E-008): \"state\": \"failed\", \"task\": \"orders_agg_job\" }",
         "evidence_ids": [
           "E-008"
         ],
@@ -372,11 +636,11 @@
       },
       {
         "id": "C6",
-        "statement": "Symptom log_search_excerpt evidence (E-017): 3 2026-12-17T05:12:44Z ERROR orders_agg_job java.lang.OutOfMemoryError: Java heap space",
+        "statement": "Symptom log_search_excerpt evidence (E-017): 1 2026-12-17T05:09:10Z FATAL metrics_exporter Socket closed by collector host",
         "evidence_ids": [
           "E-017"
         ],
-        "quote": "3 2026-12-17T05:12:44Z ERROR orders_agg_job java.lang.OutOfMemoryError: Java heap space"
+        "quote": "1 2026-12-17T05:09:10Z FATAL metrics_exporter Socket closed by collector host"
       }
     ],
     "confidence": {
@@ -387,7 +651,81 @@
     "missing_evidence": [
       "No lineage evidence found: Verify downstream impact and upstream volume changes",
       "No audit or IAM log evidence found: check administrative, permission, or policy changes before the anomaly"
-    ]
+    ],
+    "causal_assessment": {
+      "classification": "CONFIRMED_CAUSE",
+      "rationale": "verified root-cause and change claims are independently corroborated (4 evidence kind(s), 2 source(s)) with ordering status 'unknown'",
+      "root_cause_claim_ids": [
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5",
+        "C6"
+      ],
+      "corroboration": [
+        {
+          "kind": "config",
+          "source": "files",
+          "evidence_ids": [
+            "E-003"
+          ]
+        },
+        {
+          "kind": "git_commit",
+          "source": "git",
+          "evidence_ids": [
+            "E-010"
+          ]
+        },
+        {
+          "kind": "json_record",
+          "source": "files",
+          "evidence_ids": [
+            "E-005",
+            "E-008"
+          ]
+        },
+        {
+          "kind": "log_search_excerpt",
+          "source": "files",
+          "evidence_ids": [
+            "E-015",
+            "E-017"
+          ]
+        }
+      ],
+      "counterfactual": {
+        "status": "SUPPORTED",
+        "basis_claim_ids": [],
+        "basis_evidence_ids": [
+          "E-007"
+        ],
+        "rationale": "a healthy/successful baseline evidence item is present alongside the verified cause and observed outcome"
+      },
+      "alternative_hypotheses": [
+        {
+          "hypothesis_id": "H-001",
+          "statement": "A recent change altered batching, parallelism, or memory usage in orders_agg_job",
+          "classification": "CONFIRMED_CAUSE",
+          "evidence_ids": [
+            "E-006"
+          ],
+          "rationale": "primary supported hypothesis matches the causal assessment"
+        },
+        {
+          "hypothesis_id": "H-002",
+          "statement": "Volume or key skew overwhelmed worker resources in orders_agg_job",
+          "classification": "REJECTED_HYPOTHESIS",
+          "evidence_ids": [
+            "E-006"
+          ],
+          "rationale": "hypothesis refuted by cited evidence"
+        }
+      ],
+      "ordering_status": "unknown",
+      "eligible_for_remediation": true
+    }
   },
   "security": {
     "injection_flags": [],
@@ -440,12 +778,12 @@
       "triage_context_token_budget": 5000,
       "wall_clock_budget_seconds": 900.0,
       "stage_times_seconds": {
-        "intake": 0.0301,
+        "intake": 0.0323,
         "graph_timeline": 0.0006,
-        "triage": 23.8014,
-        "investigate": 17.5449,
-        "diagnose": 10.8313,
-        "total": 52.2183
+        "triage": 15.4337,
+        "investigate": 7.0784,
+        "diagnose": 6.0223,
+        "total": 28.5784
       },
       "hardware": "Apple M4, 16 GB unified memory, macOS 27.3.1",
       "peak_model_memory": "not measured",
@@ -455,13 +793,15 @@
         "files": 30,
         "git": 1
       },
+      "bundle_evidence_sha256": "3489bf3e7514f0a832a70240e3870b30a6e0373469964ec0ccf46b64e0dc2db4",
+      "config_sha256": "05c3764f639eec136bd11dad77e2c10d7a0d126aebdefe74947cd8ee9e7f17b5",
       "intake_broker_calls": 25,
       "investigation_broker_calls": 6,
       "model_calls": 2
     },
-    "input_tokens": 7141,
-    "output_tokens": 457,
+    "input_tokens": 7259,
+    "output_tokens": 570,
     "tool_calls": 31,
-    "wall_clock_seconds": 52.2183
+    "wall_clock_seconds": 28.5784
   }
 }

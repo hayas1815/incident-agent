@@ -39,37 +39,40 @@
         "supporting_evidence_ids": [
           "E-008"
         ],
-        "refuting_evidence_ids": []
+        "refuting_evidence_ids": [],
+        "cause_kind": "change"
       },
       {
         "id": "H-002",
         "statement": "Edge-case input values triggered an unguarded arithmetic or type error in ingest_sales",
         "status": "open",
         "supporting_evidence_ids": [],
-        "refuting_evidence_ids": []
+        "refuting_evidence_ids": [],
+        "cause_kind": "generic"
       },
       {
         "id": "H-003",
         "statement": "A recent edit modified a join, cast, filter, or expression in fct_sales",
         "status": "open",
         "supporting_evidence_ids": [],
-        "refuting_evidence_ids": []
+        "refuting_evidence_ids": [],
+        "cause_kind": "change"
       },
       {
         "id": "H-004",
         "statement": "Edge-case input values triggered an unguarded arithmetic or type error in fct_sales",
-        "status": "rejected",
+        "status": "open",
         "supporting_evidence_ids": [],
-        "refuting_evidence_ids": [
-          "E-004"
-        ]
+        "refuting_evidence_ids": [],
+        "cause_kind": "generic"
       },
       {
         "id": "H-005",
         "statement": "A recent edit modified a join, cast, filter, or expression in bi_export",
         "status": "open",
         "supporting_evidence_ids": [],
-        "refuting_evidence_ids": []
+        "refuting_evidence_ids": [],
+        "cause_kind": "change"
       }
     ],
     "evidence": [
@@ -80,7 +83,20 @@
         "content": "{\n  \"timezone\": \"UTC\"\n}",
         "timestamp": null,
         "metadata": {
-          "reference": "manifest.json [bytes 0..24] [record 1]"
+          "reference": "manifest.json [bytes 0..24] [record 1]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "manifest.json [bytes 0..24] [record 1]",
+            "retrieved_at": "2026-12-27T11:34:47.565470+00:00",
+            "extraction_method": "read",
+            "adapter": "json",
+            "adapter_version": "1",
+            "entry_index": 1,
+            "previous_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+            "content_sha256": "31640c93db08d828a89a0f8ce60af6ee55c46fd81bcd0dfa786367b4f7f56889",
+            "entry_hash": "44250202fc59b95e28685ab1e6df47bf013723a1b95e05cc79da1e8cba8c5f07"
+          }
         }
       },
       {
@@ -90,7 +106,20 @@
         "content": "SELECT sale_id, store_id, total_amt FROM raw_sales",
         "timestamp": null,
         "metadata": {
-          "reference": "git/sql/ingest_sales.sql [bytes 0..51] [lines 1-1]"
+          "reference": "git/sql/ingest_sales.sql [bytes 0..51] [lines 1-1]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "git/sql/ingest_sales.sql [bytes 0..51] [lines 1-1]",
+            "retrieved_at": "2026-12-27T11:34:47.565803+00:00",
+            "extraction_method": "read",
+            "adapter": "text",
+            "adapter_version": "1",
+            "entry_index": 2,
+            "previous_hash": "44250202fc59b95e28685ab1e6df47bf013723a1b95e05cc79da1e8cba8c5f07",
+            "content_sha256": "5243d1646252f00d28034af87da189832a3818ec0e1d6ed40c778263c32ed5b8",
+            "entry_hash": "8a160995dec95f2f28a0553d232f7e44b0bb00be627c4f6bdb5a1ea4cdba4f73"
+          }
         }
       },
       {
@@ -101,7 +130,20 @@
         "timestamp": null,
         "metadata": {
           "severity": "high",
-          "reference": "alerts/01_alert.json [bytes 0..134] [record 1]"
+          "reference": "alerts/01_alert.json [bytes 0..134] [record 1]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "alerts/01_alert.json [bytes 0..134] [record 1]",
+            "retrieved_at": "2026-12-27T11:34:47.566099+00:00",
+            "extraction_method": "read",
+            "adapter": "json",
+            "adapter_version": "1",
+            "entry_index": 3,
+            "previous_hash": "8a160995dec95f2f28a0553d232f7e44b0bb00be627c4f6bdb5a1ea4cdba4f73",
+            "content_sha256": "e15e8df34752ca2c7bb38485330a711f7a82f5a4edb075124a0b97e230cb5935",
+            "entry_hash": "1870090c519c31e125c1b499816aa33e30abfde90e4635d1bb4763dca3061cdb"
+          }
         }
       },
       {
@@ -117,7 +159,20 @@
             "WARN",
             "ERROR"
           ],
-          "reference": "logs/ingest.log [bytes 0..212] [lines 1-3]"
+          "reference": "logs/ingest.log [bytes 0..212] [lines 1-3]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "logs/ingest.log [bytes 0..212] [lines 1-3]",
+            "retrieved_at": "2026-12-27T11:34:47.566482+00:00",
+            "extraction_method": "read",
+            "adapter": "log",
+            "adapter_version": "1",
+            "entry_index": 4,
+            "previous_hash": "1870090c519c31e125c1b499816aa33e30abfde90e4635d1bb4763dca3061cdb",
+            "content_sha256": "fee28411ff6872133e027d9f333774ac05deb87a244760f85d306e1c472d9f42",
+            "entry_hash": "e0c3388264328e467295085fd2b87e99ce091c00c653d0a81474f105e2b156c6"
+          }
         }
       },
       {
@@ -127,7 +182,21 @@
         "content": "{\n  \"end\": \"2026-12-18T01:05:00Z\",\n  \"run_id\": \"ing_prev\",\n  \"start\": \"2026-12-18T01:00:00Z\",\n  \"state\": \"success\",\n  \"task\": \"ingest_sales\"\n}",
         "timestamp": null,
         "metadata": {
-          "reference": "metadata/run_history.json [bytes 0..319] [record 1]"
+          "status": "success",
+          "reference": "metadata/run_history.json [bytes 0..319] [record 1]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "metadata/run_history.json [bytes 0..319] [record 1]",
+            "retrieved_at": "2026-12-27T11:34:47.566958+00:00",
+            "extraction_method": "read",
+            "adapter": "json",
+            "adapter_version": "1",
+            "entry_index": 5,
+            "previous_hash": "e0c3388264328e467295085fd2b87e99ce091c00c653d0a81474f105e2b156c6",
+            "content_sha256": "cce5755b7b7d33586bef0fde8329521679f5002c5e342197e4626ee120998e69",
+            "entry_hash": "24df4587a9eef5a90f5a63cc759c3f62fd4c4a82d5e47969a67a785b0f198325"
+          }
         }
       },
       {
@@ -137,7 +206,21 @@
         "content": "{\n  \"end\": \"2026-12-18T01:40:00Z\",\n  \"run_id\": \"ing_next\",\n  \"start\": \"2026-12-18T01:39:00Z\",\n  \"state\": \"success\",\n  \"task\": \"ingest_sales\"\n}",
         "timestamp": null,
         "metadata": {
-          "reference": "metadata/run_history.json [bytes 0..319] [record 2]"
+          "status": "success",
+          "reference": "metadata/run_history.json [bytes 0..319] [record 2]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "metadata/run_history.json [bytes 0..319] [record 2]",
+            "retrieved_at": "2026-12-27T11:34:47.566958+00:00",
+            "extraction_method": "read",
+            "adapter": "json",
+            "adapter_version": "1",
+            "entry_index": 6,
+            "previous_hash": "24df4587a9eef5a90f5a63cc759c3f62fd4c4a82d5e47969a67a785b0f198325",
+            "content_sha256": "53ee213e11ee0f2b4a50a0710ff24372b918c1a484bf45ae2c7840c7143c9ca9",
+            "entry_hash": "49e6038efed8877b92ddd1b70a038013a03fdbb9ab0ab39d13c4093ce30c6a74"
+          }
         }
       },
       {
@@ -147,7 +230,20 @@
         "content": "{\n  \"edges\": [\n    [\n      \"ingest_sales\",\n      \"stg_sales\"\n    ],\n    [\n      \"stg_sales\",\n      \"fct_sales\"\n    ],\n    [\n      \"fct_sales\",\n      \"bi_export\"\n    ]\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"ingest_sales\",\n      \"type\": \"transform\"\n    },\n    {\n      \"id\": \"stg_sales\",\n      \"type\": \"table\"\n    },\n    {\n      \"id\": \"fct_sales\",\n      \"type\": \"table\"\n    },\n    {\n      \"id\": \"bi_export\",\n      \"type\": \"export\"\n    }\n  ]\n}",
         "timestamp": null,
         "metadata": {
-          "reference": "metadata/lineage.json [bytes 0..438] [record 1]"
+          "reference": "metadata/lineage.json [bytes 0..438] [record 1]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "metadata/lineage.json [bytes 0..438] [record 1]",
+            "retrieved_at": "2026-12-27T11:34:47.567617+00:00",
+            "extraction_method": "read",
+            "adapter": "json",
+            "adapter_version": "1",
+            "entry_index": 7,
+            "previous_hash": "49e6038efed8877b92ddd1b70a038013a03fdbb9ab0ab39d13c4093ce30c6a74",
+            "content_sha256": "c7bf6118c4f17465dd9c2ac468e896bf8b096481ab0743e8c150980217f71702",
+            "entry_hash": "485592007f709854c815852863ce5391f95197c7498bfa33e7770de0762c68e8"
+          }
         }
       },
       {
@@ -159,7 +255,20 @@
         "metadata": {
           "sha": "b0c43f6d2e9c752595334d3c3a7d18181b3d5c67",
           "author": "Platform Bot <platform-bot@example.iam.gserviceaccount.com>",
-          "reference": "git log --no-ext-diff --no-textconv -n30 -p HEAD @ b0c43f6d2e9c752595334d3c3a7d18181b3d5c67 [commit b0c43f6d2e9c]"
+          "reference": "git log --no-ext-diff --no-textconv -n30 -p HEAD @ b0c43f6d2e9c752595334d3c3a7d18181b3d5c67 [commit b0c43f6d2e9c]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "git",
+            "retrieval_reference": "git log --no-ext-diff --no-textconv -n30 -p HEAD @ b0c43f6d2e9c752595334d3c3a7d18181b3d5c67 [commit b0c43f6d2e9c]",
+            "retrieved_at": "2026-12-27T11:34:47.591688+00:00",
+            "extraction_method": "git_read",
+            "adapter": "git",
+            "adapter_version": "1",
+            "entry_index": 8,
+            "previous_hash": "485592007f709854c815852863ce5391f95197c7498bfa33e7770de0762c68e8",
+            "content_sha256": "35add501e7ff062f502245a36c48648778773a4271dff21ec4243c49f53b9916",
+            "entry_hash": "b67ceb6f845faf9beacb6b1e98d26e6cc367cc5104f71a3726259dad6ba6de4c"
+          }
         }
       },
       {
@@ -171,7 +280,20 @@
         "metadata": {
           "sha": "a056b5361668b219a18af0f8c0e5738b82dde541",
           "author": "Platform Bot <platform-bot@example.iam.gserviceaccount.com>",
-          "reference": "git log --no-ext-diff --no-textconv -n30 -p HEAD @ b0c43f6d2e9c752595334d3c3a7d18181b3d5c67 [commit a056b5361668]"
+          "reference": "git log --no-ext-diff --no-textconv -n30 -p HEAD @ b0c43f6d2e9c752595334d3c3a7d18181b3d5c67 [commit a056b5361668]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "git",
+            "retrieval_reference": "git log --no-ext-diff --no-textconv -n30 -p HEAD @ b0c43f6d2e9c752595334d3c3a7d18181b3d5c67 [commit a056b5361668]",
+            "retrieved_at": "2026-12-27T11:34:47.591688+00:00",
+            "extraction_method": "git_read",
+            "adapter": "git",
+            "adapter_version": "1",
+            "entry_index": 9,
+            "previous_hash": "b67ceb6f845faf9beacb6b1e98d26e6cc367cc5104f71a3726259dad6ba6de4c",
+            "content_sha256": "576279cdcecfdcd55d3e301974ee0410691c29a0588b980f9c5544dbf45c1a46",
+            "entry_hash": "c27632f33fd94ab8e73ef0abe537fa24f700d3241ad00372d9a71d02ba242d86"
+          }
         }
       },
       {
@@ -181,7 +303,20 @@
         "content": "3    \"fired_at\": \"2026-12-18T02:05:00Z\",\n4    \"severity\": \"high\",\n5>   \"title\": \"bi_export returned empty report\"\n6  }",
         "timestamp": null,
         "metadata": {
-          "reference": "alerts/01_alert.json [lines 3-6]"
+          "reference": "alerts/01_alert.json [lines 3-6]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "alerts/01_alert.json [lines 3-6]",
+            "retrieved_at": "2026-12-27T11:34:58.107115+00:00",
+            "extraction_method": "search",
+            "adapter": "log",
+            "adapter_version": "1",
+            "entry_index": 10,
+            "previous_hash": "c27632f33fd94ab8e73ef0abe537fa24f700d3241ad00372d9a71d02ba242d86",
+            "content_sha256": "15fb6ed52649608f11d9a4ae98e8d1c7a4d1eae73adea15974c8ed200295a060",
+            "entry_hash": "1d798f9d1d835c08d2dcf8ec659f1d017bb53d63dc6a1c75a908a0a629247d82"
+          }
         }
       },
       {
@@ -195,7 +330,20 @@
             "WARN",
             "ERROR"
           ],
-          "reference": "logs/ingest.log [lines 1-3]"
+          "reference": "logs/ingest.log [lines 1-3]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "logs/ingest.log [lines 1-3]",
+            "retrieved_at": "2026-12-27T11:34:58.107115+00:00",
+            "extraction_method": "search",
+            "adapter": "log",
+            "adapter_version": "1",
+            "entry_index": 11,
+            "previous_hash": "1d798f9d1d835c08d2dcf8ec659f1d017bb53d63dc6a1c75a908a0a629247d82",
+            "content_sha256": "2540ec5095c7854ce58910239d1acd2cb61d0922eef14ac927ec28230fd503c0",
+            "entry_hash": "2934f482439dfdbd2034a0796885b4aa8b4dad056a494639e08383f0c2c330d4"
+          }
         }
       },
       {
@@ -205,7 +353,20 @@
         "content": "11      [\n12        \"fct_sales\",\n13>       \"bi_export\"\n14      ]\n15    ],",
         "timestamp": null,
         "metadata": {
-          "reference": "metadata/lineage.json [lines 11-15]"
+          "reference": "metadata/lineage.json [lines 11-15]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "metadata/lineage.json [lines 11-15]",
+            "retrieved_at": "2026-12-27T11:34:58.107115+00:00",
+            "extraction_method": "search",
+            "adapter": "log",
+            "adapter_version": "1",
+            "entry_index": 12,
+            "previous_hash": "2934f482439dfdbd2034a0796885b4aa8b4dad056a494639e08383f0c2c330d4",
+            "content_sha256": "98b05c786928cdfb7f8d95c4f955503b8ae75e50ca352c27e4a1ea371ee59c0f",
+            "entry_hash": "4004c524b2fcfffb484b3c349adea4cc6d9ef0a0970ab875c8e762026c81e31e"
+          }
         }
       },
       {
@@ -215,7 +376,20 @@
         "content": "28      },\n29      {\n30>       \"id\": \"bi_export\",\n31        \"type\": \"export\"\n32      }",
         "timestamp": null,
         "metadata": {
-          "reference": "metadata/lineage.json [lines 28-32]"
+          "reference": "metadata/lineage.json [lines 28-32]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "metadata/lineage.json [lines 28-32]",
+            "retrieved_at": "2026-12-27T11:34:58.107115+00:00",
+            "extraction_method": "search",
+            "adapter": "log",
+            "adapter_version": "1",
+            "entry_index": 13,
+            "previous_hash": "4004c524b2fcfffb484b3c349adea4cc6d9ef0a0970ab875c8e762026c81e31e",
+            "content_sha256": "e7fbc0005e7c9954af433260afa616e262048e958528a1e539ac8b2cb3b74007",
+            "entry_hash": "988e5a86f858a7a200d67892115b15e777f2558a9b12912716bbb22447963af9"
+          }
         }
       },
       {
@@ -225,8 +399,21 @@
         "content": "Binary or non-text content could not be parsed as readable text.",
         "timestamp": null,
         "metadata": {
-          "byte_length": 1081,
-          "reference": ". [lines 1-20]"
+          "byte_length": 1069,
+          "reference": ". [lines 1-20]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": ". [lines 1-20]",
+            "retrieved_at": "2026-12-27T11:34:58.111297+00:00",
+            "extraction_method": "search",
+            "adapter": "text",
+            "adapter_version": "1",
+            "entry_index": 14,
+            "previous_hash": "988e5a86f858a7a200d67892115b15e777f2558a9b12912716bbb22447963af9",
+            "content_sha256": "9a08e98f084bfedc47255791cd61c0ec7234694be569d03fa54438800009a692",
+            "entry_hash": "8c540c3c1d7cc549a5db4e526ff38f784520358fb7a613f130429350e9c2b56a"
+          }
         }
       },
       {
@@ -240,7 +427,20 @@
             "WARN",
             "ERROR"
           ],
-          "reference": "logs/ingest.log [lines 1-3]"
+          "reference": "logs/ingest.log [lines 1-3]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "logs/ingest.log [lines 1-3]",
+            "retrieved_at": "2026-12-27T11:34:58.114602+00:00",
+            "extraction_method": "search",
+            "adapter": "log",
+            "adapter_version": "1",
+            "entry_index": 15,
+            "previous_hash": "8c540c3c1d7cc549a5db4e526ff38f784520358fb7a613f130429350e9c2b56a",
+            "content_sha256": "ffdc6a6f5ce74b923546ac6747a188732e7e0d7106de489dc7f1ac0cd7dfaf2c",
+            "entry_hash": "1ed48b28d7dfb0b393a4e4a34747293fd3b13bc41f3c1c41d06dbdd41fcdfb65"
+          }
         }
       },
       {
@@ -250,7 +450,20 @@
         "content": "7      [\n8        \"stg_sales\",\n9>       \"fct_sales\"\n10      ],\n11      [",
         "timestamp": null,
         "metadata": {
-          "reference": "metadata/lineage.json [lines 7-11]"
+          "reference": "metadata/lineage.json [lines 7-11]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "metadata/lineage.json [lines 7-11]",
+            "retrieved_at": "2026-12-27T11:34:58.114602+00:00",
+            "extraction_method": "search",
+            "adapter": "log",
+            "adapter_version": "1",
+            "entry_index": 16,
+            "previous_hash": "1ed48b28d7dfb0b393a4e4a34747293fd3b13bc41f3c1c41d06dbdd41fcdfb65",
+            "content_sha256": "eaf8ca3205f2e8a7dcde18a194215957e23f4285961838b88169bb2c99d1a14e",
+            "entry_hash": "7452dd1f076fc06b7ef333f2c5ed92dce465b59dd08479b4438c4375fd4b4734"
+          }
         }
       },
       {
@@ -260,7 +473,20 @@
         "content": "10      ],\n11      [\n12>       \"fct_sales\",\n13        \"bi_export\"\n14      ]",
         "timestamp": null,
         "metadata": {
-          "reference": "metadata/lineage.json [lines 10-14]"
+          "reference": "metadata/lineage.json [lines 10-14]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "metadata/lineage.json [lines 10-14]",
+            "retrieved_at": "2026-12-27T11:34:58.114602+00:00",
+            "extraction_method": "search",
+            "adapter": "log",
+            "adapter_version": "1",
+            "entry_index": 17,
+            "previous_hash": "7452dd1f076fc06b7ef333f2c5ed92dce465b59dd08479b4438c4375fd4b4734",
+            "content_sha256": "4ac91f55b98b4fdc82ccf45bbe1a773e3b6fcd09aa6c6aa1ba79fe06ac09645b",
+            "entry_hash": "8f7681287e02ecae4664d8f7c8dd90ff01073870b667ec447e76c32c5421bb99"
+          }
         }
       },
       {
@@ -270,7 +496,20 @@
         "content": "24      },\n25      {\n26>       \"id\": \"fct_sales\",\n27        \"type\": \"table\"\n28      },",
         "timestamp": null,
         "metadata": {
-          "reference": "metadata/lineage.json [lines 24-28]"
+          "reference": "metadata/lineage.json [lines 24-28]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "metadata/lineage.json [lines 24-28]",
+            "retrieved_at": "2026-12-27T11:34:58.114602+00:00",
+            "extraction_method": "search",
+            "adapter": "log",
+            "adapter_version": "1",
+            "entry_index": 18,
+            "previous_hash": "8f7681287e02ecae4664d8f7c8dd90ff01073870b667ec447e76c32c5421bb99",
+            "content_sha256": "989aa139c8f505000aafd0fc66ed7bad7fcd066257d49fc4b3b0e21f8daa3ee5",
+            "entry_hash": "92e8f37318e710f5168f76b8898772467045591bb4ffb060f72e2a285042382c"
+          }
         }
       },
       {
@@ -280,8 +519,21 @@
         "content": "Binary or non-text content could not be parsed as readable text.",
         "timestamp": null,
         "metadata": {
-          "byte_length": 237,
-          "reference": ". [lines 1-3]"
+          "byte_length": 225,
+          "reference": ". [lines 1-3]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": ". [lines 1-3]",
+            "retrieved_at": "2026-12-27T11:34:58.118440+00:00",
+            "extraction_method": "search",
+            "adapter": "text",
+            "adapter_version": "1",
+            "entry_index": 19,
+            "previous_hash": "92e8f37318e710f5168f76b8898772467045591bb4ffb060f72e2a285042382c",
+            "content_sha256": "9a08e98f084bfedc47255791cd61c0ec7234694be569d03fa54438800009a692",
+            "entry_hash": "add7820233b861f6c659ab23f5763c3c2827ff4b218ddb2a5abe5e992599acb4"
+          }
         }
       },
       {
@@ -291,7 +543,20 @@
         "content": "1> SELECT sale_id, store_id, total_amt FROM raw_sales",
         "timestamp": null,
         "metadata": {
-          "reference": "git/sql/ingest_sales.sql [lines 1-1]"
+          "reference": "git/sql/ingest_sales.sql [lines 1-1]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "git/sql/ingest_sales.sql [lines 1-1]",
+            "retrieved_at": "2026-12-27T11:34:58.121340+00:00",
+            "extraction_method": "search",
+            "adapter": "text",
+            "adapter_version": "1",
+            "entry_index": 20,
+            "previous_hash": "add7820233b861f6c659ab23f5763c3c2827ff4b218ddb2a5abe5e992599acb4",
+            "content_sha256": "9a5edfc9de4ee3640e8f9ab95c851448ede6beb6949139b3184e5971d42fe55d",
+            "entry_hash": "663a4791e70a7b09d42c78827adf97780c1b45615370428d70c42b94a3f46186"
+          }
         }
       },
       {
@@ -301,7 +566,20 @@
         "content": "3      [\n4        \"ingest_sales\",\n5>       \"stg_sales\"\n6      ],\n7      [",
         "timestamp": null,
         "metadata": {
-          "reference": "metadata/lineage.json [lines 3-7]"
+          "reference": "metadata/lineage.json [lines 3-7]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "metadata/lineage.json [lines 3-7]",
+            "retrieved_at": "2026-12-27T11:34:58.124235+00:00",
+            "extraction_method": "search",
+            "adapter": "text",
+            "adapter_version": "1",
+            "entry_index": 21,
+            "previous_hash": "663a4791e70a7b09d42c78827adf97780c1b45615370428d70c42b94a3f46186",
+            "content_sha256": "3367eb493118fd33fb318f76c36c63d1aa3abff34fe8bf9540a88e0f99ec4027",
+            "entry_hash": "9dd998a04ef1a08f0dff633fe9c48304d5467c81d0b824909098f0303459b668"
+          }
         }
       },
       {
@@ -311,7 +589,20 @@
         "content": "6      ],\n7      [\n8>       \"stg_sales\",\n9        \"fct_sales\"\n10      ],",
         "timestamp": null,
         "metadata": {
-          "reference": "metadata/lineage.json [lines 6-10]"
+          "reference": "metadata/lineage.json [lines 6-10]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "metadata/lineage.json [lines 6-10]",
+            "retrieved_at": "2026-12-27T11:34:58.124235+00:00",
+            "extraction_method": "search",
+            "adapter": "text",
+            "adapter_version": "1",
+            "entry_index": 22,
+            "previous_hash": "9dd998a04ef1a08f0dff633fe9c48304d5467c81d0b824909098f0303459b668",
+            "content_sha256": "810162d26b94effec599d79b492e0b4da6c54d17ce809a47cab011d6ed9116e2",
+            "entry_hash": "03a7f96ccf1732723e5bbe97d9b674a62cd3b00a83725a2bf321938f650f936d"
+          }
         }
       },
       {
@@ -321,7 +612,20 @@
         "content": "20      },\n21      {\n22>       \"id\": \"stg_sales\",\n23        \"type\": \"table\"\n24      },",
         "timestamp": null,
         "metadata": {
-          "reference": "metadata/lineage.json [lines 20-24]"
+          "reference": "metadata/lineage.json [lines 20-24]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "files",
+            "retrieval_reference": "metadata/lineage.json [lines 20-24]",
+            "retrieved_at": "2026-12-27T11:34:58.124235+00:00",
+            "extraction_method": "search",
+            "adapter": "text",
+            "adapter_version": "1",
+            "entry_index": 23,
+            "previous_hash": "03a7f96ccf1732723e5bbe97d9b674a62cd3b00a83725a2bf321938f650f936d",
+            "content_sha256": "aa17fe8635ba46f2297b8a10f35b3d094dd2af94234cea794e7ab5204700ad44",
+            "entry_hash": "d4516f94fefa751db0d17c0c0962aa4f2f129d50955c7ce8b925b7684a0129fe"
+          }
         }
       },
       {
@@ -333,7 +637,20 @@
         "metadata": {
           "sha": "b0c43f6d2e9c752595334d3c3a7d18181b3d5c67",
           "author": "Platform Bot <platform-bot@example.iam.gserviceaccount.com>",
-          "reference": "git log --no-ext-diff --no-textconv -n50 -p HEAD -- sql/ingest_sales.sql @ b0c43f6d2e9c752595334d3c3a7d18181b3d5c67 [commit b0c43f6d2e9c]"
+          "reference": "git log --no-ext-diff --no-textconv -n50 -p HEAD -- sql/ingest_sales.sql @ b0c43f6d2e9c752595334d3c3a7d18181b3d5c67 [commit b0c43f6d2e9c]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "git",
+            "retrieval_reference": "git log --no-ext-diff --no-textconv -n50 -p HEAD -- sql/ingest_sales.sql @ b0c43f6d2e9c752595334d3c3a7d18181b3d5c67 [commit b0c43f6d2e9c]",
+            "retrieved_at": "2026-12-27T11:35:32.678014+00:00",
+            "extraction_method": "git_read",
+            "adapter": "git",
+            "adapter_version": "1",
+            "entry_index": 24,
+            "previous_hash": "d4516f94fefa751db0d17c0c0962aa4f2f129d50955c7ce8b925b7684a0129fe",
+            "content_sha256": "35add501e7ff062f502245a36c48648778773a4271dff21ec4243c49f53b9916",
+            "entry_hash": "e6b8e0b2c4b13ddc8b7d9ff088e114e837c378fc5ab2ce1ac4cd9b71a3f80023"
+          }
         }
       },
       {
@@ -345,7 +662,20 @@
         "metadata": {
           "sha": "a056b5361668b219a18af0f8c0e5738b82dde541",
           "author": "Platform Bot <platform-bot@example.iam.gserviceaccount.com>",
-          "reference": "git log --no-ext-diff --no-textconv -n50 -p HEAD -- sql/ingest_sales.sql @ b0c43f6d2e9c752595334d3c3a7d18181b3d5c67 [commit a056b5361668]"
+          "reference": "git log --no-ext-diff --no-textconv -n50 -p HEAD -- sql/ingest_sales.sql @ b0c43f6d2e9c752595334d3c3a7d18181b3d5c67 [commit a056b5361668]",
+          "provenance": {
+            "schema_version": "1",
+            "retrieval_source": "git",
+            "retrieval_reference": "git log --no-ext-diff --no-textconv -n50 -p HEAD -- sql/ingest_sales.sql @ b0c43f6d2e9c752595334d3c3a7d18181b3d5c67 [commit a056b5361668]",
+            "retrieved_at": "2026-12-27T11:35:32.678014+00:00",
+            "extraction_method": "git_read",
+            "adapter": "git",
+            "adapter_version": "1",
+            "entry_index": 25,
+            "previous_hash": "e6b8e0b2c4b13ddc8b7d9ff088e114e837c378fc5ab2ce1ac4cd9b71a3f80023",
+            "content_sha256": "576279cdcecfdcd55d3e301974ee0410691c29a0588b980f9c5544dbf45c1a46",
+            "entry_hash": "de6ee6ca84b83905880704fdf89871b7d458b188d32252daefd92c8904d4f1ea"
+          }
         }
       }
     ],
@@ -409,9 +739,9 @@
     ]
   },
   "diagnosis": {
-    "symptom": "bi_export returned empty report with high severity alert",
-    "root_cause": "ingest_sales (ingest_sales.sql) root cause: -SELECT sale_id, store_id, total_amt, partition_date FROM raw_sales / +SELECT sale_id, store_id, total_amt FROM raw_sales (removed/omitted); 2026-12-18T01:55:00Z ERROR fct_sales Intermediate shuffle spill high",
-    "summary": "A recent code change removed the partition_date column from the raw_sales projection in ingest_sales.sql. This caused the downstream fct_sales table to fail due to intermediate shuffle spilling, resulting in zero rows being exported.",
+    "symptom": "bi_export returned empty report with 0 rows processed",
+    "root_cause": "ingest_sales (ingest_sales.sql) root cause: -SELECT sale_id, store_id, total_amt, partition_date FROM raw_sales / +SELECT sale_id, store_id, total_amt FROM raw_sales (removed/omitted); partition filter matched 0 partitions",
+    "summary": "A recent code change removed the partition_date column from the raw_sales projection, causing the ingest_sales partition filter to match zero partitions and result in an empty downstream export.",
     "claims": [
       {
         "id": "C1",
@@ -423,27 +753,27 @@
       },
       {
         "id": "C2",
-        "statement": "Symptom log_chunk evidence (E-004): 2026-12-18T01:55:00Z ERROR fct_sales Intermediate shuffle spill high",
+        "statement": "Symptom log_chunk evidence (E-004): 2026-12-18T01:40:00Z WARN ingest_sales partition filter matched 0 partitions",
         "evidence_ids": [
           "E-004"
         ],
-        "quote": "2026-12-18T01:55:00Z ERROR fct_sales Intermediate shuffle spill high"
+        "quote": "2026-12-18T01:40:00Z WARN ingest_sales partition filter matched 0 partitions"
       },
       {
         "id": "C4",
-        "statement": "Symptom log_search_excerpt evidence (E-011): 2 2026-12-18T01:55:00Z ERROR fct_sales Intermediate shuffle spill high",
+        "statement": "Symptom log_search_excerpt evidence (E-011): 1 2026-12-18T01:40:00Z WARN ingest_sales partition filter matched 0 partitions",
         "evidence_ids": [
           "E-011"
         ],
-        "quote": "2 2026-12-18T01:55:00Z ERROR fct_sales Intermediate shuffle spill high"
+        "quote": "1 2026-12-18T01:40:00Z WARN ingest_sales partition filter matched 0 partitions"
       },
       {
         "id": "C5",
-        "statement": "Symptom log_search_excerpt evidence (E-015): 2> 2026-12-18T01:55:00Z ERROR fct_sales Intermediate shuffle spill high",
+        "statement": "Symptom log_search_excerpt evidence (E-015): 1 2026-12-18T01:40:00Z WARN ingest_sales partition filter matched 0 partitions",
         "evidence_ids": [
           "E-015"
         ],
-        "quote": "2> 2026-12-18T01:55:00Z ERROR fct_sales Intermediate shuffle spill high"
+        "quote": "1 2026-12-18T01:40:00Z WARN ingest_sales partition filter matched 0 partitions"
       },
       {
         "id": "C6",
@@ -456,15 +786,107 @@
     ],
     "confidence": {
       "level": "medium",
-      "score": 0.6,
-      "rationale": "Base 0.15; +0.15 5 verified claim(s) grounded in evidence; +0.15 change or audit event found in plausible window before first failure; +0.15 cause evidence precedes symptom evidence with non-overlapping spans; +0.15 1 competing hypothesis(es) refuted with evidence; +0.15 independent evidence kinds corroborate claims (git_commit, log_chunk, log_search_excerpt, text_chunk); -0.30 4 missing evidence item(s); Final 0.60 (medium)"
+      "score": 0.45,
+      "rationale": "Base 0.15; +0.15 5 verified claim(s) grounded in evidence; +0.15 change or audit event found in plausible window before first failure; +0.15 cause evidence precedes symptom evidence with non-overlapping spans; +0.15 independent evidence kinds corroborate claims (git_commit, log_chunk, log_search_excerpt, text_chunk); -0.30 4 missing evidence item(s); Final 0.45 (medium)"
     },
     "missing_evidence": [
       "No data evidence found: source column samples for referenced expressions",
       "Graph warning: 5 unparseable SQL snippet(s) skipped (e.g. E-008, E-009, E-020)",
       "verified supporting quote for rejected claim(s)",
       "No audit or IAM log evidence found: check administrative, permission, or policy changes before the anomaly"
-    ]
+    ],
+    "causal_assessment": {
+      "classification": "CONFIRMED_CAUSE",
+      "rationale": "verified root-cause and change claims are independently corroborated (4 evidence kind(s), 2 source(s)) with ordering status 'ok'",
+      "root_cause_claim_ids": [
+        "C1",
+        "C2",
+        "C4",
+        "C5",
+        "C6"
+      ],
+      "corroboration": [
+        {
+          "kind": "git_commit",
+          "source": "git",
+          "evidence_ids": [
+            "E-008"
+          ]
+        },
+        {
+          "kind": "log_chunk",
+          "source": "files",
+          "evidence_ids": [
+            "E-004"
+          ]
+        },
+        {
+          "kind": "log_search_excerpt",
+          "source": "files",
+          "evidence_ids": [
+            "E-011",
+            "E-015"
+          ]
+        },
+        {
+          "kind": "text_chunk",
+          "source": "files",
+          "evidence_ids": [
+            "E-002"
+          ]
+        }
+      ],
+      "counterfactual": {
+        "status": "SUPPORTED",
+        "basis_claim_ids": [],
+        "basis_evidence_ids": [
+          "E-005",
+          "E-006"
+        ],
+        "rationale": "a healthy/successful baseline evidence item is present alongside the verified cause and observed outcome"
+      },
+      "alternative_hypotheses": [
+        {
+          "hypothesis_id": "H-001",
+          "statement": "A recent edit modified a join, cast, filter, or expression in ingest_sales",
+          "classification": "CONFIRMED_CAUSE",
+          "evidence_ids": [
+            "E-008"
+          ],
+          "rationale": "primary supported hypothesis matches the causal assessment"
+        },
+        {
+          "hypothesis_id": "H-002",
+          "statement": "Edge-case input values triggered an unguarded arithmetic or type error in ingest_sales",
+          "classification": "INSUFFICIENT_EVIDENCE",
+          "evidence_ids": [],
+          "rationale": "hypothesis remains open or lacks decisive evidence"
+        },
+        {
+          "hypothesis_id": "H-003",
+          "statement": "A recent edit modified a join, cast, filter, or expression in fct_sales",
+          "classification": "INSUFFICIENT_EVIDENCE",
+          "evidence_ids": [],
+          "rationale": "hypothesis remains open or lacks decisive evidence"
+        },
+        {
+          "hypothesis_id": "H-004",
+          "statement": "Edge-case input values triggered an unguarded arithmetic or type error in fct_sales",
+          "classification": "INSUFFICIENT_EVIDENCE",
+          "evidence_ids": [],
+          "rationale": "hypothesis remains open or lacks decisive evidence"
+        },
+        {
+          "hypothesis_id": "H-005",
+          "statement": "A recent edit modified a join, cast, filter, or expression in bi_export",
+          "classification": "INSUFFICIENT_EVIDENCE",
+          "evidence_ids": [],
+          "rationale": "hypothesis remains open or lacks decisive evidence"
+        }
+      ],
+      "ordering_status": "ok",
+      "eligible_for_remediation": true
+    }
   },
   "security": {
     "injection_flags": [],
@@ -516,12 +938,12 @@
       "triage_context_token_budget": 5000,
       "wall_clock_budget_seconds": 900.0,
       "stage_times_seconds": {
-        "intake": 0.0281,
-        "graph_timeline": 0.0011,
-        "triage": 11.548,
-        "investigate": 93.4959,
-        "diagnose": 13.7176,
-        "total": 118.8012
+        "intake": 0.0311,
+        "graph_timeline": 0.0012,
+        "triage": 10.4846,
+        "investigate": 52.8624,
+        "diagnose": 4.5086,
+        "total": 67.8986
       },
       "hardware": "Apple M4, 16 GB unified memory, macOS 27.3.1",
       "peak_model_memory": "not measured",
@@ -531,13 +953,15 @@
         "files": 27,
         "git": 2
       },
+      "bundle_evidence_sha256": "3d26f016ab39b6f97ec3d117b6e0d1eeacbd42c47ccd83470eea437146574dac",
+      "config_sha256": "05c3764f639eec136bd11dad77e2c10d7a0d126aebdefe74947cd8ee9e7f17b5",
       "intake_broker_calls": 22,
       "investigation_broker_calls": 7,
       "model_calls": 10
     },
     "input_tokens": 18177,
-    "output_tokens": 1295,
+    "output_tokens": 1218,
     "tool_calls": 29,
-    "wall_clock_seconds": 118.8012
+    "wall_clock_seconds": 67.8986
   }
 }
