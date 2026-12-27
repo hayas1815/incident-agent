@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.lock
+          pip install -c requirements.lock --no-deps -e .
+
+      - name: Run full test suite
+        run: python -m pytest -q
+
+      - name: Run secret scan
+        run: python -m tests.tools.secret_scan
+
+      - name: Run benchmark structural check
+        run: python -m tests.benchmark.runner --check
+
+      - name: Verify schema docs are stable
+        run: |
+          python -m agent.schema_doc
+          git diff --exit-code -- docs/package.schema.json docs/OUTPUT_SCHEMA.md
+
+      - name: Check whitespace
+        run: git diff --check
