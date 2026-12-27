@@ -423,8 +423,9 @@ _pending_pct = (
     if RUN_TOTALS["total_packages"] else "100%"
 )
 stats = [
-    (str(RUN_TOTALS["runs"] or (FINAL_STATS.get("dev_total", 0) + FINAL_STATS.get("held_total", 0))), f"scenario bundles run end-to-end<br><span style='font-size:16px'>{_dev_n} dev + {_held_n} held-out</span>"),
-    ("374", "automated tests passing<br><span style='font-size:16px'>security, verifier, leakage, admission, Level 2</span>"),
+    (str(RUN_TOTALS["runs"]), "scenario bundles run end-to-end<br><span style='font-size:16px'>all 13 dev/held-out incidents</span>"),
+    (f"{FINAL_STATS.get('dev_rc', 0)}/{FINAL_STATS.get('dev_total', 0)}", f"scenarios with correct causal classification<br><span style='font-size:16px'>{_dev_n} classified · {_held_n} held-out excluded (no expected class)</span>"),
+    (str(FINAL_STATS.get("total_tests", 0)), "automated tests passing<br><span style='font-size:16px'>security, verifier, leakage, admission, Level 2</span>"),
     (str(FINAL_STATS.get("wrong_high", 0)), "wrong answers reported with<br>HIGH confidence<br><span style='font-size:16px'>calibration is honest</span>"),
     (f"~{AVG_WALL_S:.0f}s", f"average time per incident<br><span style='font-size:16px'>{RUN_TOTALS['wall_seconds']:.0f}s total · 15-min budget</span>"),
     (str(RUN_TOTALS["model_calls"]), "AI model calls total<br><span style='font-size:16px'>small local 4B model</span>"),
