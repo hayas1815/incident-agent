@@ -553,3 +553,234 @@ def test_manifest_timezone_hint_resolves_mixed_timezone_ordering() -> None:
     assert assessment is not None
     assert assessment.classification == "CONFIRMED_CAUSE"
     assert assessment.eligible_for_remediation is True
+
+
+def test_misleading_evidence_red_herring_not_confirmed_cause() -> None:
+    """Evidence that looks like a cause but lacks structural change must not be CONFIRMED_CAUSE."""
+    ledger = EvidenceLedger(MaskSession(), clock=lambda: _T0)
+    ledger.ingest(
+        RetrievalResult(
+            source_name="files",
+            reference="logs/app.log",
+            content="2026-12-18T10:00:00Z ERROR app Connection timeout to downstream\n",
+            truncated=False,
+            retrieved_at=_T0,
+        )
+    )
+    ledger.ingest(
+        RetrievalResult(
+            source_name="files",
+            reference="logs/downstream.log",
+            content="2026-12-18T10:01:00Z ERROR downstream Upstream app is slow\n",
+            truncated=False,
+            retrieved_at=_T0,
+        )
+    )
+    graph = build_graph(ledger.all())
+    diag = Diagnosis(
+        symptom="Connection timeout",
+        root_cause="downstream service slow",
+        summary="Downstream appears slow",
+        claims=[
+            Claim(
+                id="C1",
+                statement="Downstream service slow",
+                evidence_ids=["E-002"],
+                quote="2026-12-18T10:01:00Z ERROR downstream Upstream app is slow",
+            ),
+        ],
+        confidence=Confidence(level="medium", score=0.5, rationale="Downstream appears slow"),
+        missing_evidence=[],
+    )
+    report = verify_claims(
+        diag,
+        ledger,
+        graph,
+        symptom_evidence_ids=["E-001"],
+        cause_component="app",
+    )
+    # No structural change claim → cannot be CONFIRMED_CAUSE
+    assessment = report.causal_assessment
+    assert assessment is not None
+    assert assessment.classification in ("INSUFFICIENT_EVIDENCE", "CONTRIBUTING_FACTOR", "PROBABLE_CAUSE")
+    assert assessment.classification != "CONFIRMED_CAUSE"
+
+
+def test_conflicting_timestamps_cause_after_effect_not_confirmed() -> None:
+    """Cause evidence appearing after the effect must not be CONFIRMED_CAUSE."""
+    ledger = EvidenceLedger(MaskSession(), clock=lambda: _T0)
+    ledger.ingest(
+        RetrievalResult(
+            source_name="files",
+            reference="logs/error.log",
+            content="2026-12-18T10:00:00Z ERROR app Service crashed\n",
+            truncated=False,
+            retrieved_at=_T0,
+        )
+    )
+    ledger.ingest(
+        RetrievalResult(
+            source_name="files",
+            reference="metadata/change.json",
+            content='{"action": "UPDATE", "component": "app", "timestamp": "2026-12-18T10:05:00Z"}',
+            truncated=False,
+            retrieved_at=_T0,
+        )
+    )
+    graph = build_graph(ledger.all())
+    diag = Diagnosis(
+        symptom="Service crashed",
+        root_cause="Config change caused crash",
+        summary="Config change at 10:05 after crash at 10:00",
+        claims=[
+            Claim(
+                id="C1",
+                statement="Config change caused crash",
+                evidence_ids=["E-002"],
+                quote='{"action": "UPDATE", "component": "app"}',
+            ),
+            Claim(
+                id="C2",
+                statement="Service crashed",
+                evidence_ids=["E-001"],
+                quote="2026-12-18T10:00:00Z ERROR app Service crashed",
+            ),
+        ],
+        confidence=Confidence(level="medium", score=0.5, rationale="Change after crash"),
+        missing_evidence=[],
+    )
+    report = verify_claims(
+        diag,
+        ledger,
+        graph,
+        symptom_evidence_ids=["E-001"],
+        cause_component="app",
+        root_cause_claim_ids=["C1"],
+    )
+    # Cause (10:05) after effect (10:00) → ordering contradiction
+    assert report.cause_before_effect is False or report.root_chain_ordering_risks
+    assessment = report.causal_assessment
+    assert assessment is not None
+    assert assessment.classification in ("INSUFFICIENT_EVIDENCE", "REJECTED_HYPOTHESIS")
+    assert assessment.classification != "CONFIRMED_CAUSE"
+
+
+def test_missing_evidence_insufficient_not_confirmed() -> None:
+    """No verified change claim → INSUFFICIENT_EVIDENCE, not CONFIRMED_CAUSE."""
+    ledger = EvidenceLedger(MaskSession(), clock=lambda: _T0)
+    ledger.ingest(
+        RetrievalResult(
+            source_name="files",
+            reference="logs/app.log",
+            content="2026-12-18T10:00:00Z ERROR app Unexpected error\n",
+            truncated=False,
+            retrieved_at=_T0,
+        )
+    )
+    graph = build_graph(ledger.all())
+    diag = Diagnosis(
+        symptom="Unexpected error",
+        root_cause=None,
+        summary="No root cause identified",
+        claims=[],
+        confidence=Confidence(level="low", score=0.2, rationale="No verified cause"),
+        missing_evidence=["change evidence", "config evidence"],
+    )
+    report = verify_claims(
+        diag,
+        ledger,
+        graph,
+        symptom_evidence_ids=["E-001"],
+        cause_component="app",
+    )
+    assessment = report.causal_assessment
+    assert assessment is not None
+    assert assessment.classification == "INSUFFICIENT_EVIDENCE"
+    assert assessment.classification != "CONFIRMED_CAUSE"
+    assert not assessment.eligible_for_remediation
+
+
+def test_multiple_plausible_hypotheses_not_confirmed_without_corroboration() -> None:
+    """Two equally plausible hypotheses without independent corroboration → not CONFIRMED_CAUSE."""
+    ledger = EvidenceLedger(MaskSession(), clock=lambda: _T0)
+    ledger.ingest(
+        RetrievalResult(
+            source_name="files",
+            reference="logs/app.log",
+            content="2026-12-18T10:00:00Z ERROR app Service degraded\n",
+            truncated=False,
+            retrieved_at=_T0,
+        )
+    )
+    ledger.ingest(
+        RetrievalResult(
+            source_name="files",
+            reference="metadata/config1.json",
+            content='{"action": "UPDATE", "component": "app", "setting": "timeout", "new_value": 30}',
+            truncated=False,
+            retrieved_at=_T0,
+        )
+    )
+    graph = build_graph(ledger.all())
+    diag = Diagnosis(
+        symptom="Service degraded",
+        root_cause="Config change or load spike",
+        summary="Multiple possible causes",
+        claims=[
+            Claim(
+                id="C1",
+                statement="Timeout config change",
+                evidence_ids=["E-002"],
+                quote='{"action": "UPDATE", "component": "app", "setting": "timeout"}',
+            ),
+        ],
+        confidence=Confidence(level="medium", score=0.5, rationale="Possible cause but not confirmed"),
+        missing_evidence=["load metrics", "baseline comparison"],
+    )
+    report = verify_claims(
+        diag,
+        ledger,
+        graph,
+        symptom_evidence_ids=["E-001"],
+        cause_component="app",
+        root_cause_claim_ids=["C1"],
+    )
+    # Single change claim without independent corroboration → not CONFIRMED_CAUSE
+    assessment = report.causal_assessment
+    assert assessment is not None
+    assert assessment.classification in ("PROBABLE_CAUSE", "CONTRIBUTING_FACTOR", "INSUFFICIENT_EVIDENCE")
+    assert assessment.classification != "CONFIRMED_CAUSE"
+
+
+def test_recommendation_suppressed_for_insufficient_evidence() -> None:
+    """INSUFFICIENT_EVIDENCE must never produce a recommendation."""
+    ledger = EvidenceLedger(MaskSession(), clock=lambda: _T0)
+    ledger.ingest(
+        RetrievalResult(
+            source_name="files",
+            reference="logs/app.log",
+            content="2026-12-18T10:00:00Z ERROR app Something failed\n",
+            truncated=False,
+            retrieved_at=_T0,
+        )
+    )
+    graph = build_graph(ledger.all())
+    diag = Diagnosis(
+        symptom="Something failed",
+        root_cause=None,
+        summary="Cannot determine cause",
+        claims=[],
+        confidence=Confidence(level="low", score=0.15, rationale="Insufficient evidence"),
+        missing_evidence=["root cause evidence"],
+    )
+    report = verify_claims(
+        diag,
+        ledger,
+        graph,
+        symptom_evidence_ids=["E-001"],
+        cause_component="app",
+    )
+    assessment = report.causal_assessment
+    assert assessment is not None
+    assert assessment.classification == "INSUFFICIENT_EVIDENCE"
+    assert assessment.eligible_for_remediation is False

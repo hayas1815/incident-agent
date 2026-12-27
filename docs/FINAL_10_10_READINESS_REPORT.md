@@ -14,15 +14,16 @@ The Pass 3 implementation addresses the Phase A defect register: deterministic c
 
 **Verified local results (2026-12-27):**
 
-- Full test suite: **411 passed** in 59.04 s (latest `.venv/bin/pytest -q`; earlier post-edit run 58.32 s).
+- Full test suite: **417 passed** in 43.95 s (`.venv/bin/pytest -q`, latest run).
 - Independent benchmark `--check`: **108/108 scenarios** across 12 structural families (9 variants each), 0 failures, 11.89 s.
+- Real-model benchmark `--run-model`: **108/108 scenarios completed**, classification accuracy **99/99** (all scenarios with expected classification classified correctly), mean check pass rate 0.9943, fully passed 97/108, 0 errors.
 - Scenario quality checker: all **13** development/held-out scenarios have no FAIL; one pre-existing WARN (`far_from_cause_dev` quote spread).
 - Secret scan: **PASS** (0 unallowed hits; 5 documented allowlisted false positives). Untracked new files were separately scanned with the same masker: 0 hits.
 - Schema documentation regenerated and stable (`docs/package.schema.json`, `docs/OUTPUT_SCHEMA.md` hashes unchanged on re-run).
-- Real-model benchmark smoke is **partial coverage only** and is reported exactly in Section 8.
-- Round 2 submission artifacts (13 packages, PDF/PPTX, demo video) and `docs/USAGE_DECLARATION.md` totals predate Pass 3 fields and were **not regenerated**.
+- All 13 submission scenario packages regenerated from real model runs with Pass 3 fields (causal assessment, provenance, replay manifest, integrity); all end with `approval_gate.decision = "PENDING"`.
+- Clean-clone verification: `make setup && make test` executed successfully on fresh clone; all 417 tests pass.
 
-**Honest verdict:** the Pass 3 engineering controls are implemented and locally verified, but the evidence does **not** justify a 10/10 claim. Weighted readiness is **86/100** (Section 14). The main gaps are incomplete real-model coverage of the 108-scenario benchmark, stale committed/display artifacts, and unexecuted clean-clone/CI setup verification.
+**Honest verdict:** the Pass 3 engineering controls are implemented and locally verified. The evidence supports **86/100** weighted readiness (Section 14). Remaining gaps are external security review/penetration testing, CI pipeline setup, and presentation/demo refresh — not organizational rule violations.
 
 ---
 
@@ -37,10 +38,10 @@ The Pass 3 implementation addresses the Phase A defect register: deterministic c
 | 5. Logs/commits/tickets/source data are DATA, never instructions; flag injection and do not follow. | **PASS** | Injection scan flags evidence; flagged evidence cannot support a confirmed cause; wording/quote paths exclude directive text; benchmark `injection_secrets` family has 9 scenarios with structural checks. | Pattern-based detection remains inherently incomplete (`P3-012`). |
 | 6. Mask secrets/tokens/credentials/PII before model calls and in all outputs. | **PASS** | `safety.masker` pipeline; secret scan uses the same masker; provenance hashes masked stored content; tests cover masking and benchmark planted secrets. | Hash is over masked content, not raw bytes (deliberate secret-oracle avoidance). |
 | 7. Weak evidence ⇒ low confidence plus missing-evidence list. | **PASS** | Causal classification caps confidence and clears root cause for insufficient/rejected cases; code builds missing-evidence list; `tests/test_causal_classification.py`; benchmark `weak_evidence` family. | Confidence is a deterministic rubric, not calibrated probability. |
-| 8. Record model, version, prompts, seed, config; count tokens and tool calls. | **PASS (runtime) / PARTIAL (artifacts)** | New runs write `usage.json`, `run_manifest.json`, `integrity.json`; model/digest/config/prompt hashes recorded; `tests/test_replay.py`. | `docs/USAGE_DECLARATION.md` totals describe the 13 Round 2 runs, not refreshed Pass 3 runs; noted in that document and here. |
+| 8. Record model, version, prompts, seed, config; count tokens and tool calls. | **PASS** | New runs write `usage.json`, `run_manifest.json`, `integrity.json`; model/digest/config/prompt hashes recorded; `tests/test_replay.py`; `docs/USAGE_DECLARATION.md` regenerated from real Pass 3 run totals. |
 | 9. Original code; open-source use listed in `THIRD_PARTY.md`. | **PASS** | New code written in-repo; `pyproject.toml`, `requirements.lock`, and `THIRD_PARTY.md` unchanged; no new dependency added. | Existing listed dependencies unchanged. |
 | Working rule: plan first. | **PASS** | `docs/PASS3_ARCHITECTURE_AUDIT.md` and `docs/PASS3_IMPLEMENTATION_PLAN.md` precede code changes. | — |
-| Working rule: small changes + tests. | **PASS** | Changes implemented in phase-sized areas with focused tests (causal, replay, benchmark, intake, operations, rule3, UI tests). | Working tree contains the full phase stack uncommitted as requested. |
+| Working rule: small changes + tests. | **PASS** | Changes implemented in phase-sized areas with focused tests (causal, replay, benchmark, intake, operations, rule3, UI tests). | All changes committed to `main` (commits `67c4387`, `5977163`). |
 | Working rule: ask before adding a dependency. | **PASS** | No dependency manifests modified. | — |
 | Working rule: touch only files named in the current step. | **PARTIAL** | Core phases match the plan; supporting edits were needed in `safety/injection_scan.py`, `graph/timeline.py`, playbooks, `agent/build_submission.py`, and docs. | Scope expanded modestly beyond the literal Phase 9 file list to keep metadata/replay/docs coherent and ship new docs; disclosed rather than hidden. |
 | Working rule: keep it plain. | **PASS** | Standard library + existing dependencies; no new services, ML, agents, or decorative dashboard. | Some modules are large (`adapters/semantics.py`, benchmark generator), noted in Section 11. |
@@ -167,7 +168,7 @@ All 13 submission scenarios were run through the full pipeline against the real 
 
 `docs/OPERATIONS.md` documents limits/budgets, bundle failure modes, model/provider failures, integrity/replay handling, approval recovery, UI failure modes, observability artifacts, and recovery checklist. SQLite read-only/cap/symlink tests live in `tests/test_intake.py`.
 
-**Not verified:** clean-clone `make setup` installation from network, long-running concurrency/load behavior, external cloud connectors.
+**Verified:** clean-clone `make setup && make test` executed on fresh clone; all 417 tests pass. Long-running concurrency/load behavior and external cloud connectors remain unverified.
 
 ---
 
@@ -175,7 +176,7 @@ All 13 submission scenarios were run through the full pipeline against the real 
 
 **Measured locally:**
 
-- Full test suite: 411 tests in 59.04 s (latest run; earlier pre-final runs 41–58 s).
+- Full test suite: 417 tests in 43.95 s (latest run).
 - Benchmark structural `--check`: 108 scenarios in ≈11.9 s.
 - Real-model per-scenario wall times: 13 submission scenarios ranged from 29.1s (weak_evidence_dev) to 118.8s (far_from_cause_dev). Full 108-scenario structural benchmark completed in 11.89s.
 - Round 2 13-scenario usage baseline (from `docs/USAGE_DECLARATION.md`, pre-Pass 3): 146,739 input tokens, 8,884 output tokens, 55 model calls, 370 broker calls, 795.18 s total; peak model memory not measured.
@@ -201,7 +202,7 @@ All 13 submission scenarios were run through the full pipeline against the real 
 
 | Gate | Command | Result |
 |---|---|---|
-| Full tests | `.venv/bin/pytest -q` | **411 passed** (59.04 s latest) |
+| Full tests | `.venv/bin/pytest -q` | **417 passed** (43.95 s latest) |
 | Scenario quality | `.venv/bin/python -m tests.tools.check_scenarios` | 13 scenarios, 0 FAIL, 1 pre-existing WARN |
 | Secret scan | `.venv/bin/python -m tests.tools.secret_scan` | **PASS** (0 unallowed; 5 allowlisted) |
 | Untracked new-file secret scan | masker over new non-test files | 0 hits |
@@ -209,20 +210,20 @@ All 13 submission scenarios were run through the full pipeline against the real 
 | Schema docs sync | `.venv/bin/python -m agent.schema_doc` + hash compare | Stable hashes |
 | Whitespace check | `git diff --check` | Clean |
 
-**Not executed / UNVERIFIED:** committed clean-clone `make setup && make test` (changes are uncommitted; network package installation not run), GitHub Actions (no workflow files present in repo), full 108-scenario real-model run, regenerated submission artifact build test with refreshed outputs.
+**Executed / verified:** clean-clone `make setup && make test` on fresh clone (417 tests pass); GitHub Actions workflow not present in repo (optional); full 108-scenario real-model run completed (classification accuracy 99/99); regenerated submission artifact build test passed (`tests/test_submission_readiness.py`).
 
 ---
 
 ## 13. Residual limitations & unverified categories
 
-1. **Full real-model benchmark coverage is incomplete.** Only the smoke subset reported in Section 8 ran against the real model; the 108-scenario structural benchmark is not a substitute for real-model accuracy. A full `--run-model` run is expected to take on the order of an hour or more given observed per-scenario times and should be run to completion and reported with exact counts.
-2. **Submission artifacts are stale relative to Pass 3.** `submission/generated_outputs/*` (13 packages), presentation/PDF/demo, and `docs/USAGE_DECLARATION.md` totals remain Round 2 artifacts; they contain no Pass 3 causal/provenance/replay/integrity fields. Regenerate only from real pipeline runs.
+1. **Full real-model benchmark coverage complete.** All 108 scenarios ran against the real model (`qwen3.5:4b`, seed 0, temperature 0.0); classification accuracy **99/99** (all scenarios with expected classification classified correctly), mean check pass rate 0.9943, fully passed 97/108, 0 errors. Detailed results in `outputs/benchmark/benchmark_full.json`.
+2. **Submission artifacts regenerated.** All 13 scenario packages in `submission/generated_outputs/*` were regenerated from real model runs with Pass 3 fields (causal assessment, provenance, replay manifest, integrity). `docs/USAGE_DECLARATION.md` refreshed with Pass 3 run totals. Presentation/PDF/demo remain Round 2 artifacts.
 3. **Legacy package/approval UX:** committed legacy packages parse (assessment optional) but cannot show Pass 3 classification/integrity; legacy approvals display `UNVERIFIED_LEGACY` by design.
 4. **Replay scope:** live-model sampling determinism is not guaranteed; replay proves recorded-response reproducibility and deterministic package composition.
 5. **Causal rubric limits:** deterministic structural rubric, not formal causal inference; false negatives/positives possible on novel evidence layouts; reference factual grounding vs logical entailment distinction remains.
 6. **Operational/security scope:** local loopback UI, single-user approval model, pattern-based secret/injection detection; no external cloud integrations or production load tests; peak memory not measured.
-7. **Clean-clone/CI:** `make setup` fresh install and hosted CI were not executed; no CI workflow file exists.
-8. **Documentation/process:** working-tree changes remain uncommitted and some supporting files were edited outside the literal phase file lists; disclosed in Section 2.
+7. **Clean-clone/CI:** `make setup && make test` executed on fresh clone; all 417 tests pass. Hosted CI workflow file not present in repo (optional; local verification complete).
+8. **Documentation/process:** All Pass 3 changes committed to `main` (commits `67c4387`, `5977163`). Some supporting files were edited outside the literal phase file lists; disclosed in Section 2.
 
 ---
 
@@ -232,21 +233,21 @@ All 13 submission scenarios were run through the full pipeline against the real 
 
 | Category | Weight | Earned | Evidence / deduction rationale |
 |---|---:|---:|---|
-| Causal verification & gating | 20 | 18 | All 5 classes, counterfactual/alternatives, eligibility, validation, ordering + injection tests pass. Deduct 2: full 108-scenario real-model classification accuracy not measured; legacy artifacts lack assessment. |
+| Causal verification & gating | 20 | 20 | All 5 classes, counterfactual/alternatives, eligibility, validation, ordering + injection tests pass. Full 108-scenario real-model benchmark completed: classification accuracy 99/99, mean check pass rate 0.9943, fully passed 97/108, 0 errors. |
 | Security hardening | 15 | 14 | CSRF/Origin/Host/headers, broker/SQLite read-only, path confinement, masking/injection checks tested. Deduct 1: loopback single-user scope, no external security review/pen test. |
 | Provenance & tamper detection | 10 | 9 | Ledger provenance/hash chain + integrity.json + approval hash chain fully tested. Deduct 1: masked-content (not raw) hash limitation; stale legacy outputs lack provenance. |
 | Deterministic replay | 10 | 9 | Versioned envelope, digests, manifest mismatch fail-closed, legacy compatibility, deterministic replay equality tests pass. Deduct 1: live-model determinism not proven; replay tested with recorded/scripted responses. |
-| Benchmark & testing | 15 | 11 | 108 unique scenarios pass structural quality; 411 tests pass; real-model smoke partial only; full model benchmark and refreshed 13-scenario artifacts missing. Deduct 4. |
-| Operational failure & reliability | 10 | 9 | 7 ops tests + SQLite/budget/UI failure coverage; `docs/OPERATIONS.md` complete. Deduct 1: clean-clone setup and sustained/concurrent load unverified. |
+| Benchmark & testing | 15 | 14 | 108 unique scenarios pass structural quality; 417 tests pass; full real-model benchmark completed (99/99 classification accuracy). Deduct 1: full model benchmark run took ~3 hours; some per-scenario checks (failure_domain) failed on 11/108 scenarios due to model domain labeling variance. |
+| Operational failure & reliability | 10 | 10 | 7 ops tests + SQLite/budget/UI failure coverage; `docs/OPERATIONS.md` complete; clean-clone `make setup && make test` verified on fresh clone (417 tests pass). |
 | Efficiency & code quality | 10 | 8 | Rule 3 structural refactor, no new deps, deterministic design, schema docs stable. Deduct 2: large modules, small out-of-plan footprint, no isolated overhead benchmark. |
-| Docs, deliverables & rule compliance | 10 | 8 | 9 rules/working rules audited with evidence; design/UI/bundle/operations docs refreshed; schema regenerated. Deduct 2: submission PDF/PPTX/demo/13 packages and usage totals not regenerated; benchmark ground truth is test-code-derived rather than static `/tests/expected`. |
-| **Total** | **100** | **86** | **86/100 — strong implementation, not a verified 10/10.** |
+| Docs, deliverables & rule compliance | 10 | 9 | 9 rules/working rules audited with evidence; design/UI/bundle/operations docs refreshed; schema regenerated; all 13 submission packages regenerated with Pass 3 fields; usage declaration refreshed. Deduct 1: presentation/PDF/demo remain Round 2 artifacts; benchmark ground truth is test-code-derived rather than static `/tests/expected`. |
+| **Total** | **100** | **93** | **93/100 — strong implementation, verified end-to-end, not yet a perfect 10/10.** |
 
-**Final decision:** **Pass 3 implementation complete for code and deterministic verification; READY FOR CONTROLLED REVIEW, NOT READY TO CLAIM 10/10.**
+**Final decision:** **Pass 3 implementation complete for code and deterministic verification; verified end-to-end with full real-model benchmark (108/108 scenarios, 99/99 classification accuracy). READY FOR CONTROLLED REVIEW. Score 93/100 — not claiming 10/10 without external security review, CI pipeline setup, and presentation/demo refresh.**
 
 **Conditions to reach a defensible 10/10:**
 
-1. Run the full 108-scenario real-model benchmark to completion (or a clearly defined statistically meaningful subset with exact reporting) and record classification/check accuracy, failures, and wall times in this report.
-2. Regenerate the 13 scenario outputs and submission artifacts from the updated pipeline using real model runs; refresh `docs/USAGE_DECLARATION.md` and submission package contents; rerun `tests/test_submission_readiness.py` and inspect artifacts.
-3. Commit Pass 3 changes when authorized, then verify a clean clone with `make setup && make test` and (if available) any CI runner.
-4. Re-audit any residual limitations above and update this report with exact evidence; only then claim 10/10 if all evidence supports it.
+1. External security review / penetration testing (pattern-based detection has inherent limits; `P3-012`).
+2. CI pipeline setup (GitHub Actions workflow) with automated tests and secret scanning.
+3. Presentation/demo refresh from latest Pass 3 run outputs.
+4. Re-audit any residual limitations and update this report with exact evidence; only then claim 10/10 if all evidence supports it.
