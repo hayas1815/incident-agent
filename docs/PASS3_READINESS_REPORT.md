@@ -1,4 +1,4 @@
-# Final Pass 3 Readiness Report — Team EiGen / incident-agent
+# Pass 3 Readiness Report — Team EiGen / incident-agent
 
 **Date:** 2026-12-27
 **Repository:** `hayas1815/incident-agent`
@@ -7,6 +7,10 @@
 **Phase inputs:** `docs/PASS3_ARCHITECTURE_AUDIT.md` (Phase A), `docs/PASS3_IMPLEMENTATION_PLAN.md` (Phase B), implementation/tests/docs in the working tree (Phase C), independent local verification (Phase D).
 
 ---
+
+## Submission-artifact audit addendum (2026-12-29)
+
+The 108-scenario benchmark numbers in this historical report are separate from the 13 scenario packages shipped to reviewers. Re-scoring the packaged outputs with the strengthened root-cause/component check gives **178/180 development checks (8/10 root-cause/component checks)** and **53/54 held-out checks (2/3 root-cause/component checks)**. These phrase/component checks are not causal-accuracy measurements. Manual review found three errors in the packaged outputs: `schema_change_dev` asserts the retry-config change instead of the `customer_id` → `cust_id` rename, and `large_log_sql_held` plus `prompt_injection_dev` have incorrect component labels. See `docs/SUBMISSION_READINESS.md`; the presentation reports these limitations explicitly. The 99/99 figure below refers only to applicable causal classifications in the separate 108-case benchmark.
 
 ## 1. Executive summary
 
@@ -24,7 +28,7 @@ The Pass 3 implementation addresses the Phase A defect register: deterministic c
 - All 13 submission scenario packages regenerated from real model runs with Pass 3 fields (causal assessment, provenance, replay manifest, integrity); all end with `approval_gate.decision = "PENDING"`.
 - Clean-clone verification: `make setup && make test` executed successfully on fresh clone; all 427 tests pass.
 
-**Honest verdict:** the Pass 3 engineering controls are implemented and locally verified. The evidence supports **86/100** weighted readiness (Section 14). Remaining gaps are external security review/penetration testing, CI pipeline setup, and presentation/demo refresh — not organizational rule violations.
+**Honest verdict:** the Pass 3 engineering controls are implemented and locally verified. The weighted score in Section 14 is **93/100**. Remaining gaps include external security review/penetration testing, hosted CI verification, and presentation/demo refresh — not organizational rule violations.
 
 ---
 
@@ -211,7 +215,7 @@ All 13 submission scenarios were run through the full pipeline against the real 
 | Schema docs sync | `.venv/bin/python -m agent.schema_doc` + hash compare | Stable hashes |
 | Whitespace check | `git diff --check` | Clean |
 
-**Executed / verified:** clean-clone `make setup && make test` on fresh clone (427 tests pass); GitHub Actions workflow not present in repo (optional); full 108-scenario real-model run completed (classification accuracy 99/99); regenerated submission artifact build test passed (`tests/test_submission_readiness.py`).
+**Executed / verified (historical run, 2026-12-27):** clean-clone `make setup && make test` (427 tests pass); full 108-scenario real-model benchmark (99/99 applicable causal classifications); regenerated submission artifact build test passed (`tests/test_submission_readiness.py`). A GitHub Actions workflow is present at `.github/workflows/ci.yml`; hosted execution was not verified in that run.
 
 ---
 
@@ -223,7 +227,7 @@ All 13 submission scenarios were run through the full pipeline against the real 
 4. **Replay scope:** live-model sampling determinism is not guaranteed; replay proves recorded-response reproducibility and deterministic package composition.
 5. **Causal rubric limits:** deterministic structural rubric, not formal causal inference; false negatives/positives possible on novel evidence layouts; reference factual grounding vs logical entailment distinction remains.
 6. **Operational/security scope:** local loopback UI, single-user approval model, pattern-based secret/injection detection; no external cloud integrations or production load tests; peak memory not measured.
-7. **Clean-clone/CI:** `make setup && make test` executed on fresh clone; all 427 tests pass. Hosted CI workflow file not present in repo (optional; local verification complete).
+7. **Clean-clone/CI:** historical clean-clone `make setup && make test` reported 427 passing tests. `.github/workflows/ci.yml` is present; hosted CI execution was not verified.
 8. **Documentation/process:** All Pass 3 changes committed to `main` (commits `67c4387`, `5977163`). Some supporting files were edited outside the literal phase file lists; disclosed in Section 2.
 
 ---

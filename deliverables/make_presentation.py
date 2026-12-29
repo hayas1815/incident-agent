@@ -414,7 +414,7 @@ def main() -> None:
     header(s, "Reproducibility & Submission", "One-command setup and run on any incident bundle")
     add_bullets(s, 0.65, 1.55, 6.9, 4.6, [
         "Repo: github.com/hayas1815/incident-agent (public; full commit history from the hackathon).",
-        "Setup: make setup && make test  (374 tests passing).",
+        "Setup: make setup && make test  (run the automated test suite).",
         "Run one incident: make run INCIDENT=outputs/incidents/sql_error_dev",
         "Regenerate all: make samples && make demo-all; build folder: make submission.",
         "Governed model config in config/llm.yaml: local Ollama default; any OpenAI-compatible endpoint via env-var key and explicit egress allowlist.",

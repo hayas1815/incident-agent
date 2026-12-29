@@ -13,7 +13,7 @@
   ],
   "root_cause_keywords": [
     ["customer_id", "cust_id"],
-    ["renamed", "rename", "cust_id", "schema"]
+    ["renamed", "rename", "renaming", "schema change", "field name changed"]
   ],
   "recommendation_keywords": [
     ["schema", "rename", "mapping", "alias"]

@@ -4,23 +4,29 @@
 **Team:** Karthika I · Keerthanadevi Murugan · Deepan Ananda Kumar A · Hayagreevan K  
 **Repository:** https://github.com/hayas1815/incident-agent
 
-| Deliverable | Location |
-| --- | --- |
-| Presentation (PDF + PPTX) | `docs/Team_EiGen_Presentation.pdf`, `docs/Team_EiGen_Presentation.pptx` |
-| Source code (public GitHub + archive) | `SOURCE_CODE.md`, `incident-agent-source.zip` |
-| README | `docs/README.md` |
-| Demonstration video | `demo/Team_EiGen_Final_Demo.mp4` (Pass 3) |
-| Sample incident inputs (13 bundles, no expected answers) | `sample_incidents.zip` |
-| Generated outputs (JSON, HTML, trace, usage, reasoning) | `generated_outputs/<scenario>/` |
-| Technical design document (3 pages) | `docs/Technical_Design_Document.pdf`, `docs/DESIGN_DOC.md` |
-| Level 2 design (recommendation + approval gate) | `docs/LEVEL2_DESIGN.md` |
-| Usage declaration | `docs/USAGE_DECLARATION.md` |
-| Output schema & bundle format | `docs/OUTPUT_SCHEMA.md`, `docs/package.schema.json`, `docs/BUNDLE_FORMAT.md` |
-| Teammate guide & readiness checklist | `docs/TEAMMATE_GUIDE.md`, `docs/SUBMISSION_READINESS.md` |
+## Archive contents
 
-Every package ends at the human approval gate (`approval_gate.decision = "PENDING"`).
-Real incidents with a verified root cause include a deterministic recommendation with
-`status = "PROPOSED_NOT_APPLIED"`, risks, impacted components, validation plan and rollback.
-False alarms and weak or unverified evidence keep `recommendation = null`.
-The agent is read-only; no change is ever applied. Human review decisions are stored separately
-in `approval.json` and never mutate the package or any investigated system.
+| Deliverable | Path in this archive |
+| --- | --- |
+| Submission overview and README | `README.md` |
+| Presentation (PDF + PPTX) | `Presentation/Team_EiGen_Presentation.pdf`, `Presentation/Team_EiGen_Presentation.pptx` |
+| Source code | `Source_Code_Reference/incident-agent-source.zip`; `Source_Code_Reference/SOURCE_CODE.md` |
+| Demo video | `Demo/Team_EiGen_Final_Demo.mp4` |
+| Sample inputs (13 synthetic bundles) | `Sample_Incidents.zip` |
+| Generated outputs | `Generated_Outputs/<scenario>/` |
+| Approval packages | `Approval_Packages/` |
+| Reasoning traces | `Reasoning_Traces/` |
+| Technical design | `Documentation/Technical_Design_Document.pdf`, `Documentation/DESIGN_DOC.md` |
+| Level 2 design | `Documentation/LEVEL2_DESIGN.md` |
+| Usage declaration | `Documentation/USAGE_DECLARATION.md` |
+| Operations and output schema | `Documentation/OPERATIONS.md`, `Documentation/OUTPUT_SCHEMA.md`, `Documentation/package.schema.json` |
+| Team guide and checklist | `Documentation/TEAMMATE_GUIDE.md`, `Documentation/SUBMISSION_CHECKLIST.md` |
+| Compliance matrix and form answers | `Documentation/FINAL_DELIVERABLE_COMPLIANCE_MATRIX.md`, `Documentation/SUBMISSION_FORM_ANSWERS.md` |
+
+## Safety
+
+Every package ends at the human approval gate (`approval_gate.decision = PENDING`). A recommendation, when present, is `PROPOSED_NOT_APPLIED`; no change is applied automatically.
+
+## Evaluation caveat
+
+The stricter root-cause/component checks pass on 8 of 10 development and 2 of 3 held-out packages, but they check configured phrases and component labels rather than full causal correctness. Manual review found a wrong root cause in `schema_change_dev`: the output blames a retry configuration change, while the incident evidence points to `customer_id` being renamed to `cust_id`. Manual review also found incorrect component labels in `large_log_sql_held` and `prompt_injection_dev`. Do not interpret the 8/10 + 2/3 keyword-check result as a causal-accuracy score.

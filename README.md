@@ -6,15 +6,14 @@ Repository: https://github.com/hayas1815/incident-agent
 
 ## Submission Deliverables
 
+- **Final submission archive:** `deliverables/Team_EiGen_Final_Submission.zip` (the archive contains the generated packages, sample incidents, presentation, and demo).
+- **Archive overview and exact internal paths:** `deliverables/README.md` and `deliverables/README_SUBMISSION.md`.
 - **Technical design document (3 pages):** `docs/Technical_Design_Document.pdf` / `docs/DESIGN_DOC.md`
 - **Usage declaration:** `docs/USAGE_DECLARATION.md`
-- **Approval packages, reasoning traces, usage reports (all 13 scenarios):** `submission/generated_outputs/<scenario>/` (`package.json`, `package.html`, `trace.json`, `reasoning.md`, `usage.json`)
-- **Sample incident inputs (no expected answers):** `submission/sample_incidents.zip`
-- **Presentation (PDF + PPTX):** `submission/docs/Team_EiGen_Presentation.pdf` / `.pptx`
-- **Demonstration video:** `deliverables/Team_EiGen_Final_Demo.mp4`
 - **Teammate/project guide:** `docs/TEAMMATE_GUIDE.md`
-- **Full submission summary:** `submission/README_SUBMISSION.md`
-- **Pass 3 audit, plan, operations runbook, and readiness report:** `docs/PASS3_ARCHITECTURE_AUDIT.md`, `docs/PASS3_IMPLEMENTATION_PLAN.md`, `docs/OPERATIONS.md`, `docs/FINAL_10_10_READINESS_REPORT.md`
+- **Pass 3 audit, plan, operations runbook, and readiness report:** `docs/PASS3_ARCHITECTURE_AUDIT.md`, `docs/PASS3_IMPLEMENTATION_PLAN.md`, `docs/OPERATIONS.md`, `docs/SUBMISSION_READINESS.md`
+
+The submission ZIP includes `Generated_Outputs/<scenario>/` for all 13 scenarios. It is not expanded into a `submission/` folder in this source checkout.
 
 ## Overview
 
@@ -170,5 +169,5 @@ headers. The live pipeline always writes
 `--check` validates all 108 generated scenarios without a model. `--run-model`
 executes the real model on the selected subset (or all 108) and records exact
 counts, checks, classifications, and wall times. See `docs/OPERATIONS.md` for
-failure modes and recovery, and `docs/FINAL_10_10_READINESS_REPORT.md` for the
+failure modes and recovery, and `docs/PASS3_READINESS_REPORT.md` for the
 honest weighted readiness assessment.

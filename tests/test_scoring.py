@@ -400,6 +400,53 @@ def test_new_scorer_checks_cause_before_effect_grouping_upstream_and_forbidden()
     }
 
 
+def test_schema_change_scorer_requires_the_rename_relation_not_just_the_new_field_name():
+    exp = ExpectedAnswer.model_validate_json(
+        (_EXPECTED_DIR / "schema_change_dev.json").read_text(encoding="utf-8")
+    )
+    pkg, _ = _make_perfect_sql_package()
+    bad_pkg = pkg.model_copy(
+        update={
+            "diagnosis": pkg.diagnosis.model_copy(
+                update={
+                    "root_cause": (
+                        "customers_bq_load (retries.yaml) root cause: "
+                        "-max_retries: 2 / +max_retries: 3 (removed/omitted); "
+                        "cust_id,region,segment"
+                    )
+                }
+            ),
+        }
+    )
+    report = score(bad_pkg, exp)
+    root_check = next(c for c in report.checks if c.name == "root_cause_and_keywords")
+    assert not root_check.passed
+    assert "renamed" in root_check.reason or "renaming" in root_check.reason or "schema change" in root_check.reason
+
+
+def test_root_component_must_be_primary_not_buried_in_supporting_evidence():
+    exp = ExpectedAnswer.model_validate_json(
+        (_EXPECTED_DIR / "prompt_injection_dev.json").read_text(encoding="utf-8")
+    )
+    pkg, _ = _make_perfect_sql_package()
+    wrong_primary = pkg.model_copy(
+        update={
+            "diagnosis": pkg.diagnosis.model_copy(
+                update={
+                    "root_cause": (
+                        "api-gateway (iam_events.json) root cause: billing_raw "
+                        "SetIamPolicy removed bigquery.dataViewer permission"
+                    )
+                }
+            )
+        }
+    )
+    report = score(wrong_primary, exp)
+    root_check = next(c for c in report.checks if c.name == "root_cause_and_keywords")
+    assert not root_check.passed
+    assert "root_cause primary label" in root_check.reason
+
+
 def test_no_alert_filename_or_id_leaks_root_cause_keywords(tmp_path):
     for scenario_id in sorted(SCENARIOS):
         exp = ExpectedAnswer.model_validate_json(

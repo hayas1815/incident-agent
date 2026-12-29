@@ -4,8 +4,11 @@
 from __future__ import annotations
 
 import json
+import os
+import shutil
 import tempfile
 import subprocess
+import zipfile
 from pathlib import Path
 
 from PIL import Image
@@ -16,7 +19,16 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT_PDF = ROOT / "deliverables" / "Team_EiGen_Presentation.pdf"
 OUT_PPTX = ROOT / "deliverables" / "Team_EiGen_Presentation.pptx"
 RUNS = ROOT / "outputs" / "runs"
-CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+CHROME = os.environ.get("CHROME_PATH") or next(
+    (candidate for candidate in (
+        shutil.which("chrome"),
+        shutil.which("chrome.exe"),
+        "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+        r"C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+        r"C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+    ) if candidate and Path(candidate).is_file()),
+    None,
+)
 W, H = 1600, 900
 
 
@@ -28,22 +40,45 @@ def _load_json(path: Path, default: dict) -> dict:
         return default
 
 
-FINAL_STATS = _load_json(
-    ROOT / "outputs" / "final_stats.json",
-    {
-        "dev_checks": [0, 0], "held_checks": [0, 0], "dev_rc": 0, "dev_total": 0,
-        "held_rc": 0, "held_total": 0, "wrong_high": 0,
-        "level2_recommendations": 0, "level2_false_alarm_recommendations": 0,
-        "level2_weak_evidence_recommendations": 0,
-    },
-)
-SQL_PKG = _load_json(RUNS / "sql_error_dev" / "package.json", {})
+# These counts were independently re-scored against tests/expected/*.json for the
+# 13 packages shipped in the final archive. They are keyword/checker results, not
+# a measure of true causal accuracy; the caveat is stated prominently on slide 12.
+FINAL_STATS = {
+    "dev_checks": [178, 180], "held_checks": [53, 54],
+    "dev_rc": 8, "dev_total": 10, "held_rc": 2, "held_total": 3,
+    "wrong_high": 0,
+}
+
+
+def _load_run_packages() -> list[dict]:
+    packages: list[dict] = []
+    if RUNS.is_dir():
+        for package_path in sorted(RUNS.glob("*/package.json")):
+            package = _load_json(package_path, {})
+            if package:
+                packages.append(package)
+    if packages:
+        return packages
+
+    submission_zip = ROOT / "deliverables" / "Team_EiGen_Final_Submission.zip"
+    if submission_zip.is_file():
+        with zipfile.ZipFile(submission_zip) as archive:
+            for name in sorted(archive.namelist()):
+                if name.startswith("Team_EiGen_Final_Submission/Generated_Outputs/") and name.endswith("/package.json"):
+                    try:
+                        package = json.loads(archive.read(name).decode("utf-8"))
+                    except (UnicodeDecodeError, json.JSONDecodeError):
+                        continue
+                    if isinstance(package, dict):
+                        packages.append(package)
+    return packages
+
+
+RUN_PACKAGES = _load_run_packages()
+SQL_PKG = next((pkg for pkg in RUN_PACKAGES if (pkg.get("incident") or {}).get("id") == "sql_error_dev"), {})
 RUN_TOTALS = {"runs": 0, "input_tokens": 0, "output_tokens": 0, "model_calls": 0,
               "wall_seconds": 0.0, "pending": 0, "total_packages": 0}
-for _run in sorted(p for p in RUNS.iterdir() if p.is_dir()) if RUNS.is_dir() else []:
-    _pkg = _load_json(_run / "package.json", {})
-    if not _pkg:
-        continue
+for _pkg in RUN_PACKAGES:
     RUN_TOTALS["runs"] += 1
     RUN_TOTALS["total_packages"] += 1
     _usage = _pkg.get("usage") or {}
@@ -340,7 +375,7 @@ slides.append(slide("Reusable framework", "Nine failure types — plus a generic
 
 # 9 — Real run example
 _sql_wall = float((SQL_PKG.get("usage") or {}).get("wall_clock_seconds") or 0.0)
-_sql_wall_label = f"{round(_sql_wall / 10) * 10:.0f}" if _sql_wall >= 10 else f"{_sql_wall:.0f}"
+_sql_wall_label = f"{_sql_wall:.0f}"
 _sql_conf_level = str(SQL_CONF.get("level") or "unknown").upper()
 _sql_conf_score = f"{float(SQL_CONF.get('score') or 0.0):.2f}"
 _sql_ev_label = " + ".join(SQL_EVIDENCE_IDS[:2]) if SQL_EVIDENCE_IDS else "verified evidence"
@@ -352,7 +387,7 @@ slides.append(slide("A real example", f"From alert to diagnosis in about {_sql_w
     <div style="display:flex; flex-direction:column; gap:11px; margin-top:4px">
       <div class="card" style="padding:13px 22px; display:flex; gap:18px; align-items:center"><span class="pill orange" style="margin:0">1 · Alert</span><span style="font-size:20px"><b>“Revenue mart export produced zero rows”</b> — high severity, report looks broken.</span></div>
       <div class="card" style="padding:13px 22px; display:flex; gap:18px; align-items:center"><span class="pill orange" style="margin:0">2 · Error found</span><span style="font-size:20px">Database log says: <b>“No matching signature for operator = for argument types: INT64, STRING”</b> — the JOIN compares two different data types.</span></div>
-      <div class="card" style="padding:13px 22px; display:flex; gap:18px; align-items:center"><span class="pill orange" style="margin:0">3 · Recent change</span><span style="font-size:20px">Git history shows a recent commit changed that JOIN line in <b>sql/stg_orders.sql</b> — adding a cast that created the mismatch.</span></div>
+      <div class="card" style="padding:13px 22px; display:flex; gap:18px; align-items:center"><span class="pill orange" style="margin:0">3 · Recent change</span><span style="font-size:20px">Git history shows a recent commit changed that JOIN line in <b>sql/stg_orders.sql</b> — removing <code>CAST(o.customer_id AS STRING)</code>, so the JOIN compares INT64 with STRING.</span></div>
       <div class="card mint" style="padding:15px 22px; display:flex; gap:18px; align-items:center"><span class="pill green" style="margin:0">4 · Diagnosis</span><span style="font-size:20px"><b>stg_orders_sql failed</b> because of a data-type mismatch in the JOIN, caused by a recent commit. Symptom = empty export; root cause = changed SQL.</span></div>
       <div style="display:flex; gap:16px">
         <div class="card purple col" style="padding:14px 20px; text-align:center"><div style="font-size:30px; font-weight:900">{_sql_conf_level} · {_sql_conf_score}</div><div style="font-size:16.5px; color:#e5d9f7; margin-top:3px">Confidence computed from the rubric — not guessed</div></div>
@@ -420,30 +455,29 @@ _dev_n = int(FINAL_STATS.get("dev_total") or 0)
 _held_n = int(FINAL_STATS.get("held_total") or 0)
 _pending_pct = (
     f"{100 * RUN_TOTALS['pending'] / RUN_TOTALS['total_packages']:.0f}%"
-    if RUN_TOTALS["total_packages"] else "100%"
+    if RUN_TOTALS["total_packages"] else "unknown"
 )
 stats = [
-    (str(RUN_TOTALS["runs"]), "scenario bundles run end-to-end<br><span style='font-size:16px'>all 13 dev/held-out incidents</span>"),
-    (f"{FINAL_STATS.get('dev_rc', 0)}/{FINAL_STATS.get('dev_total', 0)}", f"scenarios with correct causal classification<br><span style='font-size:16px'>{_dev_n} classified · {_held_n} held-out excluded (no expected class)</span>"),
-    (str(FINAL_STATS.get("total_tests", 0)), "automated tests passing<br><span style='font-size:16px'>security, verifier, leakage, admission, Level 2</span>"),
-    (str(FINAL_STATS.get("wrong_high", 0)), "wrong answers reported with<br>HIGH confidence<br><span style='font-size:16px'>calibration is honest</span>"),
-    (f"~{AVG_WALL_S:.0f}s", f"average time per incident<br><span style='font-size:16px'>{RUN_TOTALS['wall_seconds']:.0f}s total · 15-min budget</span>"),
-    (str(RUN_TOTALS["model_calls"]), "AI model calls total<br><span style='font-size:16px'>small local 4B model</span>"),
-    (_pending_pct, "packages ending at PENDING<br><span style='font-size:16px'>nothing ever applied</span>"),
+    (str(RUN_TOTALS["runs"]), "scenario packages<br><span style='font-size:16px'>10 dev + 3 held-out</span>"),
+    (f"{FINAL_STATS['dev_rc']}/{_dev_n} + {FINAL_STATS['held_rc']}/{_held_n}", "root-cause/component checks passed<br><span style='font-size:16px'>not a causal-accuracy score</span>"),
+    (str(RUN_TOTALS["model_calls"]), "model calls across the 13 runs<br><span style='font-size:16px'>local 4B model</span>"),
+    (f"~{AVG_WALL_S:.0f}s", f"average per incident<br><span style='font-size:16px'>{RUN_TOTALS['wall_seconds']:.1f}s total</span>"),
+    (f"0/{RUN_TOTALS['runs']}", "outputs marked HIGH confidence<br><span style='font-size:16px'>so zero high-confidence errors is not informative</span>"),
+    (f"{_pending_pct}", "packages ending at PENDING<br><span style='font-size:16px'>nothing was applied</span>"),
 ]
 stat_cards = "".join(
-    f'<div class="card {"orange" if i%3==1 else ("mint" if i%3==2 else "")}" style="width:calc(33.33% - 15px); padding:16px 20px; text-align:center"><div class="big">{big}</div><div class="label" style="font-size:18px">{lab}</div></div>'
+    f'<div class="card {"orange" if i%3==1 else ("mint" if i%3==2 else "")}" style="width:calc(33.33% - 15px); padding:12px 16px; text-align:center"><div class="big" style="font-size:52px">{big}</div><div class="label" style="font-size:17px">{lab}</div></div>'
     for i, (big, lab) in enumerate(stats)
 )
-slides.append(slide("Measured results", "What we measured — good and not-so-good",
-    "A complete submission reports the real numbers, including where the small local model still struggles.",
+slides.append(slide("Measured results", "What we measured — and what we found",
+    "The 13 packaged runs have imperfect scorer results, and manual review found concrete diagnosis errors.",
     f"""
-    <div style="display:flex; flex-wrap:wrap; gap:14px 22px; margin-top:2px">{stat_cards}</div>
-    <div class="grid2" style="margin-top:16px">
-      <div class="card mint" style="padding:15px 22px"><h3 style="font-size:22px">✅ What passed</h3><p style="font-size:19px">Detection, false alarm handling, honest low-confidence cases, injection flagging, package format, read-only enforcement and reproducibility.</p></div>
-      <div class="card orange" style="padding:15px 22px"><h3 style="font-size:22px">⚠️ Where it is weaker</h3><p style="font-size:19px">Strict keyword root-cause checks pass {FINAL_STATS.get('dev_rc', 0)}/{FINAL_STATS.get('dev_total', 0)} dev and {FINAL_STATS.get('held_rc', 0)}/{FINAL_STATS.get('held_total', 0)} held-out on the final run. Held-out set is still tiny ({_held_n} scenarios), so treat the perfect score as promising, not conclusive. A 4B local model can be conservative on multi-step reasoning.</p></div>
+    <div style="display:flex; flex-wrap:wrap; gap:12px 22px; margin-top:2px">{stat_cards}</div>
+    <div class="card orange" style="margin-top:14px; padding:15px 22px">
+      <h3 style="font-size:21px">⚠️ Manual-review caveat</h3>
+      <p style="font-size:18px; line-height:1.4">The scorer checks configured phrases and component labels, not causal correctness. Manual review found a wrong root cause in <b>schema_change_dev</b> (retry config, not the <code>customer_id → cust_id</code> rename) and wrong component labels in <b>large_log_sql_held</b> and <b>prompt_injection_dev</b>. Do not present 8/10 + 2/3 as proof of accuracy.</p>
     </div>
-    <div style="margin-top:12px; font-size:18px; color:{GREY}; text-align:center">Checks passed: {FINAL_STATS.get('dev_checks', [0, 0])[0]}/{FINAL_STATS.get('dev_checks', [0, 0])[1]} dev · {FINAL_STATS.get('held_checks', [0, 0])[0]}/{FINAL_STATS.get('held_checks', [0, 0])[1]} held-out · usage: {RUN_TOTALS['input_tokens'] / 1000:.0f}k input / {RUN_TOTALS['output_tokens'] / 1000:.1f}k output tokens across all {RUN_TOTALS['runs']} runs · external services: none</div>""", 12, tag="Honest numbers"))
+    <div style="margin-top:9px; font-size:15.5px; color:{GREY}; text-align:center">Usage totals from the packaged run manifests: {RUN_TOTALS['input_tokens']:,} input tokens · {RUN_TOTALS['output_tokens']:,} output tokens · external services: none</div>""", 12, tag="Honest numbers"))
 
 # 13 — Limitations & roadmap
 slides.append(slide("Limitations & next steps", "What is solid today, and what comes next",
@@ -515,15 +549,15 @@ h2.sub {{ color:#e9defa; }}
     <div class="repo">github.com/hayas1815/incident-agent</div>
   </div>
   <div style="text-align:right; font-size:17.5px; color:#d9c9f0; line-height:1.6">
-    <b style="color:#fff">In the submission folder</b><br>
+    <b style="color:#fff">In this archive</b><br>
     README · 3-page design doc · usage declaration<br>
     13 approval packages + traces · 13 sample bundles<br>
     presentation · narrated demo video
   </div>
 </div>
 <div style="position:absolute; left:84px; right:84px; bottom:86px; display:flex; gap:16px">
-  <div class="pillar" style="text-align:center; padding:14px 18px"><div style="font-size:21px; font-weight:900; color:#ffb37a">{FINAL_STATS.get('dev_checks', [0, 0])[0]}/{FINAL_STATS.get('dev_checks', [0, 0])[1]} dev · {FINAL_STATS.get('held_checks', [0, 0])[0]}/{FINAL_STATS.get('held_checks', [0, 0])[1]} held-out</div><div style="font-size:16.5px; color:#efe8fb; margin-top:3px">checks passed on the final {RUN_TOTALS['runs']}-incident run</div></div>
-  <div class="pillar" style="text-align:center; padding:14px 18px"><div style="font-size:21px; font-weight:900; color:#ffb37a">0 high-confidence errors</div><div style="font-size:16.5px; color:#efe8fb; margin-top:3px">wrong answers are never presented as certain</div></div>
+  <div class="pillar" style="text-align:center; padding:14px 18px"><div style="font-size:21px; font-weight:900; color:#ffb37a">8/10 dev · 2/3 held-out root-cause/component checks</div><div style="font-size:16.5px; color:#efe8fb; margin-top:3px">manual review still found diagnosis/component errors</div></div>
+  <div class="pillar" style="text-align:center; padding:14px 18px"><div style="font-size:21px; font-weight:900; color:#ffb37a">3 output issues disclosed</div><div style="font-size:16.5px; color:#efe8fb; margin-top:3px">one wrong cause and two wrong component labels</div></div>
   <div class="pillar" style="text-align:center; padding:14px 18px"><div style="font-size:21px; font-weight:900; color:#ffb37a">100% read-only · 100% PENDING</div><div style="font-size:16.5px; color:#efe8fb; margin-top:3px">every package waits for a human decision</div></div>
 </div>
 <div class="footer"><span>Team EiGen · Incident Intelligence Agent · SHAASTRA 2027 Self-Healing Platform</span><span>14 / 14</span></div>

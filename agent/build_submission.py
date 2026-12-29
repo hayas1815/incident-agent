@@ -87,7 +87,7 @@ def build_submission(
         repo_root / "docs" / "OPERATIONS.md",
         repo_root / "docs" / "PASS3_ARCHITECTURE_AUDIT.md",
         repo_root / "docs" / "PASS3_IMPLEMENTATION_PLAN.md",
-        repo_root / "docs" / "FINAL_10_10_READINESS_REPORT.md",
+        repo_root / "docs" / "PASS3_READINESS_REPORT.md",
     ]
     for src in doc_sources:
         if src.is_file():

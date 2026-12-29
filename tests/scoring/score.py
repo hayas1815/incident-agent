@@ -42,6 +42,21 @@ def _covers_concept_groups(text: str, groups: list[list[str]]) -> list[list[str]
     return missing
 
 
+def _root_component_matches(
+    text: str, root_aliases: list[str], symptom_aliases: list[str]
+) -> bool:
+    """Check the declared lead component and require root evidence before the cause clause."""
+    preamble = text.partition(" root cause:")[0]
+    primary = preamble.partition(" (")[0]
+    root_is_cited = any(_matches_phrase(preamble, alias) for alias in root_aliases)
+    primary_is_named = any(
+        re.match(r"^" + re.escape(alias.strip().lower()) + r"(?![a-z0-9_])", primary.strip().lower())
+        is not None
+        for alias in [*root_aliases, *symptom_aliases]
+    )
+    return root_is_cited and primary_is_named
+
+
 class CheckResult(BaseModel):
     """Single independent scoring check result."""
 
@@ -105,9 +120,10 @@ def score(package: Package, expected: ExpectedAnswer) -> ScoreReport:
     # 3. root_cause_and_keywords
     if expected.is_real_incident and not expected.must_list_missing_evidence:
         rc = package.diagnosis.root_cause or ""
-        rc_low = rc.lower()
-        comp_ok = (not expected.root_component) or any(
-            alias.lower() in rc_low for alias in expected.root_component
+        comp_ok = (not expected.root_component) or _root_component_matches(
+            rc,
+            expected.root_component,
+            [expected.symptom_component] if expected.symptom_component else [],
         )
         missing_kw = _covers_concept_groups(rc, expected.root_cause_keywords)
         rc_ok = bool(rc.strip()) and comp_ok and not missing_kw
@@ -116,7 +132,7 @@ def score(package: Package, expected: ExpectedAnswer) -> ScoreReport:
         elif not rc.strip():
             reason = "root_cause is empty"
         elif not comp_ok:
-            reason = f"root_cause does not name any alias of {expected.root_component}"
+            reason = f"root_cause primary label or pre-cause root-component reference does not match {expected.root_component}"
         else:
             reason = f"missing concept group(s): {missing_kw}"
     else:
