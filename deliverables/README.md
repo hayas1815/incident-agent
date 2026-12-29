@@ -18,4 +18,4 @@ The agent is designed as a read-only investigator and recommendation system. Pac
 
 ## Evaluation caveat
 
-The stricter root-cause/component checks pass on 8 of 10 development and 2 of 3 held-out packages, but this does **not** establish causal accuracy. Manual review found a wrong root-cause answer in `schema_change_dev` (the actual issue is the `customer_id` → `cust_id` rename) and incorrect component labels in `large_log_sql_held` and `prompt_injection_dev`. See `Documentation/README_SUBMISSION.md` for details.
+The stricter root-cause/component checks pass on 8 of 10 development and 2 of 3 held-out packages, but this does **not** establish causal accuracy. Manual review found a wrong root-cause answer in `schema_change_dev` (the actual issue is the `customer_id` → `cust_id` rename) and incorrect component labels in `large_log_sql_held` and `prompt_injection_dev`. A field-specific safeguard is now in source, but the archived outputs were not rerun and retain these errors because no local Ollama server is available. See `Documentation/README_SUBMISSION.md` for details.

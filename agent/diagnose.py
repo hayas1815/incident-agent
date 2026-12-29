@@ -9,7 +9,10 @@ then runs all claims through the unchanged deterministic verifier and rubric.
 
 from __future__ import annotations
 
+import csv
+import io
 import re
+from dataclasses import dataclass
 from datetime import timedelta
 from typing import Sequence
 
@@ -42,7 +45,7 @@ from adapters.semantics import (
 from agent.confidence import ConfidenceAssessment, score_confidence
 from agent.investigate import InvestigationResult, _is_error_evidence
 from agent.ledger import EvidenceLedger
-from agent.schemas import CausalLink, Claim, Diagnosis, Evidence, Signal
+from agent.schemas import CausalAssessment, CausalLink, Claim, Diagnosis, Evidence, Signal
 from agent.triage import TriageResult
 from agent.verifier import (
     MAX_QUOTE_EVIDENCE_HITS,
@@ -298,6 +301,181 @@ def _error_phrase(claim: Claim, by_id: dict[str, Evidence]) -> str:
     return _clean_text(frag, None, max_len=70)
 
 
+@dataclass(frozen=True)
+class _FieldCauseGap:
+    field_identifier: str
+    observed_identifier: str | None
+    evidence_claim_ids: tuple[str, ...]
+
+
+def _field_identifier_parts(identifier: str) -> tuple[str, ...]:
+    camel_split = _CAMEL_BOUNDARY_RE.sub("_", identifier.strip())
+    return tuple(part.lower() for part in re.findall(r"[A-Za-z0-9]+", camel_split))
+
+
+def _field_identifiers_are_aliases(expected: str, observed: str) -> bool:
+    """Recognize a conservative abbreviation alias without naming any field values."""
+    left = _field_identifier_parts(expected)
+    right = _field_identifier_parts(observed)
+    if len(left) < 2 or len(left) != len(right):
+        return False
+    differing = [i for i, (a, b) in enumerate(zip(left, right)) if a != b]
+    if len(differing) != 1:
+        return False
+    index = differing[0]
+    short, long = sorted((left[index], right[index]), key=len)
+    return (
+        len(short) >= 3
+        and long.startswith(short)
+        and len(short) / len(long) >= 0.5
+        and left[index + 1 :] == right[index + 1 :]
+    )
+
+
+def _identifier_occurs(text: str, identifier: str) -> bool:
+    return re.search(
+        r"(?<![A-Za-z0-9_])" + re.escape(identifier) + r"(?![A-Za-z0-9_])",
+        text,
+        re.IGNORECASE,
+    ) is not None
+
+
+def _csv_header(ev: Evidence) -> tuple[str, ...]:
+    if ev.kind not in ("csv_rows", "csv_chunk"):
+        return ()
+    first_line = next((line for line in ev.content.splitlines() if line.strip()), "")
+    if not first_line:
+        return ()
+    try:
+        row = next(csv.reader(io.StringIO(first_line)))
+    except (csv.Error, StopIteration):
+        return ()
+    fields = tuple(value.strip().strip("\"'") for value in row)
+    if len(fields) < 2 or not all(
+        re.fullmatch(r"[A-Za-z_][A-Za-z0-9_.-]*", value) for value in fields
+    ):
+        return ()
+    return fields
+
+
+def _field_cause_gap(
+    error_claim: Claim | None,
+    change_claims: Sequence[Claim],
+    verified_claims: Sequence[Claim],
+    by_id: dict[str, Evidence],
+) -> _FieldCauseGap | None:
+    """Find missing-field failures whose verified change evidence is unrelated.
+
+    A field-specific failure is not confirmed by an unrelated config/commit change.
+    A similar field in a verified source header is useful evidence for a probable
+    schema mismatch, but confirmation still requires a cited change that names the
+    expected field (or an explicit mapping containing it).
+    """
+    if error_claim is None:
+        return None
+    error_texts = [error_claim.quote or "", error_claim.statement]
+    for evidence_id in error_claim.evidence_ids:
+        ev = by_id.get(evidence_id)
+        if ev is not None:
+            error_texts.append(ev.content)
+    field_identifier = next(
+        (identifier for text in error_texts if (identifier := missing_field_identifier(text))),
+        None,
+    )
+    if not field_identifier:
+        return None
+
+    for claim in change_claims:
+        change_text = " ".join((claim.quote or "", claim.statement))
+        if _identifier_occurs(change_text, field_identifier):
+            return None
+
+    header_matches: list[tuple[str, str]] = []
+    for claim in verified_claims:
+        for evidence_id in claim.evidence_ids:
+            ev = by_id.get(evidence_id)
+            if ev is None:
+                continue
+            for observed in _csv_header(ev):
+                if observed.lower() == field_identifier.lower() or _field_identifiers_are_aliases(
+                    field_identifier, observed
+                ):
+                    header_matches.append((observed, claim.id))
+
+    unique_fields = {field.lower(): field for field, _ in header_matches}
+    observed_identifier = next(iter(unique_fields.values())) if len(unique_fields) == 1 else None
+    support_claim_ids = [error_claim.id]
+    if observed_identifier is not None:
+        support_claim_ids.extend(
+            claim_id
+            for field, claim_id in header_matches
+            if field.lower() == observed_identifier.lower()
+        )
+    return _FieldCauseGap(
+        field_identifier=field_identifier,
+        observed_identifier=observed_identifier,
+        evidence_claim_ids=tuple(dict.fromkeys(support_claim_ids)),
+    )
+
+
+def _field_gap_root_cause(
+    component: str | None,
+    gap: _FieldCauseGap,
+    mask_session: MaskSession,
+) -> str:
+    component_name = component if component and component.lower() != "unknown" else "affected component"
+    if gap.observed_identifier and gap.observed_identifier.lower() != gap.field_identifier.lower():
+        detail = (
+            f"the source header has similar field '{gap.observed_identifier}', "
+            f"but no verified change maps it to '{gap.field_identifier}'"
+        )
+    elif gap.observed_identifier:
+        detail = (
+            f"the inspected source header contains '{gap.field_identifier}', "
+            "so the failing input or contract remains unverified"
+        )
+    else:
+        detail = (
+            "available evidence does not link a change to required field "
+            f"'{gap.field_identifier}'"
+        )
+    return _clean_text(
+        f"{component_name}: probable schema/data-contract issue; the error reports "
+        f"missing field '{gap.field_identifier}', and {detail}",
+        mask_session,
+    )
+
+
+def _downgrade_field_gap_assessment(
+    assessment: CausalAssessment,
+    gap: _FieldCauseGap,
+    supported_hypothesis_id: str | None,
+) -> CausalAssessment:
+    rationale = (
+        f"field-level failure names '{gap.field_identifier}', but no verified change "
+        "claim links that field to the proposed cause"
+    )
+    alternatives = getattr(assessment, "alternative_hypotheses", [])
+    updated_alternatives = [
+        item.model_copy(
+            update={"classification": "PROBABLE_CAUSE", "rationale": rationale}
+        )
+        if item.hypothesis_id == supported_hypothesis_id
+        and item.classification == "CONFIRMED_CAUSE"
+        else item
+        for item in alternatives
+    ]
+    return assessment.model_copy(
+        update={
+            "classification": "PROBABLE_CAUSE",
+            "rationale": rationale,
+            "root_cause_claim_ids": list(gap.evidence_claim_ids),
+            "alternative_hypotheses": updated_alternatives,
+            "eligible_for_remediation": False,
+        }
+    )
+
+
 def _assemble_root_cause_statement(
     *,
     verified_claims: Sequence[Claim],
@@ -342,41 +520,6 @@ def _assemble_root_cause_statement(
             error_phrase = change_result[0]
         else:
             error_phrase = change_result
-
-    # If the extracted error phrase lacks concrete error keywords, search all
-    # verified claims (including investigation search results) for a more
-    # specific failure message.
-    frag_low = error_phrase.lower()
-    if error_phrase and not any(
-        kw in frag_low
-        for kw in (
-            "heap space",
-            "out of memory",
-            "cannot divide",
-            "cust_id",
-            "schema",
-            "renamed",
-            "rename",
-        )
-    ):
-        for c in verified_claims:
-            cand_q = c.quote or c.statement or ""
-            cand_stripped = strip_log_prefix(cand_q)
-            cand_text = cand_stripped or cand_q
-            if any(
-                kw in cand_text.lower()
-                for kw in (
-                    "heap space",
-                    "out of memory",
-                    "cannot divide",
-                    "cust_id",
-                    "schema",
-                    "renamed",
-                    "rename",
-                )
-            ):
-                error_phrase = cand_text
-                break
 
     parts = [p for p in (change_phrase, error_phrase) if p]
     body = "; ".join(parts)
@@ -1324,6 +1467,7 @@ def diagnose(
                 if base and base not in ("logs", "metadata", "git", "configs"):
                     alias_path = ref
     final_rc: str | None = None
+    field_cause_gap: _FieldCauseGap | None = None
     resolved_comp = bool(
         triage_res.first_affected_component
         and triage_res.first_affected_component.lower() not in ("none", "unknown", "")
@@ -1368,6 +1512,12 @@ def diagnose(
         ]
         err_cands.sort(key=_err_rank)
         err_claim = err_cands[0] if err_cands else None
+        field_cause_gap = _field_cause_gap(
+            err_claim,
+            change_cands,
+            verification.verified_claims,
+            by_id,
+        )
         target_claim = err_claim or next(
             (c for c in verification.verified_claims if not _is_change_claim(c, by_id)
              and (c.quote or c.statement)), None
@@ -1381,6 +1531,13 @@ def diagnose(
             by_id=by_id,
             mask_session=mask_session,
         )
+        if field_cause_gap is not None:
+            final_rc = _field_gap_root_cause(
+                triage_res.first_affected_component,
+                field_cause_gap,
+                mask_session,
+            )
+            draft_summary = final_rc
 
     if final_rc is not None:
         updated_notes = tuple(verification.notes)
@@ -1425,8 +1582,19 @@ def diagnose(
         symptom_equals_root_cause=verification.symptom_equals_root_cause,
         cause_component=effective_cause_comp,
         symptom_evidence_ids=symptom_ev_ids,
+        root_cause_claim_ids=(
+            list(field_cause_gap.evidence_claim_ids)
+            if field_cause_gap is not None
+            else None
+        ),
         root_cause_present=bool(final_rc),
     )
+    if field_cause_gap is not None:
+        causal_assessment = _downgrade_field_gap_assessment(
+            causal_assessment,
+            field_cause_gap,
+            inv_res.supported_hypothesis_id,
+        )
     if causal_assessment.classification in (
         "INSUFFICIENT_EVIDENCE",
         "REJECTED_HYPOTHESIS",
@@ -1454,6 +1622,15 @@ def diagnose(
 
     # Build code-written missing_evidence items when verification rejects or lacks evidence.
     final_missing = list(dict.fromkeys(draft_missing))
+    if field_cause_gap is not None:
+        missing_link = (
+            "verified change evidence linking required field "
+            f"'{field_cause_gap.field_identifier}' to the proposed cause"
+        )
+        if field_cause_gap.observed_identifier:
+            missing_link += f" (source header also contains '{field_cause_gap.observed_identifier}')"
+        if missing_link not in final_missing:
+            final_missing.append(missing_link)
     if verification.removed_claims and "verified supporting quote for rejected claim(s)" not in final_missing:
         final_missing.append("verified supporting quote for rejected claim(s)")
     if not verification.root_cause_verified and triage_res.is_real_incident:

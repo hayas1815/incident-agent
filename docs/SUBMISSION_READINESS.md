@@ -10,6 +10,8 @@ The packaged 13 incident outputs were re-scored against `tests/expected/*.json` 
 - Held-out scenarios: **53/54 checks**; root-cause/component check passes **2/3** (only three held-out cases).
 - All 13 packages have `approval_gate.decision = PENDING`; no recommendation is applied.
 - **Manual review found three output errors:** `schema_change_dev` blames a retry-config change rather than the `customer_id` → `cust_id` rename; `large_log_sql_held` and `prompt_injection_dev` use incorrect component names.
+- The source now downgrades missing-field diagnoses to `PROBABLE_CAUSE` when the cited change does not identify the field; a recommendation is suppressed. This safeguard passed a scripted end-to-end regression test.
+- The archived 13 packages have **not** been regenerated with this safeguard: no local Ollama server is available in this environment. Those packages still contain the three disclosed errors; do not present them as fixed.
 - The independent scorer checks configured phrase presence and root-component labeling, not logical entailment or full causal correctness. Its 8/10 + 2/3 result must not be reported as accuracy.
 - No package is marked HIGH confidence (0/13), so “zero high-confidence errors” is not a meaningful calibration claim.
 

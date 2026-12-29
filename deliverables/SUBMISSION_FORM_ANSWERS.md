@@ -34,6 +34,6 @@ The package does not contain an expanded `submission/` folder. Its actual top-le
 
 ## Evaluation disclosure
 
-The stricter root-cause/component check passes on 8/10 development and 2/3 held-out packages. This checks configured phrases and component labels, not causal accuracy. Manual review found three output errors: a wrong root cause in `schema_change_dev` and incorrect component labels in `large_log_sql_held` and `prompt_injection_dev`. These limits are stated in the presentation and submission README.
+The stricter root-cause/component check passes on 8/10 development and 2/3 held-out packages. This checks configured phrases and component labels, not causal accuracy. Manual review found three output errors: a wrong root cause in `schema_change_dev` and incorrect component labels in `large_log_sql_held` and `prompt_injection_dev`. The source now downgrades missing-field diagnoses when cited changes do not link to the field, but the archived outputs were not regenerated without a local model server; their three known errors remain. These limits are stated in the presentation and submission README.
 
 Before uploading, verify repository visibility, Drive sharing permissions, the final PDF/PPTX, and the archive contents. The team's listed deadline is 29 Dec 2026, 11:59 PM IST.

@@ -13,7 +13,7 @@ Repository: https://github.com/hayas1815/incident-agent
 - **Teammate/project guide:** `docs/TEAMMATE_GUIDE.md`
 - **Pass 3 audit, plan, operations runbook, and readiness report:** `docs/PASS3_ARCHITECTURE_AUDIT.md`, `docs/PASS3_IMPLEMENTATION_PLAN.md`, `docs/OPERATIONS.md`, `docs/SUBMISSION_READINESS.md`
 
-The submission ZIP includes `Generated_Outputs/<scenario>/` for all 13 scenarios. It is not expanded into a `submission/` folder in this source checkout.
+The repository also contains generated outputs under `submission/generated_outputs/<scenario>/` for all 13 scenarios. The downloadable ZIP uses `Generated_Outputs/<scenario>/` as its corresponding archive path.
 
 ## Overview
 
