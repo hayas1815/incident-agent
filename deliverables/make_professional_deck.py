@@ -475,7 +475,7 @@ slides.append(slide("Measured results", "What we measured — and what we found"
     <div style="display:flex; flex-wrap:wrap; gap:12px 22px; margin-top:2px">{stat_cards}</div>
     <div class="card orange" style="margin-top:14px; padding:15px 22px">
       <h3 style="font-size:21px">⚠️ Manual-review caveat</h3>
-      <p style="font-size:18px; line-height:1.4">The scorer checks configured phrases and component labels, not causal correctness. Manual review found a wrong root cause in <b>schema_change_dev</b> (retry config, not the <code>customer_id → cust_id</code> rename) and wrong component labels in <b>large_log_sql_held</b> and <b>prompt_injection_dev</b>. Do not present 8/10 + 2/3 as proof of accuracy.</p>
+      <p style="font-size:18px; line-height:1.4">The scorer checks configured phrases and component labels, not causal correctness. Review found three errors: wrong cause in <b>schema_change_dev</b> (retry config, not <code>customer_id → cust_id</code>) and wrong component labels in <b>large_log_sql_held</b> and <b>prompt_injection_dev</b>. A field-error guard now downgrades unlinked changes to PROBABLE and suppresses recommendations, but these packaged outputs predate that guard. The 8/10 + 2/3 score is not accuracy.</p>
     </div>
     <div style="margin-top:9px; font-size:15.5px; color:{GREY}; text-align:center">Usage totals from the packaged run manifests: {RUN_TOTALS['input_tokens']:,} input tokens · {RUN_TOTALS['output_tokens']:,} output tokens · external services: none</div>""", 12, tag="Honest numbers"))
 

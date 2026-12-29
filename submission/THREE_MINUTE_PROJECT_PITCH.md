@@ -22,7 +22,7 @@ Secrets and PII are masked. Prompt-injection text is quarantined as untrusted da
 
 ## Measured results
 
-The local suite has 427 passing tests. The structural benchmark contains 108 scenarios and passes 108/108. A real-model benchmark completed all 108 scenarios, with 99/99 applicable causal classifications correct and 97/108 fully passing all checks. Replay and approval hash binding have been independently verified.
+The packaged 13 scenarios score 178/180 development checks and 53/54 held-out checks, but these phrase/component checks are not causal accuracy. Manual review found three errors in the packaged outputs. A field-specific guard is now in the source and requires a missing field to be linked to cited change evidence before confirmation; the archived outputs were not regenerated with it because no local model endpoint was available. The 108-scenario benchmark and historical 427-test report are separate, dated results.
 
 ## Differentiation
 

@@ -1,6 +1,6 @@
 # Final Judge Preparation
 
-**Implementation evidence:** commit `f544e6b0090d391d31cf1986764fe21791e0e33d`
+**Implementation evidence:** current source on the public `main` branch; see the current GitHub commit history.
 
 ## Project problem
 The project reduces manual data-platform incident investigation by correlating a bundle’s alerts, logs, configuration, change history and past incidents into a traceable diagnosis package.
@@ -52,7 +52,7 @@ The 4B model, deterministic causal rubric and synthetic benchmark set do not est
 
 **Can the system execute changes?** No. There are no infrastructure write tools or apply functions.
 
-**How is generalisation measured?** 108 structural scenarios provide structural coverage, while 99/99 applicable real-model classifications is an explicit measurement with a denominator. The held-out set is only 3 scenarios.
+**What do the scores establish?** The packaged 13 cases score 178/180 development and 53/54 held-out checks (8/10 and 2/3 root-cause/component checks). These are phrase/component checks, not causal accuracy. Manual review found three output errors. The 99/99 result is from a separate historical 108-scenario benchmark; it does not describe these 13 packages. The new field-cause guard was not run against the archived outputs.
 
 **What exactly does replay guarantee?** Recorded responses, package composition and manifest/digest matching. It is not a live-provider determinism claim.
 

@@ -8,6 +8,7 @@ This archive contains the Level 1 + Level 2 hackathon submission for the SHAASTR
 - `Source_Code_Reference/incident-agent-source.zip` — source archive, excluding the demo video and submission zip
 - `Documentation/` — README, design and operations documents, usage declaration, and submission notes
 - `Demo/Team_EiGen_Final_Demo.mp4` — narrated walkthrough
+- `Documentation/FINAL_VIDEO_REVIEW.md` — duration, scope and historical-metric caveats
 - `Sample_Incidents.zip` — synthetic incident inputs
 - `Generated_Outputs/<scenario>/` — JSON/HTML packages, traces, manifests, usage reports, and integrity records
 - `Approval_Packages/` and `Reasoning_Traces/` — reviewer-focused package and trace copies

@@ -233,7 +233,7 @@ Classifications: **BLOCKER / CRITICAL / MAJOR / MINOR / INFORMATIONAL**. Each it
 ### P3-011 — MINOR — Documentation and committed artifacts lag Pass 3 features and overstate some current capabilities
 
 - **Evidence:** `docs/DESIGN_DOC.md:166-168` says runs can be recorded/replayed and manifests written; `agent/run.py` writes no separate run manifest and replay store lacks metadata. `docs/SUBMISSION_READINESS.md` says Round 2 ready and quotes baseline scores; no Pass 3 readiness report exists. `docs/OUTPUT_SCHEMA.md` / `docs/package.schema.json` generated from current schemas will need regeneration after schema additions.
-- **Proposed correction:** Update DESIGN_DOC/LEVEL2_DESIGN/OUTPUT_SCHEMA/schema JSON/README after implementation; write `docs/FINAL_10_10_READINESS_REPORT.md` only with independently verified evidence; mark unverifiable categories `UNVERIFIED`.
+- **Proposed correction:** Update DESIGN_DOC/LEVEL2_DESIGN/OUTPUT_SCHEMA/schema JSON/README after implementation; write `docs/PASS3_READINESS_REPORT.md` only with independently verified evidence; mark unverifiable categories `UNVERIFIED`.
 - **Acceptance criteria:** Docs accurately describe implemented controls; schema doc regenerated and tests validate consistency; readiness report contains required 14 sections and honest numbers.
 
 ### P3-012 — INFORMATIONAL — Residual pattern-based safety limits

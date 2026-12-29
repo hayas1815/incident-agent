@@ -12,6 +12,7 @@
 | Presentation (PDF + PPTX) | `Presentation/Team_EiGen_Presentation.pdf`, `Presentation/Team_EiGen_Presentation.pptx` |
 | Source code | `Source_Code_Reference/incident-agent-source.zip`; `Source_Code_Reference/SOURCE_CODE.md` |
 | Demo video | `Demo/Team_EiGen_Final_Demo.mp4` |
+| Demo review and caveats | `Documentation/FINAL_VIDEO_REVIEW.md` |
 | Sample inputs (13 synthetic bundles) | `Sample_Incidents.zip` |
 | Generated outputs | `Generated_Outputs/<scenario>/` |
 | Approval packages | `Approval_Packages/` |
@@ -22,6 +23,7 @@
 | Operations and output schema | `Documentation/OPERATIONS.md`, `Documentation/OUTPUT_SCHEMA.md`, `Documentation/package.schema.json` |
 | Team guide and checklist | `Documentation/TEAMMATE_GUIDE.md`, `Documentation/SUBMISSION_CHECKLIST.md` |
 | Compliance matrix and form answers | `Documentation/FINAL_DELIVERABLE_COMPLIANCE_MATRIX.md`, `Documentation/SUBMISSION_FORM_ANSWERS.md` |
+| Historical benchmark/readiness report | `Documentation/PASS3_READINESS_REPORT.md` (historical benchmark scope; current artifact addendum included) |
 
 ## Safety
 

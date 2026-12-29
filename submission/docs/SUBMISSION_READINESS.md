@@ -1,84 +1,37 @@
 # Submission Readiness — Team EiGen
 
-## Status
+## Audit status
 
-**READY WITH VERIFIED PASS 3 UPDATES** (review official upload restrictions before submission)
+**Submission artifacts updated with limitations disclosed.** This is a synthetic evaluation package, not evidence of production-level causal accuracy.
 
-> **Pass 3 hardening note (uncommitted working-tree changes):** The source now also
-> implements explicit causal classification and remediation gating (`CONFIRMED_CAUSE`
-> only), evidence provenance/hash chains, hash-chained approval records, deterministic
-> replay manifests, browser CSRF/Origin/Host protections, Rule 3 structural ranking,
-> bounded read-only SQLite intake, and an independent 108-scenario structural
-> benchmark. Current local verification: `411 passed`, benchmark `--check`
-> `108/108`, secret scan `PASS`, scenario checker all 13 without FAIL (one
-> pre-existing spread WARN on `far_from_cause_dev`). The Round 2 scores/artifacts
-> below and the 13 packages under `submission/generated_outputs/` predate these
-> fields and were not regenerated. See `docs/FINAL_10_10_READINESS_REPORT.md` for
-> the honest weighted status and regeneration steps.
+The packaged 13 incident outputs were re-scored against `tests/expected/*.json` with the independent test scorer after tightening the schema-change check:
 
-The project implements the complete Level 1 + Level 2 scope:
+- Development scenarios: **178/180 checks**; root-cause/component check passes **8/10**.
+- Held-out scenarios: **53/54 checks**; root-cause/component check passes **2/3** (only three held-out cases).
+- All 13 packages have `approval_gate.decision = PENDING`; no recommendation is applied.
+- **Manual review found three output errors:** `schema_change_dev` blames a retry-config change rather than the `customer_id` → `cust_id` rename; `large_log_sql_held` and `prompt_injection_dev` use incorrect component names.
+- The source now downgrades missing-field diagnoses to `PROBABLE_CAUSE` when the cited change does not identify the field; a recommendation is suppressed. This safeguard passed a scripted end-to-end regression test.
+- The archived 13 packages have **not** been regenerated with this safeguard: no local Ollama server is available in this environment. Those packages still contain the three disclosed errors; do not present them as fixed.
+- The independent scorer checks configured phrase presence and root-component labeling, not logical entailment or full causal correctness. Its 8/10 + 2/3 result must not be reported as accuracy.
+- No package is marked HIGH confidence (0/13), so “zero high-confidence errors” is not a meaningful calibration claim.
 
-- Detection and false-alarm handling
-- Evidence-grounded root-cause diagnosis
-- Deterministic claim verification
-- Remediation recommendations
-- Risks and impacted components
-- Validation plans
-- Rollback steps
-- Human approval gate
-- CLI and browser review interface
-- Live demonstration
-- No recommendation is applied automatically
+The previous `outputs/final_stats.json` contained 108-scenario benchmark statistics and was not valid input for the 13-package presentation. The current deck uses the packaged runs' own usage manifests and separately labels the 13-case scorer results.
 
-## Verified final scores
+## Test and environment status
 
-- Tests: **374/374 passing**
-- Dev scoring: **150/150**
-- Held-out scoring: **45/45**
-- Root-cause score: **10/10 dev + 3/3 held-out**
-- High-confidence wrong answers: **0**
-- Recommendation packages: **11/11 applicable real incidents**
-- False alarm recommendations: **0**
-- Weak-evidence recommendations: **0**
-- Package gates: **13/13 PENDING**
-- Secret scan: **PASS**
+The source includes a pytest suite and a GitHub Actions workflow at `.github/workflows/ci.yml`. The full suite was **not re-verified in this packaging environment**: this workspace has Python 3.10, while the project targets Python 3.11/3.12, and pytest collection stops on Windows because the approval module imports the Unix-only `fcntl` module. The focused scorer suite did pass (36 tests). Do not repeat historical full-suite test-count claims as a current run without executing the suite in the supported environment.
 
-## Submission files
+## Submission artifacts
 
-| Deliverable | Location |
-|---|---|
-| Presentation PDF | `deliverables/Team_EiGen_Presentation.pdf` |
-| Presentation PPTX | `deliverables/Team_EiGen_Presentation.pptx` |
-| Primary Pass 3 demo video | `deliverables/Team_EiGen_Final_Demo.mp4` |
-| Final submission zip | `deliverables/Team_EiGen_Final_Submission.zip` |
-| Final submission zip | `deliverables/Team_EiGen_Final_Submission.zip` |
-| Expanded submission folder | `submission/` |
-| Generated outputs | `submission/generated_outputs/<scenario>/` |
-| Technical design | `docs/Technical_Design_Document.pdf` |
-| Usage declaration | `docs/USAGE_DECLARATION.md` |
-| Teammate guide | `docs/TEAMMATE_GUIDE.md` |
-| Level 2 design | `docs/LEVEL2_DESIGN.md` |
-| Package schema | `docs/package.schema.json` |
-| Bundle format | `docs/BUNDLE_FORMAT.md` |
+- Presentation: `deliverables/Team_EiGen_Presentation.pdf` and `.pptx`.
+- Final archive: `deliverables/Team_EiGen_Final_Submission.zip`.
+- Archive overview and exact internal paths: `deliverables/README.md` and `deliverables/README_SUBMISSION.md`.
+- Source and technical material: repository root, `docs/`, and the cleaned `Source_Code_Reference/incident-agent-source.zip` inside the final archive.
 
-## Submission upload steps
+## Before uploading
 
-1. Upload the PDF presentation and PPTX backup.
-2. Upload `Team_EiGen_Final_Demo.mp4` as the primary Pass 3 demonstration; the older Round 2 video remains preserved for reference.
-3. Paste the public GitHub repository link.
-4. Upload `Team_EiGen_Final_Submission.zip` or provide the Drive folder link.
-5. Share all files as **Anyone with the link → Viewer**.
-6. Submit before the Round 2 deadline (29 Dec 2026, 11:59 PM IST).
-
-## What to demonstrate live
-
-1. Run one incident from `outputs/incidents/`.
-2. Show evidence masking and read-only tooling.
-3. Show triage and dependency investigation.
-4. Show the verified root cause and claim evidence.
-5. Show the proposed remediation with risks.
-6. Show validation and rollback considerations.
-7. Show `PROPOSED_NOT_APPLIED` and `PENDING`.
-8. Record approve/reject/request-more-investigation through CLI or browser UI.
-9. Confirm no system change occurred.
-10. Show a false alarm or weak-evidence case with no unsafe recommendation.
+1. Open and inspect the final PDF and PPTX; confirm both have 14 matching slides.
+2. Open the final ZIP and check that it contains `README.md`, the corrected `README_SUBMISSION.md`, both presentation files, 13 output packages/traces, and no `JUDGE_QUESTIONS.md`.
+3. Confirm the source archive does not embed the outer submission ZIP or demo video.
+4. Keep the three known output defects disclosed; do not treat the keyword score as causal accuracy.
+5. Confirm every approval gate remains `PENDING` and every recommendation is proposed only, never applied.

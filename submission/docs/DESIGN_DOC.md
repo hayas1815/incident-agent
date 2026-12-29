@@ -188,7 +188,7 @@ SQLite and git sources; live cloud connectors are future work.
 - The independent benchmark (`tests/benchmark/`) generates 108 structurally diverse scenarios with
   ground truth derived from generator configuration. Structural checks run without a model; actual
   model-run counts and results are reported separately and honestly in
-  `docs/FINAL_10_10_READINESS_REPORT.md`.
+  `docs/PASS3_READINESS_REPORT.md`.
 - Operational failure modes, resource caps, recovery steps, and security assumptions are documented in
   `docs/OPERATIONS.md`.
 

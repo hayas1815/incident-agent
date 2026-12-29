@@ -200,7 +200,7 @@ Local browser UI on `127.0.0.1:8787`. It shows packages and writes human review 
 | NetworkX | Dependency graph traversal, upstream/downstream chains, shared ancestors |
 | Jinja2 | Self-contained plain HTML, autoescape, no JavaScript |
 | PyYAML | Safe YAML loading for playbooks/config |
-| pytest | 374 tests covering safety, pipeline, rendering, schema, and Level 2 |
+| pytest | Automated suite covering safety, pipeline, rendering, schema, and Level 2; run with `make test` on supported Python 3.11/3.12 |
 | Git CLI / read-only source | Inspect commit history without mutating the repository |
 
 ## 7. Safety guarantees
@@ -276,8 +276,9 @@ Open `http://127.0.0.1:8787`.
 
 ## 10b. Reproduce the reported scores
 
-The numbers in the presentation and `docs/SUBMISSION_READINESS.md` are computed from the
-stored packages under `outputs/runs/` (the same files copied into `submission/generated_outputs/`):
+For a fresh local run, `tests.tools.score_runs` scores packages under `outputs/runs/`. The
+submitted 13 packages are stored under `Generated_Outputs/` in the final ZIP. The presentation
+reports those packaged outputs and calls out their known errors; the score is not causal accuracy.
 
 ```sh
 .venv/bin/python -m tests.tools.score_runs
@@ -302,16 +303,14 @@ Explain masking, injection handling, read-only controls, evidence grounding, PEN
 
 ### Person 4 — Scores and results
 
-Present 150/150 dev, 45/45 held-out, 374 tests, 10/10 and 3/3 root-cause checks, honest limitations.
+Present 178/180 dev and 53/54 held-out package checks; the stricter root-cause/component check passes 8/10 dev and 2/3 held-out. Explicitly disclose the wrong `schema_change_dev` root cause and the two incorrect component labels; do not call these scorer checks causal accuracy. The full pytest suite was not re-run in the packaging environment.
 
 ## 12. Submission artifacts
 
 - `deliverables/Team_EiGen_Presentation.pdf`
 - `deliverables/Team_EiGen_Presentation.pptx`
 - `deliverables/Team_EiGen_Final_Demo.mp4`
-- `deliverables/Team_EiGen_Final_Submission.zip`
-- `submission/` complete folder
-- `submission/generated_outputs/` 13 package sets
+- `deliverables/Team_EiGen_Final_Submission.zip` complete submission archive (13 package sets under `Generated_Outputs/`)
 - `docs/Technical_Design_Document.pdf`
 - `docs/USAGE_DECLARATION.md`
 - `docs/LEVEL2_DESIGN.md`

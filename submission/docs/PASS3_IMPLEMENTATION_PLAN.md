@@ -226,14 +226,14 @@
 
 ## Phase 9 — Documentation, artifacts, independent verification (Phase D/E)
 
-**Files:** `docs/DESIGN_DOC.md`, `docs/LEVEL2_DESIGN.md`, `docs/OUTPUT_SCHEMA.md`, `docs/package.schema.json` (via `python -m agent.schema_doc`), `docs/BUNDLE_FORMAT.md`, `README.md`, `docs/SUBMISSION_READINESS.md` (or add Pass 3 note without erasing Round 2), `docs/USAGE_DECLARATION.md` (regenerate if runs refreshed), `submission/` only if pipeline artifacts regenerated, `docs/FINAL_10_10_READINESS_REPORT.md`.
+**Files:** `docs/DESIGN_DOC.md`, `docs/LEVEL2_DESIGN.md`, `docs/OUTPUT_SCHEMA.md`, `docs/package.schema.json` (via `python -m agent.schema_doc`), `docs/BUNDLE_FORMAT.md`, `README.md`, `docs/SUBMISSION_READINESS.md` (or add Pass 3 note without erasing Round 2), `docs/USAGE_DECLARATION.md` (regenerate if runs refreshed), `submission/` only if pipeline artifacts regenerated, `docs/PASS3_READINESS_REPORT.md`.
 
 **Steps:**
 1. Run focused + full pytest; run scenario quality checker; run secret scan (`tests/tools/secret_scan.py`).
 2. Run real model pipeline for representative scenarios (or all 13 if feasible) after causal/provenance/replay changes; regenerate outputs/submission artifacts only from actual runs. If full regeneration not feasible, document exact artifacts mismatch and mark affected readiness categories `UNVERIFIED`; do not hand-fabricate.
 3. Run benchmark structural checks on ≥100 and any feasible model benchmark subset/full; record exact counts/conditions.
 4. Run independent verification (Phase D): fresh checks of schema invariants, package/trace consistency, rule compliance (AST/grep checks), security tests, replay test, UI tests, secret scan, submission build test. Record commands/results.
-5. Write `docs/FINAL_10_10_READINESS_REPORT.md` with required 14 sections:
+5. Write `docs/PASS3_READINESS_REPORT.md` with required 14 sections:
    1. Executive summary
    2. Scope & organizational-rule compliance checklist (all 9 + working rules with PASS/PARTIAL/FAIL evidence)
    3. Architecture & data flow
@@ -282,4 +282,4 @@ Phase 1 (causal schema/verifier/package/recommend)
 
 ## Honest status commitment
 
-The plan can produce strong, verified improvements, but `10/10` will only be claimed if every category has actual evidence. Categories that cannot be verified in this environment (e.g., full ≥100 real-model evaluation if it cannot finish, production-scale performance, external cloud connectors) will be marked `UNVERIFIED` / `PARTIAL` in `docs/FINAL_10_10_READINESS_REPORT.md`, with exact evidence and next steps.
+The plan can produce strong, verified improvements, but `10/10` will only be claimed if every category has actual evidence. Categories that cannot be verified in this environment (e.g., full ≥100 real-model evaluation if it cannot finish, production-scale performance, external cloud connectors) will be marked `UNVERIFIED` / `PARTIAL` in `docs/PASS3_READINESS_REPORT.md`, with exact evidence and next steps.

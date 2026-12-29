@@ -12,7 +12,9 @@
 | Presentation | `Presentation/Team_EiGen_Presentation.pdf`, `.pptx` | Included; both contain 14 slides |
 | Source archive | `Source_Code_Reference/incident-agent-source.zip` | Included; excludes the outer submission ZIP and demo MP4 |
 | Submission notes | `Documentation/README_SUBMISSION.md`, `Documentation/SUBMISSION_CHECKLIST.md`, `Documentation/SUBMISSION_FORM_ANSWERS.md` | Included; archive paths corrected |
-| Demo | `Demo/Team_EiGen_Final_Demo.mp4` | Included |
+| Demo | `Demo/Team_EiGen_Final_Demo.mp4` | Included; 5:14 narrated artifact walkthrough, not a fresh live run |
+| Demo review/caveats | `Documentation/FINAL_VIDEO_REVIEW.md` | Included |
+| Demo review/caveats | `Documentation/FINAL_VIDEO_REVIEW.md` | Included |
 | Sample incident inputs | `Sample_Incidents.zip` | Included |
 | Generated packages | `Generated_Outputs/<scenario>/` | 13 scenarios included |
 | Approval packages and reasoning traces | `Approval_Packages/`, `Reasoning_Traces/` | Included |
@@ -30,7 +32,7 @@ The 13 packaged runs were re-scored against the expected-answer files with the i
 - All 13 packages have a `PENDING` approval gate. Recommendations are not applied.
 - No package is marked HIGH confidence (0/13), so zero high-confidence errors is not a meaningful calibration claim.
 
-The separate historical 108-scenario benchmark in `docs/PASS3_READINESS_REPORT.md` is not the same evaluation as these 13 packaged outputs. The full pytest suite was not re-run in this Windows/Python 3.10 packaging environment. The focused scorer suite ran successfully: **36 passed**.
+The separate historical 108-scenario benchmark in `Documentation/PASS3_READINESS_REPORT.md` is not the same evaluation as these 13 packaged outputs. The full pytest suite was not re-run in this Windows/Python 3.10 packaging environment. The focused scorer suite ran successfully: **36 passed**.
 
 ## Verification status
 

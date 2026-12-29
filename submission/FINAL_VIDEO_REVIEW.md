@@ -1,30 +1,17 @@
-# Final Video Review
+# Demo Video Review — Current Artifact
 
-## File
+**File:** `deliverables/Team_EiGen_Final_Demo.mp4` and mirrored copy `submission/demo/Team_EiGen_Final_Demo.mp4`
 
-`deliverables/Team_EiGen_Final_Demo.mp4`
+## Media facts
 
-## Verification
+- MP4 container; H.264 1920×1080 video at 30 fps; AAC mono audio at 48 kHz.
+- Duration: **314.296 seconds (5:14)**.
+- Narration is neural text-to-speech, not human-recorded.
 
-- Container: MP4
-- Video: H.264, 1920×1080, 30 fps, yuv420p
-- Audio: AAC, 48 kHz, mono
-- Duration: 314.296 seconds (5:14)
-- Complete video frame count: 9,427
-- Contact sheet sampled at 14 timestamps from 1 s through 310 s.
-- No OpenCode window, desktop screen-capture permission prompt or unrelated browser window appeared in sampled frames.
-- Rendered application/output scenes are readable in the contact-sheet review.
-- The video includes real package screenshots, replay/integrity, weak evidence, prompt-injection, approval and benchmark scenes.
-- No credential or private secret was observed in sampled frames or MP3 metadata text.
+## Content review
 
-## Voice disclosure
+Sampled frames show narrated title/workflow cards, a package screenshot, integrity/replay, and a verification card. This is a polished artifact walkthrough, **not** a live terminal/browser run. The verification card states historical results (`427 passed`, `108/108` structural scenarios, `99/99` applicable benchmark classifications). Those figures are not the current 13-package evaluation and were not reverified in this packaging session. The video has not been regenerated after the new field-specific downgrade guard; the packaged outputs still contain the three disclosed errors.
 
-The narration is neural text-to-speech generated with Edge TTS. It is natural-sounding synthetic narration, not human-recorded voiceover.
+## Assessment
 
-## Quality conclusion
-
-**PASS for local deliverable review**, subject to a human listening test for final pacing and pronunciation. The file is a correct 1920×1080 H.264 MP4 and contains no sampled unwanted desktop content.
-
-## Remaining visual risk
-
-The final MP4 should be listened to by a human judge-facing reviewer once to confirm that no pronunciation or pace issue makes a real technical term unclear.
+The media is technically readable and its basic format is verified, but it is **not current enough to call a perfect/correct demo**. Its length is 5:14; confirm the official limit (a three-minute target would require a recut). For a later resubmission, record a short live investigation-to-approval flow, show a probable/unknown case, state the archived-output limitation, and remove or date-scope historical test/benchmark claims. A human should listen to the whole narration before upload.

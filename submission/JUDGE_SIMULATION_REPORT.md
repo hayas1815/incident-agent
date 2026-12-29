@@ -57,7 +57,7 @@
 - **Weakness:** held-out set is small and benchmark scenarios are generated, not independent field incidents.
 
 ## 14. Performance/reliability
-- **Evidence:** 427 tests and benchmark reports.
+- **Evidence:** historical full-suite/benchmark reports plus 50 currently passing targeted tests; full-suite collection and fresh-model rerun remain unavailable in this Windows environment.
 - **Weakness:** wall-clock varies; no independent production load or multi-tenant benchmark.
 
 ## 15. Presentation/demo

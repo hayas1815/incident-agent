@@ -1,40 +1,20 @@
-# Final Security and Safety Audit
+# Security and Safety Review — Current Source
 
-**Date:** 2026-12-27
-**Commit:** f544e6b0090d391d31cf1986764fe21791e0e33d
-**Scope:** local implementation, tests, submission files, and documented operational controls
+**Review date:** 2026-12-29
+**Scope:** code-level safeguards and submitted evidence. This is not an external penetration test or security certification.
 
-## Status
+## Controls present in source
 
-**No external penetration test or independent security certification was performed.** This is a local code and configuration audit, not an external security assessment.
+- Investigation tools are read-only; database queries are SELECT-only and file/bundle access is bounded.
+- Secrets and personal data are masked before model calls/output; incident content is treated as untrusted and injection-flagged evidence cannot support claims.
+- Evidence quotes and IDs are verified against the ledger; provenance/integrity artifacts detect tampering of recorded evidence.
+- Human approval is separate from investigation; proposals remain `PROPOSED_NOT_APPLIED` and package gates remain `PENDING`.
+- A new generic field-error guard downgrades a missing-field cause to `PROBABLE_CAUSE` when verified change evidence does not link to the named field, preventing an unrelated change from producing a recommendation.
 
-## Verified findings
+## Verification scope and limits
 
-- Secrets and credentials are not committed: `secret_scan: PASS`, 0 unallowed hits, 5 allowlisted hits.
-- The default model configuration has external egress disabled and an empty allowed-host list.
-- API keys are referenced through environment-variable names and are not stored in `config/llm.yaml`.
-- The broker exposes list, read, search and SELECT-only SQL operations; write operations are rejected and audited.
-- SQLite is opened read-only with query-only mode.
-- Git operations use allowlisted arguments and cleared environments; canary tests cover repository execution controls.
-- Bundle file access is confined to the bundle root; symlink escape attempts are rejected.
-- Incident evidence is masked before model calls and outputs by the masking layer.
-- Prompt-injection text is classified as untrusted data and cannot support a confirmed cause.
-- Evidence ledger integrity recomputes SHA-256 content and entry hashes and detects content, metadata, reorder and missing-link tampering.
-- Approval records are package-hash-bound and hash-chained; an independent sandbox approval check passed.
-- The browser UI was tested for Host, Origin/Referer, CSRF, CSP and oversized form controls.
-- Normal top-level browser navigation now loads without weakening POST controls.
-- The live pipeline always writes `approval_gate.decision=PENDING`; no proposal is executed by the application.
-
-## Verified limits and unresolved risks
-
-- Pattern-based masking and injection detection can miss unusual formats or obfuscated content.
-- Evidence hashes cover masked content, not original raw bytes, as disclosed in the implementation.
-- The hash chain proves internal tamper detection; it does not prove evidence correctness at collection time.
-- The browser is loopback/single-user by default, not a hardened enterprise authorization service.
-- The approval system records decisions separately; it does not integrate with an external identity provider or change-control system.
-- No external cloud service, production infrastructure, load test or penetration test was performed.
-- A 4B local model can make conservative or incorrect classifications; deterministic verification limits unsupported claims but is not formal causal proof.
-
-## Conclusion
-
-The read-only, no-auto-apply, evidence masking, replay and approval boundaries were verified in code and tests. External security certification and production-hardening claims are **not** made.
+- 50 targeted tests covering the field guard, scorer, no-hardcoding rule and diagnosis paths passed in this environment.
+- Full suite collection is blocked here by Python 3.10/Windows incompatibility with Unix-only `fcntl`; project target is Python 3.11/3.12.
+- No local Ollama server was available, so the field guard was tested with a scripted end-to-end case but not run against all 13 model scenarios.
+- The archived model-generated packages predate the guard and still contain three known errors. Do not treat the code change as a correction to those saved packages.
+- Masking/injection detection remains pattern-based; no external penetration test, production load test or live cloud integration was performed.

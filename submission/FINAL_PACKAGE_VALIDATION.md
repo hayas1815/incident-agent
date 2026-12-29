@@ -1,37 +1,19 @@
-# Final Package Validation
+# Final Package Validation — Current ZIP
 
-## Archive
+**Archive:** `deliverables/Team_EiGen_Final_Submission.zip`
+**Size:** 21,338,517 bytes
+**SHA-256:** `bac559ec943feb587822f36e7d2d331ad9cb9bfe0bd986fb8e68c490f32824cb`
 
-- Path: `deliverables/Team_EiGen_Final_Submission.zip`
-- Size: 44,706,295 bytes
-- SHA-256: `e25e5fca3aa3c90fb4ebfab8efa6606e955a9f0cbe81cc2e75fd7a5f4f332651`
+## Structural checks
 
-## Extraction
+- ZIP CRC test: passed.
+- The archive contains a root README, 14-slide PDF/PPTX, source reference/source archive, demo, sample inputs, documentation, and 13 generated-output directories.
+- The source archive excludes the outer submission ZIP and the demo MP4.
+- `JUDGE_QUESTIONS.md` is absent from the ZIP.
+- The included packages retain `approval_gate.decision = PENDING`.
 
-- `unzip -t` passed with no compressed-data errors.
-- Extracted into `/tmp/eigen_final_extract` and inspected.
-- No `.DS_Store`, `.pyc`, `__pycache__` or temporary files found.
+## Important caveat
 
-## Contents
+The archive's existing model-generated outputs were not regenerated after the new field-specific safeguard. They still include the three disclosed manual-review errors (`schema_change_dev`, `large_log_sql_held`, `prompt_injection_dev`). The ZIP now includes the updated safeguard in its nested source archive and documentation describing that mismatch. It must not be presented as a fresh 13-case model run.
 
-- `Presentation/`: PDF and PPTX
-- `Source_Code_Reference/`: repository source archive and source reference
-- `Documentation/`: design, compliance and judge-facing docs
-- `Demo/`: final Pass 3 MP4
-- `Sample_Incidents.zip`: 13 synthetic incident bundles
-- `Generated_Outputs/`: 13 package directories
-- `Reasoning_Traces/`: 13 trace and 13 reasoning files
-- `Approval_Packages/`: 13 package copies
-- `Usage_Declaration/`: latest usage declaration
-
-## File validation
-
-- Final MP4: ISO MP4, H.264, 1920×1080, 30 fps.
-- Presentation PDF: PDF 1.4, 14 pages.
-- Presentation PPTX: valid OOXML package.
-- Technical design PDF: PDF 1.4, 3 pages.
-- Generated package counts: exactly 13.
-
-## Official FAQ comparison
-
-The repository does not contain a copy of portal-specific current FAQ or upload restrictions. The archive follows the locally documented Q66/Q68-style deliverables and preserves no-old/temporary ambiguity. Exact external portal size/type restrictions remain NEEDS REVIEW.
+The demo is a 5:14 narrated artifact walkthrough, not a freshly recorded live CLI/browser run. Verify the organizer's time limit before upload.
