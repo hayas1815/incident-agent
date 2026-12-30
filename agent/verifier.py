@@ -729,7 +729,13 @@ def verify_claims(
             in_related_change = any(
                 _is_corroborating_change_or_audit(ev) for ev in cited_ev
             )
-            if not (in_hyp or in_comp or in_symptom or in_related_change):
+            # A decontaminated observation quoting only clean text from injection-
+            # flagged evidence is a legitimate factual observation, not an
+            # unsupported root-cause assertion; do not scope-remove it.
+            flagged_cited_clean = bool(flagged_cited) and bool(claim.quote) and not has_injection_signal(
+                claim.quote or ""
+            )
+            if not (in_hyp or in_comp or in_symptom or in_related_change or flagged_cited_clean):
                 reasons.append(
                     "root-cause claim does not cite evidence from supported hypothesis or cause component"
                 )

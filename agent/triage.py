@@ -649,6 +649,14 @@ def _finalize_result(
     else:
         final_grouped = tuple(parsed.grouped_signal_ids)  # type: ignore[attr-defined]
 
+    # A failure-domain label (e.g. "sql_or_transformation_error") is not a
+    # component. Treat a model answer that just echoes final_domain as missing so
+    # the deterministic evidence/signal fallback below can resolve a real one.
+    if raw_comp and raw_comp.lower() == final_domain.lower():
+        notes.append(
+            f"model first_affected_component {raw_comp!r} duplicates failure_domain; resolving from evidence"
+        )
+        raw_comp = None
     comp_verified, comp_note = _verify_component(raw_comp, signals, ledger, graph, ff_cands)
     if comp_note:
         notes.append(comp_note)
@@ -659,27 +667,32 @@ def _finalize_result(
         comp_verified, comp_note2 = _verify_component(raw_comp, signals, ledger, graph, ff_cands)
         if comp_note2:
             notes.append(comp_note2)
-    if not comp_verified and (not raw_comp or raw_comp.lower() == "unknown"):
+    if not comp_verified:
         # Try to find a component from evidence (e.g. JSON records with
-        # component field) before falling back to signal-based heuristics.
+        # component/job_name fields) before falling back to signal heuristics.
+        # Runs whenever the model-supplied component is unverified, even when it
+        # was not "unknown", so a wrong model component is corrected from evidence.
+        resolved_from_evidence = None
         for ev in ledger.all():
             if ev.kind == "empty_result":
                 continue
             names = component_names(ev)
             if names:
-                raw_comp = names[0]
-                comp_verified, comp_note2 = _verify_component(
-                    raw_comp, signals, ledger, graph, ff_cands
-                )
-                if comp_verified:
-                    notes.append(f"component from evidence: {raw_comp}")
+                candidate = names[0]
+                ok, _ = _verify_component(candidate, signals, ledger, graph, ff_cands)
+                if ok:
+                    resolved_from_evidence = candidate
+                    notes.append(f"component from evidence: {candidate}")
                     break
-        if not comp_verified:
+        if resolved_from_evidence:
+            raw_comp = resolved_from_evidence
+            comp_verified = True
+        else:
             sig_fallback = _signal_component_fallback(signals, graph)
             if sig_fallback:
                 raw_comp = sig_fallback
                 notes.append("symptom component; origin unverified")
-            else:
+            elif raw_comp is None or raw_comp.lower() == "unknown":
                 raw_comp = "unknown"
 
     return TriageResult(

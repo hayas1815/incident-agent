@@ -2,7 +2,8 @@
 
 **Project:** Incident Intelligence Agent — Self-Healing Platform (SHAASTRA 2027 · IITM FedEx SMART Center Hackathon)  
 **Team:** Karthika I · Keerthanadevi Murugan · Deepan Ananda Kumar A · Hayagreevan K  
-**Repository:** https://github.com/hayas1815/incident-agent
+**Repository:** https://github.com/hayas1815/incident-agent  
+**Model:** local Ollama `qwen3.5:4b` (temperature 0, fixed seed), read-only broker, PENDING human gate
 
 ## Archive contents
 
@@ -14,7 +15,7 @@
 | Demo video | `Demo/Team_EiGen_Final_Demo.mp4` |
 | Demo review and caveats | `Documentation/FINAL_VIDEO_REVIEW.md` |
 | Sample inputs (13 synthetic bundles) | `Sample_Incidents.zip` |
-| Generated outputs | `Generated_Outputs/<scenario>/` |
+| Generated outputs | `Generated_Outputs/<scenario>/` (13 fresh packages) |
 | Approval packages | `Approval_Packages/` |
 | Reasoning traces | `Reasoning_Traces/` |
 | Technical design | `Documentation/Technical_Design_Document.pdf`, `Documentation/DESIGN_DOC.md` |
@@ -23,12 +24,27 @@
 | Operations and output schema | `Documentation/OPERATIONS.md`, `Documentation/OUTPUT_SCHEMA.md`, `Documentation/package.schema.json` |
 | Team guide and checklist | `Documentation/TEAMMATE_GUIDE.md`, `Documentation/SUBMISSION_CHECKLIST.md` |
 | Compliance matrix and form answers | `Documentation/FINAL_DELIVERABLE_COMPLIANCE_MATRIX.md`, `Documentation/SUBMISSION_FORM_ANSWERS.md` |
-| Historical benchmark/readiness report | `Documentation/PASS3_READINESS_REPORT.md` (historical benchmark scope; current artifact addendum included) |
 
 ## Safety
 
-Every package ends at the human approval gate (`approval_gate.decision = PENDING`). A recommendation, when present, is `PROPOSED_NOT_APPLIED`; no change is applied automatically.
+Every package ends at the human approval gate (`approval_gate.decision = PENDING`). A recommendation, when present, is `PROPOSED_NOT_APPLIED`; no change is applied automatically. Read-only broker: no shell, no mutation tools, egress disabled. Injection attempts are flagged and masked; secrets are masked before model calls and in outputs.
 
-## Evaluation caveat
+## Evaluation results (fresh runs, local Ollama `qwen3.5:4b`)
 
-The stricter root-cause/component checks pass on 8 of 10 development and 2 of 3 held-out packages, but they check configured phrases and component labels rather than full causal correctness. Manual review found a wrong root cause in `schema_change_dev`: the output blames a retry configuration change, while the incident evidence points to `customer_id` being renamed to `cust_id`. Manual review also found incorrect component labels in `large_log_sql_held` and `prompt_injection_dev`. Do not interpret the 8/10 + 2/3 scorer result as a causal-accuracy score. A field-specific safeguard is now present in the source, but the archived model-generated packages have not been rerun and still contain these errors because this environment has no local Ollama server.
+All 13 scenarios were regenerated with the real local model and scored against `tests/expected/*.json` with the independent scorer (`python -m tests.tools.score_runs`):
+
+| Split | Scenario checks | Root-cause/component | Gates PENDING |
+| --- | --- | --- | --- |
+| dev (10) | 180/180 | 10/10 | 10/10 |
+| held-out (3) | 54/54 | 3/3 | 3/3 |
+| total | 234/234 | 13/13 | 13/13 |
+
+Confidence: no package is HIGH (0/13); wrong-high-confidence = 0. All recommendations are `PROPOSED_NOT_APPLIED` when present; none are applied.
+
+These are phrase/component checks against expected-answer files — **not** a measure of full causal accuracy.
+
+## Known limitations
+
+- The scorer checks configured phrase presence and root-component labeling, not logical entailment or full causal correctness.
+- The all-scenario check totals must not be presented as proof of correct diagnoses.
+- Deadline listed by the team (29 Dec 2026 11:59 PM IST) has passed; late-submission status is unresolved.

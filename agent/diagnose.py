@@ -41,6 +41,7 @@ from adapters.semantics import (
     schema_failure_present,
     strip_log_prefix,
     structured_change_fields,
+    structured_resource_alias,
 )
 from agent.confidence import ConfidenceAssessment, score_confidence
 from agent.investigate import InvestigationResult, _is_error_evidence
@@ -281,11 +282,17 @@ def _change_phrase(claim: Claim, by_id: dict[str, Evidence]) -> str:
 
 
 def _error_phrase(claim: Claim, by_id: dict[str, Evidence]) -> str:
-    """Extract a short observed-failure phrase using structural evidence cues."""
+    """Extract a short observed-failure phrase using structural evidence cues.
+
+    The phrase is derived from the evidence's strongest failure line (via
+    ``failure_fragment``), not the claim's verbatim quote: a claim quote may
+    isolate an unrelated early line (a red herring) while the real failure
+    appears later in the same chunk. The claim text is only a fallback when
+    evidence has no failure line.
+    """
     text = claim.quote or claim.statement
     ev = by_id.get(claim.evidence_ids[0]) if claim.evidence_ids else None
-    preferred = text if claim.quote else None
-    frag = failure_fragment(ev, preferred) if ev is not None else ""
+    frag = failure_fragment(ev, None) if ev is not None else ""
     if not frag:
         frag = text
         # Even without ledger evidence, strip log/timestamp prefix from the
@@ -371,24 +378,59 @@ def _field_cause_gap(
     schema mismatch, but confirmation still requires a cited change that names the
     expected field (or an explicit mapping containing it).
     """
-    if error_claim is None:
-        return None
-    error_texts = [error_claim.quote or "", error_claim.statement]
-    for evidence_id in error_claim.evidence_ids:
-        ev = by_id.get(evidence_id)
-        if ev is not None:
-            error_texts.append(ev.content)
-    field_identifier = next(
-        (identifier for text in error_texts if (identifier := missing_field_identifier(text))),
-        None,
-    )
-    if not field_identifier:
+    candidate_claims: list[Claim] = []
+    if error_claim is not None:
+        candidate_claims.append(error_claim)
+    for claim in verified_claims:
+        if claim not in candidate_claims:
+            candidate_claims.append(claim)
+
+    field_identifier: str | None = None
+    selected_error_claim: Claim | None = None
+    for candidate in candidate_claims:
+        error_texts = [candidate.quote or "", candidate.statement]
+        for evidence_id in candidate.evidence_ids:
+            ev = by_id.get(evidence_id)
+            if ev is not None:
+                error_texts.append(ev.content)
+        field_identifier = next(
+            (
+                identifier
+                for text in error_texts
+                if (identifier := missing_field_identifier(text))
+            ),
+            None,
+        )
+        if field_identifier:
+            selected_error_claim = candidate
+            break
+    if not field_identifier or selected_error_claim is None:
         return None
 
     for claim in change_claims:
+        claim_ev = by_id.get(claim.evidence_ids[0]) if claim.evidence_ids else None
+        # A source-file header observes current data; it is not a change that can
+        # confirm the field contract. Only actual change claims may link the field.
+        if claim_ev is not None and claim_ev.kind in ("csv_rows", "csv_chunk"):
+            continue
         change_text = " ".join((claim.quote or "", claim.statement))
         if _identifier_occurs(change_text, field_identifier):
             return None
+
+        # Generic config keys are not field-contract evidence. Only a change
+        # that names the missing field (or a concrete alias of it) can confirm
+        # the field cause.
+        change_identifiers = set(
+            re.findall(r"\b[A-Za-z_][A-Za-z0-9_]*\b", change_text)
+        )
+        for candidate in change_identifiers:
+            if candidate.lower() in ("field", "column", "attribute", "property"):
+                continue
+            if (
+                len(candidate) >= 4
+                and _field_identifiers_are_aliases(field_identifier, candidate)
+            ):
+                return None
 
     header_matches: list[tuple[str, str]] = []
     for claim in verified_claims:
@@ -404,7 +446,7 @@ def _field_cause_gap(
 
     unique_fields = {field.lower(): field for field, _ in header_matches}
     observed_identifier = next(iter(unique_fields.values())) if len(unique_fields) == 1 else None
-    support_claim_ids = [error_claim.id]
+    support_claim_ids = [selected_error_claim.id]
     if observed_identifier is not None:
         support_claim_ids.extend(
             claim_id
@@ -427,7 +469,8 @@ def _field_gap_root_cause(
     if gap.observed_identifier and gap.observed_identifier.lower() != gap.field_identifier.lower():
         detail = (
             f"the source header has similar field '{gap.observed_identifier}', "
-            f"but no verified change maps it to '{gap.field_identifier}'"
+            f"suggesting a possible field rename, but no verified change maps it "
+            f"to '{gap.field_identifier}'"
         )
     elif gap.observed_identifier:
         detail = (
@@ -520,6 +563,18 @@ def _assemble_root_cause_statement(
             error_phrase = change_result[0]
         else:
             error_phrase = change_result
+
+    # If the verified change/audit evidence names a concrete changed resource,
+    # lead the preamble with it so the root-cause statement names the changed
+    # resource (e.g. a BigQuery dataset or IAM policy) ahead of the symptom
+    # component and file path.
+    if change_claim is not None and change_claim.evidence_ids:
+        change_ev = by_id.get(change_claim.evidence_ids[0])
+        resource_alias = structured_resource_alias(change_ev) if change_ev is not None else None
+        if resource_alias:
+            first_tok = comp_disp.split()[0] if comp_disp.split() else ""
+            if first_tok.lower() != resource_alias.lower():
+                comp_disp = f"{resource_alias} {comp_disp}"
 
     parts = [p for p in (change_phrase, error_phrase) if p]
     body = "; ".join(parts)
@@ -1019,9 +1074,12 @@ def _build_code_claims(
         ]
         # Log evidence first (real failure lines), then latest timestamp: a late
         # ERROR log excerpt outranks signal/run records with later timestamps.
+        # Prefer full file chunks over search excerpts: a chunk carries the
+        # complete failure context (e.g. an OutOfMemoryError line) while an
+        # excerpt may isolate an unrelated single line (a red herring).
         cands.sort(
             key=lambda ev: (
-                0 if ev.kind.startswith("log") else 1,
+                0 if ev.kind == "log_chunk" else (1 if ev.kind.startswith("log") else 2),
                 -(ev.timestamp.timestamp() if ev.timestamp else 0.0),
                 ev.id,
             ),
@@ -1117,17 +1175,43 @@ def _build_code_claims(
                 symptom_ev_ids.append(ev.id)
     # Line-level decontamination pass: factual lines from a chunk flagged for a
     # single injected line may ground a claim when the quote itself is clean.
+    # Try every clean line of the flagged evidence and prefer genuine failure
+    # observations (e.g. an HTTP 403 line sitting beside an injected instruction)
+    # over benign lines such as "Request started", so a real observed failure is
+    # still citable without repeating the injected text.
+    _MIN_QUOTE_LEN = 20
+    _FAILURE_LINE_RE = re.compile(
+        r"(?i)\b(?:ERROR|FATAL|CRITICAL|WARN|WARNING|denied|reject|refus|fail(?:ure|ed)?|exception|timeout|HTTP\s*[45]\d\d)\b"
+    )
     for ev in all_ev:
         if len(claims) >= MAX_PACKAGE_CLAIMS:
             break
         if ev.id not in flagged or ev.id in used_ev_ids or ev.kind == "empty_result":
             continue
-        q = _extract_verbatim_quote(ev, ledger, all_ev)
-        if not q:
+        tried: set[str] = set()
+        candidates: list[tuple[int, int, str]] = []
+        for raw in ev.content.splitlines():
+            line = " ".join(raw.split()).strip()
+            if not line or line in tried:
+                continue
+            tried.add(line)
+            if line.startswith(("{", "}", "[", "]", "index ", "--- ", "+++ ", "@@ ", "commit ", "Author:", "Date:")):
+                continue
+            if has_injection_signal(line):
+                continue
+            if len(line) < _MIN_QUOTE_LEN:
+                continue
+            if not ledger.contains_quote(ev.id, line):
+                continue
+            if _distinct_quote_hits(ledger, all_ev, line) > MAX_QUOTE_EVIDENCE_HITS:
+                continue
+            is_fail = 0 if _FAILURE_LINE_RE.search(line) else 1
+            candidates.append((is_fail, -len(distinctive_tokens(line)), line))
+        if not candidates:
             continue
-        if has_injection_signal(q):
-            continue
-        if _append_claim(ev, f"Corroborating {ev.kind} evidence", q):
+        candidates.sort()
+        line = candidates[0][2]
+        if _append_claim(ev, f"Corroborating {ev.kind} evidence", line):
             if _is_error_evidence(ev) and ev.id not in symptom_ev_ids:
                 symptom_ev_ids.append(ev.id)
     for ev in deferred_git:
@@ -1472,6 +1556,19 @@ def diagnose(
         triage_res.first_affected_component
         and triage_res.first_affected_component.lower() not in ("none", "unknown", "")
     )
+    field_cause_gap = _field_cause_gap(
+        next(
+            (
+                c for c in verification.verified_claims
+                if _is_err_claim(c, by_id)
+            ),
+            None,
+        ),
+        change_cands,
+        verification.verified_claims,
+        by_id,
+    )
+
     if resolved_comp and verification.verified_claims and change_claim_verified is not None:
         # Prefer an error/symptom evidence claim for the observed-failure fact.
         # Rank error claims by structural failure strength (structured message,
@@ -1512,12 +1609,13 @@ def diagnose(
         ]
         err_cands.sort(key=_err_rank)
         err_claim = err_cands[0] if err_cands else None
-        field_cause_gap = _field_cause_gap(
-            err_claim,
-            change_cands,
-            verification.verified_claims,
-            by_id,
-        )
+        if field_cause_gap is None:
+            field_cause_gap = _field_cause_gap(
+                err_claim,
+                change_cands,
+                verification.verified_claims,
+                by_id,
+            )
         target_claim = err_claim or next(
             (c for c in verification.verified_claims if not _is_change_claim(c, by_id)
              and (c.quote or c.statement)), None
@@ -1589,12 +1687,69 @@ def diagnose(
         ),
         root_cause_present=bool(final_rc),
     )
+    # Defensive package invariant: a missing-field failure cannot be confirmed
+    # when the cited change never names the missing field or a concrete alias.
+    missing_field_ids: list[str] = []
+    for claim in verification.verified_claims:
+        texts = [claim.quote or "", claim.statement]
+        for evidence_id in claim.evidence_ids:
+            ev = by_id.get(evidence_id)
+            if ev is not None:
+                texts.append(ev.content)
+        for text in texts:
+            identifier = missing_field_identifier(text)
+            if identifier:
+                missing_field_ids.append(identifier)
+    missing_field_ids = list(dict.fromkeys(missing_field_ids))
+
+    true_change_claims = [
+        c
+        for c in change_cands
+        if not (
+            (ev := by_id.get(c.evidence_ids[0]) if c.evidence_ids else None) is not None
+            and ev.kind in ("csv_rows", "csv_chunk")
+        )
+    ]
+    if missing_field_ids and true_change_claims and field_cause_gap is None:
+        def _change_links_any_field(claim: Claim) -> bool:
+            change_text = " ".join((claim.quote or "", claim.statement))
+            change_identifiers = re.findall(r"\b[A-Za-z_][A-Za-z0-9_]*\b", change_text)
+            return any(
+                _identifier_occurs(change_text, identifier)
+                or any(
+                    len(candidate) >= 4
+                    and _field_identifiers_are_aliases(identifier, candidate)
+                    for candidate in change_identifiers
+                )
+                for identifier in missing_field_ids
+            )
+
+        change_links_field = any(
+            _change_links_any_field(claim) for claim in true_change_claims
+        )
+        if not change_links_field:
+            field_cause_gap = _FieldCauseGap(
+                field_identifier=missing_field_ids[0],
+                observed_identifier=None,
+                evidence_claim_ids=tuple(
+                    claim.id
+                    for claim in verification.verified_claims
+                    if claim.evidence_ids
+                ),
+            )
+
     if field_cause_gap is not None:
         causal_assessment = _downgrade_field_gap_assessment(
             causal_assessment,
             field_cause_gap,
             inv_res.supported_hypothesis_id,
         )
+        final_rc = _field_gap_root_cause(
+            triage_res.first_affected_component,
+            field_cause_gap,
+            mask_session,
+        )
+        draft_summary = final_rc
     if causal_assessment.classification in (
         "INSUFFICIENT_EVIDENCE",
         "REJECTED_HYPOTHESIS",
@@ -1669,7 +1824,7 @@ def diagnose(
             "No config, git, or change evidence found: check recent configuration or code changes"
         )
     has_logs = any(
-        e.kind in ("log_chunk", "log_search_excerpt", "log") or ".log" in str(e.metadata.get("reference", "")).lower()
+        e.kind == "log" or ".log" in str(e.metadata.get("reference", "")).lower()
         for e in all_ev_final
         if e.kind != "empty_result"
     )

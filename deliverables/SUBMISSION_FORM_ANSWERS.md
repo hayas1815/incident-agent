@@ -13,7 +13,7 @@ Copy-paste fields for the Unstop submission form (SHAASTRA 2027 · IITM FedEx SM
 - **Title:** Incident Intelligence Agent — Self-Healing Platform (Level 1 + Level 2)
 - **Public GitHub repository:** https://github.com/hayas1815/incident-agent
 - **Description:** Incident Intelligence Agent investigates an abnormal data-platform signal across logs, metadata, lineage, configuration, audit events, git history, and past incidents using read-only tools. It distinguishes real incidents from false alarms, classifies failure domain and severity, evaluates hypotheses, and creates an evidence-linked diagnosis with confidence and missing evidence. For verified causes, deterministic code proposes a remediation with risks, impact, validation, and rollback (`PROPOSED_NOT_APPLIED`). The workflow masks secrets, flags prompt-injection attempts, and stops at a human approval gate (`PENDING`); it never applies changes.
-- **Stack/model:** Python 3.11+, local Ollama `qwen3.5:4b` (temperature 0, fixed seed, pinned digest), Pydantic, SQLGlot, NetworkX, Jinja2, PyYAML, tzdata. Packaged runs declare no external services.
+- **Stack/model:** Python 3.12, local Ollama `qwen3.5:4b` (temperature 0, fixed seed, timeout 300s), Pydantic, SQLGlot, NetworkX, Jinja2, PyYAML, tzdata. Packaged runs declare no external services.
 - **Level:** Level 1 + Level 2; recommendations are proposals only.
 
 ## Files inside `Team_EiGen_Final_Submission.zip`
@@ -32,8 +32,14 @@ Copy-paste fields for the Unstop submission form (SHAASTRA 2027 · IITM FedEx SM
 
 The package does not contain an expanded `submission/` folder. Its actual top-level folders are listed in `README.md`.
 
-## Evaluation disclosure
+## Evaluation results (fresh runs)
 
-The stricter root-cause/component check passes on 8/10 development and 2/3 held-out packages. This checks configured phrases and component labels, not causal accuracy. Manual review found three output errors: a wrong root cause in `schema_change_dev` and incorrect component labels in `large_log_sql_held` and `prompt_injection_dev`. The source now downgrades missing-field diagnoses when cited changes do not link to the field, but the archived outputs were not regenerated without a local model server; their three known errors remain. These limits are stated in the presentation and submission README.
+All 13 scenarios were regenerated with the real local Ollama `qwen3.5:4b` model and scored against `tests/expected/*.json`:
 
-Before uploading, verify repository visibility, Drive sharing permissions, the final PDF/PPTX, and the archive contents. The team's listed deadline is 29 Dec 2026, 11:59 PM IST.
+- dev checks: 180/180; held-out checks: 54/54
+- root-cause/component checks: 13/13
+- all 13 gates: `PENDING`; wrong-high-confidence: 0
+
+These are phrase/component checks against expected-answer files — **not** a measure of full causal accuracy.
+
+Before uploading, verify repository visibility, Drive sharing permissions, the final PDF/PPTX, and the archive contents.

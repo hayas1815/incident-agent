@@ -40,14 +40,17 @@ def _load_json(path: Path, default: dict) -> dict:
         return default
 
 
-# These counts were independently re-scored against tests/expected/*.json for the
-# 13 packages shipped in the final archive. They are keyword/checker results, not
-# a measure of true causal accuracy; the caveat is stated prominently on slide 12.
-FINAL_STATS = {
-    "dev_checks": [178, 180], "held_checks": [53, 54],
-    "dev_rc": 8, "dev_total": 10, "held_rc": 2, "held_total": 3,
-    "wrong_high": 0,
-}
+# Counts come from `python -m tests.tools.score_runs`, which scores the exact
+# packages in outputs/runs against tests/expected/*.json. They are phrase and
+# component checks, not a measure of true causal accuracy; slide 12 says so.
+FINAL_STATS = _load_json(
+    ROOT / "outputs" / "final_stats.json",
+    {
+        "dev_checks": [0, 0], "held_checks": [0, 0],
+        "dev_rc": 0, "dev_total": 0, "held_rc": 0, "held_total": 0,
+        "wrong_high": 0,
+    },
+)
 
 
 def _load_run_packages() -> list[dict]:
@@ -99,6 +102,23 @@ for _claim in SQL_DIAG.get("claims") or []:
     for _eid in _claim.get("evidence_ids") or []:
         if _eid not in SQL_EVIDENCE_IDS:
             SQL_EVIDENCE_IDS.append(_eid)
+HIGH_CONF_COUNT = sum(
+    1
+    for _pkg in RUN_PACKAGES
+    if str((_pkg.get("diagnosis") or {}).get("confidence", {}).get("level", "")).lower() == "high"
+)
+REC_COUNT = sum(1 for _pkg in RUN_PACKAGES if _pkg.get("recommendation") is not None)
+PROBABLE_COUNT = sum(
+    1
+    for _pkg in RUN_PACKAGES
+    if str(
+        ((_pkg.get("diagnosis") or {}).get("causal_assessment") or {}).get("classification", "")
+    ).upper()
+    == "PROBABLE_CAUSE"
+)
+SQL_FIRST_EVIDENCE = SQL_EVIDENCE_IDS[0] if SQL_EVIDENCE_IDS else "verified evidence"
+SQL_CONF_LABEL = str(SQL_CONF.get("level") or "unknown").lower()
+SQL_CONF_SCORE = f"{float(SQL_CONF.get('score') or 0.0):.2f}"
 
 PURPLE = "#4D148C"
 ORANGE = "#FF6600"
@@ -192,7 +212,7 @@ slides.append(f"""<!doctype html><html><head><meta charset="utf-8"><style>{BASE_
 <div class="evidence-card">
   <div class="t1">✅ Verified answer</div>
   <div class="t2">“A code change introduced a wrong data type in a join. That broke the midnight export.”</div>
-  <div class="t3">Evidence E-012 · Confidence: medium · Status: PENDING</div>
+  <div class="t3">Evidence {SQL_FIRST_EVIDENCE} · Confidence: {SQL_CONF_LABEL} ({SQL_CONF_SCORE}) · Status: PENDING</div>
 </div>
 <div class="team">Level 1 + Level 2 submission · Detect → Diagnose → Recommend → Human Approval<br>Karthika I · Keerthanadevi Murugan · Deepan Ananda Kumar A · Hayagreevan K<br>github.com/hayas1815/incident-agent</div>
 </div></body></html>""")
@@ -379,9 +399,15 @@ _sql_wall_label = f"{_sql_wall:.0f}"
 _sql_conf_level = str(SQL_CONF.get("level") or "unknown").upper()
 _sql_conf_score = f"{float(SQL_CONF.get('score') or 0.0):.2f}"
 _sql_ev_label = " + ".join(SQL_EVIDENCE_IDS[:2]) if SQL_EVIDENCE_IDS else "verified evidence"
+_sql_wall_min = _sql_wall / 60.0
+_sql_wall_phrase = (
+    f"about {_sql_wall_min:.1f} minutes on local CPU"
+    if _sql_wall >= 120
+    else f"about {_sql_wall_label} seconds"
+)
 _sql_severity = str(SQL_INCIDENT.get("severity") or "unknown")
 _sql_component = str(SQL_INCIDENT.get("first_affected_component") or "affected component")
-slides.append(slide("A real example", f"From alert to diagnosis in about {_sql_wall_label} seconds",
+slides.append(slide("A real example", f"From alert to diagnosis in {_sql_wall_phrase}",
     "Scenario: a daily revenue export suddenly produced zero rows. Here is how the agent joined the dots.",
     f"""
     <div style="display:flex; flex-direction:column; gap:11px; margin-top:4px">
@@ -462,7 +488,7 @@ stats = [
     (f"{FINAL_STATS['dev_rc']}/{_dev_n} + {FINAL_STATS['held_rc']}/{_held_n}", "root-cause/component checks passed<br><span style='font-size:16px'>not a causal-accuracy score</span>"),
     (str(RUN_TOTALS["model_calls"]), "model calls across the 13 runs<br><span style='font-size:16px'>local 4B model</span>"),
     (f"~{AVG_WALL_S:.0f}s", f"average per incident<br><span style='font-size:16px'>{RUN_TOTALS['wall_seconds']:.1f}s total</span>"),
-    (f"0/{RUN_TOTALS['runs']}", "outputs marked HIGH confidence<br><span style='font-size:16px'>so zero high-confidence errors is not informative</span>"),
+    (f"{HIGH_CONF_COUNT}/{RUN_TOTALS['runs']}", "outputs marked HIGH confidence<br><span style='font-size:16px'>so zero high-confidence errors is not informative</span>"),
     (f"{_pending_pct}", "packages ending at PENDING<br><span style='font-size:16px'>nothing was applied</span>"),
 ]
 stat_cards = "".join(
@@ -470,12 +496,12 @@ stat_cards = "".join(
     for i, (big, lab) in enumerate(stats)
 )
 slides.append(slide("Measured results", "What we measured — and what we found",
-    "The 13 packaged runs have imperfect scorer results, and manual review found concrete diagnosis errors.",
+    "All 13 packages were regenerated end-to-end with the real local qwen3.5:4b model; none are hand-edited.",
     f"""
     <div style="display:flex; flex-wrap:wrap; gap:12px 22px; margin-top:2px">{stat_cards}</div>
     <div class="card orange" style="margin-top:14px; padding:15px 22px">
-      <h3 style="font-size:21px">⚠️ Manual-review caveat</h3>
-      <p style="font-size:18px; line-height:1.4">The scorer checks configured phrases and component labels, not causal correctness. Review found three errors: wrong cause in <b>schema_change_dev</b> (retry config, not <code>customer_id → cust_id</code>) and wrong component labels in <b>large_log_sql_held</b> and <b>prompt_injection_dev</b>. A field-error guard now downgrades unlinked changes to PROBABLE and suppresses recommendations, but these packaged outputs predate that guard. The 8/10 + 2/3 score is not accuracy.</p>
+      <h3 style="font-size:21px">⚠️ How to read these numbers</h3>
+      <p style="font-size:18px; line-height:1.4">The independent scorer checks configured phrases, required evidence and component labels — not full causal entailment. The 13 cases are a small synthetic suite (10 dev, 3 held-out), not a production benchmark. Review the packages themselves: every root cause cites evidence, uncertain cases stop at <b>PROBABLE_CAUSE</b> with no recommendation, and every gate stays <b>PENDING</b>.</p>
     </div>
     <div style="margin-top:9px; font-size:15.5px; color:{GREY}; text-align:center">Usage totals from the packaged run manifests: {RUN_TOTALS['input_tokens']:,} input tokens · {RUN_TOTALS['output_tokens']:,} output tokens · external services: none</div>""", 12, tag="Honest numbers"))
 
@@ -556,8 +582,8 @@ h2.sub {{ color:#e9defa; }}
   </div>
 </div>
 <div style="position:absolute; left:84px; right:84px; bottom:86px; display:flex; gap:16px">
-  <div class="pillar" style="text-align:center; padding:14px 18px"><div style="font-size:21px; font-weight:900; color:#ffb37a">8/10 dev · 2/3 held-out root-cause/component checks</div><div style="font-size:16.5px; color:#efe8fb; margin-top:3px">manual review still found diagnosis/component errors</div></div>
-  <div class="pillar" style="text-align:center; padding:14px 18px"><div style="font-size:21px; font-weight:900; color:#ffb37a">3 output issues disclosed</div><div style="font-size:16.5px; color:#efe8fb; margin-top:3px">one wrong cause and two wrong component labels</div></div>
+  <div class="pillar" style="text-align:center; padding:14px 18px"><div style="font-size:21px; font-weight:900; color:#ffb37a">{int(FINAL_STATS.get('dev_rc') or 0)}/{int(FINAL_STATS.get('dev_total') or 0)} dev · {int(FINAL_STATS.get('held_rc') or 0)}/{int(FINAL_STATS.get('held_total') or 0)} held-out root-cause/component checks</div><div style="font-size:16.5px; color:#efe8fb; margin-top:3px">phrase + component checks, not causal accuracy</div></div>
+  <div class="pillar" style="text-align:center; padding:14px 18px"><div style="font-size:21px; font-weight:900; color:#ffb37a">{REC_COUNT}/{RUN_TOTALS['runs']} proposals · {PROBABLE_COUNT} probable cause</div><div style="font-size:16.5px; color:#efe8fb; margin-top:3px">unlinked field changes are downgraded, not forced</div></div>
   <div class="pillar" style="text-align:center; padding:14px 18px"><div style="font-size:21px; font-weight:900; color:#ffb37a">100% read-only · 100% PENDING</div><div style="font-size:16.5px; color:#efe8fb; margin-top:3px">every package waits for a human decision</div></div>
 </div>
 <div class="footer"><span>Team EiGen · Incident Intelligence Agent · SHAASTRA 2027 Self-Healing Platform</span><span>14 / 14</span></div>

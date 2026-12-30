@@ -154,6 +154,18 @@ def build_package(
         if has_schema_evidence:
             corrected_domain = "schema_or_data_contract_change"
 
+    # When no root cause is verified, do not let a model-guessed specific
+    # failure domain stand unless it is a safe no-fault/unknown domain.
+    if root_cause is None and corrected_domain not in (
+        "none",
+        "false_alarm",
+        "planned_maintenance",
+        "maintenance",
+        "unknown",
+        "other",
+    ) and not corrected_domain.startswith("other:"):
+        corrected_domain = "unknown"
+
     return Package(
         incident=IncidentSummary(
             id=incident_id,

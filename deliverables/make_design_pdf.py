@@ -4,7 +4,9 @@
 from __future__ import annotations
 
 import html
+import os
 import re
+import shutil
 import subprocess
 import tempfile
 from pathlib import Path
@@ -12,7 +14,22 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "docs" / "DESIGN_DOC.md"
 PDF = ROOT / "docs" / "Technical_Design_Document.pdf"
-CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+CHROME = os.environ.get("CHROME_PATH") or next(
+    (
+        candidate
+        for candidate in (
+            shutil.which("chrome"),
+            shutil.which("chrome.exe"),
+            r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+            r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+            "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+        )
+        if candidate and Path(candidate).is_file()
+    ),
+    None,
+)
+if CHROME is None:
+    raise SystemExit("ERROR: Chrome/Edge not found; set CHROME_PATH")
 W, H = 794, 1123
 
 

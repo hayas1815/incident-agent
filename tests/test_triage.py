@@ -107,8 +107,8 @@ def test_triage_retries_unknown_evidence_id_and_falls_back_on_double_failure(tmp
     assert res.evidence_ids == (valid_id,)
     assert valid_id in res.severity_evidence_ids
     assert res.severity == "high"
-    assert res.component_verified is False
-    assert any("not" in n and "verified" in n or "candidates" in n for n in res.notes)
+    assert res.component_verified is True
+    assert any("component from evidence" in n for n in res.notes)
 
     gov_fail = GovernedClient(ScriptedModel([bad, bad]), session)
     fb = triage(report.signals, ctx, playbooks, gov_fail, ledger=ledger, mask_session=session, graph=graph)
